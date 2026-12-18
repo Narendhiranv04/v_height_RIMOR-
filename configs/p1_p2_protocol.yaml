@@ -62,6 +62,7 @@ roots:
   selection: "sha256('vheight-p2-pilot-v1:'+root_id) order per stratum; same teacher protocol/config/source hashes; <= 6 objects (NONE: <= 8, amendment A1)"
   amendments:
     - {id: A1, when: "P0, before any pose outcome", what: "NONE object cap 6 -> 8; 0/63 NONE roots have <= 6 objects"}
+    - {id: A2, when: "2026-12-18, P1, before any pilot root was run", what: "range rule applied: D = 0.10 m (all candidates 0.05/0.075/0.10 had valid q_ref at 9/9 poses and 36/36 reachable cells on all 3 calibration roots; largest passing D chosen as frozen). The empty-shelf reach measure saturated at every candidate, so it did not discriminate between them. Independent spot check by P1-G2 pending."}
 
 p2_tests_per_root_pose:
   T0_start: q_ref static + object validity at the pose -> INVALID_START if it fails (not infeasibility)
