@@ -107,6 +107,35 @@ class RimorXYTests(unittest.TestCase):
                 handle.write(canonical(t5) + "\n")
             self.assertEqual(len(rimor_xy.pilot_records(directory, {"a": None})), 3)
 
+    def test_tables_report_codes_assurance_phases_and_pose_denominators(self):
+        decisions = [{"root_id": "a", "label": "K1-a", "decision": "REPAIR", "sequence": [1]},
+                     {"root_id": "b", "label": "K0-a", "decision": "NOOP", "sequence": []},
+                     {"root_id": "c", "label": "NONE-a", "decision": "ABSTAIN", "sequence": []}]
+
+        def run(outcome, xy, x_phase=None, y_phase=None, **fields):
+            return {"outcome": outcome, "xy_status": xy,
+                    "x": {"x": 0 if xy == "FAIL_X" else 1, "phase": x_phase, "status": "s"},
+                    "y": {"y": 0 if xy == "FAIL_Y" else 1, "phase": y_phase, "status": "t"},
+                    **fields}
+
+        runs = {("a", NOMINAL, 0): run("VERIFIED", "SUCCESS", assurance="VERIFIED_CONTACT_FREE",
+                                       max_penetration_mm=0.),
+                ("a", NOMINAL, 1): run("VERIFIED", "SUCCESS", assurance="VERIFIED_WITH_CONTACT",
+                                       max_penetration_mm=1.25),
+                ("a", NOMINAL, 2): run("UNKNOWN", "FAIL_X", "connector"),
+                ("b", NOMINAL, 0): run("UNKNOWN", "FAIL_Y", y_phase="target")}
+        with patch.object(rimor_xy, "POSES", (NOMINAL,)):
+            text = "\n".join(rimor_xy.tables(decisions, runs))
+        self.assertIn("| K1-a | REPAIR | 1 | CF VC UX |", text)
+        self.assertIn("| K0-a | NOOP | 0 | UY – – |", text)
+        self.assertNotIn("NONE-a", text)
+        self.assertIn("| K1-a | 3 | 2 | 1 | 1 | 1.250 |", text)
+        self.assertIn("| All | 4 | 2 | 1 | 1 | 1.250 |", text)
+        self.assertIn("| X connector | s | UNKNOWN | 1 |", text)
+        self.assertIn("| Y target | t | UNKNOWN | 1 |", text)
+        self.assertIn("| Total | | | 2 |", text)
+        self.assertIn("| (+0, +0) | 2/4 | 2/3 | 0/1 | 1/4 | 1/2 |", text)
+
     def test_plot_distinguishes_unknown_and_finite_domain_rejection(self):
         self.assertEqual(plot_key("REPAIR", {"outcome": "UNKNOWN", "xy_status": "FAIL_X"}), "UX")
         self.assertEqual(plot_key("REPAIR", {"outcome": "UNKNOWN", "xy_status": "UNKNOWN"}), "U")

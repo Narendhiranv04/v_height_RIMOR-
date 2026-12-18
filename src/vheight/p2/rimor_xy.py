@@ -493,6 +493,78 @@ def plot(path, roots, runs, record_sha):
     plt.close(fig)
 
 
+def pose_label(pose):
+    return f"({pose[0]*100:+.0f}, {pose[1]*100:+.0f})"
+
+
+def rejection(row):
+    """Which phase rejected a non-VERIFIED row: X relocation, X connector or Y target."""
+    if row["outcome"] == "VERIFIED":
+        return None
+    if row["xy_status"] == "FAIL_X" or row["x"]["x"] is None:
+        phase = row["x"]["phase"] or "unknown"
+        where = "X connector" if phase == "connector" else f"X {phase}"
+        return where, row["x"].get("status")
+    return f"Y {row['y']['phase'] or 'unknown'}", row["y"].get("status")
+
+
+def tables(decisions, runs):
+    """Markdown tables by root x pose x seed, A3 assurance, rejection phase and pose."""
+    executed = [d for d in decisions if d["decision"] != "ABSTAIN"]
+    header = "| Root | Decision | K | " + " | ".join(map(pose_label, POSES)) + " |"
+    lines = ["## Outcome codes by root and pose (seeds 0 / 1 / 2)", "",
+             "Codes: " + "; ".join(f"{key} = {label}" for key, (_, label) in PLOT_KEYS.items()
+                                  if key != "A") + ".", "",
+             header, "| --- | --- | ---: |" + " :---: |" * len(POSES)]
+    for d in executed:
+        cells = [" ".join(plot_key(d["decision"], runs.get((d["root_id"], pose, seed)))
+                          for seed in SEEDS) for pose in POSES]
+        lines.append(f"| {d['label']} | {d['decision']} | {len(d['sequence'])} | "
+                     + " | ".join(cells) + " |")
+
+    lines += ["", "## A3 contact assurance of VERIFIED rows", "",
+              "| Root | Executed | Verified | Contact-free | With contact | Max penetration (mm) |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for d in executed + [None]:
+        rows = [row for (rid, _, _), row in runs.items()
+                if d is None or rid == d["root_id"]]
+        verified = [row for row in rows if row["outcome"] == "VERIFIED"]
+        free = sum(row.get("assurance") == "VERIFIED_CONTACT_FREE" for row in verified)
+        worst = max((row.get("max_penetration_mm", 0.) for row in verified), default=0.)
+        lines.append(f"| {'All' if d is None else d['label']} | {len(rows)} | {len(verified)} | "
+                     f"{free} | {len(verified) - free} | {worst:.3f} |")
+
+    lines += ["", "## Rejecting phase of non-VERIFIED rows", "",
+              "| Phase | Status | Outcome class | Rows |", "| --- | --- | --- | ---: |"]
+    classes = Counter((rejection(row), row["outcome"]) for row in runs.values()
+                      if row["outcome"] != "VERIFIED")
+    for ((phase, status), outcome), count in sorted(classes.items(), key=lambda kv: kv[0][0]):
+        lines.append(f"| {phase} | {status} | {outcome} | {count} |")
+    lines.append(f"| Total | | | {sum(classes.values())} |")
+
+    lines += ["", "## VERIFIED rate by pose", "",
+              "| Pose (u, h), cm | All rows | REPAIR rows | NOOP rows | Contact-free | "
+              "Roots VERIFIED under any seed |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
+
+    def rate(rows):
+        ok = sum(row["outcome"] == "VERIFIED" for row in rows)
+        return f"{ok}/{len(rows)}"
+
+    for pose in POSES:
+        at = {(d["root_id"], seed): runs.get((d["root_id"], pose, seed))
+              for d in executed for seed in SEEDS}
+        kinds = {d["root_id"]: d["decision"] for d in executed}
+        rows = [row for row in at.values() if row]
+        by_kind = {kind: [row for (rid, _), row in at.items() if row and kinds[rid] == kind]
+                   for kind in ("REPAIR", "NOOP")}
+        anyseed = sum(any((at[d["root_id"], s] or {}).get("outcome") == "VERIFIED" for s in SEEDS)
+                      for d in executed)
+        free = sum(row.get("assurance") == "VERIFIED_CONTACT_FREE" for row in rows)
+        lines.append(f"| {pose_label(pose)} | {rate(rows)} | {rate(by_kind['REPAIR'])} | "
+                     f"{rate(by_kind['NOOP'])} | {free}/{len(rows)} | {anyseed}/{len(executed)} |")
+    return lines
+
+
 def summarize(args, roots):
     log = args.out / "runs.jsonl"
     runs = {row_key(row): row for row in read_jsonl(log)}
@@ -523,6 +595,7 @@ def summarize(args, roots):
             rows.append(f"| ({pose[0]*100:+.0f}, {pose[1]*100:+.0f}) | {seed} | {free} | "
                         f"{counts['VERIFIED']-free} | {counts['DOMAIN_EXHAUSTED']} | "
                         f"{counts['UNKNOWN']} | {counts['NOT_RUN']} |")
+    rows += [""] + tables([d for _, d in roots.values()], runs)
     (args.out / "summary.md").write_text("\n".join(rows) + "\n")
 
 
