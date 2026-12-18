@@ -184,7 +184,7 @@ Deferred items:
   | Failure under every seed | yes | 8 |
   | Failure under every seed | no | 17 |
 
-  - RIMOR **never** succeeded where the teacher found nothing.
+  - RIMOR **never** succeeded where the teacher found nothing. *(Post-P2 correction, P3-K1: this holds only under the teacher's default IK sampler. With alternative IK seeds 11 or 23, 11 of the 77 RIMOR UNKNOWN rows flip to success, all at h = −10 cm, and 3 of them are at cells where the default-seed teacher found nothing. See `P3_K1_ik_seed.md`.)*
   - It was never shorter than the teacher's best-found K: 43 equal, 21 longer, 17 with no bound. "Longer" is relative to an upper bound, not to an optimum.
   - NOOP (K0-a) is supported at 9/9 poses. ABSTAIN (both NONE roots) is not contradicted at 18/18. This is not support: everything there is UNKNOWN, and only 40/157 candidates were sampled.
   - The teacher's T5 includes RIMOR's sequence, so the two sides are not independent.
@@ -264,3 +264,7 @@ This needs P3 authorisation.
   - **Lead errors.** My P2-E2 brief miscounted the REPAIR roots (10 instead of 9). The frozen manifest governed.
   - **Interrupted run.** A quota interruption left the P2-E2 code uncommitted. The lead committed it unchanged (`281d77b`).
   - **Publication hygiene.** `src/vheight/source.py` and `P1_G2_validation.md` contain calibration and parity root IDs (VAL roots). They need user review before anything is pushed; no pilot root ID is in a committed file. The P1 figure legend (V01) shows a small blue marker that is easy to miss.
+
+## Post-P2 corrections
+
+- **2026-12-19 (P3-K1).** IK-seed falsification: across 4 alternative IK seeds, 6/179 failing cells flip to VERIFIED (3.4%, 95% CI 1.5–7.1%); with a 4× IK budget, 9/179 (5.0%). Gate (c) holds at 8–9 roots under every variant, so the GO decision stands. Every flip is at h = −10 cm, where single-seed outcomes are seed-sensitive in both directions. The claim about RIMOR's successes is qualified in §H3 above.
