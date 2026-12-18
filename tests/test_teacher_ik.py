@@ -1,4 +1,7 @@
-"""Adapter-level IK parameter checks against the pinned teacher (compute host only)."""
+"""Adapter-level IK parameter checks against the pinned teacher (compute host only).
+
+Named to sort after test_p2_figures, which asserts MuJoCo is not yet imported in-process.
+"""
 
 import os
 import unittest
