@@ -1,0 +1,17 @@
+# Local run data, raw witnesses, caches and private provenance never go to the public repo.
+experiments/
+!experiments/.gitkeep
+*.npz
+*.npy
+*.pt
+*.ckpt
+*.mp4
+*.gif
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.local.*
+local/
+MUJOCO_LOG.TXT

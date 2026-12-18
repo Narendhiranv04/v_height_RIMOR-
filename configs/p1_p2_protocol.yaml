@@ -1,0 +1,95 @@
+# Variable-height RIMOR — frozen P1/P2 protocol (P0 output, v1, 2026-12-18)
+# Public-safe: no host paths, no root identities. Root identities live in the local, git-ignored
+# experiments/p0/P2_root_manifest_FROZEN.json (sha256 recorded below). Amendments: append a dated block; never edit in place.
+
+sources:                                   # resolved through environment variables; fail fast when unset
+  teacher_snapshot:                        # $RIMOR_TEACHER_SNAPSHOT
+    repo: rss-ebm-infeasibility            # private; local read-only export
+    branch: yadu/dataset-3d
+    commit: 8fe960750b0a2701d76c91d304e0c427cc808d74
+    tree_sha256_all_files: f9882f1b0af0bcad469cb6409b37237c54a48a89c078664d454508e15661efe6   # laptop export == remote copy
+    source_files_12: {shelf_scene.py: 440ac53766f8, rrt_connect.py: 01972f63842d, rrt_star.py: bc46b48d5e68}
+    robot_protocol: XARM7_SHELF66_LEVELGRASP_V1:cd7f78f44022
+    teacher_config_hash: 8d521b1f6d23db23
+  rimor_benchmark:                         # latent-causal-tamp, read only
+    branch: naren/approach-b-v3-4-final-benchmark
+    commit: c72eb1ef759a6817d557f06250f644a217233475
+    sealed_3d_results_sha256: see P0_audit.md
+    checkpoints_sha256: {sampler: 6a0e26c47781fefe5e9fb84043bf772230b22758cb21f47358836d11e84be472,
+                         scorer_s0: c02afcbc29a9552fd4631c1fd46dfa196a19029151251078bed9f4e3b72dfde1}
+  xy_benchmark_teacher: {file: fin3d.py, sha256_16: 29eb0b29ba7623cd, companion: bwlphys.py (CONNECTOR_TO_QREADY_V1)}
+  prior_roadmap: {branch: cspace-connectivity, commit: 6bef9d84f17ad565ec7d567ae4290fea743b618d}   # transit-only; not used as an oracle
+
+runtime:
+  simulator: {mujoco: "3.16.0", numpy: "2.2.6", python: "3.10"}   # the teacher's tested versions; mujoco 4.1.0 is NOT parity (mirrored q_ready branch)
+  host: remote 24-core server; no simulation on the laptop (thermal cap 88 C, version mismatch)
+  max_workers: 12
+  nice: 10
+  per_teacher_run_wall_cap_s: 3600         # exceeded -> UNKNOWN(ADMIN_WALL), never a label
+  host_ram_free_floor_gb: 8
+
+geometry_contract:                         # measured from the compiled source model, see V00
+  world: {origin: robot base axis on the floor, x: depth into shelf, y: along opening (col 0 at -y), z: up}
+  robot: {base_link_z: 0.12, pedestal: {radius: 0.06, height: 0.12}, yaw: 0}
+  shelf: {grid: [6, 6], pitch: 0.075, x0_grid_centre: 0.42, floor_top_z: 0.55, clear_height: 0.60,
+          front_edge_x: 0.155, inner_back_x: 0.685, inner_half_width: 0.365, side_walls: false}
+  virtual: {arm_ceiling: "floor + tallest object + 0.10 up to real ceiling (planner static model only)",
+            no_overpass_columns: "per object, footprint radius, 1.2 m above floor (planner only)",
+            margins_m: {static: 0.003, object: 0.005, free_move_mid: 0.02}}
+  shelf_attached: [floor_board, back_wall, ceiling, base (cabinet body), front_step, objects, cell grid, goal cell,
+                   arm_ceiling, no_overpass_columns]
+  robot_attached: [pedestal, xArm7, world floor plane]
+
+pose_parameterization:
+  shelf_frame: {x_S: "-y_world (robot's right)", y_S: "+x_world (into shelf)", z_S: "+z_world"}
+  d_p_shelf_frame: "u*e_x - h*e_z (base translation relative to shelf)"
+  implementation: "robot fixed at world origin; every shelf-attached element translated by Delta_world = (0, +u, +h)"
+  fixed: [base yaw, stand-off (x), shelf geometry/headroom, object dims, shelf-frame object cells, target, goal cell,
+          margins, grasp set, planner budgets, start joint vector]
+  start_configuration: q_ref = [-1.345029, -0.632166, 0.221281, 2.024222, 0.267756, 2.629261, 2.210774]   # nominal q_ready, held fixed as a JOINT vector at every pose
+  candidate_offsets_m: [0.05, 0.075, 0.10]
+  range_selection_rule: >-
+    On the 3 calibration roots' EMPTY shelf only (no clutter outcome is read): choose the largest D in candidate_offsets such that at
+    all 9 poses of {-D,0,+D}^2 (i) q_ref passes the source static check (STATIC_MARGIN, no self/structure contact) and (ii) at least
+    30 of 36 cells have >= 1 feasible level-grasp pick for a reference cylinder (r 0.018 m, h 0.15 m). If no D passes, D = 0.05 and
+    the failing poses are reported as INVALID_START / restricted. Recorded before any pilot root is run.
+  grid: 3x3 {-D, 0, +D}^2 including nominal
+
+roots:
+  manifest_sha256: c579c67d2c550b79f7681045ad969649f772ba7a54b600e3893bb294326e8401
+  pilot: {K0: 2, K1: 3, K2: 3, K3: 2, NONE: 2}    # 12 BENCH_SHORT_3D roots with sealed RIMOR V3.4 3D decisions
+  calibration: {K1: 1, K2: 1, K3: 1}            # VAL roots, used for range selection and the cost smoke only
+  selection: "sha256('vheight-p2-pilot-v1:'+root_id) order per stratum; same teacher protocol/config/source hashes; <= 6 objects (NONE: <= 8, amendment A1)"
+  amendments:
+    - {id: A1, when: "P0, before any pose outcome", what: "NONE object cap 6 -> 8; 0/63 NONE roots have <= 6 objects"}
+
+p2_tests_per_root_pose:
+  T0_start: q_ref static + object validity at the pose -> INVALID_START if it fails (not infeasibility)
+  T1_empty_target: target alone on the shelf (all other objects removed) -> goal; per-direction feasibility (16 azimuths x 2 heights)
+  T2_static_reach: empty-shelf per-cell pick reachability for the reference cylinder (V05)
+  T3_direct: unchanged teacher query, original arrangement (K = 0 test)
+  T4_teacher: unchanged bd_3dt.teach (legacy protocol: carried arm state, target from achieved pose; RRT 5000 iters; first parking cell; seq tries 8)
+  T5_candidate_matrix: >-
+    frozen per-root candidate sequences executed with the teacher's seq() at every pose: no-op, the nominal teacher minimal sequence,
+    RIMOR's sealed sequence, and all ordered sequences of length <= min(3, K_nom + 1) over the teacher pool objects to their first parking
+    cell, capped at 40 per root (sha256 order); coverage reported as enumerated vs sampled
+  T6_rimor_xy: RIMOR's sealed decision (pose-invariant input) scored at every pose with the benchmark X/Y protocol (relocations, connector to q_ref, target from q_ref)
+  seeds: {primary: 0, discordant_reruns: [1, 2], matched_random_controls: 2 concordant root-pose pairs per discordant root}
+
+evidence_mapping:
+  VERIFIED: executed in MuJoCo with the teacher's end-cell, |z| <= 0.01 m and no-displacement checks; assurance = discrete (IK chain 5 mm, joint edges 0.02 rad, carry 3 mm, + physics execution)
+  DOMAIN_EXHAUSTED: every grasp in the finite 32-grasp set fails a deterministic geometric check (overlap / object or structure hit) — relative to that grasp set, not continuous infeasibility
+  UNKNOWN: IK sampler exhaustion (source message 'out of reach (or the arm would hit ...)', which the source kind() mislabels CERTIFIED), RRT budget, admin wall cap, execution not verified
+  CERTIFIED_INFEASIBLE: not issued in P2 (no sound certificate available)
+  INVALID_START: T0 failure
+  NOT_RUN: configured but not executed
+
+p2_gate:                                    # pre-declared; recommendations only
+  material_effect: >-
+    a root counts when, between two poses of its 3x3 grid, with T1 (empty-shelf target) feasible at both, at least one of:
+    (a) verified K differs and the shorter K at the other pose has every same-length candidate DOMAIN_EXHAUSTED (not merely UNKNOWN);
+    (b) a VERIFIED candidate at one pose fails at the other with a deterministic geometric failure and survives seeds 1-2 reruns;
+    (c) the set of VERIFIED candidates differs with Jaccard <= 0.5 after reruns.
+  GO: parity passes, valid starts controlled, >= 3 of 12 roots with a reproducible material clutter-dependent effect, and adjacent poses share more verified structure than the +-D extremes
+  REFORMULATE: effects mostly explained by T1/T2 static reachability, invalid starts, or UNKNOWN/timeouts
+  STOP: < 3 roots with material effects after reruns, or the per-pose teacher already answers each query cheaply (median < 60 s) leaving no reuse question

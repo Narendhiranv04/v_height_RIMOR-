@@ -1,0 +1,11 @@
+# Task routing log (public-safe; host paths and private identifiers redacted)
+
+| Task | Role | Requested model | Actual provider / model / reasoning | Scope | Status | Output |
+|---|---|---|---|---|---|---|
+| P0-S1 | GEMINI_SOURCE_SCOUT | Gemini 4 Hydrogen High | antigravity / gemini-4-hydrogen (executed `gemini-4-hydrogen-high`) / high | read-only geometry & roadmap extraction | first run interrupted (network); retry **completed** | findings folded into P0_audit §2–4, §6 (independently re-checked by lead: `kind()` CERTIFIED defect, arm_ceiling y=0, robot attach frame) |
+| P0-S2 | GEMINI_SOURCE_SCOUT | Gemini 4 Hydrogen High | antigravity / gemini-4-hydrogen / high | read-only RIMOR 3D model / benchmark location | first run interrupted; retry **failed: provider quota exhausted** | performed by LEAD (Opus 5.5 High) read-only → P0_audit §1, §5 |
+| P0-L1 | GEMINI_LIT_SCOUT | Gemini 4 Hydrogen High | not launched (quota) | literature | performed by LEAD (Opus 5.5 High) | docs/literature/novelty_matrix.md |
+| P0-R1 | LEAD_OPUS | Opus 5.5 High | claudeAgent / claude-opus-5-5 / high | P0 audit, config, gate | **done** | docs/reports/P0_audit.md, configs/p1_p2_protocol.yaml |
+
+User decision 2026-12-18: remaining Gemini roles (GEMINI_*_SCOUT) are routed to `codex / gpt-6.2-sol / reasoningEffort=low`.
+User decision 2026-12-18: the remote server may be used for compute; laptop temperature must stay below 88 °C (no simulation runs on the laptop).
