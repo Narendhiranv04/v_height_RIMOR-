@@ -79,11 +79,12 @@ def parity(root_ids, directory, emit):
         select = lambda item: canonical({k: item[k] for k in ("labels", "verified_K")})
         first, second, stored = map(select, (original, variant, record))
         diffs = differences(first, second)
+        stored_diffs = differences(stored, first)
         emit({"root": rid, "pose": [0, 0], "xml_sha256": sha256(xml.encode()).hexdigest(),
               "compiled_models_equal": True, "original": first, "adapter_differences": diffs,
-              "stored_differences": differences(stored, first),
+              "stored_differences": stored_diffs,
               "source_wall_s": original["teacher_wall_s"], "adapter_wall_s": variant["teacher_wall_s"]})
-        if diffs:
+        if diffs or stored_diffs:
             raise RuntimeError(f"Nominal teacher parity failed for {rid}")
 
 
