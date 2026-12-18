@@ -243,6 +243,39 @@ def _job(root, action, seed, store_dir):
             "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
 
 
+def _parity_job(root, row, store_dir):
+    from ..source import teacher
+    from .run import normalized
+
+    store = teacher().A.bc.Store(Path(store_dir))
+    data = run_action(root, tuple(row["pose"]), "t0", root["initial_cells"]["t0"], root["goal"],
+                      store, row["seed"])
+    data = normalized(data)
+    observed = {"outcome": classify(data), "witnesses": [s["witness"] for s in data["steps"]
+                                                         if "witness" in s],
+                "assurance": data.get("assurance")}
+    expected = {"outcome": row["outcome"], "witnesses": row.get("witnesses", []),
+                "assurance": row.get("assurance")}
+    return {"root_id": row["root_id"], "pose": list(row["pose"]), "seed": row["seed"],
+            "expected": expected, "observed": observed, "equal": expected == observed}
+
+
+def parity(rows_by_root, actions, roots, out, workers):
+    """Instrument check: run_action on the target alone must reproduce the pilot's T1 rows."""
+    picks = []
+    for action in actions:
+        key = action["root_id"], tuple(action["pose"])
+        if any(p[0] == key[0] for p in picks) or action["target"]:
+            continue
+        picks += [row for row in rows_by_root[key[0]]
+                  if row["test"] == T1 and row["pose"] == key[1]]
+    with ProcessPoolExecutor(workers) as pool:
+        results = list(pool.map(_parity_job, [roots[r["root_id"]] for r in picks], picks,
+                                [str(out / "parity_store")] * len(picks)))
+    (out / "parity.json").write_text(json.dumps(results, indent=1) + "\n")
+    return results
+
+
 def available_kib():
     with open("/proc/meminfo") as handle:
         return next(int(line.split()[1]) for line in handle if line.startswith("MemAvailable:"))
@@ -339,12 +372,11 @@ def labels_from_manifest(manifest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("gate", "plan", "run", "report"))
+    parser.add_argument("command", choices=("gate", "plan", "parity", "run", "report"))
     parser.add_argument("--pilot", type=Path, required=True)
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=8)
-    parser.add_argument("--max-actions", type=int)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     frozen = json.loads((args.pilot / "candidates.json").read_text())
@@ -367,11 +399,12 @@ def main():
               f"{sum(not a['target'] for a in actions)} to execute", flush=True)
         return
     planned = json.loads(plan_path.read_text())
+    if args.command == "parity":
+        results = parity(rows, planned["actions"], roots, args.out, args.workers)
+        print(f"{LABEL} parity: {sum(r['equal'] for r in results)}/{len(results)} T1 rows reproduced")
+        return
     if args.command == "run":
-        actions = planned["actions"]
-        if args.max_actions is not None:
-            raise SystemExit("Stratified sampling is not implemented; reduce scope explicitly")
-        execute(actions, roots, args.out, args.workers)
+        execute(planned["actions"], roots, args.out, args.workers)
         return
     isolated_rows = []
     log = args.out / "isolated.jsonl"
