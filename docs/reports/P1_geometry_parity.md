@@ -33,7 +33,7 @@ Lead: Opus 5.5 High. Implementation P1-G1: `gpt-6.2-sol`, medium, adapter commit
 4. **Figures** (finding 4, low).
    - V02 cites the early nominal parity run rather than the final rerun. The two have equal hashes, labels and differences.
    - V01's blue object markers are correct but small.
-5. **Task semantics.** The plan's "target extraction witness" is interpreted as the complete executed transfer of the target into its recorded in-shelf goal cell, named `target_transfer_to_goal`. The pinned teacher has no removal through the opening, and adding one would change the task. **This is flagged for user review.**
+5. **Task semantics.** The plan's "target extraction witness" is interpreted as the complete executed transfer of the target into its recorded in-shelf goal cell, named `target_transfer_to_goal`. The pinned teacher has no removal through the opening, and adding one would change the task. **Confirmed by the user 2026-12-18.**
 6. **Process.**
    - P1-G1 calibration began from uncommitted code. The geometry modules are byte-identical to the commit.
    - The planned Gemini scout roles were routed to `gpt-6.2-sol` low by user decision, because the Gemini quota was exhausted.

@@ -20,3 +20,4 @@ User decision 2026-12-18: the remote server may be used for compute; laptop temp
 
 User decision 2026-12-18: on provider quota exhaustion, delegates automatically fall back between codex gpt-6.2-sol and Claude Sonnet (claude-sonnet-5-5) at the closest reasoning level; the substitution is logged here.
 User decision 2026-12-18 (later, supersedes the line above for model choice): Opus 5.5 medium (claudeAgent claude-opus-5-5, effort medium) for all delegated work; Sonnet only for minute tasks; Opus 5.5 high only for lead thinking/planning. Quota fallback between providers remains automatic.
+User decision 2026-12-18: the task-level positive witness is `target_transfer_to_goal` (complete executed transfer of the target into its recorded in-shelf goal cell, through retreat); no removal through the opening is added.
