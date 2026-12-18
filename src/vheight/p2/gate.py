@@ -53,7 +53,8 @@ def root_statistics(rows, candidate_lengths, contact_free=False):
         for pose in POSES
     }
     complete = {p for p, by_seed in single_seed.items() if set(by_seed) == set(SEEDS)}
-    v = {pose: set().union(*by_seed.values()) for pose, by_seed in single_seed.items()}
+    v = {pose: {c for seed in SEEDS for c in candidate_lengths
+                if verified(row(pose, seed, T5, c), contact_free)} for pose in POSES}
     empty_ok = {pose for pose in POSES if any(verified(row(pose, seed, T1)) for seed in SEEDS)}
     upper = {pose: best_k([row(pose, seed, T4) for seed in SEEDS], contact_free) for pose in POSES}
 

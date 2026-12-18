@@ -189,7 +189,8 @@ def summary(out, by_root, frozen, provenance, budget, validation, primary, sensi
                 line("| Pose (cm) | V(p) candidate IDs |")
                 line("| --- | --- |")
                 for pose in POSES:
-                    line(f"| {show_pose(pose)} | {', '.join(sorted(result['v'][pose])) or '∅'} |")
+                    pose_label = show_pose(pose) if pose in result["complete_poses"] else f"{show_pose(pose)} (partial)"
+                    line(f"| {pose_label} | {', '.join(sorted(result['v'][pose])) or '∅'} |")
                 line()
                 for key, entries in result["criteria"].items():
                     line(f"- ({key}) {len(entries)} qualifying pair records.")
@@ -224,6 +225,11 @@ def summary(out, by_root, frozen, provenance, budget, validation, primary, sensi
              f"{budget['cpu_s']/3600:.3f} h, maximum {budget['max_workers']} simultaneous workers, "
              f"minimum sampled host free RAM {budget['min_free_kib']/1024**2:.2f} GiB, "
              f"maximum worker RSS {max((r['peak_rss_kib'] for r in rows), default=0)/1024:.1f} MiB.")
+        group_hits = Counter(group for row in rows for action in row.get("contact_audit", [])
+                             for group, detail in action["groups"].items() if detail["pairs"])
+        line(f"Actions with contact by group: robot–shelf {group_hits['robot_shelf']}, "
+             f"robot–non-handled object {group_hits['robot_other_object']}, "
+             f"handled object–other {group_hits['handled_other']}.")
         line(f"Administrative wall rows {sum(r.get('reason') == 'ADMIN_WALL' for r in rows)}.")
         line("T1 was rerun at seeds 1 and 2 as directed. T0 and the T2 calibration reference "
              "have seed-0 rows only. T6 is tracked separately.")
