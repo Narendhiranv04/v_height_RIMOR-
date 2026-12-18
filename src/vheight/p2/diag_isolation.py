@@ -262,11 +262,12 @@ def _parity_job(root, row, store_dir):
 
 def parity(rows_by_root, actions, roots, out, workers):
     """Instrument check: run_action on the target alone must reproduce the pilot's T1 rows."""
-    picks = []
+    picks, chosen = [], set()
     for action in actions:
         key = action["root_id"], tuple(action["pose"])
-        if any(p[0] == key[0] for p in picks) or action["target"]:
+        if key[0] in chosen or action["target"]:
             continue
+        chosen.add(key[0])
         picks += [row for row in rows_by_root[key[0]]
                   if row["test"] == T1 and row["pose"] == key[1]]
     with ProcessPoolExecutor(workers) as pool:
