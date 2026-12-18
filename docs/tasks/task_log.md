@@ -8,6 +8,7 @@
 | P0-R1 | LEAD_OPUS | Opus 5.5 High | claudeAgent / claude-opus-5-5 / high | P0 audit, config, gate | **done** | docs/reports/P0_audit.md, configs/p1_p2_protocol.yaml |
 | P1-G1 | SOL_GEOMETRY | Sol 6.2 Medium | codex / gpt-6.2-sol / medium; isolated worktree | pose scene adapter, transform tests, nominal parity, calibration table, V01/V02 | **done** (one scope stop resolved by lead: target_transfer_to_goal) | branch t3/pose-scene-adapter @ 898e4e72; run evidence local-only |
 | P1-G2 | SOL_VALIDATOR | Sol 6.2 Medium | codex / gpt-6.2-sol / medium; isolated worktree, separate remote dir | independent audit of 898e4e72 (transform, parity, witness, blocked controls, contact discrepancy, calibration, figures) | **running** (launched 2026-12-18) | docs/reports/P1_G2_validation.md on return |
+| P2-E1 | SOL_EXPERIMENTS | Sol 6.2 Medium | codex / gpt-6.2-sol / medium; isolated worktree, separate remote dir | P2 harness (T0–T5), reason-template classifier, 2-root calibration smoke, pilot cost estimate; no pilot roots | **running** (launched 2026-12-18) | docs/reports/P2_E1_harness.md on return |
 
 User decision 2026-12-18: remaining Gemini roles (GEMINI_*_SCOUT) are routed to `codex / gpt-6.2-sol / reasoningEffort=low`.
 User decision 2026-12-18: the remote server may be used for compute; laptop temperature must stay below 88 °C (no simulation runs on the laptop).
