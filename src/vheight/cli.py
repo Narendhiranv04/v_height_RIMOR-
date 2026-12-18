@@ -12,6 +12,7 @@ import sys
 import time
 import uuid
 
+from . import ik
 from .source import ROOTS, SOURCE_COMMIT, teacher
 
 
@@ -19,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="New run directory outside the repository")
     parser.add_argument("--commit", required=True, help="Git commit of the synced worktree")
+    ik.add_cli_options(parser)
     commands = parser.add_subparsers(dest="command", required=True)
     parity = commands.add_parser("parity")
     parity.add_argument("--roots", choices=ROOTS, nargs="+", default=ROOTS)
@@ -36,6 +38,7 @@ def main():
 
     p2.register(commands)
     args = parser.parse_args()
+    ik.apply_cli(args)
     if args.command.startswith("p2-"):
         p2.dispatch(args)
         return
@@ -49,7 +52,7 @@ def main():
     manifest = {"run_id": uuid.uuid4().hex, "commit": args.commit, "source_commit": SOURCE_COMMIT,
                 "host": platform.node(), "python": platform.python_version(),
                 "command": [sys.executable, "-B", "-m", "vheight", *sys.argv[1:]],
-                "gl_backend": os.environ.get("MUJOCO_GL"), "seeds": {"teacher": 0, "ik": 7},
+                "gl_backend": os.environ.get("MUJOCO_GL"), "seeds": {"teacher": 0, "ik": ik.current()["ik_seed"]}, "ik": ik.current(),
                 "poses": [], "status": "failed"}
     manifest["adapter_files_sha256"] = {
         path.name: sha256(path.read_bytes()).hexdigest()

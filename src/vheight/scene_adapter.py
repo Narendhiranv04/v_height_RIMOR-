@@ -11,6 +11,7 @@ from textwrap import dedent
 
 import numpy as np
 
+from . import ik
 from .frames import delta_world, shift_world
 from .source import ROOTS, read_root, teacher
 
@@ -69,17 +70,21 @@ EDITS = {
     "_build_static_ck": (("pos=[(xf + xb) / 2, 0.0,", "pos=[(xf + xb) / 2, self.y0,", 1),),
     "plan_carry_xy": (("np.array([self.x0, 0.0])", "np.array([self.x0, self.y0])", 2),),
     "reset": ((RESET_IK, "    self.q_ready = self.q_ref.copy()", 1),),
+    "ik_candidates": ik.CANDIDATE_EDITS,
 }
 
 
 def method_text(name):
     source = dedent(inspect.getsource(getattr(BaseEnv, name)))
-    edited = source
-    for old, new, count in EDITS[name]:
-        if edited.count(old) != count or new in edited:
-            raise RuntimeError(f"Pinned scene method changed: {name}")
-        edited = edited.replace(old, new)
+    try:
+        edited = ik.edit(source, EDITS[name])
+    except RuntimeError as error:
+        raise RuntimeError(f"Pinned scene method changed: {name}") from error
     return source, edited
+
+
+if inspect.signature(BaseEnv.ik_candidates).parameters["limit"].default != ik.DEFAULT["ik_limit"]:
+    raise RuntimeError("Pinned IK solution limit changed")
 
 
 def adapted_method(name):
@@ -122,12 +127,25 @@ class PoseEnv(BaseEnv):
     _build_static_ck = adapted_method("_build_static_ck")
     plan_carry_xy = adapted_method("plan_carry_xy")
     reset = adapted_method("reset")
+    _ik_candidates = adapted_method("ik_candidates")
 
     def __init__(self, objects, pose=(0., 0.)):
         self.q_ref = nominal_reference()
+        # IK sampler parameters are fixed per environment; the default is the pinned source.
+        self.ik_params = ik.current()
+        self.ik_seed = self.ik_params["ik_seed"]
+        self.ik_random_seeds = self.ik_params["ik_random_seeds"]
         scene = scene_at(pose)
         self.y0 = scene["y0"]
         self._initialize(objects, scene=scene, verbose=False)
+        if self.static_ck is not None:
+            if self.n_branches != ik.DEFAULT["ik_branches"]:
+                raise RuntimeError("Pinned IK branch count changed")
+            self.n_branches = self.ik_params["ik_branches"]
+
+    def ik_candidates(self, p, R, q_prefer, limit=None):
+        limit = self.ik_params["ik_limit"] if limit is None else limit
+        return self._ik_candidates(p, R, q_prefer, limit)
 
     def cell_xy(self, cell):
         xy = super().cell_xy(cell)

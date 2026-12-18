@@ -10,6 +10,7 @@ import resource
 import signal
 import time
 
+from .. import ik
 from ..source import PROTOCOL, SOURCE_COMMIT, SOURCE_FILES, teacher
 from .protocol import NOMINAL, POSES, candidates, canonical, classify, digest, minimal, pool_cap
 from .teacher import build_env, check_start, direct, model_hash, run_sequence, teach
@@ -306,7 +307,7 @@ def dispatch(args):
         raise RuntimeError("Candidate freeze differs from the pinned input")
     root, root_hash = roots[args.stratum]
     frozen = prepared[args.stratum]
-    metadata.update(stratum=args.stratum, root_id=root["ids"]["root_id"],
+    metadata.update(stratum=args.stratum, root_id=root["ids"]["root_id"], ik=ik.current(),
                     input_hashes={**hashes, "root": root_hash, "candidates": candidate_hash})
     store = teacher().A.bc.Store(args.out / "store")
     if args.command == "p2-accept":

@@ -14,6 +14,7 @@ import resource
 import signal
 import time
 
+from .. import ik
 from ..source import PROTOCOL, SOURCE_COMMIT, SOURCE_FILES, teacher
 from .contact import SHELF, assurance, observe_execution
 from .protocol import NOMINAL, POSES, canonical, classify, decode_rimor, digest
@@ -250,7 +251,7 @@ def evaluate(root, decision, pose, seed, store_path):
     outcome = y["outcome"] if x["outcome"] == "VERIFIED" else x["outcome"]
     row = {"root_id": decision["root_id"], "label": decision["label"],
            "decision": decision["decision"], "sequence": order, "pose": pose,
-           "seed": seed, "test": "T6_rimor_xy", "source_commit": SOURCE_COMMIT,
+           "seed": seed, "ik": ik.current(), "test": "T6_rimor_xy", "source_commit": SOURCE_COMMIT,
            "manifest_sha256": MANIFEST_SHA, "sealed_sha256": SEALED_SHA,
            "x": x, "y": y, "xy_status": xy_status, "outcome": outcome,
            "wall_s": time.monotonic() - wall, "cpu_s": time.process_time() - cpu,
@@ -609,7 +610,9 @@ def main():
     parser.add_argument("--reviewed-mismatch", action="store_true")
     parser.add_argument("--summarize", action="store_true")
     parser.add_argument("--pilot", type=Path)
+    ik.add_cli_options(parser)
     args = parser.parse_args()
+    ik.apply_cli(args)
     roots = load_inputs(args.inputs)
     if args.summarize:
         summarize(args, roots)

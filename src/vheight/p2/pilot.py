@@ -10,6 +10,7 @@ import signal
 import time
 from types import SimpleNamespace
 
+from .. import ik
 from ..source import PROTOCOL, SOURCE_COMMIT, SOURCE_FILES, teacher
 from .protocol import POSES, candidates, digest
 from .run import StopWork, pin, run_pose, shard_path, verify_inputs
@@ -55,7 +56,7 @@ def freeze(args):
 def run_shard(out, rid, root, root_hash, frozen, provenance, pose_index, seed):
     signal.signal(signal.SIGUSR1, signal.SIG_IGN)
     store = teacher().A.bc.Store(out / "store")
-    metadata = {**provenance, "stratum": frozen["stratum"], "root_id": rid,
+    metadata = {**provenance, "stratum": frozen["stratum"], "root_id": rid, "ik": ik.current(),
                 "input_hashes": {**provenance["input_hashes"], "root": root_hash}}
     try:
         run_pose(SimpleNamespace(out=out, pose_index=pose_index, seed=seed),
