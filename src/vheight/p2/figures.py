@@ -739,13 +739,13 @@ def fig_v08(rec, rim, out, banner=None):
                 if row and STYLES[key].marker:
                     draw_marker(ax, j + (s + 1) * w - w * .2, y + .8, STYLES[key].marker, size=3.5)
     ax.axis("off")
-    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=1.0 / fig.get_figheight())
+    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=1.25 / fig.get_figheight())
     decorate(fig, rec, f"V08 · RIMOR sealed decisions, X/Y protocol: root × pose (seeds {seeds} as sub-cells)", banner,
              "Letters: V verified, X = rejected in X phase, Y = rejected in Y phase, U unknown, D domain-exhausted, – not run. "
              "X/Y rejection is UNKNOWN unless deterministic. ABSTAIN roots have no execution rows by design; decisions from the "
              "sealed RIMOR file" + (f" (sha256 {rim['files'].get('inputs/rimor_sealed_pilot.jsonl', '')[:12]})." if rim.get("sealed") else
                                     " were NOT supplied (--inputs), so empty roots are 'decision unknown'."))
-    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.0)
+    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.25 / fig.get_figheight())
     rows = [{"label": lab, "decision": "ABSTAIN", "u_m": "", "h_m": "", "seed": "", "outcome": "NOT_RUN (no execution by design)",
              "xy_status": "", "assurance": "", "wall_s": ""} for lab, dec in decision.items() if dec == "ABSTAIN"]
     rows += [{"label": r["label"], "decision": r["decision"], "u_m": r["pose"][0], "h_m": r["pose"][1], "seed": r["seed"],
@@ -818,13 +818,13 @@ def fig_v08_compare(rec, rim, out, banner=None):
             draw_cell(ax, j, y, 1, 1, key, text, fontsize=5.8)
             out_rows.append(row)
     ax.axis("off")
-    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=1.0 / fig.get_figheight())
+    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=1.25 / fig.get_figheight())
     decorate(fig, rec, "V08 · RIMOR vs teacher at matched poses (relation text from rimor_xy.compare)", banner,
              "Fill = RIMOR execution status (union over seeds; blue if any seed had contact). R = sealed relocations; "
              "T≤k = teacher T4 verified_K (best-found upper bound, not a minimum; T UNK = no verified T4 row). "
              "Relations are conditional on the teacher rows present; N/A where no T4 row exists. ABSTAIN: 'contradicted at p' "
              "= the teacher verified some plan there.")
-    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.0)
+    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.25 / fig.get_figheight())
     csv_name = csv_write(Path(out) / "V08_rimor_vs_teacher.csv", out_rows) if out_rows else None
     return {**save(fig, out, "V08_rimor_vs_teacher"), **({"csv": csv_name} if csv_name else {})}
 
@@ -859,7 +859,7 @@ def fig_v09(rec, out, banner=None):
     bars = [(root, t) for root in rec.roots for t in tests]
     counts = {t: v09_counts(rec, t) for t in tests}
     fig = plt.figure(figsize=(16, 2.6 + .33 * len(bars) + 2.2))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.5, 1, 1], wspace=0.35, left=0.14, right=0.99, top=0.77, bottom=0.24)
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.5, 1, 1], wspace=0.35, left=0.14, right=0.99, top=1 - 1.45 / (2.6 + .33 * len(bars) + 2.2), bottom=1.3 / (2.6 + .33 * len(bars) + 2.2))
     axA, axB, axC = (fig.add_subplot(g) for g in gs)
 
     def style(cat):
@@ -931,7 +931,7 @@ def fig_v09(rec, out, banner=None):
              "Purple = scoped negative (all 32 grasps deterministic). Panels A/B count pose×seed replicates; panel C uses roots as the unit.")
     handles = [Patch(fc=style(c)[0], ec="#6e6e6e", hatch=style(c)[1], label=("UNKNOWN cause: " if c in CAUSES else "") +
                      {"VERIFIED_CF": "verified, contact-free (A3)", "VERIFIED_C": "verified, with contact (A3)"}.get(c, c)) for c in V09_ORDER]
-    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=7.5, bbox_to_anchor=(.5, .01))
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=7.5, bbox_to_anchor=(.5, .25 / fig.get_figheight()))
     rows = [{"root": rec.labels[r], "test": t, "category": cat, "rows": counts[t][r][cat]} for r in rec.roots for t in tests for cat in V09_ORDER]
     csv_name = csv_write(Path(out) / "V09_failure_modes.csv", rows)
     return {**save(fig, out, "V09_failure_modes"), "csv": csv_name}
