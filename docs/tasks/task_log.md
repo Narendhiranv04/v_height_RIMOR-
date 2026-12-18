@@ -6,6 +6,8 @@
 | P0-S2 | GEMINI_SOURCE_SCOUT | Gemini 4 Hydrogen High | antigravity / gemini-4-hydrogen / high | read-only RIMOR 3D model / benchmark location | first run interrupted; retry **failed: provider quota exhausted** | performed by LEAD (Opus 5.5 High) read-only → P0_audit §1, §5 |
 | P0-L1 | GEMINI_LIT_SCOUT | Gemini 4 Hydrogen High | not launched (quota) | literature | performed by LEAD (Opus 5.5 High) | docs/literature/novelty_matrix.md |
 | P0-R1 | LEAD_OPUS | Opus 5.5 High | claudeAgent / claude-opus-5-5 / high | P0 audit, config, gate | **done** | docs/reports/P0_audit.md, configs/p1_p2_protocol.yaml |
+| P1-G1 | SOL_GEOMETRY | Sol 6.2 Medium | codex / gpt-6.2-sol / medium; isolated worktree | pose scene adapter, transform tests, nominal parity, calibration table, V01/V02 | **done** (one scope stop resolved by lead: target_transfer_to_goal) | branch t3/pose-scene-adapter @ 898e4e72; run evidence local-only |
+| P1-G2 | SOL_VALIDATOR | Sol 6.2 Medium | codex / gpt-6.2-sol / medium; isolated worktree, separate remote dir | independent audit of 898e4e72 (transform, parity, witness, blocked controls, contact discrepancy, calibration, figures) | **running** (launched 2026-12-18) | docs/reports/P1_G2_validation.md on return |
 
 User decision 2026-12-18: remaining Gemini roles (GEMINI_*_SCOUT) are routed to `codex / gpt-6.2-sol / reasoningEffort=low`.
 User decision 2026-12-18: the remote server may be used for compute; laptop temperature must stay below 88 °C (no simulation runs on the laptop).

@@ -38,6 +38,7 @@ Source of truth: `shelf_scene.py` (`SHELF66`, `scene_confined`, `_build_static_c
 | Grasps | 16 azimuths × level tilt × {middle, top} = 32; order sorted by angle to the robot origin | l.230-255 |
 | Start | `q_ready` = IK of the hover point (x_f − 0.05, 0, floor + 0.20), hand down, **outside** the shelf | l.340, 804-816 |
 | Task goal | the **target object moves to a goal cell inside the shelf** (not extraction out of the shelf) | `bd_3dt.teach`, `fin3d.run_y` |
+| Lead decision (P1) | the plan's "target extraction witness" = the complete executed final target action into the recorded goal cell (approach, grasp, lift, carry, lower, release, retreat; teacher end-cell / z / no-displacement checks), named `target_transfer_to_goal`; removal through the opening is not added (no teacher; would change the task). **Flagged for user review.** | plan §1, §2.1 |
 
 ### Two reset protocols exist and must not be mixed
 
