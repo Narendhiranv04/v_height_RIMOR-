@@ -37,3 +37,80 @@ Verified green (contact-free, ○ marker) or blue (with contact, ▲ marker) fro
 ## Inspection notes (fixture render)
 
 Every PNG was opened and checked for clipping, legends, colours against the rules and record correspondence. Defects found and fixed: header/subtitle overlap and clipped legend on narrow figures, the "nominal" label sitting on the wrong cell edge, an open-marker rendering bug in V07, a legend covering data in V07, and overlapping labels in V09. Spot checks against the raw JSONL (independent code path), all matching: K1 T1 at (0, −10) is VERIFIED with contact (blue ▲); K1 T5 at (−10, +10) 7/17 verified; K1 T3 at nominal UNKNOWN; K2 best-found K ≤2 at nominal and UNK at (+10, −10) (T4 UNKNOWN, 0 verified T5); K1 best-found ≤1 at (0, −10) although T4 reports 2, because a length-1 T5 candidate verified there (the bound is a minimum over witnesses); T1 planner-feasible counts 3/32 at (−10, −10) and 10/32 at nominal with executed grasp 1; K2 (0, −10) candidate row failed steps 0, target, 0, target, 1; K1 nominal 8/17 verified, 9 unresolved. On the fixture all 18 T3 rows and 125 of 198 T5 rows are UNKNOWN, and V07 shows no gate-eligible pair.
+
+## Inspection (P2-V1b, pilot render)
+
+Rendered on the compute host from the real pilot records (7506 rows, 3 seeds, 12 roots) and the 270 RIMOR X/Y rows with `python -m vheight.p2.figures --records <pilot> --rimor <rimor runs> --inputs <frozen inputs> --frames --out <dir>` under `nice 10`, with MuJoCo EGL for the frames. Output: 59 figure entries in about 43 s. Every figure footer carries the provenance line: combined records sha256 `8e247eaba6b18d00` (325 files), candidates.json sha256 `7f3246969a7e42ec` (equal to the pinned hash), and run commit `ded16ec8dccf`. The smoke banner is gone. The 14 unit tests pass on the host.
+
+### Code fixes in this stage
+
+- **V03** full-retrieval cell is contact-free if any verified T5 row is contact-free (`cell_status(..., prefer_cf=True)`). It is with-contact only if every verified row had contact. Example: K1-a at +10/0 has 9 contact-free and 1 with-contact verified rows, so the cell is green ○.
+- **V08** reads the real RIMOR schema (`xy_status`, `x`/`y`, `assurance`). ABSTAIN roots take their decision from the sealed RIMOR file. They are drawn white as "ABSTAIN (no execution)", which is not a failure and not infeasible. Previously they were labelled "no exec rows".
+- **Labels** come from the frozen manifest order (K0-a … NONE-b).
+- **V06 witness frames** (`witness_frames.py`) are rendered from the stored witness NPZ files, as described below.
+- **Layout fixes** found on inspection:
+  - V04: footer and legend overlapped, per-root bars were crushed, and the pooled label was clipped.
+  - V07 Jaccard: the palette contained the reserved amber, orange and purple; annotations overlapped; the legend was clipped; 0%-coverage cells were drawn hatched like UNKNOWN (they are now white "0%").
+  - V07 matrices: the footer overlapped the legend.
+  - V08 grid and compare: an empty band, and the legend overlapped the footer.
+  - V09: the panels were compressed under a large empty header.
+
+### V06 selection rule (deterministic; recorded in `V06_selection.json`)
+
+All three seeds must agree:
+
+- **Positive:** the T5 candidate is VERIFIED for every seed at pose p and not VERIFIED for every seed at pose q, and T1 is VERIFIED for every seed at both poses. Ranking: no-op last, then larger |p − q| first, then shorter candidate, then label, candidate id, p, q. The top two with distinct roots are taken.
+- **Control:** a candidate VERIFIED for every seed at both poses.
+- **Failed/UNKNOWN:** a candidate UNKNOWN for every seed at both poses, preferring one that executed at least one relocation.
+- Control and failed are searched first on positive #1's root and pose pair, then over all roots.
+- Frames show the lowest seed's row at each pose.
+
+Chosen examples:
+
+| kind | root | candidate | p → q | outcome |
+|---|---|---|---|---|
+| positive 1 | K0-b | 1740d1 (o00→4,0) | +10/+10 → −10/−10 | VERIFIED ×3 → UNKNOWN ×3 (fails at target: no feasible side grasp) |
+| positive 2 | K2-a | 5968b3 (o01→4,0 · o00→1,5; the RIMOR candidate) | −10/+10 → +10/−10 | VERIFIED ×3 → UNKNOWN ×3 (failed step 1, 1, target) |
+| control | K0-a | 34f7d3 (o00→3,3) | −10/−10 and +10/+10 | VERIFIED ×3 at both |
+| failed/UNKNOWN | K0-b | 245bbd (o01→4,2) | +10/+10 and −10/−10 | UNKNOWN ×3 at both (target; step 0) |
+
+No control existed on K0-b at positive #1's poses, so the control comes from K0-a.
+
+Frames are a kinematic replay of the stored joint waypoints (approach / grasp / carry / release / retreat). The payload is rigid from close to release. The scene is re-settled between steps. Both poses use one fixed world camera.
+
+- Each executed "ok" step's replay ends in the recorded end cell.
+- The one executed-but-not-verified step (K2-a, +10/−10, step 1) is tagged COMMANDED ONLY. Its note states that physics ended at cell (0,5) with z_err −0.051, while the kinematic payload would end at (1,5).
+- Steps where the planner returned no plan show the last executed state, a dashed border, and the logged reason, with "UNKNOWN ≠ infeasible".
+- At −10/−10 the upper shelf board enters the top of the frame; this is the real geometry.
+
+### Spot checks (independent script reading the raw JSONL, not importing `vheight`; all match)
+
+1. V03 K1-a +10/0, full retrieval: 9 contact-free and 1 with-contact verified → green ○.
+2. V04 K0-b nominal ≤0: T3 VERIFIED for all three seeds.
+3. V04 K1-b 0/−10 ≤2, blue: T3 and T4 are UNKNOWN; the single verified T5 row has 2 relocations, with contact.
+4. V04 K1-a −10/+10 UNK: no verified T3, T4 or T5 row.
+5. V07 K2-a 5968b3 +10/−10, U U U: failed steps 1, 1, target.
+6. V07 K2-a 5968b3 −10/+10, V V V: all contact-free.
+7. V07 K1-a 161af9 +10/0: contact-free, with contact, contact-free.
+8. V07 K3-b, RIMOR candidate 5f5414: UNKNOWN in 27/27 rows.
+9. V08 K3-b: FAIL_X in 27/27 rows.
+10. V08 K2-a +10/−10: X X Y.
+11. V08 K0-a −10/−10: VERIFIED, with seed 2 with contact (blue); T4 verified_K = 0 for all seeds ("R=0 vs T≤0").
+12. NONE-a and NONE-b: sealed ABSTAIN, 0 RIMOR rows.
+13. RIMOR totals: 193 SUCCESS, 51 FAIL_X, 26 FAIL_Y.
+14. K3-b nominal T4 verified_K = 3 for all seeds (V04 ≤3; V08 compare T≤3).
+
+### Observations worth flagging (not interpretations)
+
+- K1-b T1 (empty shelf) is UNKNOWN at nominal, yet T5 extraction verifies there. The grasp sampler is stochastic, and T1 UNKNOWN is not a reachability negative.
+- Seeds disagree on some cells, e.g. K2-a 5968b3 at +10/−10 fails at different steps.
+- Gate (c) qualifies 9 roots (primary) and 9 (contact-free).
+- A4 noise floor 0.967 (n=324). Mean Jaccard is 0.682 for adjacent pose pairs (n=144) and 0.651 for extreme pairs (n=192).
+
+### Still deferred
+
+- The `index.html` record links are relative to the compute-host layout, so they do not resolve in a copied figure directory.
+- V05 has no scene render.
+- No MP4: the host has no ffmpeg. Side-by-side GIFs are written with PIL.
+- V06 frames are kinematic replays of stored waypoints, not a physics re-verification.
+- V08 has no runtime, collision or IK-count distributions beyond wall time.
