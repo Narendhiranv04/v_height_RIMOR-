@@ -126,6 +126,10 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(result["per_root"]["K1-a"]["instances"],
                          {"ISOLATED_FAIL": 1, "ISOLATED_OK": 1})
         self.assertEqual(result["failing_step_role"], {"relocation": 1, "target": 1})
+        self.assertEqual(result["relocation_only"]["actions"], {"ISOLATED_FAIL": 1})
+        self.assertEqual(result["relocation_only"]["seeds_verified_per_action"], {"0": 1})
+        self.assertEqual(result["pair_type_role_verdict"],
+                         {"diagonal|relocation|ISOLATED_FAIL": 1, "diagonal|target|ISOLATED_OK": 1})
 
     def test_gate_check_breakdown(self):
         result = d1.gate_check(self.rows, self.frozen)

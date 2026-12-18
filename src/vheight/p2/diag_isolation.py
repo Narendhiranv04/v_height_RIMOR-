@@ -352,6 +352,25 @@ def report(instances, actions, isolated_rows, t1_by_pose, labels):
             by_object_hit["OBJECT_HIT" in classes][verdict[item["action"]]] += 1
     ceiling = Counter((a["ceiling_lowered_in_isolation"], verdict[a["key"]]) for a in actions
                       if not a["target"])
+    relocation = {a["key"] for a in actions if not a["target"]}
+    per_root_relocation = defaultdict(lambda: {"actions": Counter(), "instances": Counter()})
+    for action in actions:
+        if action["key"] in relocation:
+            per_root_relocation[labels[action["root_id"]]]["actions"][verdict[action["key"]]] += 1
+    for item in instances:
+        if item["action"] in relocation:
+            per_root_relocation[labels[item["root_id"]]]["instances"][verdict[item["action"]]] += 1
+    pair_split = Counter(f"{item['pair_type']}|{'target' if item['failure'].get('target') else 'relocation'}"
+                         f"|{verdict[item['action']] if item['action'] else 'NO_STEP_RECORD'}"
+                         for item in instances)
+    seeds_verified = Counter(sum(row["outcome"] == "VERIFIED" for row in by_key[key])
+                             for key in relocation)
+    isolated_reasons = Counter()
+    for key in relocation:
+        for row in by_key[key]:
+            for step in row.get("steps", []):
+                if not step.get("ok"):
+                    isolated_reasons.update(reason_class(t) for t in step.get("raw_grasp_reasons", {}).values())
     return {"diagnostic": LABEL, "verdicts": verdict,
             "overall": {"actions": dict(Counter(verdict.values())),
                         "instances": dict(Counter(verdict[i["action"]] if i["action"]
@@ -360,7 +379,16 @@ def report(instances, actions, isolated_rows, t1_by_pose, labels):
             "failure_kinds": dict(kinds), "failing_step_role": dict(target),
             "grasp_reason_classes": dict(grasp), "object_hit_signature": dict(signature),
             "verdict_by_object_hit": {str(k): dict(v) for k, v in by_object_hit.items()},
-            "ceiling_lowered_vs_verdict": {f"{k[0]}|{k[1]}": v for k, v in ceiling.items()}}
+            "ceiling_lowered_vs_verdict": {f"{k[0]}|{k[1]}": v for k, v in ceiling.items()},
+            "relocation_only": {
+                "actions": dict(Counter(verdict[k] for k in relocation)),
+                "instances": dict(Counter(verdict[i["action"]] for i in instances
+                                          if i["action"] in relocation)),
+                "per_root": {k: {n: dict(v) for n, v in d.items()}
+                             for k, d in sorted(per_root_relocation.items())},
+                "seeds_verified_per_action": {str(k): v for k, v in sorted(seeds_verified.items())},
+                "isolated_failure_grasp_reason_classes": dict(isolated_reasons)},
+            "pair_type_role_verdict": dict(pair_split)}
 
 
 def labels_from_manifest(manifest):
