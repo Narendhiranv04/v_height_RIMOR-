@@ -32,7 +32,13 @@ def main():
     calibration.add_argument("--ranges", nargs="+", type=float, choices=(0.05, 0.075, 0.1),
                              default=(0.05, 0.075, 0.1))
     calibration.add_argument("--pose-index", type=int, choices=range(9))
+    from .p2 import run as p2
+
+    p2.register(commands)
     args = parser.parse_args()
+    if args.command.startswith("p2-"):
+        p2.dispatch(args)
+        return
 
     def terminate(signum, frame):
         raise TimeoutError(f"Run interrupted by signal {signum}")
