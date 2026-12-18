@@ -349,7 +349,7 @@ def fig_v04_pairs(rec, out, banner=None):
         for r in rec.roots:
             pooled.update(per[r][scope])
         axp, axr = fig.add_subplot(gs[0, col]), fig.add_subplot(gs[1, col])
-        bars(axp, [("ALL roots (pooled pairs)", pooled)], scope)
+        bars(axp, [("ALL (pooled)", pooled)], scope)
         bars(axr, [(rec.labels[r], per[r][scope]) for r in rec.roots], scope)
         axp.set_xlim(0, full * n * 1.18)
         axr.set_xlim(0, full * 1.18)
@@ -654,7 +654,7 @@ def fig_v07_jaccard(rec, out, banner=None):
             cov = unknown_coverage(rec, root, pose)
             shade = "#ffffff" if cov is None else "#%02x%02x%02x" % ((int(235 - 70 * cov),) * 3)
             draw_cell(ax2, j, len(rec.roots) - 1 - i, 1, 1, "UNKNOWN" if cov else "NOT_RUN",
-                      "n/a" if cov is None else (f"{cov:.0%}" if cov else "0% (all resolved)"), fontsize=6.5 if cov == 0 else 7.5, lw=1)
+                      "n/a" if cov is None else (f"{cov:.0%}" if cov else "0%"), fontsize=7.5, lw=1)
     ax2.set_xlim(0, len(POSES))
     ax2.set_ylim(0, len(rec.roots))
     ax2.set_xticks([j + .5 for j in range(len(POSES))], [pose_label(p) for p in POSES], rotation=60, fontsize=7)
@@ -662,7 +662,7 @@ def fig_v07_jaccard(rec, out, banner=None):
     ax2.tick_params(length=0)
     for s in ax2.spines.values():
         s.set_visible(False)
-    ax2.set_title("UNKNOWN coverage: share of frozen candidates unresolved (no VERIFIED, not all exhausted)", fontsize=8.5)
+    ax2.set_title("UNKNOWN coverage: share of frozen candidates unresolved (no VERIFIED, not all exhausted;\nwhite 0% = every candidate resolved)", fontsize=8.5)
     fig.subplots_adjust(left=0.06, right=0.99, bottom=2.4 / fig.get_figheight(), wspace=0.18)
     decorate(fig, rec, "V07 · Jaccard of V(p) vs offset distance, A4 noise floor, UNKNOWN coverage", banner,
              "Statistics from gate.py. Open markers = not gate-eligible (fewer than 3 seeds or T1 unverified at a pose). "
