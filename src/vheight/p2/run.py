@@ -16,6 +16,7 @@ from .teacher import build_env, check_start, direct, model_hash, run_sequence, t
 
 MANIFEST = "P2_root_manifest_FROZEN.json"
 MANIFEST_SHA = "c579c67d2c550b79f7681045ad969649f772ba7a54b600e3893bb294326e8401"
+PROTOCOL_SHA = "5878fb94da7753c297c24f7406a1b5f95b0a166e9581458ec0041dcbc3ccadf5"
 DEADLINE = 3600
 
 
@@ -77,6 +78,8 @@ def verify_inputs(args):
         file_hashes[name] = expected
     if file_hashes.get(MANIFEST) != MANIFEST_SHA:
         raise ValueError("Manifest is not the frozen P2 manifest")
+    if digest(args.protocol) != PROTOCOL_SHA:
+        raise ValueError("Protocol is not the frozen A3 amendment")
     calibration = [json.loads(line) for line in args.calibration.read_text().splitlines()]
     reach = {tuple(row["pose"]) for row in calibration if row["range_m"] == 0.10
              and row["start"] == "valid" and row["reachable_cells"] >= 30}
@@ -137,14 +140,29 @@ def acceptance(args, root, frozen, store):
         steps = candidate["sequence"]
         with wall_cap():
             reference = normalized(compare(root, steps))
-            adapted = normalized(run_sequence(root, NOMINAL, steps, store))
+            state_check = bool(candidate["roles"])
+            adapted = normalized(run_sequence(root, NOMINAL, steps, store, capture_state=state_check))
+            without_audit = (normalized(run_sequence(root, NOMINAL, steps, store,
+                                                     audit=False, capture_state=True))
+                             if state_check else None)
+        audited = {k: v for k, v in adapted.items()
+                   if k not in ("contact_audit", "assurance", "max_penetration_mm")}
+        contact_match = None if without_audit is None else {
+            "equal": audited == without_audit,
+            "audited_state_bits": audited["final_state_bits"],
+            "plain_state_bits": without_audit["final_state_bits"],
+        }
+        adapted = audited
+        adapted.pop("final_state_bits", None)
         for step in adapted["steps"]:
             step.pop("raw_grasp_reasons")
         comparisons.append({"candidate": candidate["candidate"], "roles": candidate["roles"],
-                            "equal": reference == adapted, "reference": legacy(reference),
+                            "equal": reference == adapted, "contact_match": contact_match,
+                            "reference": legacy(reference),
                             "adapted": legacy(adapted)})
     return {"T4": legacy(signature), "T5": comparisons,
-            "passed": all(signature["matches"].values()) and all(c["equal"] for c in comparisons)}
+            "passed": all(signature["matches"].values()) and all(c["equal"] and (c["contact_match"] is None or c["contact_match"]["equal"])
+                          for c in comparisons)}
 
 
 def emit(handle, metadata, test, candidate, operation, **fields):

@@ -4,7 +4,8 @@ from contextlib import contextmanager
 from hashlib import sha256
 
 from ..source import teacher
-from .protocol import classify, pool_cap
+from .contact import assurance, observe_execution
+from .protocol import pool_cap
 
 
 def build_env(root, pose):
@@ -59,11 +60,29 @@ def capture_reasons(env, reasons):
         del env.plan_pick_place
 
 
-def run_sequence(root, pose, steps, store, seed=0):
+def run_sequence(root, pose, steps, store, seed=0, *, audit=True, capture_state=False):
+    env = build_env(root, pose)
+    events = []
+    if audit:
+        with observe_execution(env, teacher().A.env()["TS"], events):
+            result = _sequence(env, root, steps, store, seed)
+        result["contact_audit"] = events
+        if result["y"]:
+            result.update(assurance(events))
+    else:
+        result = _sequence(env, root, steps, store, seed)
+    if capture_state:
+        result["final_state_bits"] = {
+            key: getattr(env.data, key).astype("<f8").tobytes().hex()
+            for key in ("qpos", "qvel")
+        }
+    return result
+
+
+def _sequence(env, root, steps, store, seed):
     """Execute perm3d.seq semantics with a fresh posed environment."""
     A = teacher().A
     objs, cells, goal = root["objects"], root["initial_cells"], root["goal"]
-    env = build_env(root, pose)
     A.bc.check_sequence(steps)
     A.settle(env, cells)
     info, witnesses = [], []
@@ -118,6 +137,7 @@ def direct(root, pose, store, seed):
 
 
 def teach(root, pose, store, seed=0):
+    from contextlib import ExitStack
     from ..scene_adapter import teacher_at
     from run_shelf66_full import scene_of
 
@@ -127,8 +147,20 @@ def teach(root, pose, store, seed=0):
         query = A.query
         if seed:
             A.query = lambda env, obj, dest: query(env, obj, dest, seed=seed)
-        try:
-            return A.teach(scene_of(root), store, root["ids"]["root_id"])
-        finally:
-            A.query = query
-            A.POOL_CAP = before
+        events = []
+        with ExitStack() as instruments:
+            build = A.build
+
+            def audited_build(objects, cells):
+                env = build(objects, cells)
+                instruments.enter_context(observe_execution(env, A.env()["TS"], events))
+                return env
+
+            A.build = audited_build
+            try:
+                result = A.teach(scene_of(root), store, root["ids"]["root_id"])
+                return {**result, "contact_audit": events}
+            finally:
+                A.build = build
+                A.query = query
+                A.POOL_CAP = before
