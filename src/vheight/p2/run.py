@@ -1,4 +1,4 @@
-"""Calibration-only launcher and append-only evidence records."""
+"""Frozen experiment launcher and append-only evidence records."""
 
 import ast
 from contextlib import contextmanager
@@ -17,10 +17,15 @@ from .teacher import build_env, check_start, direct, model_hash, run_sequence, t
 MANIFEST = "P2_root_manifest_FROZEN.json"
 MANIFEST_SHA = "c579c67d2c550b79f7681045ad969649f772ba7a54b600e3893bb294326e8401"
 PROTOCOL_SHA = "5878fb94da7753c297c24f7406a1b5f95b0a166e9581458ec0041dcbc3ccadf5"
+A4_SHA = "a1159fee9cdaf20beb54562585ad12a12be170cbe02deabd99d393d7f8d1fc73"
 DEADLINE = 3600
 
 
 class AdminWall(BaseException):
+    pass
+
+
+class StopWork(BaseException):
     pass
 
 
@@ -29,13 +34,18 @@ def wall_cap():
     def expired(*_):
         raise AdminWall()
 
+    def interrupted(*_):
+        raise StopWork()
+
     previous = signal.signal(signal.SIGALRM, expired)
+    previous_stop = signal.signal(signal.SIGUSR1, interrupted)
     signal.alarm(DEADLINE)
     try:
         yield
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)
+        signal.signal(signal.SIGUSR1, previous_stop)
 
 
 def native(item):
@@ -67,7 +77,7 @@ def pin(path, item):
             raise ValueError(f"Frozen metadata changed: {path.name}")
 
 
-def verify_inputs(args):
+def verify_inputs(args, pilot=False):
     checksums = args.inputs / "SHA256SUMS"
     file_hashes = {}
     for line in checksums.read_text().splitlines():
@@ -78,8 +88,8 @@ def verify_inputs(args):
         file_hashes[name] = expected
     if file_hashes.get(MANIFEST) != MANIFEST_SHA:
         raise ValueError("Manifest is not the frozen P2 manifest")
-    if digest(args.protocol) != PROTOCOL_SHA:
-        raise ValueError("Protocol is not the frozen A3 amendment")
+    if digest(args.protocol) not in ({A4_SHA} if pilot else {PROTOCOL_SHA, A4_SHA}):
+        raise ValueError("Protocol hash does not match the required frozen revision")
     calibration = [json.loads(line) for line in args.calibration.read_text().splitlines()]
     reach = {tuple(row["pose"]) for row in calibration if row["range_m"] == 0.10
              and row["start"] == "valid" and row["reachable_cells"] >= 30}
@@ -87,24 +97,29 @@ def verify_inputs(args):
         raise ValueError("P1 calibration does not cover all frozen P2 poses")
     manifest = json.loads((args.inputs / MANIFEST).read_text())
     roots = {}
-    for stratum in ("1", "2"):
-        entry, = manifest["calibration"][stratum]
-        name = f"roots/{entry['root_id']}.json"
-        root = json.loads((args.inputs / name).read_text())
-        if (file_hashes.get(name) != entry["root_sha256"]
-                or root["ids"]["root_id"] != entry["root_id"]
-                or root["verified_K"] != int(entry["K_nominal"])
-                or root["verified_K"] != int(stratum)
-                or root["source_files"] != SOURCE_FILES
-                or root["ids"]["robot_protocol"] != PROTOCOL
-                or root["ids"]["config_hash"] != "8d521b1f6d23db23"
-                or root["budget"] != {"rrt_max_iters": 5000, "seq_tries": 8,
-                                      "pool_cap": pool_cap(root)}):
-            raise ValueError("Calibration root provenance mismatch")
-        roots[stratum] = (root, file_hashes[name])
+    selection = manifest["pilot"] if pilot else {k: manifest["calibration"][k] for k in ("1", "2")}
+    for stratum, entries in selection.items():
+        for entry in entries:
+            rid = entry["root_id"]
+            name = f"roots/{rid}.json"
+            root = json.loads((args.inputs / name).read_text())
+            nominal = None if stratum == "NONE" else int(stratum)
+            if (file_hashes.get(name) != entry["root_sha256"]
+                    or root["ids"]["root_id"] != rid
+                    or entry["K_nominal"] != stratum
+                    or root["verified_K"] != nominal
+                    or root["source_files"] != SOURCE_FILES
+                    or root["ids"]["robot_protocol"] != PROTOCOL
+                    or root["ids"]["config_hash"] != "8d521b1f6d23db23"
+                    or root["budget"] != {"rrt_max_iters": 5000, "seq_tries": 8,
+                                          "pool_cap": pool_cap(root)}):
+                raise ValueError("Frozen root provenance mismatch")
+            roots[rid if pilot else stratum] = (root, file_hashes[name])
     hashes = {"manifest": MANIFEST_SHA, "input_sha256sums": digest(checksums),
               "p1_calibration": digest(args.calibration), "protocol": digest(args.protocol),
               "perm3d": file_hashes["rimor_code/perm3d.py"]}
+    if pilot:
+        hashes["rimor_sealed"] = file_hashes["rimor_sealed_pilot.jsonl"]
     return roots, hashes
 
 
@@ -191,9 +206,14 @@ def teacher_evidence(result):
             "executed_K_upper_bound": min((len(label["sequence"]) for label in executed), default=None)}
 
 
-def run_pose(args, root, frozen, metadata, store):
+def shard_path(out, key, pose_index, seed):
+    return out / f"{key}_pose{pose_index}_seed{seed}.jsonl"
+
+
+def run_pose(args, root, frozen, metadata, store, pilot=False):
     pose = POSES[args.pose_index]
-    filename = args.out / f"K{args.stratum}_pose{args.pose_index}_seed{args.seed}.jsonl"
+    key = metadata["root_id"] if pilot else f"K{args.stratum}"
+    filename = shard_path(args.out, key, args.pose_index, args.seed)
     with filename.open("a+") as handle:
         flock(handle, LOCK_EX | LOCK_NB)
         handle.seek(0)
@@ -208,7 +228,13 @@ def run_pose(args, root, frozen, metadata, store):
             return {**check_start(root, env), "model_sha256": model_hash(env)}
 
         start_row = done.get(("T0_start", None))
-        if start_row is None:
+        if pilot and args.seed:
+            primary = shard_path(args.out, key, args.pose_index, 0)
+            with primary.open() as primary_rows:
+                start_row = json.loads(next(primary_rows))
+            if start_row["test"] != "T0_start" or start_row["input_hashes"] != metadata["input_hashes"]:
+                raise ValueError("Missing matching seed-0 start evidence")
+        elif start_row is None:
             start_row = emit(handle, metadata, "T0_start", None, start)
         metadata["model_sha256"] = start_row.get("model_sha256")
         target = {**root, "objects": [obj for obj in root["objects"] if obj["id"] == "t0"],
@@ -225,6 +251,8 @@ def run_pose(args, root, frozen, metadata, store):
             ("T3_direct", None, lambda: evidence(direct(root, pose, store, args.seed))),
             ("T4_teacher", None, lambda: teacher_evidence(teach(root, pose, store, args.seed))),
         ]
+        if pilot and args.seed:
+            jobs = [job for job in jobs if job[0] != "T2_static_reach"]
         jobs += [
             ("T5_candidate_matrix", item["candidate"],
              lambda item=item: evidence(run_sequence(root, pose, item["sequence"], store, args.seed)))
@@ -241,19 +269,26 @@ def run_pose(args, root, frozen, metadata, store):
 
 
 def register(commands):
-    for name in ("p2-freeze", "p2-accept", "p2-smoke"):
+    for name in ("p2-freeze", "p2-accept", "p2-smoke", "p2-pilot"):
         command = commands.add_parser(name)
         command.add_argument("--inputs", type=Path, required=True)
         command.add_argument("--calibration", type=Path, required=True)
         command.add_argument("--protocol", type=Path, required=True)
-        if name != "p2-freeze":
+        if name in ("p2-accept", "p2-smoke"):
             command.add_argument("--stratum", choices=("1", "2"), required=True)
+        if name == "p2-pilot":
+            command.add_argument("--freeze-only", action="store_true")
         if name == "p2-smoke":
             command.add_argument("--pose-index", type=int, choices=range(len(POSES)), required=True)
             command.add_argument("--seed", type=int, choices=(0, 1, 2), default=0)
 
 
 def dispatch(args):
+    if args.command == "p2-pilot":
+        from .pilot import drive
+
+        drive(args)
+        return
     roots, hashes = verify_inputs(args)
     args.out.mkdir(parents=True, exist_ok=True)
     metadata = {"commit": args.commit, "source_commit": SOURCE_COMMIT, "source_files": SOURCE_FILES,

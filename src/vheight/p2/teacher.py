@@ -159,6 +159,20 @@ def teach(root, pose, store, seed=0):
             A.build = audited_build
             try:
                 result = A.teach(scene_of(root), store, root["ids"]["root_id"])
+                # Each B witness has one run_plan audit. Written B sequences form the
+                # execution suffix after any earlier, unrecorded search attempts.
+                end = len(events)
+                for label in reversed(result["labels"]["B"]):
+                    count = len(label["witnesses"])
+                    moves = events[end - count:end]
+                    end -= count
+                    expected = [(s["object"], tuple(s["dest"]), s["grasp_id"])
+                                for s in label["steps"] if "grasp_id" in s]
+                    observed = [(m["object"], tuple(m["dest"]), m["grasp_id"]) for m in moves]
+                    if observed != expected:
+                        raise RuntimeError("T4 contact audit does not align with B witness steps")
+                    if label["y"]:
+                        label.update(assurance(moves))
                 return {**result, "contact_audit": events}
             finally:
                 A.build = build
