@@ -302,12 +302,13 @@ def fig_v04(rec, out, banner=None):
                     color="black" if f > .3 else "white", zorder=5)
             if kind != "NA":
                 draw_marker(ax, x + .84, y + .84, "o" if kind == "CF" else "^", size=6)
-    fig.subplots_adjust(left=0.05, right=0.99, top=0.80 if nrow == 1 else 0.88, bottom=0.20,
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.80 if nrow == 1 else 0.88, bottom=1.25 / fig.get_figheight(),
                         hspace=0.35, wspace=0.28)
     decorate(fig, rec, "V04 · best-found relocation count K — UPPER BOUND (≤k), never a minimum", banner,
              "Min over verified witnesses (T3→0, T4 verified_K via gate.best_k / executed_K_upper_bound, verified T5 "
              "candidate lengths). Shade lightens as k grows. UNK = nothing verified; DEX/INV/– as in legend.")
-    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "INVALID_START", "NOT_RUN"), ncol=3, y=0.0)
+    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "INVALID_START", "NOT_RUN"), ncol=3,
+                  y=0.25 / fig.get_figheight())
     csv_name = csv_write(Path(out) / "V04_kbest.csv", (
         {"root": rec.labels[root], "u_m": p[0], "h_m": p[1], "best_found_K_upper_bound": table[root, p][0][0],
          "a3_kind": table[root, p][0][1], "has_rows": table[root, p][1]} for root in rec.roots for p in POSES))
@@ -319,36 +320,47 @@ def fig_v04_pairs(rec, out, banner=None):
     from matplotlib.patches import Patch
     table = kbest_table(rec)
     per = {root: pair_transitions(rec, root, table) for root in rec.roots}
-    fig, axes = plt.subplots(1, 2, figsize=(14, 1.9 + 0.55 * (len(rec.roots) + 1)), sharey=True)
-    names = [rec.labels[r] for r in rec.roots] + ["ALL roots (pooled pairs)"]
-    for ax, scope, title in zip(axes, ("all", "adjacent"), ("All 36 pose pairs", "Adjacent pose pairs (grid L1 = 1, 12 pairs)")):
-        for i, root in enumerate(rec.roots + [None]):
-            c = Counter()
-            if root is None:
-                for r in rec.roots:
-                    c.update(per[r][scope])
-            else:
-                c = per[root][scope]
+    n = len(rec.roots)
+    H = 2.4 + 0.42 * (n + 2) + 1.2
+    fig = plt.figure(figsize=(14, H))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.3, n], hspace=0.12, wspace=0.08,
+                          left=0.11, right=0.97, top=1 - 1.45 / H, bottom=1.25 / H)
+
+    def bars(ax, items, scope):
+        for i, (name, c) in enumerate(items):
             den = sum(c.values())
             left = 0
             for key, label, color, hatch in PAIR_CATS:
                 w = c[key]
                 if w:
                     ax.barh(i, w, left=left, color=color, hatch=hatch, edgecolor="#6e6e6e" if hatch else "white",
-                            linewidth=0 if not hatch else 0, height=.7)
-                    ax.text(left + w / 2, i, str(w), ha="center", va="center", fontsize=8,
-                            bbox=dict(fc="white", ec="none", pad=.6, alpha=.8))
+                            linewidth=0, height=.7)
+                    if w >= 0.06 * max(1, den):   # small segments stay unlabeled; exact counts in the CSV
+                        ax.text(left + w / 2, i, str(w), ha="center", va="center", fontsize=8,
+                                bbox=dict(fc="white", ec="none", pad=.6, alpha=.8))
                 left += w
-            ax.text(left + .3, i, f"n={den}", va="center", fontsize=8)
-        ax.set_yticks(range(len(names)), names)
+            ax.text(left * 1.01 + .1, i, f"n={den}", va="center", fontsize=8)
+        ax.set_yticks(range(len(items)), [name for name, _ in items])
         ax.invert_yaxis()
-        ax.set_title(title, fontsize=9)
-        ax.set_xlabel("pose pairs (denominator n = pairs with both poses run)")
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.76, bottom=0.30, wspace=0.08)
+
+    for col, (scope, title, full) in enumerate((("all", "All 36 pose pairs", 36),
+                                                ("adjacent", "Adjacent pose pairs (grid L1 = 1, 12 pairs)", 12))):
+        pooled = Counter()
+        for r in rec.roots:
+            pooled.update(per[r][scope])
+        axp, axr = fig.add_subplot(gs[0, col]), fig.add_subplot(gs[1, col])
+        bars(axp, [("ALL roots (pooled pairs)", pooled)], scope)
+        bars(axr, [(rec.labels[r], per[r][scope]) for r in rec.roots], scope)
+        axp.set_xlim(0, full * n * 1.18)
+        axr.set_xlim(0, full * 1.18)
+        axp.set_title(title, fontsize=9)
+        axr.set_xlabel("pose pairs (denominator n = pairs with both poses run)")
+        if col:
+            axp.set_yticklabels([]), axr.set_yticklabels([])
     decorate(fig, rec, "V04 · paired best-found-K transitions (root-wise, with denominators)", banner,
              "Pairs are within one root; poses are replicates, not independent roots. 'differ' compares upper bounds only.")
     fig.legend(handles=[Patch(fc=c, ec="#6e6e6e" if h else c, hatch=h, label=l) for _, l, c, h in PAIR_CATS],
-               loc="lower center", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.02))
+               loc="lower center", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.25 / H))
     csv_name = csv_write(Path(out) / "V04_pair_transitions.csv", (
         {"root": rec.labels[r], "scope": s, "category": k, "pairs": per[r][s][k], "excluded_not_run_pairs": per[r]["excluded"]}
         for r in rec.roots for s in ("all", "adjacent") for k, *_ in PAIR_CATS))
@@ -597,8 +609,10 @@ def fig_v07_jaccard(rec, out, banner=None):
     stats = gate_statistics(by_root, lengths)
     stats_cf = gate_statistics(by_root, lengths, contact_free=True)
     prim, cf = jaccard_pairs(rec), jaccard_pairs(rec, True)
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(15, 6.4), gridspec_kw={"width_ratios": [1.25, 1]})
-    palette = ["#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd", "#8c564b", "#e377c2", "#17becf", "#bcbd22", "#7f7f7f", "#000000", "#0b5394", "#783f04"]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(15, 8.0), gridspec_kw={"width_ratios": [1.25, 1]})
+    # categorical root colours; no red/orange/amber/purple (reserved for status classes)
+    palette = ["#1f77b4", "#2ca02c", "#17becf", "#e377c2", "#7f7f7f", "#000000", "#0b5394", "#bcbd22", "#8c564b",
+               "#00695c", "#6baed6", "#5b5b00"]
     cmap = {rec.labels[r]: palette[i % len(palette)] for i, r in enumerate(rec.roots)}
     for series, marker, name in ((prim, "o", "V(p): primary VERIFIED"), (cf, "D", "V(p): VERIFIED_CONTACT_FREE only (A3 sensitivity)")):
         for elig in (True, False):
@@ -609,12 +623,14 @@ def fig_v07_jaccard(rec, out, banner=None):
                        s=34, facecolors=([cmap[d["root"]] for d in pts] if elig else "none"),
                        edgecolors=[cmap[d["root"]] for d in pts], linewidths=1.2, alpha=.85,
                        label=f"{name}; {'gate-eligible (3 seeds, T1 ok)' if elig else 'partial seeds / T1 — not gate-eligible'}")
+    box = dict(fc="white", ec="none", alpha=.85, pad=1)
     ax.axhline(.5, color="black", ls="--", lw=1)
-    ax.text(30, .515, "A4 (c): Jaccard ≤ 0.5", fontsize=7.5, ha="right")
+    ax.text(0.5, .515, "A4 (c): Jaccard ≤ 0.5", fontsize=7.5, ha="left", bbox=box)
     nz = stats["noise"]
     if nz["n"]:
         ax.axhline(nz["mean"], color="#555555", ls=":", lw=2)
-        ax.text(30, nz["mean"] + .015, f"A4 noise floor (within-pose cross-seed) = {nz['mean']:.3f}, n={nz['n']}", fontsize=7.5, ha="right")
+        ax.text(0.5, nz["mean"] - .035, f"A4 noise floor (within-pose cross-seed) = {nz['mean']:.3f}, n={nz['n']}",
+                fontsize=7.5, ha="left", bbox=box)
     else:
         ax.text(0.5, 1.02 + 0.0, "A4 noise floor: n/a — needs ≥2 seeds per pose (records have seeds " + str(list(rec.seeds)) + ")",
                 fontsize=7.5, ha="left", color="#333333")
@@ -630,15 +646,15 @@ def fig_v07_jaccard(rec, out, banner=None):
     from matplotlib.lines import Line2D
     h0, l0 = ax.get_legend_handles_labels()
     h0 += [Line2D([], [], marker="s", ls="none", color=c, label=f"root {n}") for n, c in cmap.items()]
-    ax.legend(handles=h0, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
+    ax.legend(handles=h0, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, frameon=False)
     ax.grid(alpha=.25)
     # unknown coverage heat (root x pose): fraction of frozen candidates unresolved (never shown as infeasible)
     for i, root in enumerate(rec.roots):
         for j, pose in enumerate(POSES):
             cov = unknown_coverage(rec, root, pose)
             shade = "#ffffff" if cov is None else "#%02x%02x%02x" % ((int(235 - 70 * cov),) * 3)
-            draw_cell(ax2, j, len(rec.roots) - 1 - i, 1, 1, "NOT_RUN" if cov is None else "UNKNOWN",
-                      "n/a" if cov is None else f"{cov:.0%}", fontsize=7.5, lw=1)
+            draw_cell(ax2, j, len(rec.roots) - 1 - i, 1, 1, "UNKNOWN" if cov else "NOT_RUN",
+                      "n/a" if cov is None else (f"{cov:.0%}" if cov else "0% (all resolved)"), fontsize=6.5 if cov == 0 else 7.5, lw=1)
     ax2.set_xlim(0, len(POSES))
     ax2.set_ylim(0, len(rec.roots))
     ax2.set_xticks([j + .5 for j in range(len(POSES))], [pose_label(p) for p in POSES], rotation=60, fontsize=7)
@@ -647,7 +663,7 @@ def fig_v07_jaccard(rec, out, banner=None):
     for s in ax2.spines.values():
         s.set_visible(False)
     ax2.set_title("UNKNOWN coverage: share of frozen candidates unresolved (no VERIFIED, not all exhausted)", fontsize=8.5)
-    fig.subplots_adjust(left=0.06, right=0.99, bottom=0.27, wspace=0.18)
+    fig.subplots_adjust(left=0.06, right=0.99, bottom=2.4 / fig.get_figheight(), wspace=0.18)
     decorate(fig, rec, "V07 · Jaccard of V(p) vs offset distance, A4 noise floor, UNKNOWN coverage", banner,
              "Statistics from gate.py. Open markers = not gate-eligible (fewer than 3 seeds or T1 unverified at a pose). "
              f"Gate (c) roots: {stats['root_counts']['c']} (primary), {stats_cf['root_counts']['c']} (contact-free).")
