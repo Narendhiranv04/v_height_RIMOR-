@@ -68,14 +68,18 @@ def row_status(row):
     return out if out in STYLES else "UNKNOWN"   # unrecognised outcome is never promoted to a negative
 
 
-def cell_status(rows):
-    """Union over seeds/rows.  VERIFIED if any row verified (contact-free only if every verified row is);
-    DOMAIN_EXHAUSTED only if every row is; otherwise any non-verified executed row is UNKNOWN."""
+def cell_status(rows, prefer_cf=False):
+    """Union over seeds/rows.  VERIFIED if any row verified; DOMAIN_EXHAUSTED only if every row is; otherwise
+    any non-verified executed row is UNKNOWN.  Default: contact-free only if every verified row is.  With
+    ``prefer_cf`` (union over alternative plans): contact-free if ANY verified row is contact-free, with-contact
+    only when every verified row has contact."""
     if not rows:
         return "NOT_RUN"
     keys = [row_status(r) for r in rows]
     verified = [k for k in keys if k in VERIFIED_KEYS]
     if verified:
+        if prefer_cf and "VERIFIED_CF" in verified:
+            return "VERIFIED_CF"
         if "VERIFIED_C" in verified:
             return "VERIFIED_C"
         return "VERIFIED_CF" if "VERIFIED_CF" in verified else "VERIFIED_STATIC"
@@ -139,6 +143,21 @@ class Records:
     roots: list                       # ordered root ids
     seeds: tuple
     index: dict = field(default_factory=dict)
+    run_commit: str | None = None          # execution commit from the run's provenance.json, if present
+    candidates_pinned: bool | None = None  # candidates.json sha256 equals candidates.sha256.json
+
+    @property
+    def candidates_hash(self):
+        return self.files.get("candidates.json")
+
+    def provenance_line(self):
+        parts = [f"records sha256 {self.combined_hash[:16]} ({len(self.files)} files)"]
+        if self.candidates_hash:
+            pin = {True: " (= pinned)", False: " (PIN MISMATCH)", None: ""}[self.candidates_pinned]
+            parts.append(f"candidates.json sha256 {self.candidates_hash[:16]}{pin}")
+        if self.run_commit:
+            parts.append(f"run commit {self.run_commit[:12]}")
+        return "  ·  ".join(parts)
 
     @property
     def combined_hash(self):
@@ -206,7 +225,33 @@ def load_records(directory, label_map=None):
         r["pose"] = list(pose_key(r["pose"]))
         index[(r["root_id"], tuple(r["pose"]), r["test"])].append(r)
     seeds = tuple(sorted({r["seed"] for r in rows}))
-    return Records(directory, rows, files, candidates, labels, strata, roots, seeds, dict(index))
+    run_commit = pinned = None
+    if (directory / "provenance.json").is_file():
+        try:
+            run_commit = json.loads((directory / "provenance.json").read_text()).get("commit")
+        except (json.JSONDecodeError, AttributeError):
+            run_commit = None
+    if "candidates.json" in files and (directory / "candidates.sha256.json").is_file():
+        pinned = json.loads((directory / "candidates.sha256.json").read_text()) == files["candidates.json"]
+    return Records(directory, rows, files, candidates, labels, strata, roots, seeds, dict(index), run_commit, pinned)
+
+
+def load_sealed(inputs):
+    """RIMOR sealed decisions + manifest-order labels (as rimor_xy.load_inputs) from the frozen inputs dir.
+    Returns {root_id: {"label", "decision", "stratum", "K"}} and the file hashes; ({}, {}) if absent."""
+    inputs = Path(inputs)
+    manifest, sealed = inputs / "P2_root_manifest_FROZEN.json", inputs / "rimor_sealed_pilot.jsonl"
+    if not (manifest.is_file() and sealed.is_file()):
+        return {}, {}
+    decisions = {r["root_id"]: r for r in read_rows(sealed)}
+    out = {}
+    for stratum, entries in json.loads(manifest.read_text())["pilot"].items():
+        for i, entry in enumerate(entries):
+            rid = entry["root_id"]
+            label = f"{'K' if stratum != 'NONE' else ''}{stratum}-{chr(97 + i)}"
+            d = decisions.get(rid, {})
+            out[rid] = {"label": label, "decision": d.get("decision"), "stratum": stratum, "K": d.get("K")}
+    return out, {"P2_root_manifest_FROZEN.json": sha(manifest), "rimor_sealed_pilot.jsonl": sha(sealed)}
 
 
 def is_fixture(directory):
@@ -345,8 +390,7 @@ def decorate(fig, rec, title, banner=None, subtitle=None):
         y += 0.17 * (wrapped.count("\n") + 1)
     if rec:
         fig.text(0.005, 0.003, f"source: {rec.directory.name}/  seeds {list(rec.seeds)}  ·  "
-                 f"combined record sha256 {rec.combined_hash[:16]}  ·  vheight.p2.figures", fontsize=6.5,
-                 color="#444444")
+                 f"{rec.provenance_line()}  ·  vheight.p2.figures", fontsize=6.5, color="#444444")
     fig.subplots_adjust(top=1 - (y + 0.45) / H)
 
 

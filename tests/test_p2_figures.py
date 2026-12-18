@@ -121,6 +121,11 @@ class StatusStyleTests(unittest.TestCase):
         both = [{"outcome": "VERIFIED", "assurance": "VERIFIED_CONTACT_FREE"},
                 {"outcome": "VERIFIED", "assurance": "VERIFIED_WITH_CONTACT"}]
         self.assertEqual(fc.cell_status(both), "VERIFIED_C")
+        # P2-V1b: a union over alternative plans is contact-free if ANY verified row is contact-free
+        self.assertEqual(fc.cell_status(both, prefer_cf=True), "VERIFIED_CF")
+        contact_only = [{"outcome": "VERIFIED", "assurance": "VERIFIED_WITH_CONTACT"}, {"outcome": "UNKNOWN"}]
+        self.assertEqual(fc.cell_status(contact_only, prefer_cf=True), "VERIFIED_C")
+        self.assertEqual(fc.cell_status([{"outcome": "UNKNOWN"}], prefer_cf=True), "UNKNOWN")
 
     def test_reason_classes(self):
         self.assertEqual(fc.reason_class("grasp pose [1 2 3] is out of reach (or the arm would hit the structure ther"), "IK_OUT_OF_REACH")
@@ -216,6 +221,92 @@ class FigureTests(unittest.TestCase):
         self.assertEqual(len(pairs), 36)
         self.assertTrue(all(0. <= p["jaccard"] <= 1. for p in pairs))
         self.assertTrue(any(p["gate_eligible"] for p in pairs))   # three seeds present in this synthetic set
+
+
+def write_inputs(directory):
+    """Frozen-inputs stand-in: manifest order gives labels; NONE root is ABSTAIN with no execution rows."""
+    directory.mkdir(parents=True, exist_ok=True)
+    manifest = {"pilot": {"1": [{"root_id": ROOT, "rimor_decision": "REPAIR"}],
+                          "NONE": [{"root_id": "synthetic-none-0000", "rimor_decision": "ABSTAIN"}]}}
+    (directory / "P2_root_manifest_FROZEN.json").write_text(json.dumps(manifest))
+    sealed = [{"root_id": ROOT, "K": "1", "decision": "REPAIR"},
+              {"root_id": "synthetic-none-0000", "K": "NONE", "decision": "ABSTAIN"}]
+    (directory / "rimor_sealed_pilot.jsonl").write_text("\n".join(json.dumps(r) for r in sealed) + "\n")
+
+
+@unittest.skipUnless(HAVE_MPL, "matplotlib not installed")
+class PilotRenderTests(unittest.TestCase):
+    """P2-V1b: provenance, sealed ABSTAIN decisions, V06 selection rule."""
+
+    @classmethod
+    def setUpClass(cls):
+        from vheight.p2 import figures
+        cls.F = figures
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = Path(cls.tmp.name)
+        cls.rec_dir, cls.rimor_dir, cls.inputs = base / "pilot", base / "rimor", base / "inputs"
+        write_records(cls.rec_dir, synthetic_rows((0, 1, 2)))
+        (cls.rec_dir / "provenance.json").write_text(json.dumps({"commit": "c0ffee" * 6}))
+        (cls.rec_dir / "candidates.sha256.json").write_text(json.dumps(fc.sha(cls.rec_dir / "candidates.json")))
+        write_rimor(cls.rimor_dir)
+        write_inputs(cls.inputs)
+        cls.rec = fc.load_records(cls.rec_dir, {ROOT: "K1-a"})
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_provenance_line(self):
+        line = self.rec.provenance_line()
+        self.assertIn(self.rec.combined_hash[:16], line)
+        self.assertIn("candidates.json sha256 " + self.rec.candidates_hash[:16] + " (= pinned)", line)
+        self.assertIn("run commit c0ffeec0ffee", line)
+        self.assertFalse(fc.is_fixture(self.rec_dir))   # pilot dir never gets the smoke banner
+
+    def test_sealed_labels_and_abstain(self):
+        sealed, files = fc.load_sealed(self.inputs)
+        self.assertEqual(sealed["synthetic-none-0000"]["label"], "NONE-a")
+        self.assertEqual(sealed[ROOT]["label"], "K1-a")
+        self.assertEqual(set(files), {"P2_root_manifest_FROZEN.json", "rimor_sealed_pilot.jsonl"})
+        rim = self.F.load_rimor(self.rimor_dir, self.inputs)
+        dec = self.F.rimor_decisions(rim)
+        self.assertEqual(dec["NONE-a"], "ABSTAIN")
+        self.assertEqual(self.F.decision_text(dec["NONE-a"]), "ABSTAIN (no execution)")
+        self.assertEqual(self.F.decision_text(None), "no exec rows (decision unknown)")
+        with tempfile.TemporaryDirectory() as d:
+            self.F.fig_v08(self.rec, rim, Path(d))
+            self.F.fig_v08_compare(self.rec, rim, Path(d))
+            grid = (Path(d) / "V08_rimor_grid.csv").read_text()
+            self.assertIn("NONE-a,ABSTAIN", grid)
+
+    def test_v06_selection_rule(self):
+        ex = self.F.select_v06_examples(self.rec)
+        again = self.F.select_v06_examples(self.rec)
+        self.assertEqual(ex, again)                      # deterministic
+        by = {e["kind"]: e for e in ex}
+        for kind, e in by.items():
+            rows_p = self.F.seed_rows(self.rec, e["root"], e["p"], fc.T5, e["candidate"])
+            rows_q = self.F.seed_rows(self.rec, e["root"], e["q"], fc.T5, e["candidate"])
+            self.assertEqual(len(rows_p), 3)
+            if kind.startswith("positive"):
+                self.assertTrue(all(r["outcome"] == "VERIFIED" for r in rows_p))
+                self.assertTrue(all(r["outcome"] != "VERIFIED" for r in rows_q))
+            elif kind == "control":
+                self.assertTrue(all(r["outcome"] == "VERIFIED" for r in rows_p + rows_q))
+            else:
+                self.assertTrue(all(r["outcome"] == "UNKNOWN" for r in rows_p + rows_q))
+        self.assertIn("failed_unknown", by)
+
+    def test_v06_selection_requires_all_seeds(self):
+        rows = [r for r in synthetic_rows((0, 1, 2))]
+        for r in rows:   # seed 1 never verifies a T5 row: no candidate is VERIFIED under every seed at any pose
+            if r["test"] == fc.T5 and r["seed"] == 1:
+                r["outcome"] = "UNKNOWN"
+        with tempfile.TemporaryDirectory() as d:
+            write_records(Path(d) / "pilot", rows)
+            rec = fc.load_records(Path(d) / "pilot", {ROOT: "K1-a"})
+            kinds = {e["kind"] for e in self.F.select_v06_examples(rec)}
+        self.assertFalse(any(k.startswith("positive") for k in kinds))
 
 
 if __name__ == "__main__":

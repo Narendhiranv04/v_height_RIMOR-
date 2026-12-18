@@ -27,15 +27,85 @@ SEED_CODE = {"VERIFIED": "V", "DOMAIN_EXHAUSTED": "D", "UNKNOWN": "U", "INVALID_
 CAUSES = ("unreachable IK", "collision", "transfer", "transit planner", "unknown/timeout")
 CAUSE_HATCH = {"unreachable IK": "////", "collision": "\\\\\\\\", "transfer": "++", "transit planner": "..",
                "unknown/timeout": "xx"}
-FRAME_HOOK = None   # TODO(compute host): callable(witness_id, out_dir) replaying a stored witness in MuJoCo 3.16
 
 
-def render_witness_frames(witness_id, out_dir):
-    """TODO hook for V06 frames/video.  Needs MuJoCo 3.16 and the content-addressed witness store on the
-    compute host; deliberately not implemented here (no MuJoCo on the laptop)."""
-    if FRAME_HOOK is None:
-        raise NotImplementedError("witness frame replay is deferred to the compute host (MuJoCo 3.16)")
-    return FRAME_HOOK(witness_id, out_dir)
+def render_witness_frames(rec, examples, inputs, store, out, banner=None):
+    """V06 witness frame grids (MuJoCo EGL; compute host only).  Imported lazily so the rest of this module
+    never imports MuJoCo."""
+    from .witness_frames import render_examples
+    return render_examples(rec, examples, inputs, store, out, banner)
+
+
+# ------------------------------------------------------------------ V06 example selection (pure)
+
+SELECTION_RULE = (
+    "Seeds = all of the record's seeds (0, 1, 2). A pose 'passes T1' if every seed's T1 row is VERIFIED. "
+    "POSITIVE (root, candidate, p, q): the T5 row is VERIFIED for every seed at p and not VERIFIED for every seed at q, "
+    "and T1 passes at p and q. Ranked by (no-op candidate last, larger (u, h) distance |p - q| first, shorter "
+    "candidate first, root label, candidate id, p, q); the top 2 with distinct roots are taken. "
+    "CONTROL: a candidate VERIFIED for every seed at both p and q, searched first on positive #1's root and pose "
+    "pair, then any root and pair, ranked the same way. FAILED/UNKNOWN: a candidate UNKNOWN for every seed at both p "
+    "and q, searched in the same order, preferring one that executed >= 1 relocation before failing. "
+    "Frames always show the lowest seed's row at each pose.")
+
+
+def _all_seeds(rec, root, pose, test, candidate, pred):
+    rows = {r["seed"]: r for r in rec.rows_at(root, pose, test, candidate=candidate)}
+    return bool(rec.seeds) and all(s in rows and pred(rows[s]) for s in rec.seeds)
+
+
+def select_v06_examples(rec):
+    """Deterministic V06 picks under SELECTION_RULE.  Returns a list of dicts
+    {"kind", "root", "label", "candidate", "p", "q", "sequence"}; kinds may be missing if nothing qualifies."""
+    ver = lambda r: r["outcome"] == "VERIFIED"
+    nonver = lambda r: r["outcome"] != "VERIFIED" and r["outcome"] != "NOT_RUN"
+    unk = lambda r: r["outcome"] == "UNKNOWN"
+    t1 = {(root, p): _all_seeds(rec, root, p, T1, None, ver) for root in rec.roots for p in POSES}
+    pairs = [(p, q) for p in POSES for q in POSES if p != q]
+
+    def key(root, cid, p, q):
+        n = rec.candidates[root][cid]["length"]
+        return (n == 0, -round(pose_dist_cm(p, q), 6), n, rec.labels[root], cid, p, q)
+
+    def ex(kind, root, cid, p, q):
+        return {"kind": kind, "root": root, "label": rec.labels[root], "candidate": cid, "p": p, "q": q,
+                "sequence": rec.candidates[root][cid]["sequence"]}
+
+    pos = sorted(key(root, cid, p, q) + (root,) for root in rec.roots for cid in rec.candidates[root]
+                 for p, q in pairs if t1[root, p] and t1[root, q]
+                 and _all_seeds(rec, root, p, T5, cid, ver) and _all_seeds(rec, root, q, T5, cid, nonver))
+    picked, seen = [], set()
+    for k in pos:
+        root, cid, p, q = k[-1], k[4], k[5], k[6]
+        if root not in seen:
+            picked.append(ex(f"positive_{len(picked) + 1}", root, cid, p, q))
+            seen.add(root)
+        if len(picked) == 2:
+            break
+    anchor = picked[0] if picked else None
+
+    def search(kind, pred_both, extra=lambda root, cid, p, q: 0):
+        scopes = []
+        if anchor:
+            scopes.append([(anchor["root"], anchor["p"], anchor["q"])])
+        scopes.append([(root, p, q) for root in rec.roots for p, q in pairs if p < q])
+        for scope in scopes:
+            hits = sorted((extra(root, cid, p, q),) + key(root, cid, p, q) + (root,) for root, p, q in scope
+                          for cid in rec.candidates[root]
+                          if _all_seeds(rec, root, p, T5, cid, pred_both) and _all_seeds(rec, root, q, T5, cid, pred_both))
+            if hits:
+                h = hits[0]
+                return ex(kind, h[-1], h[5], h[6], h[7])
+        return None
+
+    def no_reloc(root, cid, p, q):
+        rows = [r for pose in (p, q) for r in seed_rows(rec, root, pose, T5, cid)[:1]]
+        return int(not all(isinstance(r.get("failed_step"), int) and r["failed_step"] >= 1
+                           or r.get("failed_step") == "target" and len(r.get("sequence") or []) >= 1 for r in rows))
+
+    control = search("control", ver)
+    failed = search("failed_unknown", unk, no_reloc)
+    return picked + [e for e in (control, failed) if e]
 
 
 # ------------------------------------------------------------------ shared record queries
@@ -151,7 +221,7 @@ def fig_v03(rec, root, out, banner=None):
         for pose in POSES:
             x, y = cell_xy(pose)
             rows = rec.rows_at(root, pose, *tests)
-            key = cell_status(rows)
+            key = cell_status(rows, prefer_cf=T5 in tests)
             text = STYLES[key].code
             if T5 in tests:
                 cands = {r["candidate"] for r in rows if r["test"] == T5}
@@ -164,7 +234,8 @@ def fig_v03(rec, root, out, banner=None):
     fig.subplots_adjust(left=0.04, right=0.99, top=0.73, bottom=0.2, wspace=0.28)
     decorate(fig, rec, f"V03 · root {rec.labels[root]} (stratum {rec.strata[root]}) · (u, h) evidence status maps",
              banner, "Cell = union over seeds present; thick frame = nominal pose; no interpolation. "
-             "UNK is not infeasibility. T0 is a static check (no A3 audit).")
+             "UNK is not infeasibility. T0 is a static check (no A3 audit). Full retrieval: contact-free (green ○) if ANY "
+             "verified T4/T5 row there is contact-free; blue ▲ only if every verified row has contact.")
     status_legend(fig, ncol=5)
     return save(fig, out, f"V03_status_maps_{rec.labels[root]}")
 
@@ -437,8 +508,9 @@ def fig_v06(rec, root, out, banner=None):
     decorate(fig, rec, f"V06 · root {rec.labels[root]} · sequence cards: candidate × pose (T5)", banner,
              "Cell: class, steps completed / steps planned (relocations + target extraction), failed step (relocation index or 'target') "
              "for UNKNOWN. Seed shown = first verified seed else seed 0. Per-step grasp ids/destinations: V06_sequence_cards.csv and index.html. "
-             "Witness replay frames: TODO (compute host, MuJoCo 3.16).")
-    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.0)
+             "Witness replay frames for selected examples: V06_frames_*.png.")
+    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4,
+                  y=0.25 / fig.get_figheight())
     return save(fig, out, f"V06_sequence_cards_{rec.labels[root]}")
 
 
@@ -448,7 +520,7 @@ def frames_todo(rec):
         if r["outcome"] == "VERIFIED" and r.get("witnesses") and r["test"] in (T1, T3, T4, T5):
             items.append({"root": rec.labels[r["root_id"]], "pose": pose_label(r["pose"]), "seed": r["seed"],
                           "test": r["test"], "candidate": r.get("candidate"), "witnesses": r["witnesses"],
-                          "status": "TODO: needs MuJoCo 3.16 replay on the compute host"})
+                          "status": "frames rendered only for V06_selection.json examples"})
     return items
 
 
@@ -497,7 +569,8 @@ def fig_v07_matrix(rec, root, out, banner=None):
     decorate(fig, rec, f"V07 · root {rec.labels[root]} · frozen candidate × pose matrix (seeds as sub-cells {seeds})", banner,
              "Same frozen candidate ids at every pose. Sub-cell letters V/D/U/I/– = VERIFIED/DOMAIN_EXHAUSTED/UNKNOWN/INVALID/not run. "
              "A failed witness at one pose does not rule out the discrete plan.")
-    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.0)
+    status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4,
+                  y=0.25 / fig.get_figheight())
     return save(fig, out, f"V07_candidate_pose_{rec.labels[root]}")
 
 
@@ -584,12 +657,30 @@ def fig_v07_jaccard(rec, out, banner=None):
 
 # ------------------------------------------------------------------ V08 (RIMOR X/Y)
 
-def load_rimor(directory):
+def load_rimor(directory, inputs=None):
+    """RIMOR X/Y rows plus, when ``inputs`` (frozen inputs dir) is given, the sealed decision of every pilot root
+    so that ABSTAIN roots (no execution rows by design) are distinguished from roots that were not run."""
     d = Path(directory)
     runs = fc.read_rows(d / "runs.jsonl") if (d / "runs.jsonl").is_file() else []
     view = json.loads((d / "view3d_sha256.json").read_text()) if (d / "view3d_sha256.json").is_file() else {}
     files = {n: fc.sha(d / n) for n in ("runs.jsonl", "view3d_sha256.json") if (d / n).is_file()}
-    return {"dir": d, "runs": runs, "view3d": view, "files": files}
+    sealed, sealed_files = fc.load_sealed(inputs) if inputs else ({}, {})
+    files.update({f"inputs/{n}": h for n, h in sealed_files.items()})
+    return {"dir": d, "runs": runs, "view3d": view, "files": files, "sealed": sealed}
+
+
+def rimor_decisions(rim):
+    """label -> sealed decision.  Sealed file first; executed rows second; roots with neither are unknown."""
+    out = {v["label"]: v["decision"] for v in rim.get("sealed", {}).values() if v.get("decision")}
+    for r in rim["runs"]:
+        out.setdefault(r["label"], r["decision"])
+    return out
+
+
+def decision_text(decision):
+    if decision == "ABSTAIN":
+        return "ABSTAIN (no execution)"
+    return decision or "no exec rows (decision unknown)"
 
 
 def rimor_status(row):
@@ -602,12 +693,12 @@ def fig_v08(rec, rim, out, banner=None):
     runs = rim["runs"]
     labels = list(dict.fromkeys([r["label"] for r in runs] + list(rim["view3d"])))
     by = defaultdict(dict)
-    decision = {}
+    decision = rimor_decisions(rim)
+    labels = list(dict.fromkeys(labels + sorted(decision)))
     for r in runs:
         by[r["label"], fc.pose_key(r["pose"])][r["seed"]] = r
-        decision[r["label"]] = r["decision"]
     seeds = sorted({r["seed"] for r in runs}) or [0]
-    fig, ax = plt.subplots(figsize=(15, 1.9 + .42 * len(labels) + 2.4))
+    fig, ax = plt.subplots(figsize=(15, 2.6 + .55 * len(labels) + 1.2))
     ax.set_xlim(-2.2, len(POSES))
     ax.set_ylim(-.2, len(labels))
     w = 1 / len(seeds)
@@ -615,7 +706,11 @@ def fig_v08(rec, rim, out, banner=None):
         ax.text(j + .5, len(labels) + .12, pose_label(pose) + ("\nnominal" if pose == (0., 0.) else ""), ha="center", fontsize=7.5, weight="bold")
     for i, lab in enumerate(labels):
         y = len(labels) - 1 - i
-        ax.text(-.08, y + .5, f"{lab}  {decision.get(lab, 'no exec rows')}", ha="right", va="center", fontsize=8)
+        ax.text(-.08, y + .5, f"{lab}  {decision_text(decision.get(lab))}", ha="right", va="center", fontsize=8)
+        if decision.get(lab) == "ABSTAIN" and not any(by.get((lab, p)) for p in POSES):
+            draw_cell(ax, 0, y + .08, len(POSES), .84, "NOT_RUN",
+                      "sealed decision ABSTAIN: no plan to execute at any pose (not a failure, not infeasible)", fontsize=7.5, lw=.8)
+            continue
         for j, pose in enumerate(POSES):
             cell = by.get((lab, pose), {})
             for s, seed in enumerate(seeds):
@@ -628,12 +723,16 @@ def fig_v08(rec, rim, out, banner=None):
                 if row and STYLES[key].marker:
                     draw_marker(ax, j + (s + 1) * w - w * .2, y + .8, STYLES[key].marker, size=3.5)
     ax.axis("off")
-    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=0.2)
+    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=1.0 / fig.get_figheight())
     decorate(fig, rec, f"V08 · RIMOR sealed decisions, X/Y protocol: root × pose (seeds {seeds} as sub-cells)", banner,
              "Letters: V verified, X = rejected in X phase, Y = rejected in Y phase, U unknown, D domain-exhausted, – not run. "
-             "X/Y rejection is UNKNOWN unless deterministic. Roots with no rows were not executed (ABSTAIN or not run); the records do not say which.")
+             "X/Y rejection is UNKNOWN unless deterministic. ABSTAIN roots have no execution rows by design; decisions from the "
+             "sealed RIMOR file" + (f" (sha256 {rim['files'].get('inputs/rimor_sealed_pilot.jsonl', '')[:12]})." if rim.get("sealed") else
+                                    " were NOT supplied (--inputs), so empty roots are 'decision unknown'."))
     status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.0)
-    rows = [{"label": r["label"], "decision": r["decision"], "u_m": r["pose"][0], "h_m": r["pose"][1], "seed": r["seed"],
+    rows = [{"label": lab, "decision": "ABSTAIN", "u_m": "", "h_m": "", "seed": "", "outcome": "NOT_RUN (no execution by design)",
+             "xy_status": "", "assurance": "", "wall_s": ""} for lab, dec in decision.items() if dec == "ABSTAIN"]
+    rows += [{"label": r["label"], "decision": r["decision"], "u_m": r["pose"][0], "h_m": r["pose"][1], "seed": r["seed"],
              "outcome": r["outcome"], "xy_status": r["xy_status"], "assurance": r.get("assurance", ""),
              "wall_s": r.get("wall_s")} for r in runs]
     csv_name = csv_write(Path(out) / "V08_rimor_grid.csv", rows, ["label", "decision", "u_m", "h_m", "seed", "outcome", "xy_status", "assurance", "wall_s"])
@@ -664,15 +763,19 @@ def fig_v08_compare(rec, rim, out, banner=None):
     from .rimor_xy import compare
     runs = {(r["root_id"], fc.pose_key(r["pose"]), r["seed"]): r for r in rim["runs"]}
     roots = {}
+    for rid, v in sorted(rim.get("sealed", {}).items(), key=lambda kv: kv[1]["label"]):
+        if v["decision"] == "ABSTAIN":
+            roots[rid] = (None, {"decision": "ABSTAIN", "sequence": [], "label": v["label"], "root_id": rid})
     for r in rim["runs"]:
         roots[r["root_id"]] = (None, {"decision": r["decision"], "sequence": r["sequence"], "label": r["label"], "root_id": r["root_id"]})
+    roots = dict(sorted(roots.items(), key=lambda kv: (kv[1][1]["decision"] == "ABSTAIN",)))
     teacher_rows = [r for r in rec.rows if r["root_id"] in roots and r["test"] in (T3, T4, T5)] if rec else []
     have_t4 = {(r["root_id"], tuple(r["pose"])) for r in teacher_rows if r["test"] == T4}
     comp = {(row["root"], fc.pose_key((row["u_m"], row["h_m"]))): row
             for row in compare(roots, runs, teacher_rows)} if teacher_rows else {}
     labels = [d["label"] for _, d in roots.values()]
     rid_of = {d["label"]: rid for rid, (_, d) in roots.items()}
-    fig, ax = plt.subplots(figsize=(15, 1.9 + .55 * max(1, len(labels)) + 2.2))
+    fig, ax = plt.subplots(figsize=(15, 2.6 + .62 * max(1, len(labels)) + 1.2))
     ax.set_xlim(-2.2, len(POSES))
     ax.set_ylim(0, max(1, len(labels)))
     for j, pose in enumerate(POSES):
@@ -686,6 +789,10 @@ def fig_v08_compare(rec, rim, out, banner=None):
             ok = row is not None and (rid_of[lab], pose) in have_t4
             seeds = [runs.get((rid_of[lab], pose, s)) for s in (0, 1, 2)]
             key = cell_status([r for r in seeds if r])
+            if row is not None and row["decision"] == "ABSTAIN":
+                draw_cell(ax, j, y, 1, 1, "NOT_RUN", f"ABSTAIN (no execution)\nteacher: {row['comparison']}", fontsize=5.8)
+                out_rows.append(row)
+                continue
             if not ok:
                 draw_cell(ax, j, y, 1, 1, "NOT_RUN", "N/A\nno teacher row", fontsize=6)
                 continue
@@ -695,10 +802,12 @@ def fig_v08_compare(rec, rim, out, banner=None):
             draw_cell(ax, j, y, 1, 1, key, text, fontsize=5.8)
             out_rows.append(row)
     ax.axis("off")
-    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=0.2)
+    fig.subplots_adjust(left=0.02, right=0.995, top=0.80, bottom=1.0 / fig.get_figheight())
     decorate(fig, rec, "V08 · RIMOR vs teacher at matched poses (relation text from rimor_xy.compare)", banner,
-             "Fill = RIMOR execution status (union over seeds). R = sealed relocations; T≤k = teacher best-found upper bound. "
-             "Relations are conditional on the teacher rows present; N/A where no T4 row exists.")
+             "Fill = RIMOR execution status (union over seeds; blue if any seed had contact). R = sealed relocations; "
+             "T≤k = teacher T4 verified_K (best-found upper bound, not a minimum; T UNK = no verified T4 row). "
+             "Relations are conditional on the teacher rows present; N/A where no T4 row exists. ABSTAIN: 'contradicted at p' "
+             "= the teacher verified some plan there.")
     status_legend(fig, keys=("VERIFIED_CF", "VERIFIED_C", "DOMAIN_EXHAUSTED", "UNKNOWN", "NOT_RUN"), ncol=4, y=0.0)
     csv_name = csv_write(Path(out) / "V08_rimor_vs_teacher.csv", out_rows) if out_rows else None
     return {**save(fig, out, "V08_rimor_vs_teacher"), **({"csv": csv_name} if csv_name else {})}
@@ -814,7 +923,7 @@ def fig_v09(rec, out, banner=None):
 
 # ------------------------------------------------------------------ orchestration
 
-def run_all(rec, out, rimor=None, banner=None, guard=None):
+def run_all(rec, out, rimor=None, banner=None, guard=None, inputs=None, frames_store=None):
     """Render every figure; ``guard()`` is called between figures (thermal pause).  Returns the registry."""
     guard = guard or (lambda: None)
     out = Path(out)
@@ -842,13 +951,20 @@ def run_all(rec, out, rimor=None, banner=None, guard=None):
     add("V07", "V07 Jaccard vs offset", "gate.py Jaccard, A4 noise floor, UNKNOWN coverage.", fig_v07_jaccard(rec, out, banner))
     csv_write(out / "V05_grasp_reasons.csv", [g for root in rec.roots for g in grasp_records(rec, root)])
     if rimor is not None:
-        rim = load_rimor(rimor)
+        rim = load_rimor(rimor, inputs)
         add("V08", "V08 RIMOR outcome grid", "RIMOR X/Y root × pose × seed.", fig_v08(rec, rim, out, banner))
         add("V08", "V08 view3d hashes", "Pose-invariant RIMOR input hashes, one row.", fig_v08_view3d(rec, rim, out, banner))
         add("V08", "V08 RIMOR vs teacher", "Sealed K vs teacher best-found bound.", fig_v08_compare(rec, rim, out, banner))
     else:
         reg.append({"id": "V08", "title": "V08 RIMOR X/Y", "desc": "N/A — no --rimor records supplied; not rendered.", "root": "all", "files": {}, "needs": ["--rimor"]})
     add("V09", "V09 failure modes", "Per-step reason breakdown; root-level denominators.", fig_v09(rec, out, banner))
+    examples = select_v06_examples(rec)
+    sel = {"rule": SELECTION_RULE, "examples": [{**{k: v for k, v in e.items() if k != "root"},
+                                                 "p": pose_label(e["p"]), "q": pose_label(e["q"])} for e in examples]}
+    (out / "V06_selection.json").write_text(json.dumps(sel, indent=1) + "\n")
+    if frames_store is not None:
+        for item in render_witness_frames(rec, examples, inputs, frames_store, out, banner):
+            add("V06", item["title"], item["desc"], item["files"], item["label"])
     return reg
 
 
@@ -858,21 +974,30 @@ def main(argv=None):
     ap.add_argument("--records", required=True, type=Path)
     ap.add_argument("--rimor", type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--inputs", type=Path, help="frozen P2 inputs dir (manifest labels, sealed RIMOR decisions, roots)")
+    ap.add_argument("--frames", action="store_true",
+                    help="render V06 witness frames with MuJoCo EGL (compute host; needs --inputs, the run's store/ "
+                         "and RIMOR_TEACHER_SNAPSHOT)")
     ap.add_argument("--banner", help="override the banner (default: fixture banner when --records is a 'smoke' dir)")
     ap.add_argument("--no-thermal", action="store_true", help="skip the k10temp pause (tests only)")
     args = ap.parse_args(argv)
     banner = args.banner or (fc.FIXTURE_BANNER if fc.is_fixture(args.records) else None)
     label_map = None
     rim = None
+    if args.inputs:
+        label_map = {rid: v["label"] for rid, v in fc.load_sealed(args.inputs)[0].items()} or None
     if args.rimor:
-        rim = load_rimor(args.rimor)
-        label_map = {r["root_id"]: r["label"] for r in rim["runs"]}
+        rim = load_rimor(args.rimor, args.inputs)
+        label_map = {**(label_map or {}), **{r["root_id"]: r["label"] for r in rim["runs"]}}
+    if args.frames and not args.inputs:
+        sys.exit("--frames needs --inputs")
     rec = fc.load_records(args.records, label_map)
     if not rec.rows:
         sys.exit("no records found")
     guard = (lambda: None) if args.no_thermal else fc.cool_down
     t0 = fc.cpu_temp_c()
-    reg = run_all(rec, args.out, args.rimor, banner, guard)
+    reg = run_all(rec, args.out, args.rimor, banner, guard, args.inputs,
+                  args.records / "store" if args.frames else None)
     write_index(rec, rim, args.out, reg, banner, sequence_cards(rec), args.records, args.rimor,
                 {"temp_before_c": t0, "temp_after_c": fc.cpu_temp_c()})
     print(f"wrote {len(reg)} figure entries to {args.out}")
