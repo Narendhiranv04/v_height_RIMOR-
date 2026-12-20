@@ -607,7 +607,8 @@ def fig_ik(ctx, ik_rows, source_name):
     from matplotlib.patches import Patch
     rows = [r for r in ik_rows if r["tier"] in TIERS]
     tiers = [t for t in TIERS if any(r["tier"] == t for r in rows)]
-    fig, axes = plt.subplots(1, len(tiers), figsize=(2.9 * len(tiers) + 1, 5.6), squeeze=False, sharey=True)
+    fig, axes = plt.subplots(1, len(tiers), figsize=(max(2.9 * len(tiers) + 1, 12), 5.6), squeeze=False,
+                             sharey=True)
     parts = (("stable", VER_CF, None, "VERIFIED (default IK) and still VERIFIED with IK seed 11"),
              ("unstable", "#9fd3b4", "////", "VERIFIED (default IK) but NOT with IK seed 11 (seed-unstable)"),
              ("b4", VER_C, None, "not VERIFIED by default; VERIFIED with 4× IK budget only"),
@@ -638,6 +639,7 @@ def fig_ik(ctx, ik_rows, source_name):
         if any(r["group"] == "IK_NOM" for r in sel):
             ax.axvline(len(sel) - 1.5, color="black", lw=0.8, ls=(0, (2, 2)))
         ax.set_ylim(0, 1)
+        ax.set_xlim(-0.6, 3.6)
         ax.set_title(TIER_LABEL[t], fontsize=8)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
@@ -645,7 +647,7 @@ def fig_ik(ctx, ik_rows, source_name):
     fig.legend(handles=[Patch(facecolor=f, hatch=h, edgecolor="#555555", label=l) for _, f, h, l in parts],
                loc="lower center", ncol=2, fontsize=7.5, frameon=False, bbox_to_anchor=(0.5, 0.01))
     fig.subplots_adjust(bottom=0.27, left=0.06, right=0.99, wspace=0.08)
-    title = "F9b · IK robustness pass at low shelf heights (P3-E2): default IK vs 4× IK budget vs IK-seed 11"
+    title = "F9b · IK robustness pass (P3-E2): default IK vs IK seed 11 vs 4× IK budget"
     sub = (f"Source: P3-E2 table {source_name}. Low heights h ∈ {{−12.5, −10, −7.5}} cm at u = 0 cover all decided "
            "Part-A rows; the nominal reference covers the robustness-subset scenes only (different population, "
            "separated by the dashed line). Default-VERIFIED rows were re-run with IK seed 11, the rest with the 4× IK "
