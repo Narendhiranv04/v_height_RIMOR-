@@ -80,6 +80,26 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(sweep.job_key("h", (0.1 + 0.2 - 0.3, -12.5), 1, 7),
                          sweep.job_key("h", (0.0, -12.5), 1, 7))
 
+    def test_ik_budget_extends_key_only_when_non_default(self):
+        base = sweep.job_key("h", (0.0, -10.0), 0, 7)
+        self.assertEqual(sweep.job_key("h", (0.0, -10.0), 0, 7, {}), base)
+        b4 = {"ik_random_seeds": 63, "ik_limit": 16, "ik_branches": 16}
+        key = sweep.job_key("h", (0.0, -10.0), 0, 7, b4)
+        self.assertTrue(key.startswith(base + "|"))
+        self.assertIn("ik_branches=16,ik_limit=16,ik_random_seeds=63", key)
+        job = {"scene_hash": "h", "placement_cm": [0.0, -10.0], "seed": 0, "ik_seed": 7,
+               "ik": {**b4, "ik_seed": 99}}
+        self.assertEqual(sweep.key_of(job), key)  # the seed lives in ik_seed, not in ik
+        self.assertEqual(sweep.ik_budget(job), b4)
+
+    def test_ik_context_passes_seed_and_budget(self):
+        context, hook = sweep.ik_context(11, {"ik_random_seeds": 63, "ik_limit": 16,
+                                              "ik_branches": 16})
+        self.assertEqual(hook, "vheight.ik")
+        with context as params:
+            self.assertEqual(params, {"ik_seed": 11, "ik_random_seeds": 63, "ik_limit": 16,
+                                      "ik_branches": 16})
+
 
 class OutcomeTests(unittest.TestCase):
     valid = {"outcome": "VERIFIED"}

@@ -50,9 +50,26 @@ def placement_order():
     return [NOMINAL_CM] + [p for p in PLACEMENTS if p != NOMINAL_CM]
 
 
-def job_key(scene_hash, placement_cm, seed, ik_seed):
+IK_BUDGET_FIELDS = ("ik_random_seeds", "ik_limit", "ik_branches")
+
+
+def ik_budget(job):
+    """Non-seed IK sampler parameters of a job ({} = the pinned source budget)."""
+    return {k: int(v) for k, v in (job.get("ik") or {}).items() if k in IK_BUDGET_FIELDS}
+
+
+def job_key(scene_hash, placement_cm, seed, ik_seed, ik=None):
+    """Stable job key. A non-default IK budget is appended, so default-budget keys are unchanged."""
     u, h = (round(float(v), 4) for v in placement_cm)
-    return f"{scene_hash}|{u:+.4f}|{h:+.4f}|{int(seed)}|{int(ik_seed)}"
+    key = f"{scene_hash}|{u:+.4f}|{h:+.4f}|{int(seed)}|{int(ik_seed)}"
+    budget = ik_budget({"ik": ik})
+    if budget:
+        key += "|" + ",".join(f"{k}={budget[k]}" for k in sorted(budget))
+    return key
+
+
+def key_of(job):
+    return job_key(job["scene_hash"], job["placement_cm"], job["seed"], job["ik_seed"], job.get("ik"))
 
 
 def plan_jobs(scenes, part, ik_seed=DEFAULT_IK_SEED, tiers=None, placements=None, seeds=None):
@@ -78,7 +95,8 @@ def plan_jobs(scenes, part, ik_seed=DEFAULT_IK_SEED, tiers=None, placements=None
 
 
 def explicit_jobs(path, ik_seed):
-    """A JSON list of {scene_hash, placement_cm, seed[, part]} (smoke and parity runs)."""
+    """A JSON list of {scene_hash, placement_cm, seed[, part, ik_seed, ik]} (smoke, parity and the
+    P3-E2 IK robustness pass; `ik` holds non-seed sampler parameters, e.g. the 4x budget)."""
     return [{"part": "X", "ik_seed": ik_seed, **job} for job in json.loads(Path(path).read_text())]
 
 # ---------------------------------------------------------------------------------- outcomes
@@ -158,7 +176,7 @@ def classify_row(start, decision, xy):
 # ---------------------------------------------------------------------------------- one job
 
 
-def ik_context(ik_seed):
+def ik_context(ik_seed, budget=None):
     """P3-K1's IK-sampler hook if installed (`vheight.ik.sampler`); else only the source seed 7."""
     from contextlib import nullcontext
     try:
@@ -166,8 +184,8 @@ def ik_context(ik_seed):
     except ImportError:
         ik = None
     if ik is not None:
-        return ik.sampler(ik_seed=ik_seed), "vheight.ik"
-    if ik_seed != DEFAULT_IK_SEED:
+        return ik.sampler(ik_seed=ik_seed, **(budget or {})), "vheight.ik"
+    if ik_seed != DEFAULT_IK_SEED or budget:
         raise RuntimeError("IK-seed hook not installed; only the source seed 7 is available")
     return nullcontext(), "source_default"
 
@@ -187,15 +205,16 @@ def run_job(job, scene, decision, ctx):
     pose = placement_m(job["placement_cm"])
     kind = decision["decision"]
     sequence = decode_rimor(root, decision["seq"] or []) if kind == "REPAIR" else []
-    context, hook = ik_context(job["ik_seed"])
+    context, hook = ik_context(job["ik_seed"], ik_budget(job))
     xy = None
-    with context:
+    with context as params:
+        ik_params = params
         start = check_start(root, build_env(root, pose))
         if start["outcome"] != "INVALID_START" and kind != "ABSTAIN":
             xy = evaluate(root, {"root_id": scene["root_id"], "label": scene["scene_hash"][:12],
                                  "decision": kind, "sequence": sequence},
                           pose, job["seed"], Path(ctx["out"]) / "witnesses")
-    row = {"start": start, "ik_hook": hook, "sequence": sequence, "pose_m": list(pose),
+    row = {"start": start, "ik_hook": hook, "ik_params": ik_params, "sequence": sequence, "pose_m": list(pose),
            **classify_row(start, kind, xy or {})}
     if xy is not None:
         row.update(x_bit=xy["x"]["x"], y_bit=xy["y"]["y"], xy_status=xy["xy_status"],
@@ -343,20 +362,21 @@ class Runner:
     def base_row(self, job):
         scene = self.scenes[job["scene_hash"]]
         decision = self.decisions[job["scene_hash"]]
-        return {"job_key": job_key(job["scene_hash"], job["placement_cm"], job["seed"], job["ik_seed"]),
+        return {"job_key": key_of(job),
                 "scene_hash": scene["scene_hash"], "root_id": scene["root_id"],
                 "root_sha256": scene["root_sha256"], "tier": scene["tier"], "split": scene["split"],
                 "K": scene["K"], "category": scene["category"], "n_objects": scene["n_objects"],
                 "robust": scene["robust"], "part": job["part"],
                 "placement_cm": list(job["placement_cm"]), "seed": job["seed"],
-                "ik_seed": job["ik_seed"], "decision": decision["decision"],
+                "ik_seed": job["ik_seed"], "ik": ik_budget(job), "variant": job.get("variant"),
+                "ref_job_key": job.get("ref_job_key"), "decision": decision["decision"],
                 "decision_source": decision["source"], "seq": decision["seq"],
                 "provenance": self.provenance}
 
     def launch(self, job):
         import multiprocessing
 
-        key = job_key(job["scene_hash"], job["placement_cm"], job["seed"], job["ik_seed"])
+        key = key_of(job)
         result = self.out / "pending" / (sha256(key.encode()).hexdigest()[:24] + ".json")
         result.unlink(missing_ok=True)
         ctx = {"roots": str(self.args.roots), "out": str(self.out)}
@@ -407,8 +427,7 @@ class Runner:
         if removed:
             self.event(f"TRUNCATED_PARTIAL_TAIL bytes={removed}")
         done = read_done(self.log)
-        todo = [j for j in self.jobs if job_key(j["scene_hash"], j["placement_cm"], j["seed"],
-                                                j["ik_seed"]) not in done]
+        todo = [j for j in self.jobs if key_of(j) not in done]
         if args.limit is not None:
             todo = todo[:args.limit]
         total, started_at = len(todo), self.clock()
@@ -483,7 +502,7 @@ class Runner:
     def write_done(self):
         """DONE marker and summary once every planned job has a row."""
         done = read_done(self.log)
-        keys = {job_key(j["scene_hash"], j["placement_cm"], j["seed"], j["ik_seed"]) for j in self.jobs}
+        keys = {key_of(j) for j in self.jobs}
         if not keys <= set(done):
             self.event(f"NOT_DONE missing={len(keys - set(done))}")
             return False
