@@ -700,6 +700,7 @@ def main(argv=None):
     p.add_argument("--code-commit", default=None)
     p.add_argument("--banner", default=None)
     p.add_argument("--ik-table", type=Path)
+    p.add_argument("--e2-tables", type=Path, help="P3-E2 tables dir: cross-check our aggregates against it")
     p.add_argument("--frames", action="store_true")
     p.add_argument("--runs", type=Path)
     p.add_argument("--roots", type=Path)
@@ -715,6 +716,13 @@ def main(argv=None):
         meta = {**meta, "scenes_sha256": fd.file_sha256(a.scenes)}
     ctx = Ctx(rows, meta, a.out, a.code_commit, scenes, a.banner)
     frames = dict(runs=a.runs, roots=a.roots, store=a.store) if a.frames else None
+    if a.e2_tables:
+        check = fd.crosscheck_e2(rows, a.e2_tables)
+        ctx.meta = {**ctx.meta, "e2_crosscheck": {k: {"checked": v.get("checked"), "absent": v.get("absent", False),
+                                                       "mismatches": len(v.get("mismatches", []))}
+                                                   for k, v in check.items()}}
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "crosscheck_e2.json").write_text(json.dumps(check, indent=1, default=str) + "\n")
     items = run_all(ctx, a.ik_table, frames)
     print(f"{len(items)} figures -> {a.out}")
     return 0

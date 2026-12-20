@@ -340,3 +340,73 @@ def select_examples(rows):
                      keys={f"{u:+.1f}/{hh:+.1f}": by_scene[p["scene"]][(u, hh)]["key"]
                            for u, hh in p["placements"]})
     return picks
+
+
+# ------------------------------------------------------------------------------------------- P3-E2 cross-check
+
+def _csv(path):
+    import csv
+    with Path(path).open() as f:
+        return list(csv.DictReader(f))
+
+
+def crosscheck_e2(rows, tables):
+    """Compare our aggregates with the P3-E2 tables (independent code path).  Returns
+    {table: {"checked", "mismatches": [...]}}; a missing table is reported as absent, never as agreement."""
+    tables = Path(tables)
+    a = [r for r in part_a(rows) if r["dec"] in DECIDED]
+    out = {}
+
+    def check(name, recs, key, mine):
+        if not (tables / name).is_file():
+            out[name] = {"absent": True}
+            return
+        res = {"checked": 0, "mismatches": []}
+        for rec in _csv(tables / name):
+            if not recs(rec):
+                continue
+            k, theirs = key(rec)
+            ours = mine(k)
+            res["checked"] += 1
+            if ours != theirs:
+                res["mismatches"].append({"key": k, "theirs": theirs, "ours": ours})
+        out[name] = res
+
+    by_pl = group(a, "tier", "u", "h")
+    check("success_curves.csv", lambda r: r["denominator"] == "non_abstain",
+          lambda r: ((r["tier"], float(r["u_cm"]), float(r["h_cm"])), (int(r["n"]), int(r["verified"]))),
+          lambda k: (len(by_pl.get(k, [])), sum(map(is_verified, by_pl.get(k, [])))))
+    for col, name in (("K", "success_by_K.csv"), ("L", "success_by_L.csv")):
+        by = group(a, "tier", col, "u", "h")
+        cast = str if col == "K" else int
+        check(name, lambda r: True,
+              lambda r, col=col, cast=cast: ((r["tier"], cast(r[col]), float(r["u_cm"]), float(r["h_cm"])),
+                                             (int(r["n"]), int(r["verified"]))),
+              lambda k, by=by: (len(by.get(k, [])), sum(map(is_verified, by.get(k, [])))))
+    flips = {}
+
+    def flip(k):
+        t, u, h = k
+        if t not in flips:
+            flips[t] = paired_flips(rows, t)
+        c = flips[t][(u, h)]
+        return (c["n"], c["s2f"], c["f2s"])
+    check("paired_vs_nominal.csv", lambda r: (float(r["u_cm"]), float(r["h_cm"])) != NOMINAL,
+          lambda r: ((r["tier"], float(r["u_cm"]), float(r["h_cm"])),
+                     (int(r["n"]), int(r["success_to_fail"]), int(r["fail_to_success"]))), flip)
+    hist = Counter((t, n) for t, _, n in differing_counts(rows).values())
+    check("sensitivity_hist.csv", lambda r: True,
+          lambda r: ((r["tier"], int(r["changed_placements"])), int(r["scenes"])), lambda k: hist[k])
+    agree = seed_agreement(rows)
+    check("seed_agreement_by_tier.csv", lambda r: True,
+          lambda r: ((r["tier"], float(r["u_cm"]), float(r["h_cm"])),
+                     (int(r["n"]), int(r["verified_agree_all3"]))),
+          lambda k: (agree[k]["n"], agree[k]["all3"] + agree[k]["none"]))
+    allpl = group(part_a(rows), "tier", "u", "h")
+    check("outcome_counts.csv", lambda r: True,
+          lambda r: ((r["tier"], float(r["u_cm"]), float(r["h_cm"])),
+                     tuple(int(r[o]) for o in ("VERIFIED_CONTACT_FREE", "VERIFIED_WITH_CONTACT", "X_FAIL", "Y_FAIL",
+                                               "ABSTAIN"))),
+          lambda k: tuple(sum(r["out"] == o for r in allpl.get(k, [])) for o in (
+              "VERIFIED_CONTACT_FREE", "VERIFIED_WITH_CONTACT", "X_FAIL", "Y_FAIL", "ABSTAIN")))
+    return out
