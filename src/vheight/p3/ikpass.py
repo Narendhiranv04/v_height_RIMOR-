@@ -47,15 +47,14 @@ def job_for(row, group, variant):
 
 
 def build(rows, repro=0):
-    """Jobs in a deterministic order: IK_LOW then IK_NOM, each sorted by reference key."""
+    """Jobs in a deterministic order: repro controls, then IK_LOW, then IK_NOM (by reference key)."""
     selected = sorted(((group_of(r), r) for r in rows if group_of(r)),
                       key=lambda gr: (gr[0] != "IK_LOW", gr[1]["job_key"]))
     jobs = [job_for(r, g, "ik11" if r["outcome"] in VERIFIED else "ikB4") for g, r in selected]
-    # Reproduction control: every k-th selected row (by a hash order), default sampler.
-    if repro:
-        ranked = sorted(selected, key=lambda gr: sha256(gr[1]["job_key"].encode()).hexdigest())
-        jobs += [job_for(r, g, "ik7_repro") for g, r in ranked[:repro]]
-    return jobs
+    # Reproduction control (run first, so a code drift is seen early): the first `repro`
+    # selected rows in hash order, default sampler.
+    ranked = sorted(selected, key=lambda gr: sha256(gr[1]["job_key"].encode()).hexdigest())
+    return [job_for(r, g, "ik7_repro") for g, r in ranked[:repro]] + jobs
 
 
 def summary(jobs):
