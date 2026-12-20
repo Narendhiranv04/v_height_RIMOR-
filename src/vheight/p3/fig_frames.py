@@ -55,6 +55,8 @@ def replay_phase(env, rend, cells, plan, steps, wids, store):
             entry["status"] = "not_attempted"
         elif step.get("grasp_id") is None:   # planner returned no plan: no witness exists for this step
             entry["status"] = "failed_no_plan"
+            entry["shown"] = "last executed state" if any(e["status"] == "ok" for e in out) else \
+                "phase start state (no step executed in this phase)"
             entry["images"]["last"] = rend.render(last, marker_positions(env, last, obj))
         else:
             wid = wids.pop(0)
@@ -148,7 +150,7 @@ def figure(ctx, pick, rows, replays):
                 note.set_xlim(0, 1), note.set_ylim(0, 1), note.axis("off")
                 note.add_patch(Rectangle((0.01, 0.04), 0.98, 0.92, fc="#e6e6e6", ec="#777777", hatch="////", lw=1))
                 note.text(0.04, 0.5, f"FAILED STEP — planner returned no plan ({e['reason']}); no witness exists.\n"
-                          "Left: last executed state. UNKNOWN evidence: a non-exhaustive grasp sampler\n"
+                          f"Left: {e['shown']}. UNKNOWN evidence: a non-exhaustive grasp sampler\n"
                           "found no plan; this is not an infeasibility proof.", fontsize=7, va="center",
                           bbox=dict(fc="white", ec="none", alpha=.9, pad=3))
             else:
