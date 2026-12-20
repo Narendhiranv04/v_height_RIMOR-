@@ -509,8 +509,11 @@ def ik_pass(main, ik_rows):
             repro[(base["outcome"] == row["outcome"])] += 1
             continue
         p = tuple(row["placement"])
-        for tier in (base["tier"], "ALL"):
-            g = groups[(row["part"], tier, p)]
+        keys = [(row["part"], base["tier"]), (row["part"], "ALL")]
+        if row["part"] == "IK_LOW" and base.get("robust"):
+            keys.append(("IK_LOW_ROBUST", "ALL"))  # same scenes as IK_NOM: like-for-like reference
+        for part, tier in keys:
+            g = groups[(part, tier, p)]
             if row["variant"] == "ik11":
                 g["default_verified"] += 1
                 g["ik11_rerun"] += 1
@@ -832,7 +835,7 @@ def render(tables):
     return blocks
 
 
-BLOCK = re.compile(r"<!-- BEGIN:(\w+) -->\n(.*?)\n<!-- END:\1 -->", re.S)
+BLOCK = re.compile(r"<!-- BEGIN:(\w+) -->\n(.*?)<!-- END:\1 -->", re.S)
 
 
 def check_report(report_text, blocks):

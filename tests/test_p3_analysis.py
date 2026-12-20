@@ -150,6 +150,8 @@ class TableTests(unittest.TestCase):
         self.assertEqual(len(problems), len(blocks))
         filled = an.fill_report(report, blocks)
         self.assertEqual(an.check_report(filled, blocks)[0], [])
+        empty = "\n".join(f"<!-- BEGIN:{k} -->\n<!-- END:{k} -->" for k in blocks)
+        self.assertEqual(an.check_report(an.fill_report(empty, blocks), blocks), ([], sorted(blocks)))
         self.assertIn("block x unknown", an.check_report(filled + "\n<!-- BEGIN:x -->\n1\n<!-- END:x -->",
                                                          blocks)[0])
 
@@ -169,7 +171,9 @@ class TableTests(unittest.TestCase):
                 ik_rows.append({**row, "part": "IK_LOW", "variant": variant, "ref_job_key": row["job_key"],
                                 "outcome": "VERIFIED_CONTACT_FREE", "ik_record": {"ik_seed": 7}})
         tables = an.build_tables(self.rows, self.index, ik_rows, boot=20)
-        allrow = next(r for r in tables["ik_pass"] if r["tier"] == "ALL")
+        allrow = next(r for r in tables["ik_pass"] if r["tier"] == "ALL" and r["group"] == "IK_LOW")
+        robust = next(r for r in tables["ik_pass"] if r["group"] == "IK_LOW_ROBUST")
+        self.assertEqual(robust["executed"], sum(1 for r in ik_rows if r["robust"]))
         self.assertEqual(allrow["verified_default"], 0)
         self.assertEqual(allrow["verified_ikB4_only"], allrow["executed"])
         self.assertEqual(tables["meta"][0]["ik_pass"]["rows_without_ik_record"], 0)
