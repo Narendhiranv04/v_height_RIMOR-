@@ -601,35 +601,57 @@ def read_ik_table(path):
 
 
 def fig_ik(ctx, ik_rows, source_name):
-    """F9b: IK robustness pass (P3-E2 table): default (IK seed 7) vs union with 4× IK, per placement and tier.
-    Expected columns: tier, h, n, k_default, k_ik4 (VERIFIED under the 4× IK budget only), k_union, [u]."""
+    """F9b: P3-E2 IK robustness pass (table `ik_pass.csv`: group IK_LOW / IK_NOM, tier, u_cm, h_cm, executed,
+    verified_default, verified_ikB4_only, verified_unstable).  Per tier; the pooled 'ALL' rows are not drawn."""
     plt = setup_matplotlib()
-    tiers = [t for t in TIERS if any(r["tier"] == t for r in ik_rows)]
-    fig, axes = plt.subplots(1, len(tiers), figsize=(3.6 * len(tiers) + 1, 4.8), squeeze=False, sharey=True)
+    from matplotlib.patches import Patch
+    rows = [r for r in ik_rows if r["tier"] in TIERS]
+    tiers = [t for t in TIERS if any(r["tier"] == t for r in rows)]
+    fig, axes = plt.subplots(1, len(tiers), figsize=(2.9 * len(tiers) + 1, 5.6), squeeze=False, sharey=True)
+    parts = (("stable", VER_CF, None, "VERIFIED (default IK) and still VERIFIED with IK seed 11"),
+             ("unstable", "#9fd3b4", "////", "VERIFIED (default IK) but NOT with IK seed 11 (seed-unstable)"),
+             ("b4", VER_C, None, "not VERIFIED by default; VERIFIED with 4× IK budget only"),
+             ("rest", "#cfcfcf", "\\\\", "not VERIFIED under either (UNKNOWN evidence, not infeasible)"))
     table = []
     for ax, t in zip(axes[0], tiers):
-        sel = sorted((r for r in ik_rows if r["tier"] == t), key=lambda r: float(r["h"]))
-        xs = [float(r["h"]) for r in sel]
-        for col, color, mk, name in (("k_default", "#257de0", "o", "default (IK seed 7)"),
-                                     ("k_union", "#00b894", "D", "default ∪ 4× IK budget")):
-            rs = []
-            for r in sel:
-                k, n = int(r[col]), int(r["n"])
-                lo, hi = wilson(k, n)
-                rs.append({"k": k, "n": n, "p": k / n if n else float("nan"), "lo": lo, "hi": hi})
-                table.append({"tier": t, "h": r["h"], "series": col, "k": k, "n": n, "rate": round(rs[-1]["p"], 6),
-                              "lo95": round(lo, 6), "hi95": round(hi, 6)})
-            line_ci(ax, xs, rs, color, f"{name}", mk)
-        style_axis(ax, "h")
-        ax.set_xticks(xs, [f"{x:+g}" for x in xs], fontsize=7)
-        ax.set_xlim(min(xs) - 1.5, max(xs) + 1.5)
+        sel = sorted((r for r in rows if r["tier"] == t),
+                     key=lambda r: (r["group"] != "IK_LOW", float(r["h_cm"])))
+        labels = []
+        for i, r in enumerate(sel):
+            n = int(r["executed"])
+            vd, b4, un = int(r["verified_default"]), int(r["verified_ikB4_only"]), int(r["verified_unstable"])
+            vals = {"stable": vd - un, "unstable": un, "b4": b4, "rest": n - vd - b4}
+            bottom = 0.0
+            for key, face, hatch, _ in parts:
+                frac = vals[key] / n if n else 0.0
+                ax.bar(i, frac, bottom=bottom, color=face, hatch=hatch, edgecolor="#555555", lw=0.3, width=0.7)
+                if vals[key] and frac > 0.06:
+                    ax.text(i, bottom + frac / 2, str(vals[key]), ha="center", va="center", fontsize=6.5,
+                            color="white" if key in ("stable", "b4") else "black")
+                bottom += frac
+            labels.append(f"h={float(r['h_cm']):+g}\n{'nominal ref.' if r['group'] == 'IK_NOM' else ''}\nn={n}")
+            table.append({"tier": t, "group": r["group"], "u": r["u_cm"], "h": r["h_cm"], "executed": n,
+                          "verified_default": vd, "verified_unstable": un, "verified_ikB4_only": b4,
+                          "verified_union": vd + b4, "default_rate": round(vd / n, 6) if n else None,
+                          "union_rate": round((vd + b4) / n, 6) if n else None})
+        ax.set_xticks(range(len(sel)), labels, fontsize=6.8)
+        if any(r["group"] == "IK_NOM" for r in sel):
+            ax.axvline(len(sel) - 1.5, color="black", lw=0.8, ls=(0, (2, 2)))
+        ax.set_ylim(0, 1)
         ax.set_title(TIER_LABEL[t], fontsize=8)
-        ax.legend(fontsize=6.5, frameon=False)
-    fig.subplots_adjust(bottom=0.14, left=0.06, right=0.99)
-    title = "F9b · IK robustness pass: default IK sampler vs union with 4× IK budget"
-    sub = (f"Source: P3-E2 table {source_name}. VERIFIED / decided per placement; points re-verified under the 4× IK "
-           "budget only where the pass ran (h ≤ −7.5 at u = 0, and the nominal reference). Wilson 95%.")
-    return ctx.finish(fig, "F9b_ik_robustness", title, sub, "IK robustness pass from the P3-E2 table.", table)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[0][0].set_ylabel("fraction of executed (decided) rows", fontsize=8)
+    fig.legend(handles=[Patch(facecolor=f, hatch=h, edgecolor="#555555", label=l) for _, f, h, l in parts],
+               loc="lower center", ncol=2, fontsize=7.5, frameon=False, bbox_to_anchor=(0.5, 0.01))
+    fig.subplots_adjust(bottom=0.27, left=0.06, right=0.99, wspace=0.08)
+    title = "F9b · IK robustness pass at low shelf heights (P3-E2): default IK vs 4× IK budget vs IK-seed 11"
+    sub = (f"Source: P3-E2 table {source_name}. Low heights h ∈ {{−12.5, −10, −7.5}} cm at u = 0 cover all decided "
+           "Part-A rows; the nominal reference covers the robustness-subset scenes only (different population, "
+           "separated by the dashed line). Default-VERIFIED rows were re-run with IK seed 11, the rest with the 4× IK "
+           "budget (P3-K1 ikB4). Counts in bars; main-protocol outcomes are not replaced.")
+    return ctx.finish(fig, "F9b_ik_robustness", title, sub,
+                      "IK robustness pass: VERIFIED stable / seed-unstable / 4×-IK-only / neither, per tier.", table)
 
 
 # ------------------------------------------------------------------------------------------- index

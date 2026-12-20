@@ -134,6 +134,14 @@ class PlotTests(unittest.TestCase):
                 for f in it["files"].values():
                     self.assertTrue((Path(d) / "figs" / f).is_file(), f)
                     self.assertIn(f, html)
+            ik = Path(d) / "ik_pass.csv"
+            ik.write_text("group,tier,u_cm,h_cm,executed,verified_default,verified_ikB4_only,verified_unstable\n"
+                          "IK_LOW,A0_SEALED_BENCH,0.0,-12.5,10,4,1,1\nIK_LOW,ALL,0.0,-12.5,10,4,1,1\n"
+                          "IK_NOM,A0_SEALED_BENCH,0.0,0.0,5,5,0,0\n")
+            f = figures.fig_ik(ctx, figures.read_ik_table(ik), "ik_pass.csv (synthetic)")
+            rows = (Path(d) / "figs" / f["csv"]).read_text().splitlines()
+            self.assertEqual(len(rows), 3)          # pooled ALL row not drawn
+            self.assertIn("0.5", rows[1])           # union (4 + 1) / 10
             f3 = (Path(d) / "figs" / "F3_cross_map.csv").read_text().splitlines()
             self.assertEqual(len(f3) - 1, 21)   # only the measured cells, no fill
 
