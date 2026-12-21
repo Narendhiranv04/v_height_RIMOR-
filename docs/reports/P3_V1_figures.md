@@ -22,17 +22,17 @@ All of it ran on the compute host under `nice 10`, one process, with the host's 
 ```sh
 python -m vheight.p3.figures extract --runs <sweep>/runs.jsonl --data <data>
 python -m vheight.p3.figures plot --data <data> --scenes scenes.jsonl --out <out> --code-commit <sha> \
-    --e2-tables <p3e2>/tables [--ik-table <p3e2>/tables/ik_pass.csv] \
+    --e2-tables <p3e2>/tables --ik-table <p3e2>/tables/ik_pass.csv \
     --frames --runs <sweep>/runs.jsonl --roots <roots> --store <sweep>/witnesses
 ```
 
 **Final render:**
 - code commit `83e7240`;
-- 16 index entries (F1, F2, F3, F3b, F3c, F4a, F4b, F5–F9, three F10 frame grids, F10 selection record);
-- 9.0 MB, about 20 s;
+- 17 index entries (F1, F2, F3, F3b, F3c, F4a, F4b, F5–F9, F9b, three F10 frame grids, F10 selection record);
+- server-rendered from the completed records;
 - unit tests pass on the host.
 
-Outputs are on the host under the task's `p3v1/final/` and copied to the git-ignored `experiments/p3/figures/` (PNG, SVG, CSV, `index.html`, `provenance.json`, `crosscheck_e2.json`, `spot_checks.txt`, F10 JSON).
+Outputs are on the host under the task's `p3v1/final_ik/` and copied to the git-ignored `experiments/p3/figures/` (PNG, SVG, CSV, `index.html`, `provenance.json`, `crosscheck_e2.json`, `spot_checks.txt`, F10 JSON).
 
 ## Definitions and encodings
 
@@ -77,7 +77,7 @@ Outputs are on the host under the task's `p3v1/final/` and copied to the git-ign
 | F7 | `F7_scene_sensitivity` | Per-scene count of the 20 off-nominal placements whose VERIFIED status differs from that scene's nominal, split by nominal status. Paired success→fail and fail→success counts per placement for both axes. |
 | F8 | `F8_runtime` | CPU-s per job vs placement (median and IQR by L), vs K (boxes) and vs object count. |
 | F9 | `F9_seed_robustness` | Robust subset: per-seed rates and the fraction of scenes whose three seeds disagree, per placement. |
-| F9b | `F9b_ik_robustness` | IK pass (P3-E2 `ik_pass` table): stable VERIFIED, seed-unstable VERIFIED (lost under IK seed 11), VERIFIED only with the 4× IK budget, and neither, at h ∈ {−12.5, −10, −7.5} plus the nominal robust-subset reference. **Not rendered: READY_IK had not appeared (see below).** The code is tested on a synthetic table. |
+| F9b | `F9b_ik_robustness` | IK pass (P3-E2 `ik_pass` table): stable VERIFIED, seed-unstable VERIFIED (lost under IK seed 11), VERIFIED only with the 4× IK budget, and neither, at h ∈ {−12.5, −10, −7.5} plus the nominal robust-subset reference. Rendered from all 9,634 IK-pass records through the paired analysis table. |
 | F10 | `F10_frames_{height_failure,lateral_failure,robust_success}`, `F10_selection.json`, `F10_frames_manifest.json` | Stored-witness kinematic replays at nominal vs the comparison placement. |
 
 ## F10 selection rule (fixed in `fig_data.SELECTION_RULE` before any frame was rendered)
@@ -183,10 +183,7 @@ Every PNG was opened and checked for clipping, overlaps, legend honesty and corr
 
 ## Limitations and deviations
 
-- **F9b (IK pass) is not rendered.**
-  - P3-E2's IK pass (9,634 jobs) logged an ETA of about 10.5 h at 16 workers shortly after launch. READY_IK had not appeared when this report was committed.
-  - The figure code reads E2's `ik_pass` schema (taken from E2's `analysis.ik_pass`). It is tested only on synthetic tables, and a layout check used an invented table under a "SYNTHETIC — not results" banner, which was not kept.
-  - To render: re-run `plot` with `--ik-table <p3e2>/tables/ik_pass.csv`. The lead's 8 h wait instruction is tracked in the handoff.
+- F9b uses a larger IK budget on default failures and a different IK seed on default successes. Its nominal reference is the robustness subset.
 - F1–F8 are single-seed (seed 0, IK seed 7). Single-seed flips include sampler noise (F9, and P3-K1's h ≤ −10 IK sensitivity).
 - The F3 cross shows two axial sweeps only. No u × h interaction can be read from it.
 - F10 frames illustrate stored witnesses (kinematic). They are not physics re-verification. No MP4/GIF was made (the P2-V1b pipeline found no ffmpeg on the host), so the frame grids are the deliverable.

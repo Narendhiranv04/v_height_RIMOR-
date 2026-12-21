@@ -670,7 +670,46 @@ Robustness subset: 437 scenes, 391 executed (A0 sealed benchmark 43, A1 held-out
 
 ### 6.2 Results
 
-*(pending: added when the pass completes)*
+The pass completed all 9,634 jobs in 154.42 CPU-hours. The IK run log SHA-256 is `e66913f8d6169bbc2043e29e077a06b34c4f57b501b62d8fed83cd032d715354`.
+
+Across the three low heights, the larger budget recovered 895 of 5,455 default failures (16.4%), and seed 11 lost 430 of 3,764 default successes (11.4%). The nominal subset saw 3 of 116 recoveries (2.6%) and 5 of 275 losses (1.8%). These pooled counts are diagnostics across repeated scenes. The table gives per-height, per-tier Wilson intervals, and the nominal reference covers the robustness subset.
+
+For the held-out evaluation tier, counting verification with or without contact, the low-height default-or-4× rates were 207/402 (51.5%), 214/402 (53.2%), and 232/402 (57.7%) at −12.5, −10, and −7.5 cm. The full held-out nominal default rate was 331/402 (82.3%). The low-height deficit persists under this targeted check. The union combines two budget settings and describes observed witnesses under that protocol. The seed-11 check was restricted to default successes. The main sweep estimates retain their original IK setting.
+
+<!-- BEGIN:ik_pass -->
+- IK-pass rows: 9,634; reproduction controls with the default sampler: 24/24 same outcome; rows without a recorded IK parameter set: 0.
+
+| Group | Tier | (u, h) cm | n exec. | VERIFIED (default) | VERIFIED (4× IK only) / default-not-VER (Wilson 95%) | VERIFIED-unstable under IK seed 11 / default VER (Wilson 95%) | Default ∪ 4× (upper) | Default and stable under seed 11 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| IK_LOW | A0 sealed benchmark | (0, -12.5) | 344 | 145 (42.2%) | 30/199 (10.8–20.7) | 21/145 (9.7–21.1) | 175 | 124 |
+| IK_LOW | A0 sealed benchmark | (0, -10) | 344 | 159 (46.2%) | 29/185 (11.1–21.6) | 19/159 (7.8–17.9) | 188 | 140 |
+| IK_LOW | A0 sealed benchmark | (0, -7.5) | 344 | 159 (46.2%) | 40/185 (16.3–28.1) | 19/159 (7.8–17.9) | 199 | 140 |
+| IK_LOW | A1 held-out TEST_SHORT+R11 | (0, -12.5) | 402 | 167 (41.5%) | 40/235 (12.8–22.4) | 24/167 (9.8–20.5) | 207 | 143 |
+| IK_LOW | A1 held-out TEST_SHORT+R11 | (0, -10) | 402 | 161 (40.0%) | 53/241 (17.2–27.6) | 17/161 (6.7–16.3) | 214 | 144 |
+| IK_LOW | A1 held-out TEST_SHORT+R11 | (0, -7.5) | 402 | 184 (45.8%) | 48/218 (17.0–28.0) | 17/184 (5.9–14.3) | 232 | 167 |
+| IK_LOW | B train/val | (0, -12.5) | 1849 | 796 (43.1%) | 182/1053 (15.1–19.7) | 110/796 (11.6–16.4) | 978 | 686 |
+| IK_LOW | B train/val | (0, -10) | 1849 | 829 (44.8%) | 224/1020 (19.5–24.6) | 103/829 (10.3–14.8) | 1053 | 726 |
+| IK_LOW | B train/val | (0, -7.5) | 1849 | 910 (49.2%) | 185/939 (17.3–22.4) | 67/910 (5.8–9.2) | 1095 | 843 |
+| IK_LOW | C K4/K5 | (0, -12.5) | 327 | 21 (6.4%) | 6/306 (0.9–4.2) | 10/21 (28.3–67.6) | 27 | 11 |
+| IK_LOW | C K4/K5 | (0, -10) | 327 | 22 (6.7%) | 11/305 (2.0–6.3) | 5/22 (10.1–43.4) | 33 | 17 |
+| IK_LOW | C K4/K5 | (0, -7.5) | 327 | 34 (10.4%) | 14/293 (2.9–7.9) | 4/34 (4.7–26.6) | 48 | 30 |
+| IK_LOW | D other | (0, -12.5) | 97 | 47 (48.5%) | 5/50 (4.3–21.4) | 3/47 (2.2–17.2) | 52 | 44 |
+| IK_LOW | D other | (0, -10) | 97 | 46 (47.4%) | 7/51 (6.8–25.7) | 2/46 (1.2–14.5) | 53 | 44 |
+| IK_LOW | D other | (0, -7.5) | 97 | 55 (56.7%) | 6/42 (6.7–27.8) | 2/55 (1.0–12.3) | 61 | 53 |
+| IK_LOW | D' unlabelled | (0, -12.5) | 54 | 11 (20.4%) | 2/43 (1.3–15.5) | 3/11 (9.8–56.6) | 13 | 8 |
+| IK_LOW | D' unlabelled | (0, -10) | 54 | 8 (14.8%) | 7/46 (7.6–28.2) | 2/8 (7.1–59.1) | 15 | 6 |
+| IK_LOW | D' unlabelled | (0, -7.5) | 54 | 10 (18.5%) | 6/44 (6.4–26.7) | 2/10 (5.7–51.0) | 16 | 8 |
+| IK_LOW | all tiers | (0, -12.5) | 3073 | 1187 (38.6%) | 265/1886 (12.6–15.7) | 171/1187 (12.5–16.5) | 1452 | 1016 |
+| IK_LOW | all tiers | (0, -10) | 3073 | 1225 (39.9%) | 331/1848 (16.2–19.7) | 148/1225 (10.4–14.0) | 1556 | 1077 |
+| IK_LOW | all tiers | (0, -7.5) | 3073 | 1352 (44.0%) | 299/1721 (15.7–19.2) | 111/1352 (6.9–9.8) | 1651 | 1241 |
+| IK_NOM | A0 sealed benchmark | (0, 0) | 43 | 31 (72.1%) | 0/12 (0.0–24.2) | 1/31 (0.6–16.2) | 31 | 30 |
+| IK_NOM | A1 held-out TEST_SHORT+R11 | (0, 0) | 67 | 55 (82.1%) | 0/12 (0.0–24.2) | 2/55 (1.0–12.3) | 55 | 53 |
+| IK_NOM | B train/val | (0, 0) | 201 | 167 (83.1%) | 3/34 (3.0–23.0) | 0/167 (0.0–2.2) | 170 | 167 |
+| IK_NOM | C K4/K5 | (0, 0) | 57 | 8 (14.0%) | 0/49 (0.0–7.3) | 0/8 (0.0–32.4) | 8 | 8 |
+| IK_NOM | D other | (0, 0) | 17 | 13 (76.5%) | 0/4 (0.0–49.0) | 2/13 (4.3–42.2) | 13 | 11 |
+| IK_NOM | D' unlabelled | (0, 0) | 6 | 1 (16.7%) | 0/5 (0.0–43.5) | 0/1 (0.0–79.3) | 1 | 1 |
+| IK_NOM | all tiers | (0, 0) | 391 | 275 (70.3%) | 3/116 (0.9–7.3) | 5/275 (0.8–4.2) | 278 | 270 |
+<!-- END:ik_pass -->
 
 ## 7. Failure categories (all tiers, Part A seed 0; diagnostic, not a success number)
 
