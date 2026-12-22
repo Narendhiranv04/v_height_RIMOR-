@@ -938,7 +938,12 @@ def check_budgets(budgets):
 
 
 def run(job, root, ctx=None):
-    """Handler of ``probe`` jobs."""
+    """Handler of ``probe`` jobs.
+
+    ``verify``: None; ``query`` (A.query under the source and the all_branches rule); ``source_full``
+    (also all 32 plan_pick_place calls, source rule only); ``full`` (all 32 under both rules).
+    ``execute``: number of complete plans to replay in physics. Neither changes a planning verdict.
+    """
     from .. import ik
     from ..p2.teacher import build_env
     from ..p3.calibrate import placement_m
@@ -986,10 +991,11 @@ def run(job, root, ctx=None):
                              for key in budgets},
             "trace_cpu_s": round(traced, 3)}
         if job.get("verify"):
-            check = (env, snapshot, name, cell, grasps, records, paths, budgets, seed, job["verify"] == "full")
+            check = (env, snapshot, name, cell, grasps, records, paths, budgets, seed, job["verify"] != "query")
             output["verify"] = verify_source(*check)
-            with modified("all_branches"):
-                output["verify_all_branches"] = verify_source(*check, rule="verdicts_all_branches")
+            if job["verify"] != "source_full":
+                with modified("all_branches"):
+                    output["verify_all_branches"] = verify_source(*check, rule="verdicts_all_branches")
         if job.get("execute"):
             output["executed"] = []
             for gid, key in execution_choice(records, budgets, job["execute"], job["scene_hash"]):
@@ -1219,7 +1225,8 @@ def main(argv=None):
         for check in args.checks:
             check = None if check == "primary" else check
             jobs += probe_jobs(config, scene, sequence, args.heights, checks=(check,), exp="PILOT",
-                               verify="full", execute=0 if check else 2)[0]
+                               verify=None if check else "source_full", execute=0 if check else 2)[0]
+    jobs = flag(jobs, 0.25, "smoke", verify="full")
     left = run_list(jobs, lambda job: roots(by_hash[job["scene_hash"]]), args.out, args.workers)
     print(json.dumps({"jobs": len(jobs), "not_run": left}))
     return 0
