@@ -87,7 +87,8 @@ class Probes:
                     found = [len(self.feasible(r, budget, rule)) for r in known]
                     size = sum(len(r["grasps"]) for r in known)
                     rows.append({**head, "budget": budget, "rule": rule, "states": len(states),
-                                 "states_unknown": len(states) - len(known), "states_with_a_grasp_k": sum(f > 0 for f in found),
+                                 "states_unknown": len(states) - len(known),
+                                 "states_with_a_grasp_k": sum(f > 0 for f in found),
                                  "feasible_grasps_k": sum(found), "grasps_n": size,
                                  "feasible_pct": round(100 * sum(found) / size, 2) if size else None})
         return rows
@@ -139,7 +140,8 @@ class Probes:
         """The same counts for every single state."""
         rows = []
         for cell, h, head in self.each():
-            for (scene, prefix), states in sorted(self.cells[cell].items(), key=lambda i: (self.data.label[i[0][0]], i[0][1])):
+            named = sorted(self.cells[cell].items(), key=lambda i: (self.data.label[i[0][0]], i[0][1]))
+            for (scene, prefix), states in named:
                 if not h or h not in states or 0. not in states:
                     continue
                 for budget in self.budgets:

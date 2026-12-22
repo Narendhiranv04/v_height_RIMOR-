@@ -61,7 +61,7 @@ class World:
     """Success probability of every trial. Subclass or replace ``logit`` to plant something else."""
 
     def __init__(self, seed=0, **model):
-        self.seed, self.model = seed, {**MODEL, **model}
+        self.seed, self.model, self.pins = seed, {**MODEL, **model}, PINS
 
     def logit(self, scene, plan, h, strong, modified):
         m, plan_key = self.model, plan_hash(plan)
@@ -195,7 +195,7 @@ def exp_B(part, plans, cfg):
 def row_of(world, job, item, cfg, reused=False, unknown=0.):
     row = {k: v for k, v in job.items() if k != "reuse"}
     row.update({k: item[k] for k in ("root_id", "root_sha256", "tier", "L", "n_objects")},
-               provenance={"synthetic": True, "shared_import_cpu_s": 2.5, **PINS}, reused_from={"log": "main", "key": "stored"} if reused else None)
+               provenance={"synthetic": True, "shared_import_cpu_s": 2.5, **world.pins}, reused_from={"log": "main", "key": "stored"} if reused else None)
     if unknown and not reused and rng_of(world.seed, "unknown", job["key"]).random() < unknown:
         return {**row, "outcome": "UNKNOWN", "failure_class": "ADMIN_WALL", "unknown_reason": "ADMIN_WALL",
                 "cpu_s": 3600., "wall_s": 3600.}
@@ -232,7 +232,7 @@ def build(out, cfg, sizes=None, seed=0, unknown=0., tiers=("A1_HELDOUT_EVAL",), 
     panel, banks = make_panel(sizes or cfg["panel"], seed, tiers)
     meta, by_scene = {i["scene_hash"]: i for i in panel}, {b["scene_hash"]: b for b in banks}
     plans = {i["scene_hash"]: by_scene[i["scene_hash"]]["plans"][0]["sequence"] if i["L"] else [] for i in panel}
-    write_jsonl(out / "panel.jsonl", panel)
+    world.pins = {**PINS, "panel_sha256": write_jsonl(out / "panel.jsonl", panel), "config_sha256": cfg["config_sha256"]}
     write_jsonl(out / "bank.jsonl", banks)
     (out / "a1_cell_keys.txt").write_text("".join(f"{k}\n" for k in sorted(
         {i["cell_key"] for i in panel if i["tier"].startswith("A1")})))

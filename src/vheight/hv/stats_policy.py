@@ -238,7 +238,8 @@ def overlap(data):
                 if not same or known and not motion:
                     bad.append({"exp": "D", "tier": SHORT[tier], "problem": "differs_from_trial_row",
                                 "case": data.label[job["scene_hash"]], "key": f"{job['key']} attempt {a['attempt']}"})
-    fields = ("compared", "outcome_agrees", "witnesses_agree", "witnesses_not_recorded", "no_trial_with_these_settings", "trial_row_unknown")
+    fields = ("compared", "outcome_agrees", "witnesses_agree", "witnesses_not_recorded", "no_trial_with_these_settings",
+              "trial_row_unknown")
     table = []
     for (tier, policy), c in sorted(count.items()):
         ok = c["outcome_agrees"] == c["compared"] == c["witnesses_agree"] + c["witnesses_not_recorded"]

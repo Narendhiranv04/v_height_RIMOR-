@@ -545,14 +545,15 @@ class RerunTests(Temporary):
 
     def test_provenance_is_flagged(self):
         paths, data = study(self.path / "a", {A1: {1: 1}}, confirm=False, probes=False)
-        data.freeze = {"pins": dict(stats_synth.PINS)}
+        pins = dict(zip(sd.ROW_PINS, next(iter(data.rows.values()))["pins"]))
+        data.freeze = {"pins": pins}
         self.assertEqual(sd.reconcile(data)[0][0]["provenance_differs"], 0)
         for name in sd.ROW_PINS:
-            data.freeze = {"pins": {**stats_synth.PINS, name: "other"}}
+            data.freeze = {"pins": {**pins, name: "other"}}
             table, problems = sd.reconcile(data)
             self.assertEqual((table[0]["provenance_differs"], table[0]["status"]), (table[0]["jobs"], "CHECK"))
             self.assertEqual({p["problem"] for p in problems}, {f"provenance:{name}"})
-            data.freeze = {"pins": {**stats_synth.PINS, name: ["other", "synthetic"]}}          # an approved second version
+            data.freeze = {"pins": {**pins, name: ["other", pins[name]]}}          # an approved second version
             self.assertEqual(sd.reconcile(data)[0][0]["status"], "OK")
 
 
@@ -871,7 +872,7 @@ class SealTests(Temporary):
             stats.main(self.arguments(paths, out, *flags))
         rows = sd.read_table(out / "tables" / "0_reconciliation.csv")
         self.assertEqual(rows[0]["provenance"], "checked against the freeze file")
-        self.assertGreater(int(rows[0]["provenance_differs"]), 0)        # synthetic rows carry other config and panel hashes
+        self.assertEqual({r["status"] for r in rows}, {"OK"})
         self.assertEqual({r["status"] for r in sd.read_table(out / "tables" / "0_inputs.csv")}, {"OK"})
         (self.paths["rows"][1].parent / "BLIND").touch()
         with self.assertRaisesRegex(sd.Sealed, "unblind-a0"):
