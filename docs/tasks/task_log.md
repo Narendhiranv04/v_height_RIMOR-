@@ -46,5 +46,6 @@ User decision 2026-12-22: execute the height-only verification from the attached
 |---|---|---|---|---|
 | HV-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | protocol, integration, interpretation | running |
 | HV-1 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | P3 provenance, recount, early-exit audit (no simulation) | **done**: hashes and reference counts match; ±12.5 cm CF gap +28.4 pp on A1, also in L0 and Y alone; branch-stop rule and planner slab flagged | 
-| HV-2 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | panel, bank, evaluator wrapper, policies, continuity, runner, timing pilot | running |
+| HV-2 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | panel, bank, evaluator wrapper, policies, continuity, runner, timing pilot | **done**: parity 88/88 exact; B = 23.43 s; A, C, D, F after reuse 16,625 jobs, about 156 CPU h; amendments PA7–PA13 |
 | HV-3 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | reference grasp map, per-stage grasp probes, modified checks | running |
+| HV-4 | Opus 5.6 Medium | to confirm at launch | statistics and figure code, written before any A1 outcome (PA13) | launching |

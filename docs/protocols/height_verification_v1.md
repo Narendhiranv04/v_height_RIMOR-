@@ -68,7 +68,7 @@ Report 95% intervals and, for these three, Bonferroni 98.33% intervals. All plan
 | Search explains the gap | P1's 95% interval lies below 5 pp |
 | A better common plan suffices | held-out gain of the best fixed plan over the original > 0 (95%), and P2's interval lies below 5 pp |
 | Height-aware selection is supported | P2 > 0 (95%) with a point estimate ≥ 5 pp, and at least one third (minimum three) of the confirmed crossovers survive |
-| Switching has algorithmic value | P3 > 0 (95%) on A1 and the same sign on A0 against the chosen R schedule |
+| Switching has algorithmic value | P3 > 0 (95%) on A1, S1 above the strongest R schedule on A1 (95%, PA7), and the same sign on A0 against that schedule |
 | Unresolved | anything else; say which interval is too wide |
 
 P3 can be positive without height mattering, since trying diverse plans may help at every height. P2 assumes earlier trials on the same scene and does not show generalisation to new scenes. Per-height choice sees 2 trials per plan and the fixed choice sees 6, which handicaps height-specific choice; the optimistic in-sample gap is shown beside it. If the low-height loss is mostly due to the planner-only ceiling or solver behaviour, the report says the effect depends on the simulator.
@@ -83,3 +83,15 @@ HV-1 found that the planner's `at_ready` flag was true in every witnessed first 
 - **PA4. Reuse.** `code_sha256` covers the whole package, so it changes with any added file. Reuse compares the evaluator files (`ik`, `scene_adapter`, `frames`, `source`, `p2/{rimor_xy,teacher,contact,protocol}`) and the exact parity set, which must include positive heights and all four lengths.
 - **PA5. Continuity.** `at_ready` was false after every executed connector, so a continuous target query follows a different branch rule from the reset-based Y. E records the flag, and adds a reset-based Y with `all_branches` as the like-for-like comparison.
 - **PA6. Tiers.** 29 cell layouts occur in both A1 and A0. The A0 replication is also reported without scenes whose `cell_key` occurs in A1.
+
+### Amendments PA7–PA13 (2026-12-22, after HV-2's harness report; still before any evaluation run)
+
+Based on tier B timing and code facts only.
+
+- **PA7. Reading P3.** B is 23.43 s, so 4 × B is 93.7 s. The median ikB4 trial takes 54 s, so R2, R3 and S2 fit only about two retries. S1 − R3 stays the primary contrast, but a positive value could just mean that cheap retries beat strong ones. "Switching has algorithmic value" therefore also requires S1 minus the strongest R schedule on A1 to be above 0 (95%). S1 − R1 (both default budget) and S2 − R2 (both ikB4) are always shown beside P3. Picking the strongest R on the same A1 data favours R, so this errs against switching.
+- **PA8. Schedules.** R1, R2, S1 and S2 stop after the eighth seed pair, because a repeated pair gives an identical trial. R3 cycles the pairs with a new grasp order each time. R2 and R3 go from (7, 0) default to (11, 1) ikB4.
+- **PA9. Bank rule.** Within a category, the smallest plan hash among proposal-based candidates is taken. Other legal cells are used only if there are none.
+- **PA10. Reuse of the main sweep.** Three evaluator files changed after the main P3 sweep, when the IK hook was added, so PA4's file comparison cannot hold for it. Its rows are reused on the source diff (HV-1 §2) plus 60 of 60 exact parity rows, witness IDs included. Parity is rerun after the final merge. If any row then fails, the main-sweep rows are rerun instead of reused.
+- **PA11. Experiment E.** Default budget, seeds (7, 0), three heights, both plans of each selected crossover scene and the stable plan of its control. A crossover without a matching control is listed, not replaced. A plan with a missing cell cannot qualify.
+- **PA12. Order.** F runs with A, C and D in step 5 (A1) and step 7 (A0, blind). All arms are interleaved in hash order in one 12-worker run, so the five policies of a query see similar machine load. Nothing else heavy runs on the host meanwhile.
+- **PA13. Analysis lock.** The analysis code is written and tested on tier B pilot rows and synthetic tables, and committed before A1 is analysed. Later changes are listed with reasons.

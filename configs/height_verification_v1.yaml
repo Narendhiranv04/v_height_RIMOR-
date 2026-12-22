@@ -46,7 +46,7 @@ experiment_D:
   heights_cm: [-12.5, 0.0, 12.5]
   policies: [R1_seeds, R2_strong, R3_strong_order, S1_switch, S2_switch_strong]
   budget_multiples: [1, 2, 4]
-  base_cpu_s: null       # frozen from the non-evaluation timing pilot
+  base_cpu_s: 23.43      # median default REPAIR CPU, 40 tier B roots x 3 heights (HV-2)
   seed_cycle: [[7, 0], [11, 1], [17, 2], [23, 3], [29, 4], [31, 5], [37, 6], [41, 7]]
 experiment_F:       # PA2: end-to-end modified checks, baseline plan, ikB4, seeds (7, 0)
   heights_cm: [-12.5, 0.0, 12.5]
