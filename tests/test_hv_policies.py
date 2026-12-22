@@ -193,7 +193,7 @@ class StateTests(unittest.TestCase):
         self.assertNotEqual(a, trial.permute(grasps, 2, "t0"))
         self.assertTrue(all(g is grasps[g["id"]] for g in a))
 
-    def test_modified_checks_are_lazy_and_nested(self):
+    def test_modified_checks_are_lazy_and_passed_whole(self):
         name, seen = "vheight.hv.geometry", []
 
         @contextmanager
@@ -213,8 +213,8 @@ class StateTests(unittest.TestCase):
         with mock.patch.dict(sys.modules, {name: stub}), \
                 mock.patch.object(vheight.hv, "geometry", stub, create=True):
             with trial.modified_check("all_branches+ceiling_relaxed"):
-                self.assertEqual(seen, ["+all_branches", "+ceiling_relaxed"])
-            self.assertEqual(seen[2:], ["-ceiling_relaxed", "-all_branches"])
+                self.assertEqual(seen, ["+all_branches+ceiling_relaxed"])
+            self.assertEqual(seen[1:], ["-all_branches+ceiling_relaxed"])
         for bad in ("b+a", "a+a", "", "a+"):
             with self.assertRaises(ValueError):
                 trial.modified_check(bad)

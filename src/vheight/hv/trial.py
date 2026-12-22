@@ -7,7 +7,7 @@ through `patched`, which always restores them; `guard` restores them again after
 """
 
 from collections import Counter
-from contextlib import ExitStack, contextmanager, nullcontext
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -167,18 +167,10 @@ def instrument(stats):
         yield stats
 
 
-@contextmanager
-def _entered(contexts):
-    with ExitStack() as stack:
-        for context in contexts:
-            stack.enter_context(context)
-        yield
-
-
 def modified_check(name):
     """Labelled modified checks owned by hv.geometry; ``+`` joins names in alphabetical order.
 
-    None imports and patches nothing. Each name is entered through `geometry.modified(name)`."""
+    None imports and patches nothing. The whole name goes to one `geometry.modified(name)` call."""
     if name is None:
         return nullcontext()
     names = name.split("+")
@@ -186,7 +178,7 @@ def modified_check(name):
         raise ValueError(f"Modified checks must be distinct and alphabetical: {name!r}")
     from . import geometry
 
-    return _entered([geometry.modified(part) for part in names])
+    return geometry.modified(name)
 
 
 def readiness(env):
