@@ -45,6 +45,6 @@ User decision 2026-12-22: execute the height-only verification from the attached
 | Task | Requested | Actual (verified in T3) | Scope | Status |
 |---|---|---|---|---|
 | HV-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | protocol, integration, interpretation | running |
-| HV-1 | Opus 5.6 Medium | to verify | P3 provenance, recount, early-exit audit (no simulation) | running |
-| HV-2 | Opus 5.6 Medium | to verify | panel, bank, evaluator wrapper, policies, continuity, runner, timing pilot | running |
-| HV-3 | Opus 5.6 Medium | to verify | reference grasp map, per-stage grasp probes, modified checks | running |
+| HV-1 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | P3 provenance, recount, early-exit audit (no simulation) | running |
+| HV-2 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | panel, bank, evaluator wrapper, policies, continuity, runner, timing pilot | running |
+| HV-3 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | reference grasp map, per-stage grasp probes, modified checks | running |
