@@ -360,7 +360,7 @@ class RealSceneTests(unittest.TestCase):
                 job = {"probe": probe, "h_cm": h, "sequence": sequence, "modified": None, "verify": "full",
                        "budgets": g.full_budgets(config), "scene_hash": scene["scene_hash"]}
                 result = g.run(job, root)
-                for entry in (*result["verify"].values(), *result["verify_all_branches"].values()):
+                for entry in (*result["verified"].values(), *result["verified_all_branches"].values()):
                     self.assertTrue(entry["query_equal"])
                     self.assertEqual((entry["compared"], entry["mismatches"]), (32, []))
 

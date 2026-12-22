@@ -992,10 +992,10 @@ def run(job, root, ctx=None):
             "trace_cpu_s": round(traced, 3)}
         if job.get("verify"):
             check = (env, snapshot, name, cell, grasps, records, paths, budgets, seed, job["verify"] != "query")
-            output["verify"] = verify_source(*check)
+            output["verified"] = verify_source(*check)
             if job["verify"] != "source_full":
                 with modified("all_branches"):
-                    output["verify_all_branches"] = verify_source(*check, rule="verdicts_all_branches")
+                    output["verified_all_branches"] = verify_source(*check, rule="verdicts_all_branches")
         if job.get("execute"):
             output["executed"] = []
             for gid, key in execution_choice(records, budgets, job["execute"], job["scene_hash"]):
@@ -1240,7 +1240,7 @@ def summarise(rows):
                 change = flips(other, row, budget, rule)
                 add(changes, (name, budget, row["h_cm"]), queries=1, gained=change["gained"], lost=change["lost"],
                     **{"query " + change["query"]: 1})
-        for name in ("verify", "verify_all_branches"):
+        for name in ("verified", "verified_all_branches"):
             for entry in row.get(name, {}).values():
                 equal.update({f"{name} queries": 1, f"{name} queries equal": int(entry["query_equal"]),
                               f"{name} grasps": entry.get("compared", 0),
