@@ -1,13 +1,14 @@
-"""Experiment A (motion search) and Experiment F (modified checks) tables (protocol §4A, PA2, PA3)."""
+"""Experiment A (motion search) and Experiment F (modified checks) tables (protocol §4A, PA2, PA3, PA23)."""
 
 from collections import Counter
+from functools import lru_cache
 
 import numpy as np
 
 from .config import CF
 from .jobs import SHORT
-from .stats_core import LEVELS, by_length, clean, linear, paired_counts
-from .stats_data import ENDPOINT, bit
+from .stats_core import by_length, clean, linear, paired_counts, ratio
+from .stats_data import ENDPOINT, NOT_SEPARATED, bit
 
 LOW, HIGH = -12.5, 12.5
 BUDGETS = ("default", "ikB4")
@@ -24,12 +25,32 @@ def route(old_low, old_high, new_low, new_high):
         linear((1., new_low), (-1., old_low)), linear((1., new_high), (-1., old_high)))))
 
 
+OUTCOMES = (("CF", "all", "CF"), ("VERIFIED", "all", "VERIFIED"), ("X", "REPAIR", bit("x_bit")),
+            ("Y", "REPAIR", bit("y_bit")))
+
+
+def nominal_rows(items, lengths, scenes, boot_for):
+    """Weighted and per-length rows of [(head, REPAIR only?, cells at h, cells at 0)]: h minus nominal, paired."""
+    groups = {}
+    for head, repair, new, old in items:
+        for stratum in ("weighted", *sorted(set(lengths.tolist()))):
+            mask = np.ones(len(scenes), bool) if stratum == "weighted" else lengths == stratum
+            if repair:
+                mask = mask & (lengths > 0)
+            value = linear((1., new[mask]), (-1., old[mask])) if mask.any() else None
+            if value is not None:
+                name = stratum if stratum == "weighted" else f"L{stratum}"
+                groups.setdefault(tuple(np.flatnonzero(mask)), []).append(
+                    ({**head, "stratum": name, **paired_counts(new[mask], old[mask])}, value))
+    return [row for index, group in groups.items() for row in boot_for([scenes[i] for i in index]).table(group)]
+
+
 class Motion:
     """Cells of Experiment A for one tier. Coordinates: (h, slot 0, budget, IK seed, RRT seed, no change)."""
 
     def __init__(self, data, tier, boot_for):
         a = data.cfg["experiment_A"]
-        self.data, self.tier, self.name = data, tier, SHORT[tier]
+        self.data, self.tier, self.name, self.boot_for = data, tier, SHORT[tier], boot_for
         self.scenes = data.scenes("A", tier)
         self.L = np.array([data.meta[s]["L"] for s in self.scenes])
         self.boot = boot_for(self.scenes)
@@ -156,6 +177,24 @@ class Motion:
         more = self.boot_repair.table([i for i in repair if i[1] is not None]) if self.boot_repair else []
         return self.boot.table(keep) + more
 
+    def against_nominal(self):
+        """Every height minus height 0 (PA23). A low and a high loss of equal size cancel in the ±h gap."""
+        items = []
+        for h in [h for h in self.heights if h]:
+            for budget in BUDGETS:
+                for pairs in [[p] for p in self.cross] + [self.cross]:
+                    seeds = str(pairs[0]) if len(pairs) == 1 else "mean " + " ".join(map(str, pairs))
+                    for name, population, value in OUTCOMES:
+                        head = {"tier": self.name, "outcome": name, "population": population, "h_cm": h,
+                                "against_h_cm": 0., "budget": budget, "seeds": seeds}
+                        items.append((head, population == "REPAIR", self.cells(value, h, budget, pairs),
+                                      self.cells(value, 0., budget, pairs)))
+        return nominal_rows(items, self.L, self.scenes, self.boot_for)
+
+    def nominal(self, endpoint, budget, h):
+        return linear((1., self.cells(endpoint, h, budget, self.cross)),
+                      (-1., self.cells(endpoint, 0., budget, self.cross)))
+
     def primary(self, endpoint="CF"):
         """Route 1 of the search verdict: ikB4 against default, mean over the cross seeds. "gap left" is P1."""
         cells = [self.cells(endpoint, h, b, self.cross) for b in BUDGETS for h in (LOW, HIGH)]
@@ -244,8 +283,93 @@ class Motion:
                                  "grasps_tried": sum(f["tried"] for f in first),
                                  "grasps_rejected": sum(blocked.values()),
                                  "rejected_by_reason": "; ".join(f"{k}={v}" for k, v in blocked.most_common()),
+                                 **timing([r["queries"][0] for r in got if r and r.get("first") and r["queries"]]),
                                  "queries_with_counters": len(counted),
                                  **{k: sum(c[k] for c in counted) for k in (counted[0] if counted else ())}})
+        return rows
+
+    def settings(self):
+        for h in self.heights:
+            for budget in BUDGETS:
+                for pair in self.seeds(h):
+                    yield h, budget, pair, {"tier": self.name, "h_cm": h, "budget": budget, "ik_seed": pair[0],
+                                            "rrt_seed": pair[1]}
+
+    def row(self, scene, h, budget, pair):
+        return self.data.get("A", self.tier, (scene, h, 0, budget, *pair, None))[1]
+
+    def action_cost(self):
+        """Planning cost of the same action by height and by its own result, and paired with nominal.
+
+        The first action starts from the same state at every height, and so does the target after a reset.
+        Moves 2 and 3 exist only where the moves before them passed: their rates are selected."""
+        rows = []
+        for h, budget, pair, head in self.settings():
+            here = {s: actions(self.row(s, h, budget, pair)) for s in self.scenes}
+            zero = {s: actions(self.row(s, 0., budget, pair)) for s in self.scenes}
+            for action in ACTIONS:
+                for result in ("plan found", "no plan"):
+                    want = result == "plan found"
+                    got = [q[action] for q in here.values() if action in q and bool(q[action]["planned"]) == want]
+                    if not got:
+                        continue
+                    both = [(here[s][action], zero[s][action]) for s in self.scenes if action in here[s] and
+                            action in zero[s] and bool(here[s][action]["planned"]) == want ==
+                            bool(zero[s][action]["planned"])]
+                    both = [(a["cpu_s"], b["cpu_s"]) for a, b in both if None not in (a["cpu_s"], b["cpu_s"])]
+                    change = [a - b for a, b in both]
+                    rows.append({**head, "action": action, "result": result, "queries": len(got), **timing(got),
+                                 "grasp_plans_mean": float(np.mean([q["grasp_plans"] for q in got])),
+                                 "paired_with_nominal_same_result_n": len(both),
+                                 "cpu_s_here_paired_mean": mean([a for a, _ in both]),
+                                 "cpu_s_nominal_paired_mean": mean([b for _, b in both]),
+                                 "cpu_s_change_mean": mean(change),
+                                 "cpu_s_change_median": float(np.median(change)) if change else None})
+        return rows
+
+    def stage_cost(self):
+        """Planner queries, CPU and wall time by stage. "rest" is execution, checks, resets and set-up."""
+        rows = []
+        for h, budget, pair, head in self.settings():
+            got = [r for s in self.scenes if (r := self.row(s, h, budget, pair)) and r["queries"]]
+            timed = [r for r in got if r["cpu_s"] is not None and all(q["cpu_s"] is not None for q in r["queries"])]
+            total = {k: sum(r[k] or 0. for r in timed) for k in ("cpu_s", "wall_s")}
+            for stage in (*ACTIONS[1:], "rest"):
+                every = [q for r in got for q in r["queries"] if q["action"] == stage]
+                part = [q for r in timed for q in r["queries"] if q["action"] == stage]
+                spent = {k: sum(q[k] for q in part) if stage != "rest" else total[k] - sum(
+                    q[k] for r in timed for q in r["queries"]) for k in total}
+                if not every and stage != "rest":
+                    continue
+                rows.append({**head, "stage": stage, "trials": len(got), "trials_with_timing": len(timed),
+                             "attempts": len(every) if stage != "rest" else None,
+                             "attempts_planned": sum(bool(q["planned"]) for q in every) if stage != "rest" else None,
+                             "grasp_plans": sum(q["grasp_plans"] for q in every) if stage != "rest" else None,
+                             "cpu_s_sum": clean(spent["cpu_s"]) if timed else None,
+                             "wall_s_sum": clean(spent["wall_s"]) if timed else None,
+                             "share_of_cpu_pct": clean(100 * spent["cpu_s"] / total["cpu_s"]) if total["cpu_s"] else None})
+        return rows
+
+    def truncation(self):
+        """How often a search limit was reached. Every scene counts; a row without counters is unknown."""
+        events = {"an RRT call reached its iteration cap": capped, "failed, and an RRT cap was reached":
+                  failed_as("RRT_CAP_REACHED"), "failed with every candidate exhausted": failed_as("CANDIDATES_EXHAUSTED"),
+                  "failed in execution or the connector": failed_as("EXECUTION", "CONNECTOR")}
+        items = []
+        for h, budget, pair, head in self.settings():
+            for label, value in events.items():
+                cells = self.cells(value, h, budget, [pair])
+                items.append(({**head, "event": label, **by_length(cells, self.L)}, linear((1., cells))))
+        return self.boot.table([i for i in items if i[1] is not None])
+
+    def seed_diversity(self):
+        """How often the two IK seeds give one and the same motion, so that they are not two trials."""
+        rows = []
+        for h in self.heights:
+            for budget in BUDGETS:
+                pairs = [[self.row(s, h, budget, p) for p in self.cross] for s in self.scenes]
+                rows += diversity({"tier": self.name, "experiment": "A", "budget": budget, "h_cm": h,
+                                   "seeds": " ".join(map(str, self.cross))}, pairs)
         return rows
 
     def cost(self):
@@ -272,6 +396,55 @@ def renamed(counts):
 def cpu_of(row):
     return row["cpu_s"]
 
+
+ACTIONS = ("first action", "move 1", "move 2", "move 3", "target", "unknown")
+
+
+def actions(row):
+    """{action: query} of a row; the first query is listed twice, under its own name and as "first action"."""
+    queries = (row or {}).get("queries") or []
+    return {**{q["action"]: q for q in queries}, **({"first action": queries[0]} if queries else {})}
+
+
+def mean(values):
+    return float(np.mean(values)) if len(values) else None
+
+
+def timing(queries):
+    """CPU and wall time of planner queries; rows from before the per-query clock have none."""
+    timed = [q for q in queries if q["cpu_s"] is not None]
+    return {"queries_with_timing": len(timed), "cpu_s_sum": sum(q["cpu_s"] for q in timed) if timed else None,
+            "cpu_s_mean": mean([q["cpu_s"] for q in timed]), "wall_s_mean": mean([q["wall_s"] for q in timed]),
+            "cpu_s_median": float(np.median([q["cpu_s"] for q in timed])) if timed else None}
+
+
+def capped(row):
+    return None if row["outcome"] == "UNKNOWN" or not row["queries"] else any(q["capped"] for q in row["queries"])
+
+
+@lru_cache(maxsize=None)
+def failed_as(*kinds):
+    """A failure of one of these classes; unknown where the row could not tell the classes apart."""
+    def value(row):
+        return None if row["outcome"] == "UNKNOWN" or row["class"] == NOT_SEPARATED else row["class"] in kinds
+    return value
+
+
+def diversity(head, groups):
+    """Cells whose trials gave identical motions, from lists of rows (one list per cell)."""
+    known = [g for g in groups if all(r and r["outcome"] != "UNKNOWN" and r.get("witness") is not None for r in g)]
+    rows = []
+    for label, part in (("all cells", known), ("cells where every trial is contact-free", [
+            g for g in known if all(r["outcome"] == CF for r in g)])):
+        distinct = [len({r["witness"] for r in g}) for g in part]
+        rows.append({**head, "cells": label, "n": len(part), "of_cells": len(groups),
+                     "identical_witnesses_k": sum(d == 1 for d in distinct),
+                     "identical_witnesses_pct": clean(100 * np.mean([d == 1 for d in distinct])) if part else None,
+                     "mean_distinct_witness_sets": mean(distinct),
+                     "same_grasps_chosen_k": sum(len({r["chosen"] for r in g}) == 1 for g in part),
+                     "same_outcome_k": sum(len({r["outcome"] for r in g}) == 1 for g in part)})
+    return rows
+
 # ---------------------------------------------------------------------------- Experiment F
 
 
@@ -292,7 +465,27 @@ class Modified:
         scenes = self.scenes if scenes is None else scenes
         exp = "A" if mod is None else "F"
         return self.data.grid(exp, self.tier, scenes, [(h, 0, budget or self.budget, *self.pair, mod)],
-                              ENDPOINT[endpoint])
+                              ENDPOINT.get(endpoint, endpoint))
+
+    def against_nominal(self):
+        """Every height minus height 0 under the same check: a relaxed shelf against relaxed nominal (PA23)."""
+        sub = [s for s in self.scenes if self.data.meta[s].get("sub_B")]
+        rows = []
+        for heights, scenes, label in ((self.heights, self.scenes, "all scenes of the experiment"),
+                                       (self.extra, sub, "Experiment B roots only")):
+            items = []
+            for h in [h for h in heights if h] if scenes else ():
+                for mod in (None, *self.mods):
+                    for name, population, value in OUTCOMES:
+                        head = {"tier": self.name, "outcome": name, "population": population, "scenes": label, "h_cm": h,
+                                "against_h_cm": 0., "modified_check": mod or "none (ikB4)", "seeds": str(self.pair)}
+                        items.append((head, population == "REPAIR", self.cells(h, mod, value, scenes),
+                                      self.cells(0., mod, value, scenes)))
+            rows += nominal_rows(items, np.array([self.data.meta[s]["L"] for s in scenes]), scenes, self.boot_for)
+        return rows
+
+    def nominal(self, endpoint, mod, h):
+        return linear((1., self.cells(h, mod, endpoint)), (-1., self.cells(0., mod, endpoint)))
 
     def primary(self, endpoint="CF", start="default", mod="all_branches"):
         """Route 2 of the search verdict: ikB4 + all_branches against default, one seed pair (PA17).
@@ -340,17 +533,5 @@ class Modified:
                                                                        for q in ROUTE[2:])])
             if base is None or removed is None:
                 continue
-            total, part = boot.draws(base.mid), boot.draws(removed.mid)
-            point = float(boot.point @ base.mid)
-            good = total > 0
-            share = {**head, "quantity": "share of the gap removed", "n_scenes": boot.n, "status": "OK",
-                     "estimate": clean(100 * (boot.point @ removed.mid) / point) if point > 0 else None,
-                     "draws_with_gap_not_positive": int((~good).sum())}
-            if point > 0 and good.mean() >= .975:
-                ratio = np.where(good, 100 * part / np.where(good, total, 1), np.nan)
-                for name, q in LEVELS.items():
-                    share[f"lo{name}"], share[f"hi{name}"] = clean(np.nanpercentile(ratio, q))
-            else:
-                share["status"] = "RATIO_UNSTABLE"
-            rows.append(share)
+            rows.append(ratio(boot, base, removed, {**head, "quantity": "share of the gap removed"}))
         return rows

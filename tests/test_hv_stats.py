@@ -9,12 +9,13 @@ from unittest import mock
 
 import numpy as np
 
-from vheight.hv import config, jobs, stats, stats_data as sd, stats_rules, stats_synth
+from vheight.hv import config, geometry, jobs, stats, stats_data as sd, stats_rules, stats_synth
 from vheight.hv.stats_core import Boot, bounded, clean, linear, paired_counts
 from vheight.hv.stats_motion import ROUTE, Modified, Motion
 from vheight.hv.stats_plans import (CONTRASTS, Plans, choose, confirmation, coverage, crossing_scenes, height_null, held_out,
                                     needed, priority, scene_contrasts, survival, CONFIRM_SIGN)
-from vheight.hv.stats_policy import Policies
+from vheight.hv.stats_geometry import Probes, blame, probe_tables
+from vheight.hv.stats_policy import Policies, overlap
 from vheight.hv.stats_verdict import BENEFIT, CLOSES, COMMON, MOST, SIGNAL, SLAB, SWITCHING, judge
 
 CFG = config.load(Path(__file__).parents[1] / "configs" / "height_verification_v1.yaml")
@@ -254,7 +255,7 @@ class ChoiceTests(unittest.TestCase):
 
 class StudyTests(Temporary):
     def test_reuse_and_new_counted_once(self):
-        paths, data = study(self.path / "a")
+        paths, data = study(self.path / "a", reuse=True)
         rows, problems = sd.reconcile(data)
         by = {r["experiment"]: r for r in rows}
         self.assertEqual(problems, [])
@@ -295,7 +296,7 @@ class StudyTests(Temporary):
         self.assertTrue(all(r["plus_n"] == 16 for r in total))
 
     def test_new_row_beside_reused_row_is_a_duplicate(self):
-        paths, _ = study(self.path / "a", confirm=False)
+        paths, _ = study(self.path / "a", confirm=False, reuse=True)
         row = config.read_jsonl(paths["reused"][0])[0]
         with open(paths["rows"][0], "a") as handle:
             handle.write(json.dumps({**row, "reused_from": None}) + "\n")
@@ -304,7 +305,7 @@ class StudyTests(Temporary):
 
     def test_shared_key_run_once_under_one_experiment(self):
         """If the main sweep is rerun, slot 0 of C is only logged as an A row; C must still find it."""
-        paths, before = study(self.path / "a", confirm=False)
+        paths, before = study(self.path / "a", confirm=False, reuse=True)
         rerun = {}
         for path in paths["reused"]:
             for row in config.read_jsonl(path):
@@ -352,7 +353,7 @@ class StudyTests(Temporary):
         self.assertGreater(sum(v for k, v in rows.items() if k[-1] == "Y only"), 0)
 
     def test_p3_rows_do_not_claim_a_failure_class(self):
-        _, data = study(self.path / "a", confirm=False)
+        _, data = study(self.path / "a", confirm=False, reuse=True)
         rows = Motion(data, A1, stats.Booter(data, A1, 20)).failures()
         kinds = {r["class"] for r in rows if r["source"] == "P3 row"}
         self.assertIn(sd.NOT_SEPARATED, kinds)
@@ -464,7 +465,7 @@ class StudyTests(Temporary):
         """`jobs confirm` and `Plans.found` list the same crossovers when A logged the shared cells (PA19)."""
         sizes = {A1: {0: 2, 1: 6, 2: 8, 3: 10}, A0: {0: 1, 1: 4, 2: 4, 3: 6}}
         folder = self.path / "a"
-        paths = stats_synth.build(folder, CFG, sizes, tiers=(A1, A0), interaction=3., confirm=False)
+        paths = stats_synth.build(folder, CFG, sizes, tiers=(A1, A0), interaction=3., confirm=False, reuse=True)
         for tier in ("A1", "A0"):                               # the shared cells were rerun and logged once, as A rows
             for exp in "AC":
                 rewrite(folder / f"{exp}_{tier}.jsonl", lambda j: {k: v for k, v in j.items() if k != "reuse"})
@@ -502,6 +503,239 @@ class StudyTests(Temporary):
         after = {f["scene_hash"]: f for f in compare()[1]}
         self.assertNotEqual(after.get(first["scene_hash"], {}).get("A"), first["A"])
         self.assertNotEqual(after.get(second["scene_hash"], {}).get("B"), second["B"])
+
+
+class RerunTests(Temporary):
+    """PA30: a rerun replaces only an UNKNOWN row; decided rows of one key must agree."""
+
+    def run_twice(self, first, second, names=("run 1", "run 2")):
+        _, data = study(self.path / "a", {A1: {1: 1}}, confirm=False, probes=False)
+        paths = {"rows": self.path / "a" / "run_a1" / "runs.jsonl"}
+        row = next(r for r in config.read_jsonl(paths["rows"]) if r["exp"] == "A")
+        fresh = sd.Data(CFG, data.panel, data.banks.values())
+        fresh.add_manifest([j for j in config.read_jsonl(self.path / "a" / "A_A1.jsonl") if j["key"] == row["key"]])
+        for change, name in zip((first, second), names):
+            fresh.add_rows([{**row, **change}], source=name)
+        table, problems = sd.reconcile(fresh)
+        spot = next(iter(fresh.index["A", A1]))
+        return fresh, table[0], {p["problem"] for p in problems}, fresh.get("A", A1, spot)[1]
+
+    LOST = {"outcome": "UNKNOWN", "failure_class": "ADMIN_WALL", "x_bit": None, "y_bit": None}
+    GOOD = {"outcome": config.CF, "x_bit": 1, "y_bit": 1}
+
+    def test_unknown_is_replaced_in_either_order(self):
+        for pair in ((self.LOST, self.GOOD), (self.GOOD, self.LOST)):
+            data, table, problems, row = self.run_twice(*pair)
+            self.assertEqual((row["outcome"], problems, table["replaced_unknown"], table["status"]),
+                             (config.CF, set(), 1, "OK"))
+            kept = sd.replaced_rows(data)[0]
+            self.assertEqual((kept["set_aside"], kept["kept"], kept["class"]), ("UNKNOWN", config.CF, "ADMIN_WALL"))
+
+    def test_decided_rows_agree_or_are_flagged(self):
+        _, table, problems, row = self.run_twice(self.GOOD, self.GOOD)
+        self.assertEqual((table["rerun_agrees"], problems, row["outcome"]), (1, set(), config.CF))
+        other = {**self.GOOD, "xy": {"x": {"witnesses": ["other"]}, "y": {"witnesses": []}}}
+        for change in ({**self.GOOD, "outcome": "Y_FAIL", "y_bit": 0, "y_fail": {"phase": "target", "reason": "r"}}, other):
+            _, table, problems, row = self.run_twice(self.GOOD, change)
+            self.assertEqual((problems, table["status"], row), ({"conflicting"}, "CHECK", None))    # counts as unknown
+
+    def test_same_log_twice_is_never_a_rerun(self):
+        _, table, problems, row = self.run_twice(self.LOST, self.GOOD, ("run 1", "run 1"))
+        self.assertEqual((problems, row), ({"duplicate", "conflicting", "unknown:ADMIN_WALL"}, None))
+
+    def test_provenance_is_flagged(self):
+        paths, data = study(self.path / "a", {A1: {1: 1}}, confirm=False, probes=False)
+        pins = dict(zip(sd.ROW_PINS, next(iter(data.rows.values()))["pins"]))
+        data.freeze = {"pins": pins}
+        self.assertEqual(sd.reconcile(data)[0][0]["provenance_differs"], 0)
+        for name in sd.ROW_PINS:
+            data.freeze = {"pins": {**pins, name: "other"}}
+            table, problems = sd.reconcile(data)
+            self.assertEqual((table[0]["provenance_differs"], table[0]["status"]), (table[0]["jobs"], "CHECK"))
+            self.assertEqual({p["problem"] for p in problems}, {f"provenance:{name}"})
+            data.freeze = {"pins": {**pins, name: ["other", pins[name]]}}          # an approved second version
+            self.assertEqual(sd.reconcile(data)[0][0]["status"], "OK")
+
+
+class ReviewTests(Temporary):
+    """Tables added after the review HV-5."""
+
+    def test_equal_losses_on_both_sides_show_against_nominal(self):
+        """CF exactly at nominal: the ±h gap is 0, and both sides are −100 pp."""
+        class Peak(stats_synth.World):
+            def logit(self, scene, plan, h, strong, modified):
+                return 50 if h == 0 else -50
+        _, data = study(self.path / "a", world=Peak(0), confirm=False)
+        booter = stats.Booter(data, A1, 50)
+        motion, modified = Motion(data, A1, booter), Modified(data, A1, booter)
+        self.assertEqual({r["estimate"] for r in motion.gaps() if r["outcome"] == "CF"}, {0.})
+        rows = motion.against_nominal()
+        cf = [r for r in rows if r["outcome"] == "CF"]
+        self.assertEqual({r["estimate"] for r in cf}, {-100.})
+        self.assertEqual({r["h_cm"] for r in cf}, {float(h) for h in CFG["experiment_A"]["heights_cm"] if h})
+        self.assertEqual({r["stratum"] for r in cf}, {"weighted", "L0", "L1", "L2", "L3"})
+        self.assertEqual({r["outcome"] for r in rows}, {"CF", "VERIFIED", "X", "Y"})
+        self.assertNotIn("L0", {r["stratum"] for r in rows if r["outcome"] in "XY"})
+        relaxed = [r for r in modified.against_nominal() if r["modified_check"] == "ceiling_relaxed" and r["outcome"] == "CF"]
+        self.assertEqual({r["h_cm"] for r in relaxed}, {-12.5, -7.5, -5., 12.5})
+        self.assertEqual({r["estimate"] for r in relaxed}, {-100.})
+        tables, _ = stats.analyse(data, resamples=50)
+        note = next(v["note"] for v in tables["V_verdicts"] if v["verdict"] == CLOSES)
+        self.assertIn("-100.0 [-100.0, -100.0] pp at -12.5 cm and -100.0", note)
+        text = stats.report(tables, {"protocol": "p", "stamp": "", "resamples": 1, "bootstrap_seed": 1})
+        self.assertIn('It must never be read as "no height effect"', text)
+
+    def test_strata_add_up_to_the_weighted_row(self):
+        _, data = study(self.path / "a", confirm=False)
+        booter = stats.Booter(data, A1, 20)
+        rows = [r for r in Motion(data, A1, booter).against_nominal() if r["outcome"] == "CF" and r["h_cm"] == -12.5
+                and r["budget"] == "ikB4" and r["seeds"].startswith("mean")]
+        by = {r["stratum"]: r["estimate"] for r in rows}
+        share = {f"L{k}": v / sum(booter.weights.values()) for k, v in booter.weights.items()}
+        self.assertAlmostEqual(by["weighted"], sum(share[k] * by[k] for k in share), 4)
+
+    def test_costs_add_up(self):
+        _, data = study(self.path / "a", confirm=False)
+        motion = Motion(data, A1, stats.Booter(data, A1, 20))
+        head = lambda r: (r["h_cm"], r["budget"], r["ik_seed"], r["rrt_seed"])
+        stages, whole = Counter(), {head(r): r["cpu_s_sum"] for r in motion.cost()}
+        for r in motion.stage_cost():
+            stages[head(r)] += r["cpu_s_sum"]
+        for k, v in whole.items():
+            self.assertAlmostEqual(stages[k], v, 3)
+        self.assertTrue(all(r["cpu_s_sum"] is not None for r in motion.first_action()))
+        rows = [r for r in motion.action_cost() if r["action"] == "first action"]
+        for setting in {head(r) for r in rows}:
+            self.assertEqual(sum(r["queries"] for r in rows if head(r) == setting), 16)
+        nominal = [r for r in rows if r["h_cm"] == 0]
+        self.assertEqual({r["cpu_s_change_mean"] for r in nominal}, {0.})
+
+    def test_rows_without_a_query_clock(self):
+        paths, _ = study(self.path / "a", confirm=False)
+
+        def old(row):
+            for q in (row.get("counters") or {}).get("queries", ()):
+                q.pop("cpu_s"), q.pop("wall_s")
+            return row
+        rewrite(paths["rows"][0], old)
+        data = load(paths)
+        motion = Motion(data, A1, stats.Booter(data, A1, 20))
+        self.assertEqual({r["cpu_s_mean"] for r in motion.action_cost()}, {None})
+        self.assertEqual({r["trials_with_timing"] for r in motion.stage_cost()}, {0})
+
+    def test_search_limits_bound_unknown_cells(self):
+        _, data = study(self.path / "a", confirm=False, unknown=.2)
+        motion = Motion(data, A1, stats.Booter(data, A1, 20))
+        rows = [r for r in motion.truncation() if r["event"].startswith("failed with every")]
+        self.assertGreater(sum(r["unknown_cells"] for r in rows), 10)
+        want = sum(r is not None and r["class"] == "CANDIDATES_EXHAUSTED" for _, _, _, r in motion.each_row())
+        self.assertEqual(sum(r["plus_k"] for r in rows), want)
+        self.assertEqual({r["plus_n"] for r in rows}, {16})
+
+    def test_overlap_of_policies_with_trials(self):
+        paths, data = study(self.path / "a", confirm=False)
+        table, bad = overlap(data)
+        self.assertEqual(bad, [])
+        self.assertEqual({r["status"] for r in table}, {"OK"})
+        self.assertGreater(sum(r["compared"] for r in table), 40)
+        state = Counter()
+
+        def damage(row):
+            if row["kind"] == "policy" and row["policy"] == "S1_switch" and state["n"] < 2:
+                a = row["attempts"][0]
+                state["n"] += 1
+                if state["n"] == 1:
+                    a["witnesses"] = ["another"]
+                else:
+                    a["outcome"] = "X_FAIL" if a["outcome"] == config.CF else config.CF
+            return row
+        rewrite(paths["rows"][0], damage)
+        table, bad = overlap(load(paths))
+        row = next(r for r in table if r["policy"] == "S1_switch")
+        self.assertEqual((row["outcome_mismatch"], row["witness_mismatch"], row["status"], len(bad)), (1, 1, "CHECK", 2))
+        self.assertEqual({r["status"] for r in table if r["policy"] != "S1_switch"}, {"OK"})
+
+    def test_seed_diversity(self):
+        for share, want in ((1., 100.), (0., 0.)):
+            _, data = study(self.path / f"same{share:g}", confirm=False, same_motion=share)
+            for part in (Plans(data, A1, stats.Booter(data, A1, 5), 1), Motion(data, A1, stats.Booter(data, A1, 5))):
+                rows = [r for r in part.seed_diversity() if r["cells"] != "all cells" and r["n"]]
+                self.assertEqual({r["identical_witnesses_pct"] for r in rows}, {want})
+
+    def test_confirmation_by_tier(self):
+        _, data = study(self.path / "a", {A1: {0: 1, 1: 6, 2: 8, 3: 10}, A0: {0: 1, 1: 5, 2: 6, 3: 8}}, tiers=(A1, A0),
+                        interaction=3.)
+        rows, summary = confirmation(data, [A1, A0], 1, 20)
+        self.assertEqual([s["tiers"] for s in summary], ["A0+A1", "A0", "A1"])
+        for name in ("confirmed", "reverses", "survives"):
+            self.assertEqual(summary[0][name], summary[1][name] + summary[2][name])
+        self.assertEqual(summary[0]["confirmed"], len(rows))
+
+
+class ProbeTests(Temporary):
+    def grasp(self, kept, branches, why=None, feasible=False):
+        return {"grasp_id": 0, "branches": branches, "verdicts": {"default": {
+            "kept": kept, "feasible": feasible, "mechanism": why or {}}}, "verdicts_all_branches": {"default": {"feasible": feasible}}}
+
+    def test_blame(self):
+        stage = lambda name, *parts: {"first_fail": [name, "structure"], "stages": {name: {"contacts": [
+            [p, "link5", 1.] for p in parts]}}}
+        slab, floor = geometry.SLAB, "floor_board"
+        cases = (([], {}, {"class": "ik_not_converged"}, ("ik", "not_converged", "", False)),
+                 ([], {}, {"class": "ik_converged_structure_hit", "parts": {f"{slab}+{floor}": 1, slab: 2},
+                           "slab_only_solution": True}, ("ik", "structure", f"{slab}+{floor}", True)),
+                 # the furthest stage counts, and there the slab is alone in one of two branches
+                 ([0, 1, 2], {"0": stage("approach", floor), "1": stage("lift", slab), "2": stage("lift", slab, floor)}, None,
+                  ("lift", "structure", f"{slab}+{floor}", True)),
+                 ([0, 1], {"0": stage("approach", slab), "1": stage("lift", floor)}, None, ("lift", "structure", floor, False)))
+        for kept, branches, why, want in cases:
+            self.assertEqual(blame(self.grasp(kept, branches, why), "default"), want)
+
+    def test_tables_and_unknown_rows(self):
+        paths, data = study(self.path / "a", confirm=False)
+        self.assertEqual({r["status"] for r in sd.reconcile(data)[0]}, {"OK"})
+        self.assertIn("B", {r["experiment"] for r in sd.reconcile(data)[0]})
+        before = probe_tables(data, A1)
+        self.assertEqual({r["probe"] for n, rows in before.items() for r in rows if "reconstructed" in n},
+                         {geometry.RECONSTRUCTED})
+        self.assertNotIn(geometry.RECONSTRUCTED, {r["probe"] for n, rows in before.items() for r in rows
+                                                 if "reconstructed" not in n})
+        for r in before["B_against_nominal"]:
+            self.assertEqual(r["kept"] + r["lost"] + r["gained"] + r["neither"], 32 * r["states_compared"])
+        for r in before["B_grasps"]:               # reasons cover exactly the failed grasps
+            if r["rule"] == "source":
+                same = [w for w in before["B_first_failure"] if all(w[k] == r[k] for k in ("probe", "check", "h_cm", "budget"))]
+                self.assertEqual(sum(w["k"] for w in same), r["grasps_n"] - r["feasible_grasps_k"])
+        low = [r for r in before["B_against_nominal"] if r["h_cm"] == -12.5 and r["check"] == "none"]
+        self.assertTrue(low and all(r["lost"] and r["lost"] == r["lost_with_a_slab_only_block"] for r in low))
+        state = Counter()
+
+        def cap(row):
+            if row["kind"] == "probe" and row["h_cm"] == 0 and row["modified"] is None and not state["n"]:
+                state["n"], state["probe"] = 1, row["probe"]
+                keep = {k: v for k, v in row.items() if k not in ("grasps", "n_feasible", "all_branches", "trace_cpu_s", "state")}
+                return {**keep, "outcome": "UNKNOWN", "failure_class": "ADMIN_WALL", "unknown_reason": "ADMIN_WALL"}
+            return row
+        rewrite(paths["rows"][0], cap)
+        rows, data = config.read_jsonl(paths["rows"][0]), load(paths)
+        after = probe_tables(data, A1)
+        hit = [r for r in after["B_against_nominal"] if r["check"] == "none"]
+        self.assertEqual({r["states_unknown"] for r in hit if r["probe"] == next(
+            r["probe"] for r in rows if r["kind"] == "probe" and r["outcome"] == "UNKNOWN")}, {1})
+        b = next(r for r in sd.reconcile(data)[0] if r["experiment"] == "B")
+        self.assertEqual((b["unknown_by_class"], b["status"]), ("ADMIN_WALL=1", "CHECK"))
+        # the module's own summary skips and counts the same row
+        probes = [r for r in rows if r["kind"] == "probe"]
+        for r in probes:
+            if r["outcome"] == "PROBED":
+                r["grasps"] = []
+        got = geometry.summarise(probes)
+        self.assertEqual((got["rows"], got["skipped_unknown"]), (len(probes) - 1, {"ADMIN_WALL": 1}))
+
+    def test_reconstructed_states_never_share_a_cell(self):
+        _, data = study(self.path / "a", {A1: {3: 2}}, confirm=False)
+        later = Probes(data, A1, True)
+        self.assertEqual({k[1] for states in later.cells.values() for k in states}, {1, 2})
 
 
 class BudgetTests(unittest.TestCase):
@@ -582,16 +816,28 @@ class SealTests(Temporary):
         wrong = next(p for p in sd.R_POLICIES if p != best)
         cells = self.path / "a" / "a1_cell_keys.txt"
         extra = ("--unblind-a0", "--a1-cell-keys", str(cells), "--lock")
+        hashes = {k: [config.file_sha(p) for p in a1[k]] for k in ("manifests", "rows", "reused")}
+        keep = {"inputs": hashes}
         short = self.path / "short.txt"
         short.write_text(cells.read_text().split()[0])
         with self.assertRaisesRegex(SystemExit, "whole tier"):
             stats.main(self.arguments(self.paths, self.path / "bad", "--unblind-a0", "--a1-cell-keys", str(short),
-                                      "--lock", str(self.lock(strongest_R=best))))
+                                      "--lock", str(self.lock(strongest_R=best, **keep))))
         with self.assertRaises(SystemExit):
-            stats.main(self.arguments(self.paths, self.path / "bad", *extra, str(self.lock(strongest_R=wrong))))
+            stats.main(self.arguments(self.paths, self.path / "bad", *extra, str(self.lock(strongest_R=wrong, **keep))))
+        # the inputs named by the lock must all be given, unchanged, and no A1 result may come from elsewhere
+        for inputs, words in (({}, "lists no rows"), ({**hashes, "rows": ["0" * 64]}, r"rows \(1\)"),
+                              ({**hashes, "manifests": ["0" * 64]}, r"manifests \(1\)"),
+                              ({**hashes, "rows": [config.file_sha(self.paths["rows"][1])]}, "A1 rows come from files")):
+            with self.assertRaisesRegex(sd.Sealed, words):
+                stats.main(self.arguments(self.paths, self.path / "bad", *extra,
+                                          str(self.lock(strongest_R=best, inputs=inputs))))
         out = self.path / "out"
         with mock.patch("builtins.print"):
-            stats.main(self.arguments(self.paths, out, *extra, str(self.lock(strongest_R=best))))
+            stats.main(self.arguments(self.paths, out, *extra, str(self.lock(strongest_R=best, **keep))))
+        null = sd.read_table(out / "tables" / "C_crossover_null.csv")
+        self.assertEqual(Counter(r["tier"] for r in null), {"A1": 5, "A0": 5, "A0+A1": 5})
+        self.assertEqual({r["tier"] for r in sd.read_table(out / "tables" / "D_overlap.csv")}, {"A1", "A0"})
         self.assertEqual(json.loads((out / "meta.json").read_text())["strongest_R"], {"A1": best, "A0": best})
         rows = sd.read_table(out / "tables" / "P_primary_and_sensitivity.csv")
         name = "without layouts that occur anywhere in the A1 tier (PA6, PA19)"
@@ -603,6 +849,61 @@ class SealTests(Temporary):
         self.assertFalse([k for k in counts if "full layout" in k])
         checks = sd.read_table(out / "tables" / "V_conditions.csv")
         self.assertNotEqual(next(r for r in checks if r["tier"] == "A0")["state"], "NOT_AVAILABLE")
+
+    def freeze(self, paths):
+        files = {p.name: {"sha256": config.file_sha(p)} for p in (paths["panel"], paths["bank"], *paths["manifests"])}
+        value = {"protocol": config.VERSION, "files": files,
+                 "provenance": {**stats_synth.PINS, "config_sha256": CFG["config_sha256"]}}
+        path = self.path / "freeze.json"
+        path.write_text(json.dumps(value))
+        return path
+
+    def test_blind_a1_run(self):
+        """A run directory marked BLIND opens for A1 with --unblind-a1 and a freeze file; A0 stays shut."""
+        paths, _ = study(self.path / "b", confirm=False)
+        (paths["rows"][0].parent / "BLIND").touch()
+        out = self.path / "blind"
+        with self.assertRaisesRegex(sd.Sealed, "blind"):
+            stats.main(self.arguments(paths, out))
+        with self.assertRaisesRegex(sd.Sealed, "needs --freeze"):
+            stats.main(self.arguments(paths, out, "--unblind-a1"))
+        flags = ("--unblind-a1", "--freeze", str(self.freeze(paths)))
+        with mock.patch("builtins.print"):
+            stats.main(self.arguments(paths, out, *flags))
+        rows = sd.read_table(out / "tables" / "0_reconciliation.csv")
+        self.assertEqual(rows[0]["provenance"], "checked against the freeze file")
+        self.assertEqual({r["status"] for r in rows}, {"OK"})
+        self.assertEqual({r["status"] for r in sd.read_table(out / "tables" / "0_inputs.csv")}, {"OK"})
+        (self.paths["rows"][1].parent / "BLIND").touch()
+        with self.assertRaisesRegex(sd.Sealed, "unblind-a0"):
+            stats.main(self.arguments(self.paths, self.path / "no", *flags))
+        renamed = self.path / "neutral"                    # neither the name nor the marker tells the tier; the rows do
+        renamed.mkdir()
+        (renamed / "BLIND").touch()
+        (renamed / "runs.jsonl").write_text(self.paths["rows"][1].read_text())
+        with self.assertRaisesRegex(sd.Sealed, "unblind-a0"):
+            stats.main(self.arguments({**paths, "rows": [renamed / "runs.jsonl"]}, self.path / "no", *flags))
+        self.assertFalse((self.path / "no").exists())
+
+    def test_evaluation_rows_need_a_freeze(self):
+        paths, _ = study(self.path / "b", confirm=False)
+        rewrite(paths["rows"][0], lambda r: {**r, "provenance": {}})
+        with self.assertRaisesRegex(SystemExit, "need --freeze"):
+            stats.main(self.arguments(paths, self.path / "no"))
+
+    def test_freeze_file(self):
+        """The committed file is complete, and a file without a pin or for another config is refused."""
+        path = self.config.with_name("height_verification_v1.freeze.json")
+        value = sd.read_freeze(path, CFG)
+        self.assertEqual(set(sd.ROW_PINS) - set(value["pins"]), set())
+        self.assertLessEqual({"bank.jsonl", "A_A1.jsonl", "D_A0.jsonl"}, set(value["files"]))
+        raw = json.loads(path.read_text())
+        broken = self.path / "broken.json"
+        broken.write_text(json.dumps({**raw, "provenance": {**raw["provenance"], "evaluator_sha256": None}}))
+        with self.assertRaisesRegex(SystemExit, "evaluator_sha256"):
+            sd.read_freeze(broken, CFG)
+        with self.assertRaisesRegex(SystemExit, "config differs"):
+            sd.read_freeze(path, {**CFG, "config_sha256": "x"})
 
     def test_cell_key_file_covers_the_whole_tier(self):
         scenes, flags, out = (self.path / n for n in ("scenes.jsonl", "flags.jsonl", "cells.txt"))
@@ -644,11 +945,10 @@ class SealTests(Temporary):
         self.assertEqual(sd.leaks([bad], data.panel), ["bad.md"])
 
 
-def fact(estimate, low, high, bounds=None, inner=None):
+def fact(estimate, low, high, bounds=None):
     lo, hi = bounds or (estimate, estimate)
     return {"estimate": estimate, "bound_lo": lo, "bound_hi": hi, "outer_lo95": low, "outer_hi95": high,
-            "outer_lo98": low - 1, "outer_hi98": high + 1, "inner_lo95": low if inner is None else inner,
-            "unknown_cells": 0}
+            "outer_lo98": low - 1, "outer_hi98": high + 1, "lo95": low, "hi95": high, "unknown_cells": 0}
 
 
 def search(prefix, before, removed, margin, gain, left):
@@ -721,11 +1021,9 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(self.state(COMMON, **gain), "SUPPORTED")
         self.assertEqual(self.state(COMMON, **gain, P2_POOLED_TIES=fact(3, 0, 6)), "UNRESOLVED")
         self.assertEqual(self.state(COMMON, FIXED_MINUS_ORIGINAL=fact(-8, -12, 0)), "NOT_SUPPORTED")
-        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=fact(5, .1, 10)), "NOT_SUPPORTED")
-        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=fact(5, 0, 10)), "SUPPORTED")
-        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=fact(4, -1, 10, inner=1)), "UNRESOLVED")  # unknown cells decide
-        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=None), "PENDING")
-        self.assertEqual(self.state(COMMON, FIXED_MINUS_ORIGINAL=fact(-8, -12, 0), P2_MATCHED=None), "PENDING")
+        for matched in (fact(5, .1, 10), None):                    # PA27: no test of plan ranking, so no part of this
+            self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=matched), "SUPPORTED")
+        self.assertFalse([c for c in self.conditions if c["verdict"] == COMMON and "matched" in c["condition"]])
         self.assertEqual(self.state(COMMON, **gain, P2=fact(20, 10, 30)), "SUPPORTED")     # P2 as first defined: reported only
 
     def test_signal_and_benefit(self):
@@ -747,6 +1045,25 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(self.state(BENEFIT, **{**good, "P2_POOLED_TIES": fact(7, 0, 14)}), "UNRESOLVED")
         self.assertEqual(self.state(BENEFIT, **{**good, "P2_POOLED_TIES": fact(6, 2, 12, (4.5, 7))}), "UNRESOLVED")
 
+    def test_matched_without_reversals_is_not_a_ranking_change(self):
+        text = "trials at the same height carry extra information; a change of plan ranking is not confirmed"
+        signal = {"P2_MATCHED": fact(9, 4, 14)}
+        few = {**self.confirm, "reverses_at_worst": 3, "reverses_at_best": 3}
+        for confirm in (few, {**few, "reverses_at_best": 4}, None):
+            self.assertEqual(self.judge(confirm=confirm, **signal)[SIGNAL]["note"], text)
+        self.assertEqual(self.judge(**signal)[SIGNAL]["note"], "")
+        self.assertEqual(self.judge(confirm=few)[SIGNAL]["note"], "")
+
+    def test_notes(self):
+        sides = {"N_LOW_ikB4": fact(-20, -30, -10), "N_HIGH_ikB4": fact(-19, -28, -9), "P1_SHARE": fact(25, 5, 60)}
+        got = self.judge(**search("P1", *GOOD[:4], fact(1, -3, 4)), **sides, F_SHARE_ceiling_relaxed=fact(80, 40, 120))
+        for name in (MOST, CLOSES):
+            self.assertIn("not 'no height effect'", got[name]["note"])
+            self.assertIn("-20.0 [-30.0, -10.0] pp at -12.5 cm and -19.0 [-28.0, -9.0] pp at +12.5 cm", got[name]["note"])
+        self.assertIn("leaves +25.0 [+5.0, +60.0] % of the default gap", got[MOST]["note"])
+        self.assertIn("does not show that height matters", got[SWITCHING]["note"])
+        self.assertIn("of the gap that remains under ikB4", got[SLAB]["note"])
+
     def test_switching(self):
         good = {"P3": fact(9, 3, 15), "S1_STRONGEST_R": fact(6, 1, 11)}
         same, other = {"S1_STRONGEST_R": fact(1, -5, 7)}, {"S1_STRONGEST_R": fact(0, -5, 7)}
@@ -763,9 +1080,6 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual((got["state"], got["state_98"]), ("SUPPORTED", "UNRESOLVED"))
         got = self.judge(same, P3=fact(9, 3, 15), S1_STRONGEST_R=fact(6, 1.1, 11))[SWITCHING]
         self.assertEqual((got["state"], got["state_98"]), ("SUPPORTED", "SUPPORTED"))
-        # a wider interval must not make "not above 0" easier
-        gain = {"FIXED_MINUS_ORIGINAL": fact(8, 2, 14), "P2_MATCHED": fact(5, .5, 10)}
-        self.assertEqual(self.judge(**gain)[COMMON]["state_98"], "NOT_SUPPORTED")
         self.assertEqual(self.judge()[SLAB]["state_98"], "not required")
 
     def test_98_never_supports_more_than_95(self):
@@ -779,7 +1093,6 @@ class VerdictTests(unittest.TestCase):
             for v in got.values():
                 self.assertFalse(v["state_98"] == "SUPPORTED" != v["state"])
             held = {k for k, v in got.items() if v["state"] == "SUPPORTED"}
-            self.assertFalse({COMMON, SIGNAL} <= held)
             self.assertTrue(CLOSES not in held or MOST in held)
             self.assertTrue(BENEFIT not in held or SIGNAL in held)
             self.assertEqual(got["Unresolved"]["state"] == "DOES_NOT_APPLY", bool(held - {SLAB}))
@@ -809,12 +1122,27 @@ class RuleSimulationTests(unittest.TestCase):
     def test_extreme_truths(self):
         boots = {n: Boot(np.repeat([1, 2, 3], k), {1: 36, 2: 94, 3: 178}, 1, i, 200)
                  for i, (n, k) in enumerate((("all", 40), ("A1", 32), ("A0", 16)))}
-        got, _, means = stats_rules.scenario(CFG, "x", {"closed": 1., "interaction": 5., "gap": 40.}, 5, boots, 1, 5.)
+        got, _, means, wrong = stats_rules.scenario(CFG, 5, boots, 1, 5., ("x", {
+            "closed": 1., "interaction": 5., "gap": 40.}))
         self.assertGreaterEqual(min(got["most"], got["signal"], got["benefit"]), .8)
         self.assertEqual(got["common plan"], 0)
         self.assertAlmostEqual(means["mean P1_default"], 40, delta=8)
-        got, *_ = stats_rules.scenario(CFG, "y", {"gap": 40.}, 5, boots, 1, 5.)
+        self.assertEqual((wrong["most"], wrong["signal"], wrong["slab (PA3)"]), ("true", "true", got["slab (PA3)"]))
+        got, *_, wrong = stats_rules.scenario(CFG, 5, boots, 1, 5., ("y", {"gap": 40.}))
         self.assertEqual((got["most"], got["signal"], got["benefit"], got["slab (PA3)"]), (0, 0, 0, 0))
+        self.assertEqual((wrong["most"], wrong["signal"]), (0, 0))
+
+    def test_matched_is_positive_without_any_ranking_change(self):
+        """HV-5: height and scene variation alone lift P2-matched; the confirmed reversals must stop the verdict."""
+        boots = {n: Boot(np.repeat([1, 2, 3], k), {1: 36, 2: 94, 3: 178}, 1, i, 200)
+                 for i, (n, k) in enumerate((("all", 40), ("A1", 32), ("A0", 16)))}
+        item = next(i for i in stats_rules.scenarios() if i[0].startswith("no ranking change 7"))
+        got, conditions, _, wrong = stats_rules.scenario(CFG, 20, boots, 1, 5., item)
+        self.assertGreater(conditions["P2-matched above 0 (height-specific information in the trials)"], .8)
+        self.assertLess(wrong["signal"], .2)
+        truth = stats_rules.Truth(CFG, {**item[1], "scene_height_sd": 0., "scene_sd": 0.})
+        rates = truth.bank(np.random.default_rng(1), 50)
+        self.assertTrue(np.array_equal(rates[:, :, 0].argsort(1), rates[:, :, 2].argsort(1)))
 
 
 if __name__ == "__main__":

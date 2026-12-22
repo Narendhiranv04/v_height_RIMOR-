@@ -1233,10 +1233,16 @@ def flips(before, after, budget, rule="verdicts"):
 
 
 def summarise(rows):
-    """Descriptive tables of probe rows: feasibility, split reasons, check flips, equivalence, cost."""
-    failed = [r for r in rows if r.get("outcome") == "EXCEPTION"]
-    rows = [r for r in rows if r.get("outcome") != "EXCEPTION"]
-    index = {(r["scene_hash"], r["h_cm"], r["probe"], r["modified"]): r for r in rows}
+    """Descriptive tables of probe rows: feasibility, split reasons, check flips, equivalence, cost.
+
+    Only PROBED rows enter a table. UNKNOWN rows (wall cap, dead worker, exception) are skipped and counted.
+    """
+    rows = list(rows)
+    failed = [r for r in rows if r.get("outcome") == "EXCEPTION" or r.get("failure_class") == "EXCEPTION"]
+    skipped = Counter(str(r.get("failure_class") or r["outcome"]) for r in rows if r.get("outcome", "PROBED") != "PROBED")
+    # the first smoke rows of HV-3 carry no outcome field
+    rows = [r for r in rows if r.get("outcome", "PROBED") == "PROBED" and "grasps" in r]
+    index = {(r["scene_hash"], r["h_cm"], r["probe"], r.get("prefix"), r["modified"]): r for r in rows}
     groups, changes, equal, cost = {}, {}, Counter(), {}
     solutions, controls, executed = Counter(), Counter(), Counter()
 
@@ -1253,7 +1259,7 @@ def summarise(rows):
                 feasible=row["n_feasible"][budget], feasible_all_branches=row["all_branches"][budget]["n_feasible"],
                 **{"why " + k: v for k, v in Counter(failure_split(r, budget) for r in row["grasps"]).items()})
             comparisons = [("all_branches" + (f"+{check}" if row["modified"] else ""), row, "verdicts_all_branches")]
-            base = index.get((row["scene_hash"], row["h_cm"], row["probe"], None))
+            base = index.get((row["scene_hash"], row["h_cm"], row["probe"], row.get("prefix"), None))
             if row["modified"] and base:
                 comparisons.append((check, base, "verdicts"))
             for name, other, rule in comparisons:
@@ -1284,7 +1290,8 @@ def summarise(rows):
                              "plan equal": int(item["plan_equal"])})
             if "connector" in item:
                 executed.update({"connectors": 1, "connectors ok": int(item["connector"]["ok"])})
-    return {"rows": len(rows), "exceptions": [[r["key"], r["error"]] for r in failed],
+    return {"rows": len(rows), "skipped_unknown": dict(sorted(skipped.items())),
+            "exceptions": [[r["key"], r.get("error") or r.get("unknown_reason")] for r in failed],
             "groups": {k: dict(v) for k, v in sorted(groups.items())},
             "changes": {k: dict(v) for k, v in sorted(changes.items())}, "equivalence": dict(equal),
             "preshape_static_solutions": dict(solutions), "controls": dict(controls), "executed": dict(executed),

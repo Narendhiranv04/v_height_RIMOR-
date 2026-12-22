@@ -135,7 +135,6 @@ class Boot:
                         for j, side in enumerate(("lo", "hi"))})
             row.update(unknown_cells=value.unknown, bound_lo=point[k, 0], bound_hi=point[k, 2],
                        outer_lo95=limits["95"][0, k, 0], outer_hi95=limits["95"][1, k, 2],
-                       inner_lo95=limits["95"][0, k, 2],     # lower limit under the most favourable completion
                        outer_lo98=limits["98"][0, k, 0], outer_hi98=limits["98"][1, k, 2])
             if value.plus[1]:
                 row.update(plus_k=value.plus[0], plus_n=value.plus[1])
@@ -144,6 +143,23 @@ class Boot:
             rows.append({**row, "status": "OK" if not value.unknown else "BOUNDED"})
             k += 1
         return rows
+
+
+def ratio(boot, whole, part, head):
+    """100 × part / whole of two `Values`, with unknown cells as "no witness". No interval if the whole is
+    not positive in at least 97.5% of the resamples."""
+    total, some = boot.draws(whole.mid), boot.draws(part.mid)
+    point, good = float(clean(boot.point @ whole.mid)), clean(total) > 0
+    row = {**head, "n_scenes": boot.n, "status": "OK",
+           "estimate": clean(100 * (boot.point @ part.mid) / point) if point > 0 else None,
+           "unknown_cells": whole.unknown + part.unknown, "draws_with_gap_not_positive": int((~good).sum())}
+    if point > 0 and good.mean() >= .975:
+        share = np.where(good, 100 * some / np.where(good, total, 1), np.nan)
+        for name, q in LEVELS.items():
+            row[f"lo{name}"], row[f"hi{name}"] = clean(np.nanpercentile(share, q))
+    else:
+        row["status"] = "RATIO_UNSTABLE"
+    return row
 
 
 def clean(values):

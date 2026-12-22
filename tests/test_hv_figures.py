@@ -62,14 +62,14 @@ class FigureTests(unittest.TestCase):
 
     def test_every_figure_has_its_files(self):
         self.assertTrue(all(self.done.values()), self.done)
-        self.assertEqual(len(self.done), 7)
+        self.assertEqual(len(self.done), 8)
         for path in (self.path / "fig").glob("*.svg"):
             self.assertTrue(path.with_suffix(".png").exists())
             self.assertGreater(len(read_table(path.with_suffix(".csv"))), 0)
 
     def test_stamp_caption_and_privacy(self):
         captions = (self.path / "fig" / "captions.md").read_text()
-        self.assertEqual(captions.count(figures.STAMP), 7)
+        self.assertEqual(captions.count(figures.STAMP), 8)
         for word in ("n = ", "Tier A1", "95% percentile bootstrap", "seed"):
             self.assertIn(word, captions)
         for path in (self.path / "fig").glob("*.svg"):

@@ -1,4 +1,4 @@
-"""The verdict table of protocol §6 (PA14–PA18) and PA3 for the planner slab, applied literally.
+"""The verdict table of protocol §6 (PA14–PA18, PA20, PA27) and PA3 for the planner slab, applied literally.
 
 An interval condition passes only if it passes under every completion of the unknown cells ("outer"
 limits). A condition that fails is either contradicted (the whole interval is on the wrong side) or
@@ -23,6 +23,27 @@ ROUTES = (("route 1", "ikB4, IK seeds 7 and 11", "P1_default", "P1_change", "P1_
            "R2_left"))
 
 
+NOT_CONFIRMED = "trials at the same height carry extra information; a change of plan ranking is not confirmed"
+NOT_HEIGHT = "does not show that height matters"
+REMAINS = "of the gap that remains under ikB4"
+
+
+def quote(row):
+    """Estimate and 95% interval as text."""
+    if row is None or row.get("estimate") is None:
+        return "not available"
+    text = f"{row['estimate']:+.1f}"
+    return text + (f" [{row['lo95']:+.1f}, {row['hi95']:+.1f}]" if row.get("lo95") is not None else " [ratio unstable]")
+
+
+def two_directions(facts):
+    """The two sides of the height gap (PA23), so that a small gap is never read as no height effect."""
+    if "N_LOW_ikB4" not in facts:
+        return ""
+    return ("a small +h minus -h gap is not 'no height effect': against nominal, contact-free success under ikB4 changes "
+            f"by {quote(facts['N_LOW_ikB4'])} pp at -12.5 cm and {quote(facts.get('N_HIGH_ikB4'))} pp at +12.5 cm")
+
+
 def usable(row):
     return row is not None and row.get("outer_lo95") is not None
 
@@ -39,14 +60,6 @@ def below(row, limit, level="95"):
     if not usable(row):
         return NOT_AVAILABLE
     return PASS if row["outer_hi" + level] < limit else CONTRADICTED if row["outer_lo" + level] >= limit else TOO_WIDE
-
-
-def not_above(row):
-    """The 95% interval does not lie above 0, under every completion. Always 95%, also in `state_98`:
-    a wider interval would make this condition easier, not stricter."""
-    if not usable(row):
-        return NOT_AVAILABLE
-    return PASS if row["inner_lo95"] <= 0 else CONTRADICTED if row["outer_lo95"] > 0 else TOO_WIDE
 
 
 def point(row, limit, strict=False):
@@ -110,23 +123,24 @@ def evaluate(facts, sesoi, level):
         held = [r for r in ROUTES if states[r[0]] == SUPPORTED]
         note = "rests on " + " and ".join(f"{r[0]} ({r[1]})" for r in held) if held else ""
         for r in held:
+            if name == MOST:
+                note += f"; {r[0]} leaves {quote(a1.get(r[-1] + '_SHARE'))} % of the default gap"
             if a1[r[-1]]["outer_hi95"] < 0:
                 note += f"; CAUTION: under {r[0]} the remaining gap is reversed, not small"
-        close(name, either(states.values()), note)
+        close(name, either(states.values()), note + "; " + two_directions(a1))
 
     matched = a1.get("P2_MATCHED")
     states = [check(COMMON, "held-out gain of the best fixed plan over the original above 0", above,
                     a1.get("FIXED_MINUS_ORIGINAL"), 0., level),
-              check(COMMON, f"P2-pooled, interval below {sesoi:g} pp", below, a1.get("P2_POOLED_TIES"), sesoi, level),
-              check(COMMON, "P2-matched not above 0", not_above, matched)]
-    close(COMMON, PENDING if states[2] == NOT_AVAILABLE else combine(states))
+              check(COMMON, f"P2-pooled, interval below {sesoi:g} pp", below, a1.get("P2_POOLED_TIES"), sesoi, level)]
+    close(COMMON, combine(states))
 
     summary = facts.get("confirm")
-    signal = [check(SIGNAL, "P2-matched above 0", above, matched, 0., level),
+    signal = [check(SIGNAL, "P2-matched above 0 (height-specific information in the trials)", above, matched, 0., level),
               check(SIGNAL, "confirmed crossovers that reverse again: at least one third, minimum three" + (
                   f" ({summary['reverses']} of {summary['confirmed']}, needed {summary['needed']})" if summary else ""),
                     lambda _: reversals(summary), None, tier=summary["tiers"] if summary else "")]
-    close(SIGNAL, combine(signal))
+    close(SIGNAL, combine(signal), NOT_CONFIRMED if signal[0] == PASS and signal[1] != PASS else "")
     pooled = a1.get("P2_POOLED_TIES")
     close(BENEFIT, combine(signal + [
         check(BENEFIT, "P2-pooled above 0", above, pooled, 0., level),
@@ -137,7 +151,7 @@ def evaluate(facts, sesoi, level):
         check(SWITCHING, "P3 = S1 - R3 above 0", above, a1.get("P3"), 0., level),
         check(SWITCHING, "S1 minus strongest R above 0 (PA7)", above, a1.get("S1_STRONGEST_R"), 0., level),
         check(SWITCHING, "same direction on A0 against the locked R schedule (point estimate)", point,
-              a0.get("S1_STRONGEST_R"), 0., tier="A0", strict=True)]))
+              a0.get("S1_STRONGEST_R"), 0., tier="A0", strict=True)]), NOT_HEIGHT)
 
     slab = "ceiling_relaxed"
     close(SLAB, combine([
@@ -145,7 +159,9 @@ def evaluate(facts, sesoi, level):
         check(SLAB, "more than half of the ikB4 gap removed (point estimate)", point, a1.get("F_MARGIN_" + slab), 0.,
               strict=True),
         check(SLAB, "gap removed above 0", above, a1.get("F_REMOVED_" + slab), 0., level),
-        check(SLAB, "paired gain at -12.5 cm above 0", above, a1.get("F_GAIN_" + slab), 0., level)]))
+        check(SLAB, "paired gain at -12.5 cm above 0", above, a1.get("F_GAIN_" + slab), 0., level)]),
+          f"the slab accounts for {quote(a1.get('F_SHARE_' + slab))} % {REMAINS}; the slab is a rule of this planner, "
+          "not a shelf surface")
     return conditions, verdicts
 
 

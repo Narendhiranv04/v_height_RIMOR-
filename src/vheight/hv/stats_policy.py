@@ -8,6 +8,7 @@ from .config import CF, VERIFIED
 from .jobs import SHORT
 from .stats_core import by_length, clean, linear, paired_counts
 from .stats_data import R_POLICIES, first_witness, within
+from .stats_motion import mean
 
 S1, S2, R1, R2, R3 = "S1_switch", "S2_switch_strong", "R1_seeds", "R2_strong", "R3_strong_order"
 GRID = 60
@@ -195,6 +196,58 @@ class Policies:
                 items.append(({"tier": self.name, "contrast": name, "quantity":
                                f"gain at {low:+g} minus gain at {other:+g} cm"}, value))
         return self.boot.table(items)
+
+    def uncharged(self):
+        """Work that no policy pays for: the shared imports and the plan bank."""
+        rows = [r for p in self.policies for h in self.heights for r in self.rows_of(p, h) if r and "attempts" in r]
+        if not rows:
+            return []
+        once = sorted({r["import_cpu_s"] for r in rows if r["import_cpu_s"] is not None})
+        base = rows[0]["base_cpu_s"]
+        line = lambda item, seconds, per, source: {"tier": self.name, "item": item, "cpu_s": seconds, "per": per,
+                                                   "pct_of_B": None if seconds is None else 100 * seconds / base,
+                                                   "source": source}
+        return [line("imports shared by all jobs", mean(once), "runner launch", f"rows, {len(once)} launches"),
+                line("plan bank: construction and validation", BANK_CPU_S, "scene",
+                     "measured once by the independent review HV-5, not from these rows")]
+
+
+BANK_CPU_S = .0028
+
+
+def overlap(data):
+    """D attempts that repeat an A or C trial must give its outcome and motions (PA30).
+
+    Returns the table and the private list of mismatches. Attempts cut by the timer or crashed are left out."""
+    count, bad = {}, []
+    for tier in data.tiers():
+        for job in data.jobs.get(("D", tier), ()):
+            row = data.rows.get(job["key"])
+            for a in (row or {}).get("attempts", ()):
+                if a["trial_key"] is None or a["outcome"] in ("TRUNCATED_BUDGET", "UNKNOWN"):
+                    continue
+                here = count.setdefault((SHORT[tier], data.policy_of[job["key"]]), Counter())
+                twin = data.rows.get(a["trial_key"])
+                if twin is None or twin["outcome"] == "UNKNOWN" or a["trial_key"] in data.conflicts:
+                    here["no_trial_with_these_settings" if twin is None else "trial_row_unknown"] += 1
+                    continue
+                same = all(a[k] == twin[k] for k in ("outcome", "x_bit", "y_bit"))
+                known = a["witness"] is not None and twin["witness"] is not None
+                motion = known and a["witness"] == twin["witness"]
+                here.update(compared=1, outcome_agrees=same, witnesses_agree=motion, witnesses_not_recorded=not known)
+                if not same or known and not motion:
+                    bad.append({"exp": "D", "tier": SHORT[tier], "problem": "differs_from_trial_row",
+                                "case": data.label[job["scene_hash"]], "key": f"{job['key']} attempt {a['attempt']}"})
+    fields = ("compared", "outcome_agrees", "witnesses_agree", "witnesses_not_recorded", "no_trial_with_these_settings",
+              "trial_row_unknown")
+    table = []
+    for (tier, policy), c in sorted(count.items()):
+        ok = c["outcome_agrees"] == c["compared"] == c["witnesses_agree"] + c["witnesses_not_recorded"]
+        table.append({"tier": tier, "policy": policy, **{k: int(c[k]) for k in fields},
+                      "outcome_mismatch": int(c["compared"] - c["outcome_agrees"]),
+                      "witness_mismatch": int(c["compared"] - c["witnesses_agree"] - c["witnesses_not_recorded"]),
+                      "status": "NOTHING_TO_COMPARE" if not c["compared"] else "OK" if ok else "CHECK"})
+    return table, bad
 
 # ---------------------------------------------------------------------------- Experiment E
 
