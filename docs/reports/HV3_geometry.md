@@ -244,8 +244,10 @@ Mean CPU seconds per probe, without comparisons:
 
 ## 9. Commands
 
+Run from the repository root with `src` on the Python path.
+
 ```
-python -m unittest tests.test_hv_geometry                              # pure tests; host tests skip without the teacher
+PYTHONPATH=src python -m unittest tests.test_hv_geometry   # without the teacher source, 11 of 21 tests skip
 python -m vheight.hv.refmap run --out DIR --workers 3
 python -m vheight.hv.refmap report --runs DIR/runs.jsonl --out DIR --calibration P3_CALIBRATION
 python -m vheight.hv.geometry smoke --config CONFIG --inputs DIR --out DIR --workers 3
@@ -256,3 +258,5 @@ python -m vheight.hv.geometry panel --config CONFIG --inputs DIR --out DIR --cos
 The host has no PyYAML, so `CONFIG` was a JSON copy of the YAML file there. `VHEIGHT_HV_INPUTS` and `VHEIGHT_HV_CONFIG` enable the real-scene test.
 
 The smoke rows were written by two earlier commits of this branch. The planning trace is the same; the result fields `verify` and `verify_all_branches` were later renamed to `verified` and `verified_all_branches`, and the summary was made from a copy with the new names.
+
+**Tests on the final code:** 21 run on the simulation host with real scenes, all pass, 1 skipped (needs PyYAML). Without the teacher source, 10 pass and 11 skip.
