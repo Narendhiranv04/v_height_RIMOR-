@@ -63,13 +63,17 @@ Report 95% intervals and, for these three, Bonferroni 98.33% intervals. All plan
 
 **Reading rules.** 5 percentage points is the smallest difference treated as practically relevant.
 
-| Verdict | Requires |
+*(The first version of this table is in commit `a8f813f`. PA14–PA18 replaced it before any evaluation run.)*
+
+| Verdict | Requires (A1 unless stated; intervals are 95%) |
 |---|---|
-| Search explains the gap | P1's 95% interval lies below 5 pp |
-| A better common plan suffices | held-out gain of the best fixed plan over the original > 0 (95%), and P2's interval lies below 5 pp |
-| Height-aware selection is supported | P2 > 0 (95%) with a point estimate ≥ 5 pp, and at least one third (minimum three) of the confirmed crossovers survive |
-| Switching has algorithmic value | P3 > 0 (95%) on A1, S1 above the strongest R schedule on A1 (95%, PA7), and the same sign on A0 against that schedule |
-| Unresolved | anything else; say which interval is too wide |
+| Search explains most of the gap | On one of two routes: default gap above 0, reduction above 0, less than half of the default gap left (point estimate), and a paired gain at −12.5 cm above 0. Route 1: ikB4, IK seeds 7 and 11. Route 2: ikB4 with `all_branches`, seeds (7, 0) |
+| Search closes the gap | As above, and the remaining gap's interval lies below 5 pp |
+| A better common plan suffices | Held-out gain of the best fixed plan over the original above 0, P2-pooled interval below 5 pp, and P2-matched not above 0 |
+| Plan ranking depends on height (signal) | P2-matched above 0, and at least one third (minimum three) of the confirmed crossovers reverse again, both tiers together |
+| Height-aware selection is supported (benefit) | The signal verdict, P2-pooled above 0, and its point estimate at least 5 pp |
+| Switching has algorithmic value | P3 above 0, S1 above the strongest R schedule, and the same direction on A0 against that schedule |
+| Unresolved | Anything else; say which interval is too wide |
 
 P3 can be positive without height mattering, since trying diverse plans may help at every height. P2 assumes earlier trials on the same scene and does not show generalisation to new scenes. Per-height choice sees 2 trials per plan and the fixed choice sees 6, which handicaps height-specific choice; the optimistic in-sample gap is shown beside it. If the low-height loss is mostly due to the planner-only ceiling or solver behaviour, the report says the effect depends on the simulator.
 
@@ -95,3 +99,14 @@ Based on tier B timing and code facts only.
 - **PA11. Experiment E.** Default budget, seeds (7, 0), three heights, both plans of each selected crossover scene and the stable plan of its control. A crossover without a matching control is listed, not replaced. A plan with a missing cell cannot qualify.
 - **PA12. Order.** F runs with A, C and D in step 5 (A1) and step 7 (A0, blind). All arms are interleaved in hash order in one 12-worker run, so the five policies of a query see similar machine load. Nothing else heavy runs on the host meanwhile.
 - **PA13. Analysis lock.** The analysis code is written and tested on tier B pilot rows and synthetic tables, and committed before A1 is analysed. Later changes are listed with reasons.
+
+### Amendments PA14–PA19 (2026-12-22, after HV-4's simulations of the reading rules; still before any evaluation run)
+
+HV-4 ran the rules on synthetic studies with assumed success probabilities (`docs/reports/HV4_analysis.md` §4). Several rules gave nearly the same verdict whatever the truth was. No evaluation outcome was involved.
+
+- **PA14. P2.** The per-height choice sees two trials per plan and the fixed choice sees six, so P2 averages −5.6 pp when height does not matter. "A common plan suffices" would pass almost always. P2 as first defined stays the reported primary contrast. The verdicts use two companions, both computed from the same training seeds. *P2-pooled* breaks per-height ties by the plan's training total over all heights, then shorter plan, then hash. *P2-matched* compares the plan chosen at the test height with plans chosen from two trials at another height. P2-matched tests whether an interaction exists; its size is not a gain a user would get.
+- **PA15. Signal and benefit are separate verdicts**, as in the table above.
+- **PA16. Confirmation.** Survival as first defined needs 8 of 8 trials, which a crossover with 90% reliable trials meets only 43% of the time. A crossover *reverses again* if plan A succeeds more often at −12.5 than at +12.5 cm and plan B more often at +12.5 than at −12.5, over the two confirmation seeds. With all success probabilities at one half this happens by chance in about 10% of scenes. The strict and directional counts and the permutation null are still reported. With fewer than three confirmed scenes the condition fails. Raw crossover counts are never quoted without the null, because noise alone gives about 25 to 29 in the simulation.
+- **PA17. Search verdict.** With 120 scenes P1's interval is about ±7.5 pp, so "below 5 pp" is nearly unreachable. The relative rule in the table replaces it. This also fixes the one reading of PA3 for `all_branches`: ikB4 with `all_branches` against the default budget at the same seeds. The effect of `all_branches` beyond ikB4 is reported separately. For `ceiling_relaxed`, PA3 stands (against ikB4) and also needs a paired gain at −12.5 cm above 0, because a gap can shrink by the higher shelf getting worse.
+- **PA18. Error control.** Verdicts use 95% intervals and several can hold together. Each verdict that rests on P1, P2 or P3 also states whether it holds at 98.33%. The A0 condition is called "same direction", never "replicated".
+- **PA19. Smaller points.** Crossover selection takes rows by job identity, whichever arm logged them, and a plan with an UNKNOWN cell cannot qualify. The clean subset uses the cell-layout flag, because no panel scene shares a full layout with training. The 3-of-3 rule applies to coverage and crossovers only. PA6 excludes A0 scenes whose layout occurs anywhere in the A1 tier. Failure classes that need planner caps use new rows only, because reused rows did not record caps.
