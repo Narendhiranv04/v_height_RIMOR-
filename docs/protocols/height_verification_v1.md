@@ -137,3 +137,7 @@ The map uses one cylinder on an empty shelf and no evaluation root. It loses 224
 - **PA28. A1 also runs blind.** The runner shows no A1 outcome, and nobody reads A1 rows until the final analysis code is committed.
 - **PA29. Experiment B.** Replays and planner checks cover 10% of (scene, probe) pairs at all five heights. Every later relocation of the 24 plans is also probed from the state after the planned earlier moves, with and without the slab. These `reconstructed_relocation` probes are counterfactual and are reported apart.
 - **PA30. Reruns, provenance, independence.** A rerun may replace only an UNKNOWN row, and the replaced row is kept and listed. Rows whose code, config, evaluator or teacher hash differs from the frozen one are flagged. Trials are deterministic and D repeats some C cells, so P2, crossovers and P3 share outcomes. IK seeds often give identical solutions, so two of three seeds is weak replication. Crossovers are also reported per tier. `jobs confirm` needs the analysis lock.
+
+## 8. Freeze (2026-12-22)
+
+Experiments, manifests, panel, bank and base CPU are frozen by [`configs/height_verification_v1.freeze.json`](../../configs/height_verification_v1.freeze.json), launch code `55e6b34`. All 88 parity rows were exact on that code. The analysis code is still open for the HV-5 fixes; it is locked before anybody reads an A1 outcome (PA28). Later changes are listed below as deviations.
