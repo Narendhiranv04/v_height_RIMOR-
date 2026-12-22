@@ -167,6 +167,10 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(found, [])
             self.assertIsNone(jobs.rates(table["s"], self.hash[0], heights, n))
         self.assertEqual(len(self.pick(self.rows + self.rows)[0]), 1)          # an identical copy is harmless
+        for rows in (self.rows + [lost], [lost] + self.rows):                  # a decided rerun replaces an UNKNOWN row
+            self.assertEqual(self.pick(rows)[0], self.pick(self.rows)[0])
+        other = {**self.rows[spot], "xy": {"x": {"witnesses": ["w"]}, "y": {"witnesses": []}}}
+        self.assertEqual(self.pick(self.rows + [other])[0], [])                # same outcome, other witnesses
         stable = next(i for i, r in enumerate(self.rows) if r["slot"] == 2)
         table = self.pick(self.rows[:stable] + [{**self.rows[stable], "outcome": "UNKNOWN"}] + self.rows[stable + 1:])[1]
         self.assertEqual(jobs.controls(table, [{"scene_hash": "s"}], set(), [self.item], self.CFG)[0]["plan"], None)

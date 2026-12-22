@@ -161,18 +161,22 @@ def success_table(rows, panel, banks, cfg):
     """{scene: {plan_hash: {h: {seed pair: True, False or None}}}} for the cells of Experiment C (CF endpoint).
 
     Rows are matched by job identity, whichever arm logged them (PA19): A and C share the original plan
-    at (7, 0) and `runner.merge` keeps A's copy. None = UNKNOWN, or two rows that contradict each other."""
+    at (7, 0) and `runner.merge` keeps A's copy. A decided rerun replaces an UNKNOWN row. None = still
+    UNKNOWN, or two decided rows that differ in outcome, bits or witnesses."""
     cells = {job["key"]: job for job in exp_C([i for i in panel if i["scene_hash"] in banks], banks, cfg)}
-    seen, table = {}, defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    results = defaultdict(set)
     for row in rows:
         key = key_of(row) if row["kind"] == "trial" else None
-        if key not in cells:
-            continue
-        job, result = cells[key], tuple(row.get(k) for k in ("outcome", "x_bit", "y_bit"))
-        known = seen.setdefault(key, result) == result and row["outcome"] != "UNKNOWN"
-        cell = table[job["scene_hash"]][job["plan_hash"]][job["h_cm"]]
-        pair = job["ik"]["ik_seed"], job["rrt_seed"]
-        cell[pair] = row["outcome"] == CF if known and cell.get(pair, True) is not None else None
+        if key in cells:
+            xy = row.get("xy") or {}
+            witnesses = tuple(str(w) for part in "xy" for w in (xy.get(part) or {}).get("witnesses", ()))
+            results[key].add((row["outcome"], row.get("x_bit"), row.get("y_bit"), witnesses))
+    table = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+    for key, found in results.items():
+        decided = {r for r in found if r[0] != "UNKNOWN"}       # a rerun may replace an UNKNOWN row (PA30)
+        job = cells[key]
+        table[job["scene_hash"]][job["plan_hash"]][job["h_cm"]][job["ik"]["ik_seed"], job["rrt_seed"]] = (
+            next(iter(decided))[0] == CF if len(decided) == 1 else None)
     return table
 
 
