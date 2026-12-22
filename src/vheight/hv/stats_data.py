@@ -17,8 +17,7 @@ import subprocess
 import numpy as np
 
 from ..p2.protocol import canonical
-from ..source import SOURCE_COMMIT
-from .config import (CF, EVALUATOR_FILES, VERIFIED, VERSION, file_sha, read_jsonl, sha, teacher_files)
+from .config import CF, VERIFIED, VERSION, file_sha, read_jsonl, sha
 from .jobs import SEALED, SHORT, key_of
 
 R_POLICIES = ("R3_strong_order", "R2_strong", "R1_seeds")  # tie order of the strongest-R rule
@@ -57,30 +56,19 @@ def committed_hash(commit):
     return sha("".join(parts))
 
 
-def make_freeze(cfg, tree, commit, panel, bank, manifests):
-    """What the launched rows must carry. ``tree`` is the launched source directory (it holds `vheight/`)."""
-    base = Path(tree) / "vheight"
-    files = sorted(base.rglob("*.py"))
-    if not files:
-        raise SystemExit("--tree holds no vheight package")
-    digest = sha256()                         # the runner's code hash, over the launched tree
-    for path in files:
-        digest.update(str(path.relative_to(base)).encode() + b"\0" + path.read_bytes())
-    evaluator = {name: file_sha(base / name) if (base / name).exists() else None for name in EVALUATOR_FILES}
-    return {"protocol": VERSION, "git_commit": commit, "code_sha256": digest.hexdigest(),
-            "config_sha256": cfg.get("config_sha256"), "evaluator_sha256": sha(canonical(evaluator)),
-            "teacher_commit": SOURCE_COMMIT, "teacher_files_sha256": sha(canonical(teacher_files())),
-            "panel_sha256": file_sha(panel), "bank_sha256": file_sha(bank),
-            "manifests_sha256": {Path(p).name: file_sha(p) for p in manifests}}
+def read_freeze(path, cfg):
+    """The committed freeze file as {"pins": {provenance field: value or list of values}, "files": {name: hash}}.
 
-
-def check_freeze(freeze, cfg):
-    absent = [k for k in (*ROW_PINS, "bank_sha256", "manifests_sha256") if not freeze.get(k)]
-    if freeze.get("protocol") != VERSION or absent:
+    A list holds the values of approved reruns with changed code, next to the launch value."""
+    value = json.loads(Path(path).read_text())
+    files = {name: entry["sha256"] for name, entry in (value.get("files") or {}).items()}
+    pins = {**(value.get("provenance") or {}), "panel_sha256": files.get("panel.jsonl")}
+    absent = [k for k in ROW_PINS if not pins.get(k)] + [k for k in ("bank.jsonl",) if k not in files]
+    if value.get("protocol") != VERSION or absent:
         raise SystemExit(f"Freeze file is not for this protocol or lacks: {', '.join(absent) or 'protocol'}")
-    if freeze["config_sha256"] != cfg.get("config_sha256"):
+    if pins["config_sha256"] != cfg.get("config_sha256"):
         raise SystemExit("The config differs from the frozen one")
-    return freeze
+    return {"pins": pins, "files": files}
 
 
 def make_lock(cfg, commit, strongest, inputs):
@@ -436,7 +424,7 @@ def pin_flags(freeze, row):
     """Provenance fields of a row that differ from the frozen launch. A pin may list several allowed values."""
     allowed = lambda v: v if isinstance(v, list) else [v]
     return [f"provenance:{name}" for name, value in zip(ROW_PINS, row["pins"])
-            if freeze.get(name) is not None and value not in allowed(freeze[name])]
+            if value not in allowed(freeze["pins"][name])]
 
 
 def reconcile(data):
@@ -514,9 +502,9 @@ def input_table(args, freeze):
     """Given files against the freeze file. Confirmation and continuity manifests are built later."""
     if not freeze:
         return []
-    rows, frozen = [], dict(freeze.get("manifests_sha256") or {})
+    rows, frozen = [], freeze["files"]
     for kind in ("panel", "bank"):
-        same = file_sha(getattr(args, kind)) == freeze.get(f"{kind}_sha256")
+        same = file_sha(getattr(args, kind)) == frozen.get(f"{kind}.jsonl")
         rows.append({"input": kind, "status": "OK" if same else "DIFFERS"})
     for path in args.manifests:
         want = frozen.get(Path(path).name)

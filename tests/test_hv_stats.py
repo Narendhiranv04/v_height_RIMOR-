@@ -1,7 +1,6 @@
 """Known answers, leakage, bounds, blinding and verdict logic of the hv statistics (no simulation)."""
 
 from collections import Counter
-from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -546,14 +545,14 @@ class RerunTests(Temporary):
 
     def test_provenance_is_flagged(self):
         paths, data = study(self.path / "a", {A1: {1: 1}}, confirm=False, probes=False)
-        data.freeze = dict(stats_synth.PINS)
+        data.freeze = {"pins": dict(stats_synth.PINS)}
         self.assertEqual(sd.reconcile(data)[0][0]["provenance_differs"], 0)
         for name in sd.ROW_PINS:
-            data.freeze = {**stats_synth.PINS, name: "other"}
+            data.freeze = {"pins": {**stats_synth.PINS, name: "other"}}
             table, problems = sd.reconcile(data)
             self.assertEqual((table[0]["provenance_differs"], table[0]["status"]), (table[0]["jobs"], "CHECK"))
             self.assertEqual({p["problem"] for p in problems}, {f"provenance:{name}"})
-            data.freeze = {**stats_synth.PINS, name: ["other", "synthetic"]}          # an approved second version
+            data.freeze = {"pins": {**stats_synth.PINS, name: ["other", "synthetic"]}}          # an approved second version
             self.assertEqual(sd.reconcile(data)[0][0]["status"], "OK")
 
 
@@ -850,10 +849,10 @@ class SealTests(Temporary):
         checks = sd.read_table(out / "tables" / "V_conditions.csv")
         self.assertNotEqual(next(r for r in checks if r["tier"] == "A0")["state"], "NOT_AVAILABLE")
 
-    def freeze(self, paths, **change):
-        value = {"protocol": config.VERSION, **stats_synth.PINS, "config_sha256": CFG["config_sha256"],
-                 "panel_sha256": config.file_sha(paths["panel"]), "bank_sha256": config.file_sha(paths["bank"]),
-                 "manifests_sha256": {p.name: config.file_sha(p) for p in paths["manifests"]}, **change}
+    def freeze(self, paths):
+        files = {p.name: {"sha256": config.file_sha(p)} for p in (paths["panel"], paths["bank"], *paths["manifests"])}
+        value = {"protocol": config.VERSION, "files": files,
+                 "provenance": {**stats_synth.PINS, "config_sha256": CFG["config_sha256"]}}
         path = self.path / "freeze.json"
         path.write_text(json.dumps(value))
         return path
@@ -891,22 +890,19 @@ class SealTests(Temporary):
         with self.assertRaisesRegex(SystemExit, "need --freeze"):
             stats.main(self.arguments(paths, self.path / "no"))
 
-    def test_freeze_command(self):
-        tree = self.path / "src"
-        (tree / "vheight" / "p2").mkdir(parents=True)
-        (tree / "vheight" / "ik.py").write_text("x = 1\n")
-        (tree / "vheight" / "p2" / "b.py").write_text("y = 1\n")
-        out = self.path / "f.json"
-        with mock.patch("builtins.print"), mock.patch.object(sd, "teacher_files", lambda: {"a": "b"}):
-            stats.main(["freeze", "--config", str(self.config), "--panel", str(self.paths["panel"]), "--bank",
-                        str(self.paths["bank"]), "--manifests", *map(str, self.paths["manifests"]), "--tree", str(tree),
-                        "--commit", "c" * 40, "--out", str(out)])
-        value = sd.check_freeze(json.loads(out.read_text()), CFG)
-        digest = sha256(b"ik.py\0x = 1\np2/b.py\0y = 1\n").hexdigest()      # as in p3.sweep.code_hash
-        self.assertEqual(value["code_sha256"], digest)
-        self.assertEqual(len(value["manifests_sha256"]), len(self.paths["manifests"]))
+    def test_freeze_file(self):
+        """The committed file is complete, and a file without a pin or for another config is refused."""
+        path = self.config.with_name("height_verification_v1.freeze.json")
+        value = sd.read_freeze(path, CFG)
+        self.assertEqual(set(sd.ROW_PINS) - set(value["pins"]), set())
+        self.assertLessEqual({"bank.jsonl", "A_A1.jsonl", "D_A0.jsonl"}, set(value["files"]))
+        raw = json.loads(path.read_text())
+        broken = self.path / "broken.json"
+        broken.write_text(json.dumps({**raw, "provenance": {**raw["provenance"], "evaluator_sha256": None}}))
         with self.assertRaisesRegex(SystemExit, "evaluator_sha256"):
-            sd.check_freeze({**value, "evaluator_sha256": None}, CFG)
+            sd.read_freeze(broken, CFG)
+        with self.assertRaisesRegex(SystemExit, "config differs"):
+            sd.read_freeze(path, {**CFG, "config_sha256": "x"})
 
     def test_cell_key_file_covers_the_whole_tier(self):
         scenes, flags, out = (self.path / n for n in ("scenes.jsonl", "flags.jsonl", "cells.txt"))

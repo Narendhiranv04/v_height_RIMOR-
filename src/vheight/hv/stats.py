@@ -3,7 +3,6 @@
     python -m vheight.hv.stats run --config C --panel P --bank B --manifests M... --rows RUNS... --out OUT
            [--reused R...] [--dev] --freeze FREEZE [--unblind-a1]
            [--unblind-a0 --lock LOCK --a1-cell-keys FILE]
-    python -m vheight.hv.stats freeze --config C --panel P --bank B --manifests M... --tree SRC --commit SHA --out FREEZE
     python -m vheight.hv.stats lock --config C --panel P --bank B --manifests M... --rows RUNS...
            [--reused R...] --freeze FREEZE [--unblind-a1] --commit SHA --out LOCK
     python -m vheight.hv.stats cells --scenes SCENES --flags MANIFEST_FLAGS --out FILE
@@ -12,9 +11,8 @@
 IDs, scene hashes or paths) and OUT/private/ (the key to the labels and the problem list). It refuses
 any sealed-tier file or row unless --unblind-a0 is given with a lock that names this exact analysis
 code, its commit, the R schedule chosen on A1 and the hash of every A1 input, all of which are checked.
-A directory marked BLIND is read for A1 only with --unblind-a1. `freeze` records, from the launched source
-tree SRC, what every row's provenance must say (PA30); rows that differ are flagged. `lock` writes the lock
-from complete A1 rows. A second run directory in --rows holds reruns, which replace only UNKNOWN rows.
+A directory marked BLIND is read for A1 only with --unblind-a1. FREEZE is the committed freeze file; rows
+whose provenance differs from it are flagged (PA30). `lock` writes the lock from complete A1 rows. A second run directory in --rows holds reruns, which replace only UNKNOWN rows.
 `cells` lists the layout keys of the whole A1 tier (PA19); an unblinded run needs that private file.
 """
 
@@ -27,9 +25,9 @@ import numpy as np
 from .config import file_sha, load
 from .jobs import SEALED, SHORT
 from .stats_core import Boot, ratio
-from .stats_data import (Sealed, analysis_hash, check_freeze, check_inputs, check_lock, check_locked_rows, input_hashes,
-                         input_table, leaks, load_inputs, make_freeze, make_lock, markdown, reconcile, replaced_rows,
-                         tier_cells, write_table)
+from .stats_data import (Sealed, analysis_hash, check_inputs, check_lock, check_locked_rows, input_hashes, input_table,
+                         leaks, load_inputs, make_lock, markdown, read_freeze, reconcile, replaced_rows, tier_cells,
+                         write_table)
 from .stats_geometry import probe_tables
 from .stats_motion import LOW, HIGH, ROUTE, Modified, Motion
 from .stats_plans import CONTRASTS, Plans, confirmation, null_rows
@@ -316,19 +314,15 @@ def write(out, data, tables, chosen, args, resamples):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "lock", "freeze"):
+    for name in ("run", "lock"):
         a = sp.add_parser(name)
         for option in ("config", "panel", "bank", "out"):
             a.add_argument("--" + option, type=Path, required=True)
-        a.add_argument("--manifests", type=Path, nargs="+", required=True)
-        if name != "run":
-            a.add_argument("--commit", required=True, help="commit of the " + ("launched code" if name == "freeze" else
-                                                                               "analysis code"))
-        if name == "freeze":
-            a.add_argument("--tree", type=Path, required=True, help="launched source directory, the one with vheight/")
-            continue
-        a.add_argument("--rows", type=Path, nargs="+", required=True)
-        a.add_argument("--freeze", type=Path, help="output of `freeze`; needed for any A1 or A0 row that is not synthetic")
+        for option in ("manifests", "rows"):
+            a.add_argument("--" + option, type=Path, nargs="+", required=True)
+        if name == "lock":
+            a.add_argument("--commit", required=True, help="commit of the analysis code")
+        a.add_argument("--freeze", type=Path, help="the committed freeze file; needed for any A1 or A0 row that is not synthetic")
         a.add_argument("--unblind-a1", action="store_true", help="read run directories marked BLIND, for A1 only")
         a.add_argument("--reused", type=Path, nargs="*", default=[])
         a.add_argument("--resamples", type=int, help="development only; the protocol fixes 5,000")
@@ -347,14 +341,9 @@ def main(argv=None):
         print(f"{len(keys)} cell layouts of {roots} A1-tier roots")
         return 0
     cfg, unblind, lock = load(args.config), False, None
-    if args.cmd == "freeze":
-        value = make_freeze(cfg, args.tree, args.commit, args.panel, args.bank, args.manifests)
-        args.out.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n")
-        print(json.dumps(value, indent=1, sort_keys=True))
-        return 0
     if args.unblind_a1 and not args.freeze:
         raise Sealed("--unblind-a1 needs --freeze")
-    freeze = check_freeze(json.loads(args.freeze.read_text()), cfg) if args.freeze else None
+    freeze = read_freeze(args.freeze, cfg) if args.freeze else None
     if args.cmd == "run" and args.unblind_a0:
         if not args.lock or not args.a1_cell_keys:
             raise Sealed("--unblind-a0 needs --lock and --a1-cell-keys")
