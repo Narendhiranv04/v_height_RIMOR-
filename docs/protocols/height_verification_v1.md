@@ -28,7 +28,7 @@ Within each tier × decision length, sort by SHA-256 of `rimor-height-v1|<root_i
 
 **B. Geometry.** (i) The reference-cylinder map by cell × azimuth × level at the 11 heights: identities, overlap and depth distribution, reconciled with the P3 totals (404 / 607 / 404). (ii) 24 A1 roots × 5 heights × 4 probes, all 32 grasps with no early stop, both budgets. Every (grasp, IK branch) records its first failing stage. *IK did not converge* and *IK converged but the configuration hit structure* are recorded separately, with the geometry pair, because P3's "out of reach" reason merges them.
 - Isolation keeps the original scene's virtual ceiling and drops the removed objects' columns.
-- `ceiling_relaxed` removes only the planner-only slab. The real shelf ceiling and all physical checks stay. If the slab is implicated, the baseline plan is also scored end to end with the slab relaxed on these 24 roots × 5 heights × both budgets.
+- `ceiling_relaxed` removes only the planner-only slab. The real shelf ceiling and all physical checks stay. *(End-to-end part superseded by PA2.)*
 - `finger_preshape_static` applies the commanded pre-shape in the static check. Both are labelled modified checks and never enter a primary rate.
 - A planned endpoint is never counted as an executed transfer.
 
@@ -37,7 +37,7 @@ Within each tier × decision length, sort by SHA-256 of `rimor-height-v1|<root_i
 - Destinations come first from the V3.4 sampler's recorded proposals for that object, in hash order, then from other legal cells in hash order. The proposals have no height input. `parking`, `labels`, `roles` and `verified_K` are **not** used, because they carry nominal-height teacher evidence.
 - Slot 0 is the original. Slots 1–5, one each when available: destination-only (one move changed), another order, a different object at the same length, shorter or direct (a proper order-preserving subset), longer (one inserted move, ≤ 3). Unused slots are filled from the same one-edit neighbourhood in hash order. Choice within a category: smallest SHA-256 of `rimor-height-v1|bank|<root_id>|<canonical plan>`.
 - The same bank runs at −12.5, 0, +12.5 with seed pairs (7,0), (11,1), (17,2), default budget. Ties: shorter plan, then plan hash.
-- Crossover: plan A passes ≥ 2/3 at −12.5 and ≤ 1/3 at +12.5 while plan B does the reverse; strict version 3/3 vs 0/3. Per scene the pair with the largest total contrast is used (ties by hash). Up to 12 scenes by hash over both tiers are confirmed with ikB4 and fresh pairs (23,3), (29,4), at all three heights, both plans. *Survives* = A passes both trials low and neither high, B the reverse. *Directionally survives* = (A−B) low minus (A−B) high remains > 0.
+- Crossover: plan A passes ≥ 2/3 at −12.5 and ≤ 1/3 at +12.5 while plan B does the reverse; strict version 3/3 vs 0/3. Per scene the pair with the largest total contrast is used (ties by hash). Up to 12 scenes by hash over both tiers are confirmed with ikB4 and fresh pairs (23,3), (29,4), at all three heights, both plans. *(Verdict rule superseded by PA16.)* *Survives* = A passes both trials low and neither high, B the reverse. *Directionally survives* = (A−B) low minus (A−B) high remains > 0.
 
 **D. Equal compute.** REPAIR panel, three heights, five policies in one process each. Every policy starts with the original plan at (7, 0), default budget, source grasp order.
 - R1: original plan, next seed pairs, default budget. R2: same with ikB4. R3: ikB4 plus a hash-seeded grasp order per attempt. R3 is the prespecified A1 comparator.
@@ -45,11 +45,11 @@ Within each tier × decision length, sort by SHA-256 of `rimor-height-v1|<root_i
 - Stop at the first CF witness or at 4 × B process CPU seconds, where B is the median default REPAIR cost from non-evaluation roots, frozen before launch. The timer interrupts a running attempt; an attempt counts at 1×, 2× or 4× only if it finished inside that budget. Everything from environment construction on is charged, including failed and truncated attempts. Shared import cost is reported separately.
 - On A0 the comparator is the strongest R schedule on A1 (CF at 4×, weighted, mean over heights; ties R3, R2, R1), fixed before A0 results are read.
 
-**E. Continuity.** Confirmed-sample crossover scenes and an equal number of matched stable controls (same tier and length, one plan passing 3/3 at all heights, by hash). X and connector are re-executed, then Y is planned and executed from the state actually reached: no rebuild, reset or teleport.
+**E. Continuity.** *(Control count: see PA11.)* Confirmed-sample crossover scenes and an equal number of matched stable controls (same tier and length, one plan passing 3/3 at all heights, by hash). X and connector are re-executed, then Y is planned and executed from the state actually reached: no rebuild, reset or teleport.
 
 ## 5. Order of work and blinding
 
-1. Recount P3 (no simulation). 2. Code, tests, parity, timing pilot on tier B roots. 3. Independent review. 4. Freeze: B, manifests and hashes. 5. A1: A, C, D and B. 6. Commit the analysis code and the choice of R schedule. 7. A0: A, C, D. 8. Crossover confirmation, E. 9. Independent recount, report.
+1. Recount P3 (no simulation). 2. Code, tests, parity, timing pilot on tier B roots. 3. Independent review. 4. Freeze: B, manifests and hashes. 5. A1: A, C, D and B. 6. Commit the analysis code and the choice of R schedule *(the code is committed before A1 is read, PA13 and PA28)*. 7. A0: A, C, D. 8. Crossover confirmation, E. 9. Independent recount, report.
 
 A0 jobs write to a separate directory and the runner logs no A0 outcome counts. Nobody reads new A0 outcomes before step 6 is committed.
 
@@ -59,7 +59,7 @@ A0 jobs write to a separate directory and the runner logs no A0 outcome counts. 
 - **P2 value of height-specific choice:** over three folds, held-out-seed success of the plan chosen per height minus that of the single plan chosen over all heights, both chosen on the same two seeds.
 - **P3 equal-CPU gain:** S1 − R3, success within 4 × B, mean over the three heights.
 
-Report 95% intervals and, for these three, Bonferroni 98.33% intervals. All plans, heights and seeds of a scene are resampled together. Sensitivity: resample by layout cluster (`cell_key`), training-layout-clean subset, VERIFIED endpoint, 3-of-3 rule. A missing cell is reported and bounded both ways, never dropped silently.
+Report 95% intervals and, for these three, Bonferroni 98.33% intervals. All plans, heights and seeds of a scene are resampled together. Sensitivity: resample by layout cluster (`cell_key`), training-layout-clean subset, VERIFIED endpoint, 3-of-3 rule *(coverage and crossovers only, PA19)*. A missing cell is reported and bounded both ways, never dropped silently.
 
 **Reading rules.** 5 percentage points is the smallest difference treated as practically relevant.
 
@@ -69,7 +69,7 @@ Report 95% intervals and, for these three, Bonferroni 98.33% intervals. All plan
 |---|---|
 | Search explains most of the gap | On one of two routes: default gap above 0, reduction above 0, less than half of the default gap left (point estimate), and a paired gain at −12.5 cm above 0. Route 1: ikB4, IK seeds 7 and 11. Route 2: ikB4 with `all_branches`, seeds (7, 0) |
 | Search closes the gap | As above, and the remaining gap's interval lies below 5 pp |
-| A better common plan suffices | Held-out gain of the best fixed plan over the original above 0, P2-pooled interval below 5 pp, and P2-matched not above 0 |
+| A better common plan suffices | Held-out gain of the best fixed plan over the original above 0, and P2-pooled interval below 5 pp *(third condition dropped by PA27)* |
 | Plan ranking depends on height (signal) | P2-matched above 0, and at least one third (minimum three) of the confirmed crossovers reverse again, both tiers together |
 | Height-aware selection is supported (benefit) | The signal verdict, P2-pooled above 0, and its point estimate at least 5 pp |
 | Switching has algorithmic value | P3 above 0, S1 above the strongest R schedule, and the same direction on A0 against that schedule |
@@ -128,3 +128,12 @@ The map uses one cylinder on an empty shelf and no evaluation root. It loses 224
 - **PA22. The slab's status.** The slab is a deliberate rule of the benchmark planner: over the shelf, no part of the arm may be higher than the tallest object plus 0.10 m. It is not a shelf surface and not a bug. Results with it are correct for the benchmark. Results without it describe a different planner under the same physical checks, and say nothing about whether the rule is a good one.
 - **PA23. Two directions.** Low and high shelves lose grasps for different reasons, so every height result is also given as −12.5 against 0 and +12.5 against 0. Relaxed heights are compared with relaxed nominal.
 - **PA24. ikB4 is not a superset of the default in outcome.** A larger budget can change the nearest branch and end a grasp earlier. Losses under ikB4 are therefore read together with `all_branches`.
+
+### Amendments PA25–PA30 (2026-12-22, after the independent review HV-5; still before any evaluation run)
+
+- **PA25. No stored row enters the analysis.** P3 ran ikB4 only on failed rows and IK seed 11 only on verified rows. Their outcomes are valid, but they carry no per-query cost or cap record, and the remaining new rows would be an outcome-selected set. All A and C cells are therefore run fresh. The 2,227 matching P3 rows become an exact comparison instead. This replaces PA10 and the reuse part of §2.
+- **PA26. Per-query time.** Every planner query records its CPU and wall time, so cost can be compared at the same action.
+- **PA27. P2-matched is not a test of plan ranking.** HV-5 showed that it is above 0 in 21–100% of simulated studies with a strong height effect or varied scenes and no change of ranking. It is now read as "trials at the same height carry extra information". It is dropped from "a better common plan suffices" and stays a necessary condition of the signal verdict. The confirmed reversals are the test of a ranking change.
+- **PA28. A1 also runs blind.** The runner shows no A1 outcome, and nobody reads A1 rows until the final analysis code is committed.
+- **PA29. Experiment B.** Replays and planner checks cover 10% of (scene, probe) pairs at all five heights. Every later relocation of the 24 plans is also probed from the state after the planned earlier moves, with and without the slab. These `reconstructed_relocation` probes are counterfactual and are reported apart.
+- **PA30. Reruns, provenance, independence.** A rerun may replace only an UNKNOWN row, and the replaced row is kept and listed. Rows whose code, config, evaluator or teacher hash differs from the frozen one are flagged. Trials are deterministic and D repeats some C cells, so P2, crossovers and P3 share outcomes. IK seeds often give identical solutions, so two of three seeds is weak replication. Crossovers are also reported per tier. `jobs confirm` needs the analysis lock.

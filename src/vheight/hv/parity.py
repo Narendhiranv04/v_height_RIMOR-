@@ -2,6 +2,7 @@
 
     python -m vheight.hv.parity jobs --config C --scenes S --decisions D --main M --ik I --out DIR
     python -m vheight.hv.parity compare --config C --runs OUT/runs.jsonl --main M --ik I --out FILE
+    python -m vheight.hv.parity legacy --config C --panel P --runs OUT/runs.jsonl --main M --ik I --out FILE
     python -m vheight.hv.parity hooks --config C --panel P --roots DIR --bank B --out FILE
 
 `compare` is exact: the whole rimor_xy record without its three timing fields, witness IDs included,
@@ -14,7 +15,7 @@ import json
 from pathlib import Path
 
 from .config import evaluator_files, file_sha, ik_params, load, teacher_files, read_jsonl, tagged, write_jsonl
-from .jobs import finish, stored_inputs, trial
+from .jobs import finish, index_rows, job_inputs, stored_inputs, trial
 from .panel import row as panel_row
 from .trial import strip_timing
 
@@ -116,6 +117,26 @@ def compare(rows, paths, cfg):
             "witness_ids_compared": sum(c["witnesses"] for c in checks), "checks": checks,
             "evaluator_files": evaluator_files(), "teacher_files": teacher_files(),
             "logs_sha256": {log: file_sha(path) for log, path in paths.items()}}
+
+
+def legacy(rows, panel, paths, cfg):
+    """Every fresh A or C row against every stored P3 row with the same inputs (protocol PA25).
+
+    Only agreement is reported, never an outcome, so it can be used on a blind run."""
+    meta = {i["scene_hash"]: i["root_sha256"] for i in panel}
+    fresh = {job_inputs(r, meta[r["scene_hash"]]): r for r in rows if r["kind"] == "trial" and r["exp"] in ("A", "C")}
+    result = {"fresh_rows": len(fresh)}
+    for log, path in paths.items():
+        fields, n, exact = Counter(), 0, 0
+        for inputs, old in index_rows(path, log, cfg).items():
+            new = fresh.get(inputs)
+            if new is not None:
+                diff = differences(new, old, log) if new.get("xy") else ["NO_RECORD"]
+                n, exact = n + 1, exact + (not diff)
+                fields.update(diff)
+        result[log] = {"compared": n, "exact": exact, "differing_fields": dict(fields)}
+    result["passed"] = all(result[log]["compared"] == result[log]["exact"] > 0 for log in paths)
+    return result
 
 # ---------------------------------------------------------------------------- hooks
 
@@ -283,6 +304,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     options = {"jobs": ("scenes", "decisions", "main", "ik"), "compare": ("runs", "main", "ik"),
+               "legacy": ("panel", "runs", "main", "ik"),
                "hooks": ("panel", "roots", "bank")}
     for name, extra in options.items():
         a = sp.add_parser(name)
@@ -299,6 +321,8 @@ def main(argv=None):
         return 0
     if args.cmd == "compare":
         report = compare(read_jsonl(args.runs), {"main": args.main, "ik": args.ik}, cfg)
+    elif args.cmd == "legacy":
+        report = legacy(read_jsonl(args.runs), read_jsonl(args.panel), {"main": args.main, "ik": args.ik}, cfg)
     else:
         from .bank import root_reader
 

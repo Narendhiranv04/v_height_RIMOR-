@@ -380,6 +380,7 @@ def main(argv=None):
                 a.add_argument("--" + option)
         if name == "confirm":
             a.add_argument("--rows", nargs="+", required=True)
+            a.add_argument("--lock", required=True, help="analysis lock; the rows include sealed outcomes")
     args = ap.parse_args(argv)
     cfg, panel, banks = load(args.config), read_jsonl(args.panel), by_scene(read_jsonl(args.bank))
     out, report = Path(args.out), {}
@@ -387,6 +388,9 @@ def main(argv=None):
         jobs = pilot(panel, banks, cfg)
         report["pilot"] = {"jobs": len(jobs), "sha256": write_jsonl(out, jobs)}
     elif args.cmd == "confirm":
+        from .stats_data import check_lock
+
+        check_lock(json.loads(Path(args.lock).read_text()), cfg)
         rows = [row for path in args.rows for row in read_jsonl(path)]
         confirm, replay, detail = exp_confirm(rows, panel, banks, cfg)
         for name, jobs in (("CONFIRM", confirm), ("E", replay)):

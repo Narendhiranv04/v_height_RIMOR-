@@ -1091,9 +1091,25 @@ def probe_jobs(config, scene, sequence, heights, probes=PROBES, checks=TRACED, *
     return jobs, skipped
 
 
+def reconstructed_jobs(config, scene, sequence, heights, checks=(None, "ceiling_relaxed")):
+    """Every later relocation of the plan, from the counterfactual state after the planned earlier moves."""
+    jobs = []
+    for prefix in range(1, len(sequence)):
+        jobs += probe_jobs(config, scene, sequence, heights, (RECONSTRUCTED,), checks, prefix=prefix)[0]
+    return jobs
+
+
 def subset(jobs, count, salt):
     """Keys of a deterministic subset, taken in hash order."""
     return set(sorted((j["key"] for j in jobs), key=lambda k: sha256(f"{salt}|{k}".encode()).hexdigest())[:count])
+
+
+def flag_matched(jobs, fraction, salt, **fields):
+    """Set instrument flags on a hash-chosen fraction of (scene, probe) pairs, at every height."""
+    pairs = {(j["scene_hash"], j["probe"]) for j in jobs}
+    ranked = sorted(pairs, key=lambda p: sha256(f"{salt}|{p[0]}|{p[1]}".encode()).hexdigest())
+    chosen = set(ranked[:math.ceil(fraction * len(pairs))])
+    return [{**j, **fields} if (j["scene_hash"], j["probe"]) in chosen else j for j in jobs]
 
 
 def flag(jobs, fraction, salt, **fields):
@@ -1107,18 +1123,20 @@ def build_panel_jobs(config, scenes, decisions, roots, verify_fraction=0.1, exec
     spec = config["experiment_B"]
     if tuple(spec["probes"]) != PROBES or tuple(spec["modified_checks"]) != MODIFIED:
         raise ValueError("Config probes or modified checks differ from this module")
-    probes, skipped = [], []
+    probes, skipped, later = [], [], []
     for _, scene in panel_scenes(config, scenes, decisions, spec["roots"]["tier"], spec["roots"]["counts"]):
         root = roots(scene)
         sequence = sequence_of(root, decisions[scene["scene_hash"]])
         some, none = probe_jobs(config, scene, sequence, spec["heights_cm"])
         probes += some
         skipped += none
+        later += reconstructed_jobs(config, scene, sequence, spec["heights_cm"])
     primary = [j for j in probes if j["modified"] is None]
     others = [j for j in probes if j["modified"] is not None]
-    primary = flag(flag(primary, verify_fraction, "verify", verify="query"), execute_fraction, "execute", execute=2)
+    primary = flag_matched(primary, verify_fraction, "verify", verify="query")
+    primary = flag_matched(primary, execute_fraction, "execute", execute=2)
     # the flags are part of the canonical key, so the keys are final only now
-    return [{**job, "key": job_key(job)} for job in primary + others], skipped
+    return [{**job, "key": job_key(job)} for job in primary + others + later], skipped
 
 
 def estimate(jobs, costs):
