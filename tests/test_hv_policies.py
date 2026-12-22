@@ -202,14 +202,15 @@ class StateTests(unittest.TestCase):
             yield
             seen.append("-" + part)
 
-        with mock.patch.dict(sys.modules, {name: None}):  # any import of hv.geometry now fails
+        import vheight.hv
+        with mock.patch.dict(sys.modules, {name: None}), mock.patch.dict(vars(vheight.hv)):
+            vars(vheight.hv).pop("geometry", None)  # any import of hv.geometry now fails
             with trial.modified_check(None):
                 pass
             with self.assertRaises(ImportError):
                 trial.modified_check("all_branches")
         stub = types.ModuleType(name)
         stub.modified = modified
-        import vheight.hv
         with mock.patch.dict(sys.modules, {name: stub}), \
                 mock.patch.object(vheight.hv, "geometry", stub, create=True):
             with trial.modified_check("all_branches+ceiling_relaxed"):
