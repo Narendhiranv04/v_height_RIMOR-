@@ -13,7 +13,7 @@ from collections import Counter
 import json
 from pathlib import Path
 
-from .config import file_sha, ik_params, load, read_jsonl, tagged, write_jsonl
+from .config import evaluator_files, file_sha, ik_params, load, teacher_files, read_jsonl, tagged, write_jsonl
 from .jobs import finish, stored_inputs, trial
 from .panel import row as panel_row
 from .trial import strip_timing
@@ -22,6 +22,7 @@ DERIVED = ("outcome", "x_bit", "y_bit", "xy_status", "v34_outcome", "grasps", "m
            "x_fail", "y_fail", "start", "pose_m")
 NEW_FIELDS = {"main": {"ik"}, "ik": set()}  # f1b203c did not write xy["ik"]
 HEIGHTS = (-12.5, 0.0, 12.5)
+BETWEEN = (-7.5, -5.0, 2.5, 5.0, 7.5, 10.0)  # main log, one row per length, any outcome
 
 # ---------------------------------------------------------------------------- matched rows
 
@@ -29,8 +30,10 @@ HEIGHTS = (-12.5, 0.0, 12.5)
 def cell_of(row, log):
     """Stratum of the parity set, or None: log, variant, length, height, pass or fail."""
     h = row["placement_cm"][1]
-    if row["placement_cm"][0] != 0 or h not in HEIGHTS or "xy" not in row:
+    if row["placement_cm"][0] != 0 or "xy" not in row or h not in HEIGHTS + BETWEEN:
         return None
+    if h in BETWEEN:
+        return ("main", "rrt0", len(row["sequence"]), h, None) if log == "main" and row["seed"] == 0 else None
     variant = row.get("variant") if log == "ik" else ("rrt0" if row["seed"] == 0 else "rrt12")
     if variant == "ik7_repro":
         return None
@@ -100,7 +103,9 @@ def compare(rows, paths, cfg):
     heights = {c["cell"][3] for c in checks}
     outcomes = {c["outcome"].startswith("VERIFIED") for c in checks}
     logs = {c["cell"][0] for c in checks}
-    covered = (len(checks) >= 24 and lengths == {0, 1, 2, 3} and heights == set(HEIGHTS)
+    per_length = Counter(c["cell"][2] for c in checks)
+    covered = (len(checks) >= 24 and lengths == {0, 1, 2, 3} and min(per_length.values()) >= 5
+               and heights == set(HEIGHTS + BETWEEN)
                and outcomes == {True, False} and logs == set(paths) == {"main", "ik"})
     return {"n": len(checks), "exact": exact, "covered": covered,
             "passed": covered and exact == len(checks) == len(wanted),
@@ -109,6 +114,7 @@ def compare(rows, paths, cfg):
             "by_height": dict(Counter(f"{c['cell'][3]:+g}" for c in checks)),
             "by_outcome": dict(Counter(c["outcome"] for c in checks)),
             "witness_ids_compared": sum(c["witnesses"] for c in checks), "checks": checks,
+            "evaluator_files": evaluator_files(), "teacher_files": teacher_files(),
             "logs_sha256": {log: file_sha(path) for log, path in paths.items()}}
 
 # ---------------------------------------------------------------------------- hooks

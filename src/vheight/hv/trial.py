@@ -7,7 +7,7 @@ through `patched`, which always restores them; `guard` restores them again after
 """
 
 from collections import Counter
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -20,7 +20,7 @@ from .bank import query_view
 from .config import normal_sequence, plan_hash, tagged
 
 NO_FIELD = object()
-RRT_ITERS = 5000
+READY_TOL = 1e-6
 
 # ---------------------------------------------------------------------------- patching
 
@@ -127,7 +127,7 @@ def instrument(stats):
 
     def counted_query(e, name, dst, *args, **kwargs):
         before = Counter(total)
-        entry = {"object": name, "complete": False}
+        entry = {"object": name, "complete": False, **readiness(e)}
         queries.append(entry)
         total["queries"] += 1
         try:
@@ -167,15 +167,42 @@ def instrument(stats):
         yield stats
 
 
+@contextmanager
+def _entered(contexts):
+    with ExitStack() as stack:
+        for context in contexts:
+            stack.enter_context(context)
+        yield
+
+
 def modified_check(name):
-    """A labelled modified check owned by hv.geometry (`geometry.modified(name)`), or nothing."""
+    """Labelled modified checks owned by hv.geometry; ``+`` joins names in alphabetical order.
+
+    None imports and patches nothing. Each name is entered through `geometry.modified(name)`."""
     if name is None:
         return nullcontext()
+    names = name.split("+")
+    if names != sorted(set(names)) or not all(names):
+        raise ValueError(f"Modified checks must be distinct and alphabetical: {name!r}")
     from . import geometry
 
-    return geometry.modified(name)
+    return _entered([geometry.modified(part) for part in names])
+
+
+def readiness(env):
+    """The planner's own at_ready test (plan_pick_place): max |q - q_ready| < 1e-6 rad."""
+    deviation = float(abs(env.q_now() - env.q_ready).max())
+    return {"at_ready": deviation < READY_TOL, "ready_dev_rad": deviation}
 
 # ---------------------------------------------------------------------------- one trial
+
+
+def first_and_target(queries, xy):
+    """Readiness at the first executed action and at the Y query (None if it was not reached)."""
+    keep = ("at_ready", "ready_dev_rad")
+    target = queries[-1] if xy["y"]["steps"] else None
+    return {name: query and {k: query[k] for k in keep}
+            for name, query in (("first_action", queries[0] if queries else None), ("y_query", target))}
 
 
 def failure_class(result, queries):
@@ -230,6 +257,7 @@ def run_trial(root, scene_hash, sequence, h_cm, ik_params, rrt_seed, order, stor
             v34_outcome=v34_outcome(xy["x"]["x"], xy["y"]["y"]),
             grasps=grasp_summary("x", xy["x"]["steps"]) + grasp_summary("y", xy["y"]["steps"]),
             max_penetration_mm=xy.get("max_penetration_mm"))
+        result["ready"] = first_and_target(stats["queries"], xy)
         result["failure_class"] = failure_class(result, stats["queries"])
     return result
 

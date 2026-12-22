@@ -23,7 +23,8 @@ from .config import CF, VERIFIED, ik_params, tagged
 POLICIES = ("R1_seeds", "R2_strong", "R3_strong_order", "S1_switch", "S2_switch_strong")
 TRUNCATED = "TRUNCATED_BUDGET"
 KEEP = ("outcome", "x_bit", "y_bit", "x_fail", "y_fail", "unknown_reason", "failure_class",
-        "xy_status", "max_penetration_mm", "ik_actual", "grasp_order_used", "counters", "grasps")
+        "xy_status", "max_penetration_mm", "ik_actual", "grasp_order_used", "counters", "grasps",
+        "ready")
 
 # ---------------------------------------------------------------------------- CPU accounting
 

@@ -4,6 +4,10 @@
 state after the relocations and the connector, and its reset-protocol Y result is the reference. The
 target is then queried and executed in the kept environment with the same `execute_step` (same grasp
 query, contact audit, displacement and goal checks). `reset` and `teleport` are disabled meanwhile.
+
+The planner drops a grasp's other IK branches after an "out of reach" error only while the arm is at
+q_ready to 1e-6 rad. That holds after a reset but not after a connector, so the reset-based Y is also
+run once with the `all_branches` modified check as the like-for-like comparison (PA5; labelled).
 """
 
 from contextlib import contextmanager
@@ -14,7 +18,9 @@ from ..p3.calibrate import placement_m
 from ..p3.sweep import classify_row
 from .bank import query_view
 from .config import VERIFIED, normal_sequence, plan_hash
-from .trial import patched, record_hash
+from .trial import instrument, modified_check, patched, readiness, record_hash
+
+ALL_BRANCHES = "all_branches"
 
 # ---------------------------------------------------------------------------- state
 
@@ -81,6 +87,12 @@ def y_stage(step, root_goal):
     return "Y:PLAN"
 
 
+def same_grasp(a, b):
+    """Whether two target queries chose one grasp ID; None unless both chose one."""
+    first, second = a.get("target_grasp"), b.get("target_grasp")
+    return None if first is None or second is None else first == second
+
+
 def compare(reset, continuous):
     """Agreement of two outcomes, with the stage that broke it."""
     a, b = reset["outcome"], continuous["outcome"]
@@ -89,6 +101,20 @@ def compare(reset, continuous):
     stage = continuous["stage"] or reset["stage"] or "CONTACT"
     return {"agree": False, "agree_verified": (a in VERIFIED) == (b in VERIFIED),
             "mismatch_stage": stage}
+
+def branch_comparison(view, pose, sequence, seed, store_path):
+    """Reset-based Y with every kept IK branch tried (modified check, never a primary outcome)."""
+    from ..p2 import rimor_xy
+    from ..scene_adapter import A
+
+    stats = {}
+    with modified_check(ALL_BRANCHES), instrument(stats):
+        y = rimor_xy.run_phase(view, pose, sequence, A.bc.Store(store_path), seed, "y")
+    step = y["steps"][-1] if y["steps"] else {}
+    return {"modified": ALL_BRANCHES, "y_bit": y["y"], "target_grasp": step.get("grasp_id"),
+            "stage": y_stage(step, view["goal"]) if step else "Y:NONE", "y": y,
+            "ready": {k: stats["queries"][-1][k] for k in ("at_ready", "ready_dev_rad")}
+            if stats["queries"] else None}
 
 # ---------------------------------------------------------------------------- run
 
@@ -134,7 +160,9 @@ def run(job, root, ctx):
                   "reset_arm_error_rad": max(abs(a - b) for a, b in zip(settled["q"], env.q_ready)),
                   "gripper_error_rad": max(abs(a - b) for a, b in zip(reached["gripper"],
                                                                       settled["gripper"])),
-                  "residual_speed": reached["max_speed"]}
+                  "residual_speed": reached["max_speed"], "ready": readiness(env),
+                  "reset_ready": readiness(reference),
+                  "reset_all_branches": branch_comparison(view, pose, sequence, seed, ctx["store"])}
         stage = x_stage(xy["x"])
         if stage:
             continuous = {"outcome": reset_row["outcome"], "stage": stage, "y_bit": None, "step": None}
@@ -155,8 +183,12 @@ def run(job, root, ctx):
                           "contact_audit": events, "witnesses": witnesses,
                           "max_penetration_mm": audit["max_penetration_mm"] if step["ok"] else None,
                           "others_moved_mm": moved, "target_grasp": step.get("grasp_id")}
-    same = (continuous.get("target_grasp") == reset["target_grasp"]
-            if continuous.get("target_grasp") is not None and reset["target_grasp"] is not None else None)
+    same = same_grasp(continuous, reset)
     return normalized({**result, "continuous": continuous, "outcome": continuous["outcome"],
                        "x_bit": xy["x"]["x"], "y_bit": continuous["y_bit"],
-                       "same_target_grasp": same, **compare(reset, continuous)})
+                       "same_target_grasp": same,
+                       "same_target_grasp_all_branches": same_grasp(
+                           continuous, result["reset_all_branches"]),
+                       "agree_y_all_branches": None if continuous["y_bit"] is None else
+                       continuous["y_bit"] == result["reset_all_branches"]["y_bit"],
+                       **compare(reset, continuous)})

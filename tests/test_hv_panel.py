@@ -73,6 +73,17 @@ class JobTests(unittest.TestCase):
         for manifest in (a, c, d):
             self.assertEqual(len({j["key"] for j in manifest}), len(manifest))
 
+    def test_experiment_F(self):
+        for tier, extra in ((A1, 24 * 4), (A0, 0)):
+            part = [i for i in PANEL if i["tier"] == tier]
+            batch = jobs.exp_F(part, self.plans, CFG)
+            self.assertEqual(len(batch), len(part) * 9 + extra)
+            self.assertEqual({j["modified"] for j in batch}, set(CFG["experiment_F"]["modified"]))
+            self.assertEqual({(j["ik"]["ik_limit"], j["ik"]["ik_seed"], j["rrt_seed"]) for j in batch},
+                             {(16, 7, 0)})
+            self.assertFalse(any(j["modified"] == "all_branches" for j in batch if j["h_cm"] in (-7.5, -5)))
+            self.assertIn([], [j["sequence"] for j in batch])
+
     def test_key_contains_every_outcome_field_and_nothing_else(self):
         base = jobs.exp_A(PANEL[:1], self.plans, CFG)[0]
         changes = {"h_cm": 2.5, "plan_hash": "x", "rrt_seed": 9, "grasp_order": 3, "modified": "m",
@@ -125,10 +136,10 @@ class ReuseTests(unittest.TestCase):
         self.sequence = [["o00", [0, 0]]]
         self.jobs = jobs.exp_A([self.item], {self.item["scene_hash"]: self.sequence}, CFG)
 
-    def reuse(self, row, log="main", parity={"passed": True}):
+    def reuse(self, row, log="main"):
         batch, inputs = copy.deepcopy(self.jobs), jobs.stored_inputs(row, log, CFG)
         index = {} if inputs is None else {inputs: row}
-        return jobs.apply_reuse(batch, [self.item], {log: index}, parity), batch
+        return jobs.apply_reuse(batch, [self.item], {log: index}), batch
 
     def test_exact_match_is_reused_with_cost_and_origin(self):
         rows, batch = self.reuse(stored(self.item, self.sequence))
@@ -148,10 +159,18 @@ class ReuseTests(unittest.TestCase):
                        {"xy__x": {"x": None}}):
             self.assertEqual(self.reuse(stored(self.item, self.sequence, **change))[0], [], change)
 
-    def test_reuse_needs_parity(self):
-        for report in (None, {"passed": False}):
+    def test_reuse_needs_parity_with_the_same_evaluator_and_teacher(self):
+        files, teacher = config.evaluator_files(), {"t": "1"}
+        good = {"passed": True, "evaluator_files": files, "teacher_files": teacher}
+        jobs.check_reuse(good, files, teacher)
+        for report, current, source in (
+                (None, files, teacher), ({**good, "passed": False}, files, teacher),
+                (good, {**files, "ik.py": "x"}, teacher), (good, files, {"t": "2"}),
+                ({**good, "evaluator_files": {}}, files, teacher)):
             with self.assertRaises(ValueError):
-                self.reuse(stored(self.item, self.sequence), parity=report)
+                jobs.check_reuse(report, current, source)
+        self.assertEqual(files, jobs.IK_LAUNCH)
+        self.assertEqual(sum(jobs.LAUNCH_EVALUATOR["main"][k] != v for k, v in files.items()), 3)
 
 
 class CrossoverTests(unittest.TestCase):

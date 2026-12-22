@@ -1,9 +1,11 @@
 """Continuous replay: stage names and drift locally; the real replay on the compute host."""
 
+from contextlib import nullcontext
 import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from vheight.hv import config, continuity
 from vheight.hv.config import CF, VERIFIED
@@ -75,10 +77,13 @@ class HostTests(unittest.TestCase):
         job = {"scene_hash": "test", "h_cm": 0.0, "sequence": sequence, "rrt_seed": 0,
                "plan_hash": config.plan_hash(sequence), "ik": config.ik_params(CFG, "default", 7)}
         with tempfile.TemporaryDirectory() as store:
-            row = continuity.run(job, root, {"store": Path(store)})
+            with mock.patch.object(continuity, "modified_check", lambda name: nullcontext()):
+                row = continuity.run(job, root, {"store": Path(store)})
             reference = run_trial(root, "test", sequence, 0.0, job["ik"], 0, None, Path(store))
         self.assertEqual(row["xy_sha256"], record_hash(reference["xy"]))
         self.assertEqual(row["reset"]["outcome"], reference["outcome"])
+        self.assertEqual(row["reset_all_branches"]["y_bit"], reference["y_bit"])  # stubbed check: plain Y
+        self.assertTrue(row["reset_ready"]["at_ready"])
         self.assertEqual(set(row["drift"]), set(root["initial_cells"]))
         if row["x_bit"] == 1:
             self.assertIn(row["y_bit"], (0, 1))

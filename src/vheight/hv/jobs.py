@@ -4,9 +4,8 @@
            [--main MAIN_RUNS --ik IK_RUNS --parity PARITY.json --reused REUSED.jsonl]
     python -m vheight.hv.jobs confirm --config C --panel P --bank B --rows RUNS... --out DIR
     python -m vheight.hv.jobs pilot --config C --panel PILOT --bank B --out FILE
-    python -m vheight.hv.jobs estimate ...
 
-`build` writes one manifest per experiment and tier (A, C, D × A1, A0). A job whose evaluation inputs
+`build` writes one manifest per experiment and tier (A, C, D, F × A1, A0). A job whose evaluation inputs
 match a stored P3 row in every field gets ``reuse``; the matching rows are copied to REUSED with their
 original cost, provenance and key. Nothing is reused without a passing parity report.
 """
@@ -18,12 +17,28 @@ from pathlib import Path
 
 from ..p2.protocol import canonical
 from ..p3.calibrate import placement_m
-from .config import (CF, IK_FIELDS, file_sha, ik_params, load, normal_sequence, plan_hash,
-                     read_jsonl, sha, tagged, write_jsonl)
+from .config import (CF, IK_FIELDS, evaluator_files, file_sha, ik_params, load, normal_sequence,
+                     plan_hash, read_jsonl, sha, tagged, teacher_files, write_jsonl)
 from .panel import rank_hash
 
 SHORT = {"A1_HELDOUT_EVAL": "A1", "A0_SEALED_BENCH": "A0", "B_V34_TRAIN_VAL": "B"}
 SEALED = "A0_SEALED_BENCH"
+# Evaluator files of the two P3 launches (protocol PA4). The IK pass ran the present files. The main
+# sweep predates the IK hook: three files differ, and only the exact parity rows show that the hook's
+# defaults reproduce it.
+IK_LAUNCH = {
+    "ik.py": "d64b24e936f58a5f9b9f4997328917b1c926b30295fdca2ad59b0d72f46f1aa7",
+    "scene_adapter.py": "5de2946ac32468f520e455304bb16cbfdb380b210b304f299bc49fff92485231",
+    "frames.py": "59dd6c8037706043f12e54d31f13dd8aae3202129eac052a80c75eb68dd88154",
+    "source.py": "92ec1f927fe81abdc55331ce53348d099316c71f8b6ea621f877eac8787619df",
+    "p2/rimor_xy.py": "540b4deac4cfca16578390d0bddfe95923ff7b4c7af63b79332af1e3d0042f41",
+    "p2/teacher.py": "8624dc78f3ef4b2eb657ea2443106af13af5d60a0020b7bebdf8b0613cf5ba1f",
+    "p2/contact.py": "64e4f14ed07966f57be3f8f63ef8cd4da3678e2f49da2eb009a842d88d752fa6",
+    "p2/protocol.py": "cb9074a30c67554e19b76c1a46058f23035e9c95598b6f1bff56ffe60266ad90"}
+LAUNCH_EVALUATOR = {"ik": IK_LAUNCH, "main": {
+    **IK_LAUNCH, "ik.py": None,
+    "scene_adapter.py": "db73ab9762d11d5ce232f8068ce7f61ecd1c7aecc76fab9d0337099d4a8743fb",
+    "p2/rimor_xy.py": "3dff7dc5d51408c4ef85b73dc876df86ca8fdaba804677f5608f3aa5950a17ba"}}
 META = ("key", "exp", "tier", "slot", "budget", "reuse", "note", "role")  # never change an outcome
 
 # ---------------------------------------------------------------------------- jobs and keys
@@ -45,6 +60,20 @@ def key_of(job):
         return f"{head}|{job['policy']}|B={float(job['base_cpu_s']):.6f}|x={times}|bank={plans}|sched={job['schedule']}"
     rest = {k: v for k, v in job.items() if k not in META + ("kind", "scene_hash", "h_cm")}
     return f"{head}|{sha(canonical(rest))}"
+
+
+def exp_F(panel, plans, cfg):
+    """PA2: the baseline plan end to end under labelled modified checks; direct plans included."""
+    f, jobs = cfg["experiment_F"], []
+    seed, rrt = f["seed_pair"]
+    for item in panel:
+        cells = [(h, name) for h in f["heights_cm"] for name in f["modified"]]
+        if item["sub_B"]:
+            cells += [(h, name) for h in f["extra_heights_cm_B_roots"] for name in f["modified"]
+                      if "ceiling_relaxed" in name.split("+")]
+        jobs += [trial("F", item, original_plan(item, plans), h, ik_params(cfg, f["budget"], seed), rrt,
+                       f["budget"], modified=name) for h, name in cells]
+    return finish(jobs)
 
 
 def schedule_hash(cfg):
@@ -284,10 +313,18 @@ def reused_row(job, item, stored, log):
             "reused_from": {"log": log, "key": stored["job_key"]}, "provenance": stored["provenance"]}
 
 
-def apply_reuse(jobs, panel, logs, parity):
-    """Mark reusable trial jobs of A and C and return their rows. ``logs`` = {name: index_rows(...)}"""
+def check_reuse(parity, evaluator, teacher):
+    """Evaluator and teacher files of this code, of the parity run and of the P3 launches agree (PA4)."""
     if not parity or not parity.get("passed"):
         raise ValueError("Reuse needs a passing parity report")
+    if evaluator != IK_LAUNCH:
+        raise ValueError("Evaluator files differ from the P3 IK launch")
+    if parity["evaluator_files"] != evaluator or parity["teacher_files"] != teacher:
+        raise ValueError("Parity was measured with other evaluator or teacher files")
+
+
+def apply_reuse(jobs, panel, logs):
+    """Mark reusable trial jobs of A and C and return their rows. ``logs`` = {name: index_rows(...)}"""
     meta, rows = {i["scene_hash"]: i for i in panel}, []
     for job in jobs:
         if job["kind"] != "trial" or job["exp"] not in ("A", "C"):
@@ -354,13 +391,16 @@ def main(argv=None):
         plans = original_sequences(panel, banks, read_jsonl(args.decisions), root_reader(args.roots))
         logs = {name: index_rows(path, name, cfg) for name, path in (("main", args.main), ("ik", args.ik))
                 if path}
-        parity = json.loads(Path(args.parity).read_text()) if args.parity else None
+        if logs:
+            check_reuse(json.loads(Path(args.parity).read_text()) if args.parity else None,
+                        evaluator_files(), teacher_files())
         for tier in cfg["panel"]:
             part = [i for i in panel if i["tier"] == tier]
             for name, jobs in (("A", exp_A(part, plans, cfg)), ("C", exp_C(part, banks, cfg)),
-                               ("D", exp_D(part, banks, cfg, args.base_cpu_s))):
+                               ("D", exp_D(part, banks, cfg, args.base_cpu_s)),
+                               ("F", exp_F(part, plans, cfg))):
                 label = f"{name}_{SHORT[tier]}"
-                reused = apply_reuse(jobs, part, logs, parity) if logs else []
+                reused = apply_reuse(jobs, part, logs) if logs else []
                 report[label] = {"jobs": len(jobs), "reused": len(reused),
                                  "reused_by_log": dict(Counter(r["reused_from"]["log"] for r in reused)),
                                  "to_run": len(jobs) - len(reused),

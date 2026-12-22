@@ -18,6 +18,8 @@ PREFIX = VERSION + "|"
 IK_FIELDS = ("ik_seed", "ik_random_seeds", "ik_limit", "ik_branches")
 CF, VWC = "VERIFIED_CONTACT_FREE", "VERIFIED_WITH_CONTACT"
 VERIFIED = (CF, VWC)
+EVALUATOR_FILES = ("ik.py", "scene_adapter.py", "frames.py", "source.py", "p2/rimor_xy.py",
+                   "p2/teacher.py", "p2/contact.py", "p2/protocol.py")
 
 
 def sha(text):
@@ -55,6 +57,27 @@ def write_jsonl(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(row, sort_keys=True, allow_nan=False) + "\n" for row in rows))
     return file_sha(path)
+
+
+def evaluator_files():
+    """SHA-256 of every file that defines how a plan is evaluated (protocol PA4)."""
+    base = Path(__file__).resolve().parents[1]
+    return {name: file_sha(base / name) if (base / name).exists() else None for name in EVALUATOR_FILES}
+
+
+def teacher_files():
+    """SHA-256 of the pinned teacher code and robot model used on this machine."""
+    from ..source import snapshot
+
+    code = snapshot() / "code"
+    scene = code / "shelf66_v3" / "shelf_scene_6x6"
+    files = {name: code / name for name in ("shelf66_v3/bd_shelf.py", "shelf66_v3/bd_3dt.py",
+                                            "dataset-bd/bd_core.py")}
+    files.update({name: scene / name for name in ("shelf_scene.py", "rrt_connect.py", "rrt_star.py")})
+    result = {name: file_sha(path) for name, path in files.items()}
+    model = sorted(p for p in (scene / "mujoco_menagerie").rglob("*") if p.is_file())
+    result["robot_model"] = sha("".join(f"{p.relative_to(scene)}:{file_sha(p)}\n" for p in model))
+    return result
 
 
 def load(path):

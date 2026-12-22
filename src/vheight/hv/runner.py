@@ -11,7 +11,7 @@ size. OUT/STOP stops launching; SIGTERM/SIGINT kill running jobs without recordi
 manifest entry has ``reuse`` are never run. DONE + summary.json appear once every other job has a row.
 
 `--blind` writes no outcome, no per-outcome count and no CPU total to the log, the summary or
-`status`; it is mandatory for A, C and D jobs of the sealed tier. OUT/BLIND keeps `status` blind.
+`status`; it is mandatory for A, C, D and F jobs of the sealed tier. OUT/BLIND keeps `status` blind.
 """
 
 import argparse
@@ -29,15 +29,16 @@ import signal
 import sys
 import time
 
+from ..p2.protocol import canonical
 from ..p3.sweep import (_native, append_line, code_hash, dir_size_gb, git_commit, mem_available_gb,
                         repair_tail)
 from .bank import root_reader
-from .config import file_sha, load, read_jsonl
+from .config import evaluator_files, file_sha, load, read_jsonl, sha, teacher_files
 from .jobs import SEALED, key_of, order_key
 
 THREADS = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
 SCENE_FIELDS = ("root_id", "root_sha256", "tier", "L", "n_objects")
-BLIND_EXPERIMENTS = ("A", "C", "D")
+BLIND_EXPERIMENTS = ("A", "C", "D", "F")
 PR_SET_PDEATHSIG = 1
 
 
@@ -301,7 +302,7 @@ def status(out):
 
 def check_blind(jobs, blind):
     if not blind and any(j.get("tier") == SEALED and j["exp"] in BLIND_EXPERIMENTS for j in jobs):
-        raise SystemExit("Sealed-tier A, C and D jobs run only with --blind")
+        raise SystemExit("Sealed-tier A, C, D and F jobs run only with --blind")
 
 
 def parser():
@@ -343,7 +344,8 @@ def main(argv=None):
     from ..source import PROTOCOL, SOURCE_COMMIT
 
     provenance = {"code_sha256": code_hash(), "git_commit": git_commit(), "protocol": PROTOCOL,
-                  "teacher_commit": SOURCE_COMMIT, "config_sha256": config.get("config_sha256"),
+                  "teacher_commit": SOURCE_COMMIT, "evaluator_sha256": sha(canonical(evaluator_files())),
+                  "teacher_files_sha256": sha(canonical(teacher_files())), "config_sha256": config.get("config_sha256"),
                   "panel_sha256": file_sha(args.panel), "manifests_sha256": [file_sha(p) for p in args.jobs],
                   "shared_import_cpu_s": round(total_cpu() - cpu, 3),
                   "shared_import_wall_s": round(time.monotonic() - wall, 3), "workers": args.workers}

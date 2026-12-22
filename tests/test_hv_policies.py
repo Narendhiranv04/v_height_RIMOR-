@@ -1,6 +1,6 @@
 """Policy schedules, CPU accounting and hook isolation. The last class needs the compute host."""
 
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from itertools import islice
 import os
 from pathlib import Path
@@ -11,6 +11,7 @@ import tempfile
 import time
 import types
 import unittest
+from unittest import mock
 
 from vheight import ik
 from vheight.hv import config, policies, trial
@@ -192,6 +193,32 @@ class StateTests(unittest.TestCase):
         self.assertNotEqual(a, trial.permute(grasps, 2, "t0"))
         self.assertTrue(all(g is grasps[g["id"]] for g in a))
 
+    def test_modified_checks_are_lazy_and_nested(self):
+        name, seen = "vheight.hv.geometry", []
+
+        @contextmanager
+        def modified(part):
+            seen.append("+" + part)
+            yield
+            seen.append("-" + part)
+
+        with mock.patch.dict(sys.modules, {name: None}):  # any import of hv.geometry now fails
+            with trial.modified_check(None):
+                pass
+            with self.assertRaises(ImportError):
+                trial.modified_check("all_branches")
+        stub = types.ModuleType(name)
+        stub.modified = modified
+        import vheight.hv
+        with mock.patch.dict(sys.modules, {name: stub}), \
+                mock.patch.object(vheight.hv, "geometry", stub, create=True):
+            with trial.modified_check("all_branches+ceiling_relaxed"):
+                self.assertEqual(seen, ["+all_branches", "+ceiling_relaxed"])
+            self.assertEqual(seen[2:], ["-ceiling_relaxed", "-all_branches"])
+        for bad in ("b+a", "a+a", "", "a+"):
+            with self.assertRaises(ValueError):
+                trial.modified_check(bad)
+
     def test_xy_precedence(self):
         ok = {"outcome": "VERIFIED"}
 
@@ -239,6 +266,8 @@ class HostTests(unittest.TestCase):
         first = self.trial()
         self.assertEqual(trial.record_hash(first["xy"]), trial.record_hash(plain))
         self.assertEqual((first["decision"], first["x_bit"]), ("NOOP", 1))
+        self.assertTrue(first["ready"]["y_query"]["at_ready"])
+        self.assertEqual(first["ready"]["first_action"], first["ready"]["y_query"])
         self.trial(h=-12.5, budget="ikB4", seed=11, rrt=2, order=4)
         self.assertEqual(trial.record_hash(self.trial()["xy"]), trial.record_hash(plain))
 

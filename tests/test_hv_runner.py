@@ -133,7 +133,7 @@ class RunnerTests(unittest.TestCase):
             self.run_jobs(self.jobs([""]))  # the directory stays blind
 
     def test_sealed_tier_requires_blind(self):
-        for exp in "ACD":
+        for exp in "ACDF":
             with self.assertRaises(SystemExit):
                 runner.check_blind([{"tier": SEALED, "exp": exp}], False)
         runner.check_blind([{"tier": SEALED, "exp": "A"}], True)
