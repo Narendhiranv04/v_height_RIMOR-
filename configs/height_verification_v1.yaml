@@ -1,0 +1,55 @@
+# Height-only verification follow-up ("rimor-height-v1"). Public-safe: no root IDs, hosts or paths.
+# Lead draft 2026-12-22, written AFTER the P3 results were inspected and BEFORE any new outcome.
+# Frozen by the commit that adds the freeze block; later changes are dated amendments, never edits.
+version: rimor-height-v1
+reference_snapshot: 25b0a23395d2622764c6368dfc227a2ddc171f67
+pins:
+  teacher_commit: 8fe96075
+  v34_commit: c72eb1ef
+  main_runs_sha256: c5f338c4d3599b0f396a0ff7090b8b90aca31ff918a8cb06648747d9ca81d3a2
+  ik_runs_sha256: e66913f8d6169bbc2043e29e077a06b34c4f57b501b62d8fed83cd032d715354
+  scenes_sha256: deb637427eeab2b04caefeec127bff28836fade1811f5031d4cf353fb467c337
+  decisions_sha256: 219520242b0fa183f4c26186b29ff9cc22b77027221f1da9a5ae2b489e9538f9
+  launch_code: {main: f1b203c, ik_pass: 4c191e6}
+  runtime: {mujoco: "3.16.0", numpy: "2.2.6"}
+u_cm: 0.0
+endpoint: {primary: VERIFIED_CONTACT_FREE, secondary: VERIFIED}
+hash_prefix: "rimor-height-v1|"
+panel:            # per tier x decision length: first n roots by sha256(hash_prefix + root_id)
+  A1_HELDOUT_EVAL: {0: 24, 1: 12, 2: 30, 3: 54}
+  A0_SEALED_BENCH: {0: 12, 1: 6, 2: 15, 3: 27}
+source_tier_executed:   # stratum weights
+  A1_HELDOUT_EVAL: {0: 94, 1: 36, 2: 94, 3: 178}
+  A0_SEALED_BENCH: {0: 91, 1: 28, 2: 88, 3: 137}
+ik_budgets:       # five deterministic starts precede the random ones in both
+  default: {ik_random_seeds: 12, ik_limit: 4, ik_branches: 4}
+  ikB4: {ik_random_seeds: 63, ik_limit: 16, ik_branches: 16}
+experiment_A:
+  heights_cm: [-12.5, -7.5, -5.0, 0.0, 5.0, 7.5, 12.5]
+  cross: {budget: [default, ikB4], ik_seed: [7, 11], rrt_seed: [0]}
+  rrt_extra: {heights_cm: [-12.5, 0.0, 12.5], budget: [default, ikB4], ik_seed: [7], rrt_seed: [1, 2]}
+experiment_B:
+  roots: {tier: A1_HELDOUT_EVAL, counts: {0: 5, 1: 3, 2: 6, 3: 10}}   # first in panel hash order
+  heights_cm: [-12.5, -7.5, -5.0, 0.0, 12.5]
+  probes: [target_isolated, target_original_clutter, target_planned_endpoint, first_relocation]
+  budgets: [default, ikB4]
+  modified_checks: [ceiling_relaxed, finger_preshape_static]    # labelled, never merged with the primary checks
+experiment_C:
+  heights_cm: [-12.5, 0.0, 12.5]
+  max_plans: 6
+  max_moves: 3
+  budget: default
+  seed_pairs: [[7, 0], [11, 1], [17, 2]]        # (IK, RRT)
+  success_rule: {primary: 2 of 3, sensitivity: 3 of 3}
+  confirm: {max_scenes: 12, budget: ikB4, seed_pairs: [[23, 3], [29, 4]]}
+experiment_D:
+  heights_cm: [-12.5, 0.0, 12.5]
+  policies: [R1_seeds, R2_strong, R3_strong_order, S1_switch, S2_switch_strong]
+  budget_multiples: [1, 2, 4]
+  base_cpu_s: null       # frozen from the non-evaluation timing pilot
+  seed_cycle: [[7, 0], [11, 1], [17, 2], [23, 3], [29, 4], [31, 5], [37, 6], [41, 7]]
+statistics:
+  bootstrap: {resamples: 5000, seed: 20261222, unit: scene, strata: decision_length}
+  sensitivity_cluster: cell_key
+  sesoi_pp: 5.0
+resources: {workers_max: 12, nice: 10, threads_per_worker: 1, ram_floor_gb: 8, disk_floor_gb: 20, out_cap_gb: 6, wall_cap_s: 3600}
