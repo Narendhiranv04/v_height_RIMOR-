@@ -17,7 +17,8 @@ import subprocess
 import numpy as np
 
 from ..p2.protocol import canonical
-from .config import CF, VERIFIED, VERSION, file_sha, read_jsonl, sha
+from ..source import SOURCE_COMMIT
+from .config import (CF, EVALUATOR_FILES, VERIFIED, VERSION, file_sha, read_jsonl, sha, teacher_files)
 from .jobs import SEALED, SHORT, key_of
 
 R_POLICIES = ("R3_strong_order", "R2_strong", "R1_seeds")  # tie order of the strongest-R rule
@@ -56,6 +57,32 @@ def committed_hash(commit):
     return sha("".join(parts))
 
 
+def make_freeze(cfg, tree, commit, panel, bank, manifests):
+    """What the launched rows must carry. ``tree`` is the launched source directory (it holds `vheight/`)."""
+    base = Path(tree) / "vheight"
+    files = sorted(base.rglob("*.py"))
+    if not files:
+        raise SystemExit("--tree holds no vheight package")
+    digest = sha256()                         # the runner's code hash, over the launched tree
+    for path in files:
+        digest.update(str(path.relative_to(base)).encode() + b"\0" + path.read_bytes())
+    evaluator = {name: file_sha(base / name) if (base / name).exists() else None for name in EVALUATOR_FILES}
+    return {"protocol": VERSION, "git_commit": commit, "code_sha256": digest.hexdigest(),
+            "config_sha256": cfg.get("config_sha256"), "evaluator_sha256": sha(canonical(evaluator)),
+            "teacher_commit": SOURCE_COMMIT, "teacher_files_sha256": sha(canonical(teacher_files())),
+            "panel_sha256": file_sha(panel), "bank_sha256": file_sha(bank),
+            "manifests_sha256": {Path(p).name: file_sha(p) for p in manifests}}
+
+
+def check_freeze(freeze, cfg):
+    absent = [k for k in (*ROW_PINS, "bank_sha256", "manifests_sha256") if not freeze.get(k)]
+    if freeze.get("protocol") != VERSION or absent:
+        raise SystemExit(f"Freeze file is not for this protocol or lacks: {', '.join(absent) or 'protocol'}")
+    if freeze["config_sha256"] != cfg.get("config_sha256"):
+        raise SystemExit("The config differs from the frozen one")
+    return freeze
+
+
 def make_lock(cfg, commit, strongest, inputs):
     if committed_hash(commit) != analysis_hash():
         raise SystemExit("The analysis files differ from that commit (or git is not available here)")
@@ -87,6 +114,15 @@ def check_inputs(lock, args):
                if (missing := set(hashes) - set(given[kind]))]
     if changed or not (lock.get("inputs") or {}).get("rows"):
         raise Sealed("Locked input files are missing or have changed: " + (", ".join(changed) or "lock lists no rows"))
+
+
+def check_locked_rows(lock, data):
+    """No A1 result may enter that the lock did not see (confirmation and continuity run later)."""
+    locked = set(lock["inputs"]["rows"]) | set(lock["inputs"].get("reused") or ())
+    late = sum(SHORT[r["tier"]] == "A1" and r["exp"] not in ("CONFIRM", "E") and data.files[r["source"]] not in locked
+               for r in data.rows.values())
+    if late:
+        raise Sealed(f"{late} A1 rows come from files that the lock does not list")
 
 
 def input_hashes(args):
@@ -166,6 +202,7 @@ def slim_queries(row):
     """One entry per planner query: action, result, capped RRT calls, CPU and wall time."""
     out, queries = [], (row.get("counters") or {}).get("queries") or []
     grasps = row.get("grasps") or []
+    # `queries` and `grasps` are written in the same order, one entry per teacher query
     for q, g in zip(queries, grasps if len(grasps) == len(queries) else [None] * len(queries)):
         action = "unknown" if g is None else "target" if g["phase"] == "y" else f"move {int(g['step']) + 1}"
         out.append({"action": action, "planned": q.get("planned"), "cpu_s": q.get("cpu_s"), "wall_s": q.get("wall_s"),
@@ -191,6 +228,7 @@ def slim(row):
     if row["kind"] == "trial":
         out["stage"], out["class"] = stage_of(row)
         out["witness"], out["queries"] = witness_of(row), slim_queries(row)
+        out["chosen"] = tuple(g["grasp_id"] for g in row.get("grasps") or [])
         grasps, queries = row.get("grasps") or [], (row.get("counters") or {}).get("queries") or []
         if grasps:
             out["first"] = {"tried": grasps[0]["tried"], "ok": int(bool(grasps[0]["ok"])),
@@ -277,7 +315,7 @@ def within(multiple, endpoint="CF"):
 
 
 def coordinate(job):
-    """Position of a job inside its experiment."""
+    """Position of a job inside its experiment. The replay flags of a probe do not change its verdicts."""
     h = float(job["h_cm"])
     if job["kind"] == "policy":
         return h, job["policy"]
@@ -310,6 +348,8 @@ class Data:
         self.index, self.jobs = defaultdict(dict), defaultdict(list)
         self.confirm_given = False       # a confirmation manifest was read, even an empty one
         self.freeze, self.replaced, self.repeated = None, [], set()
+        self.policy_of = {}        # policy job key -> policy name
+        self.files = {}                  # source label -> SHA-256 of the file
         self.rows, self.seen, self.conflicts = {}, defaultdict(Counter), set()
         self.label, count = {}, Counter()
         for item in self.panel:
@@ -320,6 +360,8 @@ class Data:
         jobs = list(jobs)
         wide = {j["scene_hash"] for j in jobs if j["kind"] == "trial" and j["slot"]} if self.dev else ()
         for job in jobs:
+            if job["kind"] == "policy":
+                self.policy_of[job["key"]] = job["policy"]
             for exp in dev_experiments(job, wide) if self.dev else (job["exp"],):
                 tier = self.meta[job["scene_hash"]]["tier"]
                 spot = (job["scene_hash"], *coordinate(job))
@@ -331,12 +373,12 @@ class Data:
                     self.jobs[exp, tier].append({**{k: job.get(k) for k in ("key", "kind", "scene_hash", "role", "h_cm",
                                                  "plan_hash", "slot", "reuse", "budget")}, "exp": exp})
 
-    def add_rows(self, rows, reused=False, source="run"):
+    def add_rows(self, rows, reused=False, source="1"):
         """``source`` names the run directory; a second directory holds reruns."""
         for raw in rows:
             row = slim(raw)
             key = row["key"]
-            row["source"] = f"reused:{row['exp']}" if row["reused"] else f"new:{source}"
+            row["source"] = f"{'reused' if row['reused'] else 'new'}:{source}"
             if row["reused"] != reused:
                 raise ValueError("Reused rows belong in a reused file, new rows in runs.jsonl")
             self.seen[key][row["source"]] += 1
@@ -551,9 +593,11 @@ def load_inputs(cfg, panel_path, bank_path, manifests, rows, reused, dev=False, 
     data.confirm_given = any(Path(p).stem.startswith("CONFIRM") for p in manifests)
     data.add_manifest(job for path in manifests for job in stream(path, unblind))
     for number, path in enumerate(rows, 1):
+        data.files[f"new:run {number}"] = file_sha(path)
         data.add_rows(stream(path, unblind, blind_a1), source=f"run {number}")
-    for path in reused:
-        data.add_rows(stream(path, unblind), reused=True)
+    for number, path in enumerate(reused, 1):
+        data.files[f"reused:file {number}"] = file_sha(path)
+        data.add_rows(stream(path, unblind), reused=True, source=f"file {number}")
     return data
 
 

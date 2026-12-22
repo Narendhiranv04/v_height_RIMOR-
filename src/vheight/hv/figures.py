@@ -425,13 +425,62 @@ def modified_gap(book, plt, tier):
                 "'Planner slab removed' keeps every physical check.", rows + changes)
     return True
 
-# ---------------------------------------------------------------------------- 7 held-out gains
+# ---------------------------------------------------------------------------- 7 each height against nominal
+
+
+def against_nominal(book, plt, tier):
+    """The low and the high side apart: a small gap between them is not a small effect of height (PA23)."""
+    sweep = [r for r in book.table("A_against_nominal", tier=tier, outcome="CF", stratum="weighted")]
+    mean = [r for r in sweep if r["seeds"].startswith("mean")]
+    sweep = mean or [r for r in sweep if r["seeds"] == "(7, 0)"]
+    checks = [r for r in book.table("F_against_nominal", tier=tier, outcome="CF", stratum="weighted")
+              if r["scenes"].startswith("all")]
+    if not sweep:
+        return False
+    fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.9), sharey=True, gridspec_kw={"width_ratios": (1.5, 1)})
+    fig.subplots_adjust(left=.75 / 10.2, right=.98, top=1 - 1.15 / 4.9, bottom=1.32 / 4.9, wspace=.06)
+    ax = axes[0]
+    for k, (budget, (color, marker, label)) in enumerate(BUDGET.items()):
+        part = sorted((r for r in sweep if r["budget"] == budget), key=lambda r: number(r["h_cm"]))
+        for side in (-1, 1):
+            half = [r for r in part if side * number(r["h_cm"]) > 0]
+            x = [number(r["h_cm"]) + .22 * (2 * k - 1) for r in half]
+            ax.plot(x, [number(r["estimate"]) for r in half], color=color, lw=1.5, zorder=2)
+            for a, r in zip(x, half):
+                whisker(ax, a, number(r["estimate"]), number(r["lo95"]), number(r["hi95"]), color, marker, size=6)
+        ax.plot([], [], color=color, marker=marker, mec="white", lw=1.5, label=label)
+    ax.set(title="Shelf-height sweep (Experiment A)", xlabel="relative shelf height (cm)",
+           ylabel="change against nominal height (pp)")
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(.5, -.17), ncol=2)
+    ax, names = axes[1], [n for n in CHECK if any(r["modified_check"] == n for r in checks)]
+    heights = sorted({number(r["h_cm"]) for r in checks})
+    for j, (name, color) in enumerate(zip(names, (NEUTRAL, AQUA, BLUE, ORANGE))):
+        for r in (r for r in checks if r["modified_check"] == name):
+            whisker(ax, heights.index(number(r["h_cm"])) + .16 * (j - 1.5), number(r["estimate"]), number(r["lo95"]),
+                    number(r["hi95"]), color, "Dos^"[j], size=6.5)
+        ax.plot([], [], color=color, marker="Dos^"[j], mec="white", lw=2, label=CHECK[name])
+    ax.set_xticks(range(len(heights)), [cm(h) for h in heights])
+    ax.set(title="Modified checks, each against its own nominal", xlim=(-.6, max(len(heights), 1) - .4))
+    if names:
+        ax.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(.5, -.1), ncol=2)
+    for ax in axes:
+        ax.axhline(0, color=AXIS, lw=1.2, zorder=1)
+        ax.grid(axis="y", color=GRID, lw=.8)
+    n = sweep[0]["n_scenes"]
+    book.finish(fig, f"against_nominal_{tier}", "Change of success at each height against nominal height",
+                f"Tier {tier}, n = {n} scenes, baseline plan, contact-free endpoint, paired by scene and weighted by decision "
+                f"length. Left: {'mean of IK seeds 7 and 11' if mean else 'IK seed 7'}, RRT seed 0. Right: ikB4, IK seed 7, RRT "
+                f"seed 0, n = {checks[0]['n_scenes'] if checks else 0}. Bars: {INTERVAL}. If both sides are below 0, the gap between +12.5 and −12.5 cm can be near 0 although "
+                "height matters.", sweep + checks)
+    return True
+
+# ---------------------------------------------------------------------------- 8 held-out gains
 
 
 GAINS = (("FIXED_MINUS_ORIGINAL", "Best single plan − original", BLUE), ("ALTERNATIVE_MINUS_ORIGINAL",
          "Best single alternative − original", BLUE), ("P2", "Plan per height − best single plan (P2)", ORANGE),
          ("P2_POOLED_TIES", "  same, ties use all heights", ORANGE), ("P2_MATCHED",
-         "Plan of this height − plan of another", ORANGE), ("IN_SAMPLE", "In-sample gap (optimistic)", NEUTRAL))
+         "Height-specific information in the trials", NEUTRAL), ("IN_SAMPLE", "In-sample gap (optimistic)", NEUTRAL))
 
 
 def held_out_gain(book, plt, tier):
@@ -458,7 +507,8 @@ def held_out_gain(book, plt, tier):
                 f"Tier {tier}, n = {first['n_scenes']} REPAIR scenes, up to six plans, three heights. Each choice uses two of the "
                 f"seed pairs (7, 0), (11, 1), (17, 2) and is scored on the third, over all three folds. Bars: {INTERVAL}. "
                 "Dotted lines: intervals that also cover every completion of unknown cells. Grey band: ±5 pp, the smallest "
-                "relevant difference. The hollow point reuses the trials it was chosen on and is not evidence.",
+                "relevant difference. 'Height-specific information' (P2-matched) can be above 0 without any change of plan "
+                "ranking, so it is no evidence of one. The hollow point reuses the trials it was chosen on and is not evidence.",
                 list(rows.values()))
     return True
 
@@ -467,7 +517,8 @@ def build(tables, out, refmap=None):
     """All figures that the tables support; returns {name: drawn}."""
     book, plt, done = Book(tables, out), pyplot(), {}
     for tier in book.tiers():
-        for draw in (height_curves, failure_stages, crossover_matrices, success_cpu, modified_gap, held_out_gain):
+        for draw in (height_curves, failure_stages, crossover_matrices, success_cpu, modified_gap,
+                     against_nominal, held_out_gain):
             done[f"{draw.__name__}:{tier}"] = draw(book, plt, tier)
     if refmap:
         done["grasp_overlap"] = grasp_overlap(book, plt, refmap)

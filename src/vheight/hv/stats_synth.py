@@ -13,13 +13,18 @@ from pathlib import Path
 import numpy as np
 
 from .config import CF, VWC, load, normal_sequence, plan_hash, sha, write_jsonl
+from . import geometry as G
 from . import jobs as J
 from .panel import rank_hash
 from .policies import TRUNCATED, schedule, summarize
+from .stats_data import ROW_PINS
 
 CATEGORIES = ("original", "destination", "order", "object", "shorter", "longer")
 MODEL = {"base": 1.2, "scene_sd": 1.0, "plan_sd": .6, "low": -1.6, "high": -.5, "strong": .7, "all_branches": .1,
-         "ceiling": 1.2, "interaction": 0., "share": .4}
+         "ceiling": 1.2, "interaction": 0., "share": .4, "same_motion": .3}
+
+
+PINS = {k: "synthetic" for k in ROW_PINS}
 
 
 def rng_of(*parts):
@@ -102,9 +107,23 @@ class World:
                 out.update(y_bit=0, y_fail={"phase": "target", "reason": reason})
                 if not plan:
                     grasp.update(ok=False, status=reason, tried=32, grasp_id=None, blocked={"arm_ceiling": 32})
-        calls = {"queries": 1, "grasp_plans": grasp["tried"], "ik_poses": grasp["tried"], "ik_solutions": 9,
-                 "rrt_free": 2, "rrt_carry": 1}
-        out.update(grasps=[grasp], counters={"queries": [{**calls, "planned": grasp["ok"]}], "total": calls})
+        # one query per action reached: the moves up to a failure, then the target from its own reset
+        moves = int(out["x_fail"]["step"]) + 1 if out["x_fail"] and out["x_fail"]["step"] else len(plan)
+        grasps = [grasp] if grasp["phase"] == "x" else []
+        grasps += [{**grasp, "step": k, "object": f"o{k:02d}", "tried": int(rng.integers(1, 12)), "blocked": {}, "ok":
+                    k < moves - 1 or not out["x_fail"] or out["x_fail"]["phase"] == "connector"} for k in range(1, moves)]
+        grasps += [{**grasp, "phase": "y", "step": "target", "object": "t0", "ok": bool(out["y_bit"])} if plan else grasp]
+        calls = [{"grasp_plans": g["tried"], "ik_poses": g["tried"], "ik_solutions": 9, "rrt_free": 2, "rrt_carry": 1,
+                  **({"rrt_carry_cap": 1} if out["failure_class"] == "RRT_CAP_REACHED" and not g["ok"] else {})}
+                 for g in grasps]
+        spent = rng.dirichlet(np.ones(len(grasps))) * cpu * .8
+        total = {k: sum(c.get(k, 0) for c in calls) for k in calls[0]}
+        out.update(grasps=grasps, counters={"total": {"queries": len(calls), **total}, "queries": [
+            {**c, "planned": g["ok"], "cpu_s": float(s), "wall_s": float(1.02 * s)} for c, g, s in zip(calls, grasps, spent)]})
+        # some cells give the same motion for every seed, as the real sampler does
+        shared = rng_of(self.seed, "same", scene, h, plan_hash(plan)).random() < self.model["same_motion"]
+        motion = f"{scene}{h}{plan_hash(plan)}" if shared else token
+        out["witnesses"] = [sha(f"{motion}|{k}")[:16] for k, g in enumerate(grasps) if g["ok"]]
         return out, cpu
 
 
@@ -128,19 +147,68 @@ def policy_row(world, job, cfg, root_id):
             "used_cpu_s": used, "used_wall_s": used * 1.02, "cpu_s": used, "wall_s": used * 1.02}
 
 
+def probe_row(world, job):
+    """32 grasps with a plausible mix of reasons, in the layout of `geometry.run`."""
+    h, check = job["h_cm"], job["modified"]
+    grasps = []
+    for gid in range(G.N_GRASPS):
+        draw = rng_of(world.seed, "grasp", job["scene_hash"], job["probe"], job.get("prefix"), gid).random(3)
+        slab = h < 0 and draw[0] < -h / 25 and check != "ceiling_relaxed"
+        floor = h > 0 and draw[0] < h / 25 or draw[1] < .15
+        good = {"first_fail": None, "stages": {}}
+        bad = {"first_fail": ["lift", "structure"], "stages": {"lift": {"ok": False, "kind": "structure", "contacts": [
+            [G.SLAB if slab else "floor_board", "link5", .4]]}}}
+        kept = [] if floor else [0, 1]
+        branches = {"0": bad if slab or draw[2] < .2 else good, "1": bad if slab else good} if kept else {}
+        why = {"class": "plan_found"} if kept else {"class": "ik_not_converged"} if draw[1] < .1 else {
+            "class": "ik_converged_structure_hit", "converged": 2, "parts": {"floor_board": 2}, "slab_only_solution": False}
+        every = bool(kept) and branches["1"]["first_fail"] is None
+        source = every and branches["0"]["first_fail"] is None
+        grasps.append({"grasp_id": gid, "branches": branches, "solutions": [], "ik_control": None, "verdicts": {
+            b: {"feasible": source, "kept": kept, "mechanism": why} for b in job["budgets"]},
+            "verdicts_all_branches": {b: {"feasible": every} for b in job["budgets"]}})
+    count = lambda rule: {b: sum(g[rule][b]["feasible"] for g in grasps) for b in job["budgets"]}
+    out = {"outcome": "PROBED", "grasps": grasps, "n_grasps": len(grasps), "n_feasible": count("verdicts"),
+           "all_branches": {b: {"n_feasible": n} for b, n in count("verdicts_all_branches").items()},
+           "state": "reconstructed" if job.get("prefix") else "initial_scene", "trace_cpu_s": 30., "cpu_s": 31., "wall_s": 32.}
+    if job.get("verify"):
+        out["verified"] = {b: {"query_equal": True} for b in job["budgets"]}
+    if job.get("execute"):
+        out["executed"] = [{"budget": "default", "grasp_id": 0, "status": "VERIFIED", "ok": True, "plan_equal": True,
+                            "assurance": CF}]
+    return out
+
+
+def exp_B(part, plans, cfg):
+    """The real probe jobs of the Experiment B scenes, one tenth of them replayed at every height."""
+    jobs = []
+    for item in [i for i in part if i["sub_B"]]:
+        heights, plan = cfg["experiment_B"]["heights_cm"], plans[item["scene_hash"]]
+        jobs += G.probe_jobs(cfg, item, plan, heights)[0]
+        jobs += G.reconstructed_jobs(cfg, item, plan, heights)
+    primary = G.flag_matched([j for j in jobs if j["modified"] is None and j["probe"] != G.RECONSTRUCTED], .1, "execute",
+                             execute=2, verify="query")
+    rest = [j for j in jobs if j["modified"] is not None or j["probe"] == G.RECONSTRUCTED]
+    return [{**j, "key": J.key_of(j)} for j in primary + rest]
+
+
 def row_of(world, job, item, cfg, reused=False, unknown=0.):
     row = {k: v for k, v in job.items() if k != "reuse"}
     row.update({k: item[k] for k in ("root_id", "root_sha256", "tier", "L", "n_objects")},
-               provenance={"synthetic": True}, reused_from={"log": "main", "key": "stored"} if reused else None)
+               provenance={"synthetic": True, "shared_import_cpu_s": 2.5, **PINS}, reused_from={"log": "main", "key": "stored"} if reused else None)
     if unknown and not reused and rng_of(world.seed, "unknown", job["key"]).random() < unknown:
         return {**row, "outcome": "UNKNOWN", "failure_class": "ADMIN_WALL", "unknown_reason": "ADMIN_WALL",
                 "cpu_s": 3600., "wall_s": 3600.}
+    if job["kind"] == "probe":
+        return {**row, **probe_row(world, job)}
     if job["kind"] == "policy":
         return {**row, **policy_row(world, job, cfg, item["root_id"])}
     token = f"{job['scene_hash']}|{job['h_cm']}|{job['plan_hash']}|{job['ik']}|{job['rrt_seed']}|None" + (
         f"|{job['modified']}" if job.get("modified") else "")
     got, cpu = world.trial(token, job["scene_hash"], job["sequence"], job["h_cm"], job["ik"], job.get("modified"))
-    row.update(got, cpu_s=cpu, wall_s=cpu * 1.02)
+    witnesses, moved = got.pop("witnesses"), len(got["grasps"]) - 1
+    row.update(got, cpu_s=cpu, wall_s=cpu * 1.02, xy={"x": {"witnesses": witnesses[:moved]},
+                                                      "y": {"witnesses": witnesses[moved:]}})
     if reused:                                       # P3 rows never had these two fields
         del row["failure_class"], row["counters"]
     if job["kind"] == "continuity":
@@ -157,8 +225,9 @@ def row_of(world, job, item, cfg, reused=False, unknown=0.):
     return row
 
 
-def build(out, cfg, sizes=None, seed=0, unknown=0., tiers=("A1_HELDOUT_EVAL",), confirm=True, world=None, **model):
-    """Write a complete synthetic study; returns {"panel", "bank", "manifests", "rows", "reused"} paths."""
+def build(out, cfg, sizes=None, seed=0, unknown=0., tiers=("A1_HELDOUT_EVAL",), confirm=True, world=None,
+          reuse=False, probes=True, **model):
+    """Write a complete synthetic study, with ``reuse`` one with stored rows; returns {"panel", "bank", "manifests", "rows", "reused"} paths."""
     out, world = Path(out), world or World(seed, **model)
     panel, banks = make_panel(sizes or cfg["panel"], seed, tiers)
     meta, by_scene = {i["scene_hash"]: i for i in panel}, {b["scene_hash"]: b for b in banks}
@@ -172,10 +241,13 @@ def build(out, cfg, sizes=None, seed=0, unknown=0., tiers=("A1_HELDOUT_EVAL",), 
     for tier in tiers:
         part, short, fresh = [i for i in panel if i["tier"] == tier], J.SHORT[tier], {}
         for exp, made in (("A", J.exp_A(part, plans, cfg)), ("C", J.exp_C(part, by_scene, cfg)),
-                          ("D", J.exp_D(part, by_scene, cfg, base)), ("F", J.exp_F(part, plans, cfg))):
+                          ("D", J.exp_D(part, by_scene, cfg, base)), ("F", J.exp_F(part, plans, cfg)),
+                          ("B", exp_B(part, plans, cfg) if probes and short == "A1" else [])):
+            if not made:
+                continue
             stored = []
             for job in made:
-                if job["kind"] == "trial" and not job["modified"] and job["slot"] == 0 and job["budget"] == "default" and (
+                if reuse and job["kind"] == "trial" and not job["modified"] and job["slot"] == 0 and job["budget"] == "default" and (
                         job["ik"]["ik_seed"], job["rrt_seed"]) == (7, 0):
                     job["reuse"] = {"log": "main", "key": "stored"}
                     stored.append(row_of(world, job, meta[job["scene_hash"]], cfg, reused=True))

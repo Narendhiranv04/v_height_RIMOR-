@@ -12,6 +12,7 @@ from .config import CF
 from .jobs import SHORT, crossovers
 from .stats_core import bounded, clean, linear
 from .stats_data import ENDPOINT
+from .stats_motion import diversity
 
 ABSENT = -1e6
 CONTRASTS = (
@@ -19,7 +20,8 @@ CONTRASTS = (
     ("FIXED_MINUS_ORIGINAL", "one plan for all heights minus original, held-out seed"),
     ("ALTERNATIVE_MINUS_ORIGINAL", "best single alternative minus original, held-out seed"),
     ("P2_POOLED_TIES", "P2 with per-height ties broken by the training total over all heights"),
-    ("P2_MATCHED", "plan chosen at the test height minus plans chosen at the other heights (two trials each)"),
+    ("P2_MATCHED", "height-specific information in the trials: plan chosen on two trials at the test height minus "
+     "plans chosen on two trials at the other heights; NOT a test of plan ranking (PA27)"),
     ("IN_SAMPLE", "OPTIMISTIC in-sample gap: best plan per height minus best single plan, all seeds"))
 PARTS = ("per_height", "fixed", "original", "alternative", "pooled_ties", "other_height")
 
@@ -322,20 +324,35 @@ class Plans:
 
     def null(self, draws=2000):
         """Crossover counts against outcomes exchangeable over height within scene × plan × seed pair."""
-        if not self.complete:
-            return []
-        keep = self.exist & ~np.isnan(self.S["CF"]).any((2, 3))
-        S = np.where(keep[:, :, None, None], np.nan_to_num(self.S["CF"]), 0.)
-        seen, got = height_null(S, keep, self.seed, draws)
-        names = ("scenes with a crossover, primary rule", "scenes with a crossover, strict rule",
-                 "scenes with only height-specific plans, 2 of 3", "scenes with only height-specific plans, 3 of 3",
-                 "in-sample per-height gain, pp, unweighted")
-        return [{"tier": self.name, "quantity": name, "n_scenes": len(S), "observed": clean(seen[k]),
-                 "null_mean": clean(got[:, k].mean()), "null_lo95": clean(np.percentile(got[:, k], 2.5)),
-                 "null_hi95": clean(np.percentile(got[:, k], 97.5)),
-                 "p_null_at_least_observed": float((1 + (got[:, k] >= seen[k] - 1e-9).sum()) / (draws + 1)),
-                 "draws": draws, "null": "height labels shuffled within scene x plan x seed pair"}
-                for k, name in enumerate(names)]
+        return null_rows(self.name, [self], self.seed, draws) if self.complete else []
+
+    def seed_diversity(self):
+        """Cells whose three seed pairs gave one and the same motion: they are not three trials."""
+        rows = []
+        for h in [*self.heights, "all"]:
+            groups = [[self.data.get("C", self.tier, (scene, g, slot, self.budget, *pair, None))[1] for pair in self.pairs]
+                      for i, scene in enumerate(self.scenes) for slot in range(self.slots) if self.exist[i, slot]
+                      for g in self.heights if h in ("all", g)]
+            rows += diversity({"tier": self.name, "experiment": "C", "budget": self.budget, "h_cm": h,
+                               "seeds": " ".join(map(str, self.pairs))}, groups)
+        return rows
+
+
+def null_rows(label, parts, seed, draws=2000):
+    """The table of `Plans.null` for one tier, or for several tiers together."""
+    keep = np.concatenate([p.exist & ~np.isnan(p.S["CF"]).any((2, 3)) for p in parts])
+    S = np.where(keep[:, :, None, None], np.nan_to_num(np.concatenate([p.S["CF"] for p in parts])), 0.)
+    seen, got = height_null(S, keep, seed, draws)
+    names = ("scenes with a crossover, primary rule", "scenes with a crossover, strict rule",
+             "scenes with only height-specific plans, 2 of 3", "scenes with only height-specific plans, 3 of 3",
+             "in-sample per-height gain, pp, unweighted")
+    return [{"tier": label, "quantity": name, "n_scenes": len(S), "observed": clean(seen[k]),
+             "null_mean": clean(got[:, k].mean()), "null_lo95": clean(np.percentile(got[:, k], 2.5)),
+             "null_hi95": clean(np.percentile(got[:, k], 97.5)),
+             "p_null_at_least_observed": float((1 + (got[:, k] >= seen[k] - 1e-9).sum()) / (draws + 1)),
+             "draws": draws, "null": "height labels shuffled within scene x plan x seed pair"}
+            for k, name in enumerate(names)]
+
 
 # ---------------------------------------------------------------------------- confirmation
 
@@ -362,7 +379,9 @@ def needed(confirmed):
 
 
 def confirmation(data, tiers, seed, draws=2000):
-    """The selected crossovers under ikB4 and fresh seeds, unknown cells bounded both ways, both tiers together."""
+    """The selected crossovers under ikB4 and fresh seeds, unknown cells bounded both ways.
+
+    Returns the rows and one summary for all tiers together, which the verdict uses, then one per tier."""
     rule, rows, arrays = data.cfg["experiment_C"]["confirm"], [], []
     heights = [float(h) for h in data.cfg["experiment_C"]["heights_cm"]]
     pairs = [tuple(int(v) for v in p) for p in rule["seed_pairs"]]
@@ -386,9 +405,18 @@ def confirmation(data, tiers, seed, draws=2000):
                          "unknown_cells": int(np.isnan(stack).sum()), "manifest_complete": not unplanned})
     if not rows and not data.confirm_given:
         return [], []
+    names = sorted({r["tier"] for r in rows})
+    out = [confirmation_summary(rows, arrays, "+".join(names), rule["budget"], seed, draws)]
+    for name in names if len(names) > 1 else ():
+        mine = [i for i, r in enumerate(rows) if r["tier"] == name]
+        out.append(confirmation_summary([rows[i] for i in mine], [arrays[i] for i in mine], name, rule["budget"],
+                                        seed, draws))
+    return rows, out
+
+
+def confirmation_summary(rows, arrays, label, budget, seed, draws):
     n = len(rows)
-    summary = {"confirmed": n, "needed": needed(n), "budget": rule["budget"], "draws": draws,
-               "tiers": "+".join(sorted({r["tier"] for r in rows})),
+    summary = {"tiers": label, "confirmed": n, "needed": needed(n), "budget": budget, "draws": draws,
                "null": "height labels shuffled within scene x plan x seed pair, unknown = no witness"}
     rng = np.random.default_rng([seed, 78])
     null = np.array([survival(permuted(np.stack(arrays), rng)).sum(0) if rows else np.zeros(3) for _ in range(draws)])
@@ -398,4 +426,4 @@ def confirmation(data, tiers, seed, draws=2000):
                                        for side in ("_at_worst", "_at_best")},
                         name + "_null_mean": float(null[:, i].mean()),
                         name + "_p_null_at_least_observed": float((1 + (null[:, i] >= seen).sum()) / (draws + 1))})
-    return rows, [summary]
+    return summary
