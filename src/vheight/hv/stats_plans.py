@@ -171,14 +171,18 @@ class Plans:
         """Held-out success of every choice rule at each height."""
         if not self.complete:
             return []
-        parts, n = held_out(np.nan_to_num(self.S[endpoint]), self.exist, self.order), len(self.scenes)
+        def every(S, i):
+            """scenes × (parts × (heights, mean)), so that unknown cells are bounded like every contrast."""
+            v = held_out(S, self.exist[i], self.order[i])
+            return np.column_stack([np.column_stack([v[part], v[part].mean(1)]) for part in PARTS])
+
+        values, n = iter(bounded(every, self.S[endpoint])), len(self.scenes)
         items, folds = [], len(self.pairs)
         for part in PARTS:
-            for h, height in enumerate([*self.heights, "mean"]):
-                x = parts[part].mean(1) if height == "mean" else parts[part][:, h]
-                value = linear((1., x[:, None]))
+            for height in [*self.heights, "mean"]:
+                value = next(values)
                 cells = n * folds * (len(self.heights) if height == "mean" else 1)
-                value.plus = (clean(x.sum() * cells / n), cells)
+                value.plus = (clean(value.mid.sum() * cells / n), cells)
                 items.append(({"tier": self.name, "endpoint": endpoint, "rule": part, "h_cm": height,
                                "unknown_filled_as_failure": int(np.isnan(self.S[endpoint]).sum())}, value))
         return self.boot.table(items)

@@ -1,6 +1,6 @@
 # HV-4: analysis and figure code for `rimor-height-v1`
 
-Written on 2026-12-22, before any A1 or A0 outcome was read (PA13, PA28). Reading rules: PA14–PA30. **Analysis commit to lock: `91d6020076beb04f3381f1859eff8d9c1ba719f7`** (analysis hash `2aab60dd…`), or any later merge that leaves the hashed files unchanged.
+Written on 2026-12-22, before any A1 or A0 outcome was read (PA13, PA28). Reading rules: PA14–PA30. The analysis commit is named in the task log and the lock file; it includes the fixes after HV-6 (PA32).
 
 **Status.** The code for groups A to F, the reconciliation, the verdict table and eight figures is written and tested. This version fixes the ten points that came out of the independent review HV-5. It has run on tier B rows and on synthetic studies only.
 
@@ -58,7 +58,7 @@ python -m unittest tests.test_hv_stats tests.test_hv_figures tests.test_hv_geome
 
 # A1 analysis, once allowed. A second A1 run directory with reruns goes behind the first one.
 python -m vheight.hv.stats run --config C --panel P --bank B --manifests frozen/{A,B,C,D,F}_A1.jsonl \
-  --rows A1_RUN/runs.jsonl --freeze F --unblind-a1 --out OUT
+  --rows A1_RUN/runs.jsonl --freeze F --unblind-a1 --commit SHA --out OUT
 
 # lock, before A0 is opened (needs a git checkout)
 python -m vheight.hv.stats lock --config C --panel P --bank B --manifests frozen/{A,B,C,D,F}_A1.jsonl \

@@ -141,3 +141,15 @@ The map uses one cylinder on an empty shelf and no evaluation root. It loses 224
 ## 8. Freeze (2026-12-22)
 
 Experiments, manifests, panel, bank and base CPU are frozen by [`configs/height_verification_v1.freeze.json`](../../configs/height_verification_v1.freeze.json), launch code `55e6b34`. All 88 parity rows were exact on that code. The analysis code is still open for the HV-5 fixes; it is locked before anybody reads an A1 outcome (PA28). Later changes are listed below as deviations.
+
+## 9. Clarifications after the freeze (2026-12-22, from the blind recount HV-6; A1 running, no outcome read)
+
+- **PA31. Readings fixed.**
+  - A policy row with a crashed attempt and no timely witness stays unknown and is bounded both ways. It is not rerun. If more than 1% of policy rows are affected, that is reported as a deviation.
+  - A verdict condition must hold under every filling of the unknown cells.
+  - "Holds at 98.33%" applies that level to every interval condition of the verdict. The slab rule uses 95% only and needs a positive ikB4 gap.
+  - "Same direction" on A0 means a point estimate above 0. No interval is required.
+  - The cluster bootstrap draws layout clusters within the length stratum that most of their scenes belong to.
+  - The crossover null shuffles height labels within scene, plan and seed pair. It assumes that height has no effect at all, so it is descriptive only.
+  - A condition whose limit lies within 0.5 pp of its threshold is called borderline in the report.
+- **PA32. Analysis code.** Bugs found by HV-6 were fixed before the lock: held-out rates with unknown cells, the upper limit of a gap share, and a check that the analysis is committed before A1 is opened. The A1 analysis runs only from that commit.

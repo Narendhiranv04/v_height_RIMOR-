@@ -25,8 +25,8 @@ import numpy as np
 from .config import file_sha, load
 from .jobs import SEALED, SHORT
 from .stats_core import Boot, ratio
-from .stats_data import (Sealed, analysis_hash, check_inputs, check_lock, check_locked_rows, input_hashes, input_table,
-                         leaks, load_inputs, make_lock, markdown, read_freeze, reconcile, replaced_rows, tier_cells,
+from .stats_data import (Sealed, analysis_hash, check_inputs, check_lock, check_locked_rows, committed_hash,
+                         input_hashes, input_table, leaks, load_inputs, make_lock, markdown, read_freeze, reconcile, replaced_rows, tier_cells,
                          write_table)
 from .stats_geometry import probe_tables
 from .stats_motion import LOW, HIGH, ROUTE, Modified, Motion
@@ -327,6 +327,7 @@ def main(argv=None):
         a.add_argument("--reused", type=Path, nargs="*", default=[])
         a.add_argument("--resamples", type=int, help="development only; the protocol fixes 5,000")
         if name == "run":
+            a.add_argument("--commit", help="commit of the analysis code; needed with --unblind-a1 (PA28)")
             a.add_argument("--dev", action="store_true", help="file PILOT rows under the experiment they imitate")
             a.add_argument("--unblind-a0", action="store_true")
             a.add_argument("--lock", type=Path)
@@ -343,6 +344,8 @@ def main(argv=None):
     cfg, unblind, lock = load(args.config), False, None
     if args.unblind_a1 and not args.freeze:
         raise Sealed("--unblind-a1 needs --freeze")
+    if args.unblind_a1 and (not args.commit or committed_hash(args.commit) != analysis_hash()):
+        raise Sealed("--unblind-a1 needs --commit, the commit that holds exactly this analysis code (PA28)")
     freeze = read_freeze(args.freeze, cfg) if args.freeze else None
     if args.cmd == "run" and args.unblind_a0:
         if not args.lock or not args.a1_cell_keys:

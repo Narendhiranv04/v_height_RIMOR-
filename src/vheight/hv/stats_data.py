@@ -542,8 +542,9 @@ def write_table(out, name, rows):
     out.mkdir(parents=True, exist_ok=True)
     with (out / f"{name}.csv").open("w", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(columns(rows))
-        writer.writerows([text(row.get(c)) for c in columns(rows)] for row in rows)
+        names = columns(rows)
+        writer.writerow(names)
+        writer.writerows([text(row.get(c)) for c in names] for row in rows)
     (out / f"{name}.md").write_text(markdown(rows))
 
 

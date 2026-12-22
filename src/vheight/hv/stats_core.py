@@ -149,14 +149,17 @@ def ratio(boot, whole, part, head):
     """100 × part / whole of two `Values`, with unknown cells as "no witness". No interval if the whole is
     not positive in at least 97.5% of the resamples."""
     total, some = boot.draws(whole.mid), boot.draws(part.mid)
-    point, good = float(clean(boot.point @ whole.mid)), clean(total) > 0
+    point, good = float(boot.point @ whole.mid), clean(total) > 0
+    point = point if clean(point) > 0 else 0.
     row = {**head, "n_scenes": boot.n, "status": "OK",
            "estimate": clean(100 * (boot.point @ part.mid) / point) if point > 0 else None,
            "unknown_cells": whole.unknown + part.unknown, "draws_with_gap_not_positive": int((~good).sum())}
     if point > 0 and good.mean() >= .975:
-        share = np.where(good, 100 * some / np.where(good, total, 1), np.nan)
-        for name, q in LEVELS.items():
-            row[f"lo{name}"], row[f"hi{name}"] = clean(np.nanpercentile(share, q))
+        # A resample without a positive gap has no finite share; it counts as beyond the upper limit.
+        share = np.where(good, 100 * some / np.where(good, total, 1), np.inf)
+        for name, (low, high) in LEVELS.items():
+            row[f"lo{name}"] = clean(np.percentile(share, low, method="lower"))
+            row[f"hi{name}"] = clean(np.percentile(share, high, method="higher"))
     else:
         row["status"] = "RATIO_UNSTABLE"
     return row

@@ -10,7 +10,7 @@ from unittest import mock
 import numpy as np
 
 from vheight.hv import config, geometry, jobs, stats, stats_data as sd, stats_rules, stats_synth
-from vheight.hv.stats_core import Boot, bounded, clean, linear, paired_counts
+from vheight.hv.stats_core import Boot, bounded, clean, linear, paired_counts, ratio
 from vheight.hv.stats_motion import ROUTE, Modified, Motion
 from vheight.hv.stats_plans import (CONTRASTS, Plans, choose, confirmation, coverage, crossing_scenes, height_null, held_out,
                                     needed, priority, scene_contrasts, survival, CONFIRM_SIGN)
@@ -858,6 +858,29 @@ class SealTests(Temporary):
         path.write_text(json.dumps(value))
         return path
 
+    def test_held_out_rates_are_bounded(self):
+        """Unknown cells widen the held-out rates instead of counting silently as failures (HV-6 bug 1)."""
+        paths, _ = study(self.path / "u", confirm=False)
+        data = load(paths)
+        plans = Plans(data, A1, stats.Booter(data, A1, 50), 1)
+        full = plans.held_out_rates()
+        plans.S["CF"][0, 0, 0, 0] = np.nan
+        rows = plans.held_out_rates()
+        original = next(r for r in rows if (r["rule"], r["h_cm"]) == ("original", -12.5))
+        self.assertEqual((original["unknown_cells"], original["status"]), (1, "BOUNDED"))
+        self.assertLess(original["bound_lo"], original["bound_hi"])
+        self.assertTrue(all(r["status"] == "OK" and r["bound_lo"] == r["estimate"] == r["bound_hi"] for r in full))
+
+    def test_share_keeps_resamples_without_a_gap(self):
+        """A resample without a positive gap lies beyond the upper limit; it is not dropped (HV-6 bug 2)."""
+        boot = Boot([0] * 10, {0: 1.}, 1, resamples=4000)
+        boot.weights = np.full((1000, 10), .1)
+        boot.weights[:20] = [1.] + [0.] * 9                # 2% of the resamples see no gap
+        whole, part = linear((1., np.array([[0.]] + [[1.]] * 9))), linear((1., np.array([[0.]] + [[.5]] * 9)))
+        row = ratio(boot, whole, part, {})
+        self.assertEqual((row["estimate"], row["lo95"], row["hi95"]), (50., 50., 50.))
+        self.assertEqual(row["hi98"], float("inf"))
+
     def test_blind_a1_run(self):
         """A run directory marked BLIND opens for A1 with --unblind-a1 and a freeze file; A0 stays shut."""
         paths, _ = study(self.path / "b", confirm=False)
@@ -868,6 +891,13 @@ class SealTests(Temporary):
         with self.assertRaisesRegex(sd.Sealed, "needs --freeze"):
             stats.main(self.arguments(paths, out, "--unblind-a1"))
         flags = ("--unblind-a1", "--freeze", str(self.freeze(paths)))
+        for commit in ((), ("--commit", "0" * 40)):        # PA28: this exact analysis code must be committed first
+            with self.assertRaisesRegex(sd.Sealed, "needs --commit"):
+                stats.main(self.arguments(paths, out, *flags, *commit))
+        flags += ("--commit", "a" * 40)
+        committed = mock.patch.object(stats, "committed_hash", lambda commit: sd.analysis_hash())
+        committed.start()
+        self.addCleanup(committed.stop)
         with mock.patch("builtins.print"):
             stats.main(self.arguments(paths, out, *flags))
         rows = sd.read_table(out / "tables" / "0_reconciliation.csv")
