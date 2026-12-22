@@ -153,3 +153,4 @@ Experiments, manifests, panel, bank and base CPU are frozen by [`configs/height_
   - The crossover null shuffles height labels within scene, plan and seed pair. It assumes that height has no effect at all, so it is descriptive only.
   - A condition whose limit lies within 0.5 pp of its threshold is called borderline in the report.
 - **PA32. Analysis code.** Bugs found by HV-6 were fixed before the lock: held-out rates with unknown cells, the upper limit of a gap share, and a check that the analysis is committed before A1 is opened. The A1 analysis runs only from that commit.
+- **PA33. A0 may start before the lock.** §5 lists the A0 run after the analysis commit and the choice of R schedule. The A0 job lists are frozen and the run is blind, so nothing in it depends on that choice. A0 therefore starts as soon as A1 has finished. Reading A0 outcomes still needs the lock, which names the R schedule chosen on A1.
