@@ -110,3 +110,12 @@ HV-4 ran the rules on synthetic studies with assumed success probabilities (`doc
 - **PA17. Search verdict.** With 120 scenes P1's interval is about ±7.5 pp, so "below 5 pp" is nearly unreachable. The relative rule in the table replaces it. This also fixes the one reading of PA3 for `all_branches`: ikB4 with `all_branches` against the default budget at the same seeds. The effect of `all_branches` beyond ikB4 is reported separately. For `ceiling_relaxed`, PA3 stands (against ikB4) and also needs a paired gain at −12.5 cm above 0, because a gap can shrink by the higher shelf getting worse.
 - **PA18. Error control.** Verdicts use 95% intervals and several can hold together. Each verdict that rests on P1, P2 or P3 also states whether it holds at 98.33%. The A0 condition is called "same direction", never "replicated".
 - **PA19. Smaller points.** Crossover selection takes rows by job identity, whichever arm logged them, and a plan with an UNKNOWN cell cannot qualify. The clean subset uses the cell-layout flag, because no panel scene shares a full layout with training. The 3-of-3 rule applies to coverage and crossovers only. PA6 excludes A0 scenes whose layout occurs anywhere in the A1 tier. Failure classes that need planner caps use new rows only, because reused rows did not record caps.
+
+### Amendment PA20 (2026-12-22, wording rules after HV-4's operating table; no rule changed)
+
+- P2-matched above 0 with too few reversals is reported as "interaction detected, not confirmed by the retest", not as evidence that height is irrelevant.
+- "Search closes the gap" passes in at most 40% of simulated studies even when it is true. Its absence is never reported as evidence that a gap remains.
+- The slab sentence reads "of the gap that remains under ikB4". It can hold together with "search explains most", because the baselines differ.
+- "Explains most" is quoted with the interval of the share left.
+- The switching verdict always says that it does not show that height matters.
+- An empty confirmation manifest fails the signal condition; a missing one leaves it pending. "P2-matched not above 0" always uses the 95% interval.
