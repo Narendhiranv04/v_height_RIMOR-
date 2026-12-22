@@ -1,0 +1,68 @@
+{
+ "protocol": "rimor-height-v1",
+ "frozen": "2026-12-22",
+ "note": "Written before any evaluation run. File names refer to private manifests; only their hashes are public. The analysis code is locked separately, before A1 is read.",
+ "launch_code_commit": "55e6b347a721983899e15e86cd5941123b17ca35",
+ "base_cpu_s": 23.43,
+ "unique_jobs": {
+  "A1": 13862,
+  "A0": 6108
+ },
+ "provenance": {
+  "code_sha256": "08dfc7b496215e9d9f04f6c938cc4154facbb6a82bb00607b0b50ec63b8e61c5",
+  "git_commit": "55e6b347a721983899e15e86cd5941123b17ca35",
+  "protocol": "XARM7_SHELF66_LEVELGRASP_V1:cd7f78f44022",
+  "teacher_commit": "8fe96075",
+  "evaluator_sha256": "a318eb2767bc1df6d23fc6cc2f0074def92382c05b0a6fc124a6aa7c6abb0d4e",
+  "teacher_files_sha256": "df376b9ffd3088bc4ba94dfaa7d44d4081b29036360e7fd313f5070ba0f38c5d",
+  "config_sha256": "92086352c5fd89209a3dd56c1c6165f82ad27b157d74c255c67ffcb6dc8c52da"
+ },
+ "files": {
+  "A_A0.jsonl": {
+   "sha256": "0a6b2cb4476a1537546679cec47e130fbe870c8198d24c2cb367d7ee549572a2",
+   "lines": 2400
+  },
+  "A_A1.jsonl": {
+   "sha256": "4f80b8d3581185bb33dabc23bce2b8b9bd52ec783421ae9fb244a8901e85f6d6",
+   "lines": 4800
+  },
+  "B_A1.jsonl": {
+   "sha256": "4090444833b5b890f572e527b77cd7393aca0bff0a5cea1095374cd88ffce443",
+   "lines": 1550
+  },
+  "C_A0.jsonl": {
+   "sha256": "9d87d7c64515d5cedce2d48df435f8b65be14067750d89222030dd8a493a0e15",
+   "lines": 2592
+  },
+  "C_A1.jsonl": {
+   "sha256": "17fe3151d8c891872c9ad0fffe07290c31e995e971adcc48b737e03f73a8aa43",
+   "lines": 5184
+  },
+  "D_A0.jsonl": {
+   "sha256": "d117e445eaf6bc9d8bf69f64134653c8f57560c6c1ec79ee60ebfae0e43a59fd",
+   "lines": 720
+  },
+  "D_A1.jsonl": {
+   "sha256": "e144bd7625d13e5d043d85d93ae1bf619354bca86a0783786c6cece7886780e1",
+   "lines": 1440
+  },
+  "F_A0.jsonl": {
+   "sha256": "87dfc46ae8bddd28de130ff9d03694c25ddfc1ab74b3602379a54cb4214ef2ab",
+   "lines": 540
+  },
+  "F_A1.jsonl": {
+   "sha256": "aeac98d47dd1cd169c8f3a29955fea98d8cc4d9048babadc28266bcd3cd093ed",
+   "lines": 1176
+  },
+  "bank.jsonl": {
+   "sha256": "c7fb3e962e2c167ecadc1c8e26b3961c0e309c9474af470241e332052f62355d",
+   "lines": 144
+  },
+  "panel.jsonl": {
+   "sha256": "4833da95ccdc82919cb678b61fc32e7abdd13c1bc4dd76f4cf208aa7bd995b65",
+   "lines": 180
+  }
+ },
+ "parity_rows": 88,
+ "parity_exact": 88
+}
