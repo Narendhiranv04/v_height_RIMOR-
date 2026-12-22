@@ -978,7 +978,7 @@ def run(job, root, ctx=None):
                 paths.append(path)
         traced = time.process_time() - began
         output = {
-            "probe": job["probe"], "modified": job.get("modified"), "state": state, "object": name,
+            "outcome": "PROBED", "probe": job["probe"], "modified": job.get("modified"), "state": state, "object": name,
             "dest": list(cell), "cells": {k: list(v) for k, v in cells.items()},
             "start_static": static_contacts(env, q0)[1],
             "start_objects": sorted(set(env._object_hits(q0, every=True))),
@@ -1191,6 +1191,87 @@ def run_list(jobs, roots, out, workers):
     return len(todo)
 
 
+def failure_split(record, budget):
+    """The merged source reason "out of reach (or the arm would hit the structure there)", split.
+
+    An object hit is never inside that reason; it is listed where the source reports it.
+    """
+    found = record["verdicts"][budget]["mechanism"]
+    if found["class"] != "ik_converged_structure_hit":
+        return found["class"]
+    every = all(SLAB in p.split("+") for p in found["parts"])
+    return found["class"] + (":slab_only_solution" if found["slab_only_solution"] else ":slab_in_all" if every
+                             else ":physical_or_self")
+
+
+def flips(before, after, budget, rule="verdicts"):
+    """Grasps and first choice that change between two records of the same cell."""
+    one, two = ({r["grasp_id"]: r[side][budget]["feasible"] for r in row["grasps"]}
+                for row, side in ((before, "verdicts"), (after, rule)))
+    return {"gained": sum(two[k] and not one[k] for k in one), "lost": sum(one[k] and not two[k] for k in one),
+            "query": f"{int(any(one.values()))}->{int(any(two.values()))}"}
+
+
+def summarise(rows):
+    """Descriptive tables of probe rows: feasibility, split reasons, check flips, equivalence, cost."""
+    failed = [r for r in rows if r.get("outcome") == "EXCEPTION"]
+    rows = [r for r in rows if r.get("outcome") != "EXCEPTION"]
+    index = {(r["scene_hash"], r["h_cm"], r["probe"], r["modified"]): r for r in rows}
+    groups, changes, equal, cost = {}, {}, Counter(), {}
+    solutions, controls, executed = Counter(), Counter(), Counter()
+
+    def add(table, key, **values):
+        entry = table.setdefault("|".join(map(str, key)), Counter())
+        entry.update(values)
+
+    for row in rows:
+        check = row["modified"] or "primary"
+        cost.setdefault(f"probe/{row['probe']}/{row['modified']}", []).append(row["trace_cpu_s"])
+        for budget in row["budgets"]:
+            key = check, budget, row["probe"], row["h_cm"]
+            add(groups, key, queries=1, query_ok=int(row["n_feasible"][budget] > 0), grasps=row["n_grasps"],
+                feasible=row["n_feasible"][budget], feasible_all_branches=row["all_branches"][budget]["n_feasible"],
+                **{"why " + k: v for k, v in Counter(failure_split(r, budget) for r in row["grasps"]).items()})
+            comparisons = [("all_branches" + (f"+{check}" if row["modified"] else ""), row, "verdicts_all_branches")]
+            base = index.get((row["scene_hash"], row["h_cm"], row["probe"], None))
+            if row["modified"] and base:
+                comparisons.append((check, base, "verdicts"))
+            for name, other, rule in comparisons:
+                change = flips(other, row, budget, rule)
+                add(changes, (name, budget, row["h_cm"]), queries=1, gained=change["gained"], lost=change["lost"],
+                    **{"query " + change["query"]: 1})
+        for name in ("verify", "verify_all_branches"):
+            for entry in row.get(name, {}).values():
+                equal.update({f"{name} queries": 1, f"{name} queries equal": int(entry["query_equal"]),
+                              f"{name} grasps": entry.get("compared", 0),
+                              f"{name} grasp mismatches": len(entry.get("mismatches", []))})
+        if row["modified"] is None:
+            for record in row["grasps"]:
+                for item in record["solutions"]:
+                    hit = bool(item["contacts"])
+                    solutions.update(solutions=1, hit_to_clear=int(hit and not item["preshape_hit"]),
+                                     clear_to_hit=int(item["preshape_hit"] and not hit))
+                for branch in record["branches"].values():
+                    for stage in branch["stages"].values():
+                        if "controls" in stage:
+                            controls.update({stage["kind"]: 1, stage["kind"] + " completed by a control":
+                                             int("completes" in stage["controls"].values())})
+                if record["ik_control"]:
+                    controls.update({"ik not converged": 1, "ik converged without pull":
+                                     int(record["ik_control"]["converges_without_pull"])})
+        for item in row.get("executed", []):
+            executed.update({"transfers": 1, item["status"]: 1, item.get("assurance", "no assurance"): 1,
+                             "plan equal": int(item["plan_equal"])})
+            if "connector" in item:
+                executed.update({"connectors": 1, "connectors ok": int(item["connector"]["ok"])})
+    return {"rows": len(rows), "exceptions": [[r["key"], r["error"]] for r in failed],
+            "groups": {k: dict(v) for k, v in sorted(groups.items())},
+            "changes": {k: dict(v) for k, v in sorted(changes.items())}, "equivalence": dict(equal),
+            "preshape_static_solutions": dict(solutions), "controls": dict(controls), "executed": dict(executed),
+            "trace_cpu_s": {k: {"n": len(v), "mean": round(sum(v) / len(v), 1), "max": round(max(v), 1)}
+                            for k, v in sorted(cost.items())}}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -1204,7 +1285,13 @@ def main(argv=None):
     commands.choices["smoke"].add_argument("--checks", nargs="+", default=["primary", *TRACED[1:]])
     commands.choices["smoke"].add_argument("--workers", type=int, default=4)
     commands.choices["panel"].add_argument("--costs", type=Path, help="JSON: mean CPU s per kind/probe/modified")
+    show = commands.add_parser("summary")
+    show.add_argument("--runs", type=Path, required=True)
+    show.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "summary":
+        args.out.write_text(json.dumps(summarise([json.loads(line) for line in args.runs.open()]), indent=1) + "\n")
+        return 0
     config = load_config(args.config)
     scenes, decisions, roots = load_inputs(args.inputs)
     if args.command == "panel":                     # builds the list only; the shared runner executes it

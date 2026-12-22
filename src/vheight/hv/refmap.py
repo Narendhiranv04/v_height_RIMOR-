@@ -116,7 +116,7 @@ def run(job, root=None, ctx=None):
             reference["pos"] = np.array([*env.cell_xy(cell), env.table_z + reference["height"] / 2])
             grasps = S.grasp_poses(reference, env.table_z)
             cells.append({"cell": list(cell), "grasps": [trace_cell_grasp(envs, g, log) for g in grasps]})
-    output = {"cells": cells, "slab": {k: slab_geometry(e) for k, e in envs.items()},
+    output = {"outcome": "MAPPED", "cells": cells, "slab": {k: slab_geometry(e) for k, e in envs.items()},
               "table_z": rounded(env.table_z)}
     return json.loads(json.dumps(output, default=_native, allow_nan=False))
 
