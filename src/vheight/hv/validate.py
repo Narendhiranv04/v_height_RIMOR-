@@ -115,9 +115,13 @@ def resolve(rows):
 
 
 def policy_success(row, multiple, accepted):
-    """Recounted from the attempts: the first witness finished within multiple x B CPU seconds."""
-    ends = [a["cpu_end_s"] for a in row["attempts"] if a["outcome"] in accepted]
-    return int(bool(ends) and min(ends) <= multiple * row["base_cpu_s"])
+    """Recounted from the attempts: did the first witness finish within multiple x B CPU seconds?
+
+    None (undecided) if there is no witness in time but an attempt crashed: a crash is not a failure."""
+    in_time = [a for a in row["attempts"] if a["cpu_end_s"] <= multiple * row["base_cpu_s"]]
+    if any(a["outcome"] in accepted for a in in_time):
+        return 1
+    return None if any(a["outcome"] == "UNKNOWN" for a in in_time) else 0
 
 # ---------------------------------------------------------------------------- design
 
@@ -670,7 +674,7 @@ def reconcile(cfg, study, rows, manifests, freeze):
              "outcome_bit_mismatch")
     policies = [r for r in rows if r["kind"] == "policy" and "attempts" in r]
     crashed = sum(any(a["outcome"] == "UNKNOWN" for a in r["attempts"]) for r in policies)
-    out.append(("rows.policy_with_crashed_attempt", crashed, len(policies), "counted as run; no witness if none was found"))
+    out.append(("rows.policy_with_crashed_attempt", crashed, len(policies), "undecided unless a witness came in time"))
     out += [("rows." + k, study.notes[k], len(rows), "") for k in names]
     stored = [(r["cf_within"], {str(m): bool(policy_success(r, m, ENDPOINTS["CF"])) for m in r["multiples"]})
               for r in rows if r["kind"] == "policy" and r["outcome"] != "UNKNOWN"]
@@ -908,6 +912,7 @@ def compare(mine, tables):
     differ by chance: an interval end may differ by 6% of the interval width at 95% and 8% at 98.33%, about four
     standard errors. A larger one is CHECK_INTERVAL: quantities on a coarse grid can jump by one scene. Compare it
     with `run --seed`, which redraws the recount's own bootstrap."""
+    mine = [{**r, "tier": r["tier"].split("_")[0]} for r in mine]       # the main tables print A1, A0, B
     index = {(r["tier"], r["endpoint"], r["subset"], r["resample"], r["name"]): r for r in mine}
     named = {(r["tier"], r["name"], r["note"]): r for r in mine}
     out, used = [], set()

@@ -125,6 +125,11 @@ class Rows(unittest.TestCase):
         self.assertEqual([v.policy_success(row, m, (v.CF,)) for m in (1, 2, 4)], [0, 1, 1])
         self.assertEqual([v.policy_success(row, m, (v.CF, v.VWC)) for m in (1, 1.5)], [0, 1])
 
+    def test_a_crashed_attempt_leaves_the_policy_undecided_until_a_witness(self):
+        row = {"base_cpu_s": 10.0, "attempts": [{"outcome": "UNKNOWN", "cpu_end_s": 12.0},
+                                               {"outcome": v.CF, "cpu_end_s": 35.0}]}
+        self.assertEqual([v.policy_success(row, m, (v.CF,)) for m in (1, 2, 4)], [0, None, 1])
+
 
 class Weighted(unittest.TestCase):
     def rows(self, item, wins):
@@ -305,6 +310,21 @@ class Rules(unittest.TestCase):
             self.assertEqual(out["confirm.manifest_differs", "", ""]["numerator"], 0)
             self.assertEqual(out["confirm.reverses", "both", ""]["numerator"], wins)
             self.assertEqual(out["signal.reversals_enough", "A1", "level 95"]["estimate"], expected)
+
+
+class Comparison(unittest.TestCase):
+    def test_equal_different_and_drifting_numbers(self):
+        blank = dict.fromkeys(v.COLUMNS, "")
+        rate = {**blank, "tier": "B_V34_TRAIN_VAL", "endpoint": "CF", "subset": "all", "resample": "scene",
+                "name": "A.rate.default.ik7rrt0.h-12.5", "numerator": "1", "denominator": "4", "estimate": "0.25",
+                "lo95": "0.0", "hi95": "0.5", "lo98": "0.0", "hi98": "0.75"}
+        lead = {**blank, "tier": "B_V34_TRAIN_VAL", "name": "strongest_R", "note": "R1_seeds"}
+        theirs = {"tier": "B", "endpoint": "CF", "h_cm": "-12.5", "budget": "default", "ik_seed": "7", "rrt_seed": "0",
+                  "estimate": "25", "lo95": "0", "hi95": "60", "lo98": "0", "hi98": "75"}
+        for estimate, state in (("25", "same"), ("26", "DIFFERS")):
+            rows, _ = v.compare([rate, lead], {"A_rates": [{**theirs, "estimate": estimate}]})
+            status = {r["field"]: r["status"] for r in rows}
+            self.assertEqual((status["estimate"], status["lo95"], status["hi95"]), (state, "same", "CHECK_INTERVAL"))
 
 
 class Design(unittest.TestCase):
