@@ -58,15 +58,22 @@ def write_jsonl(path, rows):
 
 
 def load(path):
-    """Load the YAML config, or its compiled JSON form. Mapping keys become ints where numeric."""
+    """Load the YAML config or its compiled JSON form (mapping keys are strings in both).
+
+    Without a YAML parser the JSON file next to the YAML is used, if it was compiled from it."""
     path = Path(path)
     if path.suffix == ".json":
         data = json.loads(path.read_text())
     else:
-        import yaml
-
-        data = json.loads(json.dumps(yaml.safe_load(path.read_text())))
-        data["config_sha256"] = file_sha(path)
+        try:
+            import yaml
+        except ImportError:
+            data = json.loads(path.with_suffix(".json").read_text())
+            if data["config_sha256"] != file_sha(path):
+                raise ValueError("Compiled config is stale") from None
+        else:
+            data = json.loads(json.dumps(yaml.safe_load(path.read_text())))
+            data["config_sha256"] = file_sha(path)
     if data["version"] != VERSION or data["hash_prefix"] != PREFIX:
         raise ValueError("Config is for another protocol")
     return data
