@@ -242,6 +242,7 @@ class Data:
         self.meta = {i["scene_hash"]: i for i in self.panel}
         self.banks = {b["scene_hash"]: b for b in banks}
         self.index, self.jobs = defaultdict(dict), defaultdict(list)
+        self.confirm_given = False       # a confirmation manifest was read, even an empty one
         self.rows, self.seen, self.conflicts = {}, defaultdict(Counter), set()
         self.label, count = {}, Counter()
         for item in self.panel:
@@ -425,15 +426,25 @@ def load_inputs(cfg, panel_path, bank_path, manifests, rows, reused, dev=False, 
     known = {i["scene_hash"] for i in panel}
     banks = [b for b in read_jsonl(bank_path) if b["scene_hash"] in known]
     data = Data(cfg, panel, banks, dev)
-    data.a1_cells = {i["cell_key"] for i in panel if SHORT[i["tier"]] == "A1"}
+    data.a1_cells = {i["cell_key"] for i in panel if SHORT[i["tier"]] == "A1"}     # replaced by the whole tier
     for path in [*manifests, *rows, *reused]:
         guard_path(path, unblind)
+    data.confirm_given = any(Path(p).stem.startswith("CONFIRM") for p in manifests)
     data.add_manifest(job for path in manifests for job in stream(path, unblind))
     for path in rows:
         data.add_rows(stream(path, unblind))
     for path in reused:
         data.add_rows(stream(path, unblind), reused=True)
     return data
+
+
+def tier_cells(scenes_path, flags_path, tier="A1_HELDOUT_EVAL"):
+    """Sorted layout keys of every root of a tier, executed or not (PA19). No outcome field is read."""
+    flags = {f["scene_hash"]: f["cell_key"] for f in read_jsonl(flags_path)}
+    roots = [s["scene_hash"] for s in read_jsonl(scenes_path) if s["tier"] == tier]
+    if not roots or any(not flags.get(s) for s in roots):
+        raise SystemExit(f"{sum(not flags.get(s) for s in roots)} of {len(roots)} {SHORT[tier]} roots have no cell_key")
+    return sorted({flags[s] for s in roots}), len(roots)
 
 
 def config_digest(value):

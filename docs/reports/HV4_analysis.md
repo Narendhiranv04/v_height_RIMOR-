@@ -1,35 +1,40 @@
 # HV-4: analysis and figure code for `rimor-height-v1`
 
-Written on 2026-12-22, before any evaluation run (PA13). Analysis code commit: `095572789f8069daf7db4c4330f0e5f8708115b0`.
+Written on 2026-12-22, before any evaluation run (PA13). Reading rules: PA14–PA19. **Analysis commit to lock: `9303193a44751fefc62714271c911d6a89fc03a6`.**
 
-**Status.** The code for groups A, C, D, E and F, the reconciliation, the verdict table and seven figures is written and tested. It has run on tier B pilot and smoke rows and on synthetic studies only. No A1 or A0 rate was computed, and no row of the reused A0 files was opened.
+**Status.** The code for groups A, C, D, E and F, the reconciliation, the new verdict table and seven figures is written and tested. It has run on tier B pilot rows and on synthetic studies only. No A1 or A0 rate was computed.
 
-**Main finding.** Three reading rules should be changed before the protocol freezes. As written, "a better common plan suffices" passes almost automatically, "height-aware selection is supported" is nearly unreachable, and "search explains the gap" is nearly unreachable through P1. Section 4 gives the numbers and a fix for each.
+**Main finding.** In simulation the new rules mostly follow the planted truth, and no two verdicts of the table contradict each other. Three weak spots remain (section 4): a moderate height effect usually gets neither the "common plan" nor the "signal" verdict, "search closes the gap" is reached in at most 40% of studies even when it is true, and the search verdict and the planner-slab verdict can both claim to be the main cause.
 
 ## 1. What the code does
 
 | File in `src/vheight/hv/` | Content |
 |---|---|
-| `stats.py` | command line: `run` and `lock` |
+| `stats.py` | command line: `run`, `lock`, `cells` |
 | `stats_data.py` | row loading, A0 sealing, reconciliation, table output, leak check |
 | `stats_core.py` | bounds for unknown cells, stratified scene bootstrap |
-| `stats_motion.py` | A (default against ikB4 search) and F (modified checks) |
-| `stats_plans.py` | C (held-out plan choice, P2, crossovers, permutation null) and the confirmation trials |
+| `stats_motion.py` | A (default against ikB4) and F (modified checks), both search routes |
+| `stats_plans.py` | C (held-out plan choice, P2 family, crossovers, null) and the confirmation rules |
 | `stats_policy.py` | D (retry policies) and E (continuity) |
-| `stats_verdict.py` | the protocol's reading rules, one function per condition |
+| `stats_verdict.py` | the table of protocol §6 and PA3 for the planner slab |
+| `stats_rules.py` | simulation of how often each verdict is reached |
 | `stats_synth.py` | synthetic studies in the real row layout |
 | `figures.py` | seven figures, each as PNG, SVG and CSV, with captions |
+| `jobs.py` (selection only) | crossover selection by job identity (PA19) |
 
-Choices the protocol left open:
+Choices the protocol leaves open:
 
-- **Unknown cells.** Each estimate is given with unknown cells filled in the least and in the most favourable way. The verdicts use the outer interval limits, so a condition passes only if it passes under every filling. An attempt that crashed without a timely witness is unknown; an attempt not in the manifest is not counted at all.
-- **Intervals.** Scenes are resampled within decision-length strata (5,000 resamples, fixed seed). 95% and 98.33% intervals are both written.
-- **Plan choice.** Three folds, each holding out one seed pair. The choice sees training trials only. Ties go to the shorter plan, then to the smaller plan hash.
-- **Shared cells.** A and C share some jobs. They are looked up by job key, so each is counted once, whichever experiment logged it.
-- **Invalid start.** Counted as a decided non-success and listed.
-- **Verdict states.** SUPPORTED, NOT_SUPPORTED, UNRESOLVED or PENDING. Each condition says whether it is contradicted or its interval is only too wide.
+- **Unknown cells.** Each estimate is given with unknown cells filled in the least and in the most favourable way. A condition passes only if it passes under every filling.
+- **"P2-matched not above 0".** Always read on the 95% interval, also in the 98.33% column. A wider interval would make this one condition easier, not stricter.
+- **98.33% (PA18).** The same rules are repeated with 98.33% intervals in the column `state_98`. A verdict cannot hold at 98.33% without holding at 95%.
+- **Search routes.** All conditions must hold on the same route; half on each does not count. The note names the route, and warns if the remaining gap is reversed.
+- **Reverses again (PA16).** Unknown cells are bounded both ways. The strict and directional counts have their own null. The third counts both tiers together. An empty confirmation manifest means "no confirmed scene", so the condition fails; no manifest means pending.
+- **Step beyond ikB4.** `A_F_search_routes` lists it beside the two routes. It enters no verdict.
+- **Missing P2-matched.** "A better common plan suffices" is then pending, even if another condition already fails.
+- **Plan choice.** Three folds, each holding out one seed pair. The choice sees training trials only.
+- **Sensitivities.** VERIFIED endpoint, resampling by layout cluster, cell-layout-clean subset, and A0 without any A1-tier layout. The 3-of-3 rule is applied to coverage and crossovers only.
 
-**Sealing.** `run` refuses tier A0 data without `--unblind-a0` and `--lock`. It recognises A0 by file name, by the runner's blind marker and by the tier in the rows. The lock names the commit, the analysis file hash, the config hash and the strongest R schedule from A1. A changed analysis file or a different R schedule is refused.
+**Sealing.** `run` refuses tier A0 data without `--unblind-a0`, `--lock` and `--a1-cell-keys`. The lock names the commit, the analysis file hash, the config hash and the strongest R schedule from A1. The key file must contain every A1 panel layout.
 
 ## 2. Commands
 
@@ -37,126 +42,120 @@ With `PYTHONPATH=src` and one thread per process:
 
 ```bash
 # tests
-python -m unittest tests.test_hv_stats tests.test_hv_figures
+python -m unittest tests.test_hv_stats tests.test_hv_figures tests.test_hv_bank tests.test_hv_policies tests.test_hv_panel
 
 # A1 analysis
-python -m vheight.hv.stats run --config C --panel P --bank B \
-  --manifests frozen/{A,C,D,F}_A1.jsonl [CONFIRM.jsonl E.jsonl] --rows a1/runs.jsonl [more runs.jsonl] \
-  --reused frozen/{A,C}_A1.reused.jsonl --out OUT
+python -m vheight.hv.stats run --config C --panel P --bank B --manifests frozen/{A,C,D,F}_A1.jsonl \
+  --rows a1/runs.jsonl --reused frozen/{A,C}_A1.reused.jsonl --out OUT
 
 # lock, before A0 is opened (needs a git checkout)
 python -m vheight.hv.stats lock --config C --panel P --bank B --manifests frozen/{A,C,D,F}_A1.jsonl \
   --rows a1/runs.jsonl --reused frozen/{A,C}_A1.reused.jsonl --commit SHA --out lock.json
 
-# both tiers: the run command with A0 manifests, rows and reused files added, plus
-#   --unblind-a0 --lock lock.json
+# layout keys of the whole A1 tier (private file, no outcome is read)
+python -m vheight.hv.stats cells --scenes $P1/scenes.jsonl --flags inputs/manifest_slim.jsonl --out a1_cell_keys.txt
 
-# figures
+# both tiers, after the confirmation and continuity runs
+python -m vheight.hv.stats run --config C --panel P --bank B \
+  --manifests frozen/{A,C,D,F}_{A1,A0}.jsonl frozen/CONFIRM.jsonl frozen/E.jsonl \
+  --rows a1/runs.jsonl a0/runs.jsonl AFTER/runs.jsonl --reused frozen/{A,C}_{A1,A0}.reused.jsonl \
+  --unblind-a0 --lock lock.json --a1-cell-keys a1_cell_keys.txt --out OUT
+
+# figures, and the simulation of section 4
 python -m vheight.hv.figures --tables OUT --out DIR [--refmap refmap_identities.csv]
-
-# synthetic study for development
-python -m vheight.hv.stats_synth --config C --out DIR --interaction 1.8 --unknown 0.002
+python -m vheight.hv.stats_rules --config C --out DIR --reps 1000
 ```
 
-`OUT/private/` holds the key from neutral case labels to scenes. It must not be published.
+Use the repository config for `lock` and every `run`. The older copy used for the harness tests has another hash, and the lock would refuse it. `OUT/private/` and the key file must not be published.
 
 ## 3. Tests and checks
 
 | Check | Result |
 |---|---|
-| New tests, with matplotlib | 51 of 51 pass |
-| Full suite, on a machine without matplotlib | 236 run, no failure, 22 skipped (4 of them new figure tests) |
-| Interval coverage, 400 small synthetic studies | between 90% and 99%, as asserted |
-| Tier B rows, reconciliation | OK: A 312, C 360, D 90, E 18, F 288 jobs |
-| Tier B rows, E | same numbers as HV-2: 16 of 18 agree, 17 of 18 with `all_branches` |
-| Two-tier synthetic study, no unblinding flag | refused |
-| Same study with lock | runs in 11 s, reconciliation OK |
-| Same study after one line was added to an analysis file | refused |
-| Figures | seven drawn from synthetic data and five from tier B, stamped, each looked at |
-| Palette validator | no check fails; four of five colours have contrast below 3:1 on white, so line style, legend and the CSV carry the identity too |
+| Statistics, figure, bank, policy and panel tests on the compute host | 107 of 107 pass |
+| Full suite on a machine without matplotlib or the simulator | 250 run, no failure, 22 skipped |
+| Manifests rebuilt with the changed `jobs.py` | all 12 manifest and reuse files and the manifest report are byte-identical to `frozen/` |
+| Selection against analysis | same crossovers for both tiers when A logged the shared cells, and with unknown and conflicting rows |
+| Whole-tier layout keys | 419 layouts of 470 A1-tier roots; 29 also occur in A0, as PA6 says; 13 of 60 A0 panel scenes are excluded (7 if only the A1 panel were used) |
+| Cell-layout-clean subset | 84 of 120 A1 panel scenes |
+| Tier B rows | reconciliation OK |
+| Two-tier synthetic study | refused without the flag and without the key file; runs with a valid lock |
+| Figures | twelve drawn from the synthetic study; the two that show changed tables were looked at again |
 
-The tests cover known answers, weights, a planted height interaction and its absence, leakage from held-out trials, bounds with missing cells, reused rows, completed attempts only, A0 refusal and every verdict branch.
-
-**One bug was found on the way.** A cache confused the transfer-stage and target-stage results in two A tables. It is fixed, and a test covers it.
+New tests cover each condition of each verdict, on both routes; a gap that shrinks because the higher shelf gets worse; bounds of the confirmation rules against every completion; the 10% chance rate of PA16; and 400 random fact sets checked for contradictions.
 
 **Not tested:**
 
-- real A1 or A0 rows, real confirmation or E evaluation rows, and real reused rows that contain unknowns;
-- P2 and crossover tables on real rows, because tier B has only one seed pair;
+- real A1 or A0 rows, and real confirmation or E evaluation rows;
+- route 2, P2 and crossover tables on complete real rows, because tier B has one seed pair and few scenes;
 - HV-3's diagnostic tables. Only the reference map's identity CSV is read;
-- dark or greyscale printing of the figures.
+- the simulation's assumptions against real data. It draws A, C, D and F independently.
 
-## 4. Protocol concerns, most important first
+## 4. How often each verdict is reached
 
-All rates in this section come from **synthetic** studies with assumed success probabilities. They describe the rules, not the robot.
+**Synthetic numbers from stated assumptions, not robot results.** 1,000 studies per row with the real panel sizes, so the sampling error is at most 1.6 percentage points. Bootstrap: 1,000 resamples. ikB4 and ikB4 with `all_branches` get the same true effect.
 
-### 4.1 P2 is biased towards "a common plan suffices"
+### Height interaction
 
-The height-specific choice sees 2 training trials and the common choice sees 6. The height-specific choice therefore picks worse plans even when height matters, and ties are broken without using the other heights.
+True default gap 20 pp, search closes none of it. Interaction is the standard deviation of the plan × height effect on the logit scale.
 
-96 synthetic scenes; interaction strength is the standard deviation on the logit scale:
+| Interaction | True gain of an ideal height-specific choice (pp) | Common plan suffices | Signal | Benefit | Switching | Unresolved |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 0 | 0.96 | 0.00 | 0.00 | 0.46 | 0.02 |
+| 0.5 | 1.2 | 0.72 | 0.01 | 0.00 | 0.56 | 0.11 |
+| 1 | 3.8 | 0.01 | 0.23 | 0.00 | 0.80 | 0.14 |
+| 2 | 8.6 | 0.00 | 0.90 | 0.38 | 1.00 | 0.00 |
+| 3 | 11.2 | 0.00 | 0.99 | 0.94 | 1.00 | 0.00 |
+| 0, original plan already strong | 0 | 0.44 | 0.00 | 0.00 | 0.00 | 0.55 |
+| 1, original plan already strong | 2.9 | 0.07 | 0.21 | 0.00 | 0.00 | 0.71 |
+| 3, original plan already strong | 9.8 | 0.00 | 0.99 | 0.76 | 0.96 | 0.00 |
+| 0, and all plans equal | 0 | 0.03 | 0.00 | 0.00 | 0.01 | 0.95 |
 
-| Interaction strength | 0 | 0.5 | 1 | 2 | 3 |
-|---|---:|---:|---:|---:|---:|
-| True gain of an all-knowing choice (pp) | 0 | 1.2 | 3.8 | 8.6 | 11.3 |
-| Mean P2 as written (pp) | −5.6 | −4.6 | −2.1 | 3.1 | 6.6 |
-| Mean P2, ties broken by all training trials (pp) | −0.6 | −0.1 | 1.3 | 4.7 | 7.3 |
-| Mean P2 with equal information (pp) | 0.4 | 2.5 | 7.4 | 19.0 | 27.2 |
-| Chance that P2's interval is below 5 pp | 1.00 | 1.00 | 0.98 | 0.20 | 0 |
-| Chance that P2 meets the "height-aware" rule | 0 | 0 | 0 | 0.15 | 0.81 |
-| Chance that the equal-information interval is above 0 | 0.05 | 0.33 | 0.99 | 1 | 1 |
+### Share of the gap closed by search
 
-"Equal information" compares a plan chosen at the same height with one chosen from the same number of trials at another height. It tests whether an interaction exists; its size is not the gain a user would get.
+No height interaction. "Most" and "closes" are the two search verdicts.
 
-**Fix.** Break per-height ties by the training total over all heights, and make that P2 the primary. Require the equal-information interval above 0 for "height-aware". Do not state "a common plan suffices" if that interval is above 0. Both numbers are already written (`P2_POOLED_TIES`, `P2_MATCHED`).
+| True share closed | Gap 20 pp: most | Gap 20 pp: closes | Gap 10 pp: most | Gap 10 pp: closes |
+|---|---:|---:|---:|---:|
+| 0% | 0.01 | 0.00 | 0.02 | 0.00 |
+| 25% | 0.12 | 0.00 | 0.07 | 0.00 |
+| 50% | 0.57 | 0.00 | 0.19 | 0.02 |
+| 75% | 0.92 | 0.05 | 0.38 | 0.09 |
+| 100% | 0.99 | 0.40 | 0.59 | 0.23 |
 
-### 4.2 The survival rule asks for 8 successes in 8 trials
+In all ten rows, the common plan verdict is at 0.95 to 0.97, signal and benefit at 0.00, switching at 0.44 to 0.48, and unresolved at 0.00 to 0.03. In the 20 pp rows, route 1 alone gives 0.00, 0.07, 0.46, 0.86, 0.99 for "most" and route 2 alone gives 0.01, 0.07, 0.26, 0.61, 0.83.
 
-A true crossover whose trials each go as expected with probability 0.80, 0.85, 0.90 or 0.95 survives with probability 0.17, 0.27, 0.43 or 0.66. In the simulation the "one third, minimum three" rule was met in 0, 0, 0, 3% and 34% of studies at the five strengths above. Confirmation also changes the search setting, so a failure has two possible causes.
+### Control cases for the search and slab verdicts (gap 20 pp)
 
-Raw crossover counts are not evidence either: with no interaction, the simulation gave 24.6 crossover scenes on average, and label shuffling gave 29.0.
+| Truth | Search explains most | Search closes | Planner slab (PA3) | Most and slab together |
+|---|---:|---:|---:|---:|
+| no gap at all | 0.01 | 0.00 | 0.01 | 0.00 |
+| 75% closed because the higher shelf gets worse | 0.04 | 0.01 | 0.01 | 0.00 |
+| 100% closed because the higher shelf gets worse | 0.04 | 0.02 | 0.01 | 0.00 |
+| search helps both shelves by 0.7 logit | 0.05 | 0.00 | 0.01 | 0.00 |
+| search helps both shelves by 1.5 logit | 0.10 | 0.00 | 0.01 | 0.00 |
+| slab closes 25% / 50% / 75% / 100%, search nothing | 0.01 each | 0.00 each | 0.07 / 0.28 / 0.59 / 0.84 | at most 0.01 |
+| search closes 75%, slab the rest | 0.91 | 0.07 | 0.07 | 0.06 |
+| search closes 50%, slab the rest | 0.54 | 0.00 | 0.30 | 0.12 |
 
-**Fix.** Use a majority or directional rule, or a test against the permutation null; the directional count and the null are already written. Also state whether the one-third rule counts A1 and A0 together.
+### At 98.33% intervals
 
-### 4.3 "P1's interval lies below 5 pp" needs a larger panel
+| Case | Verdict | 95% | 98.33% |
+|---|---|---:|---:|
+| Interaction 0 | common plan / switching | 0.96 / 0.46 | 0.96 / 0.30 |
+| Interaction 2 | signal / benefit | 0.90 / 0.38 | 0.90 / 0.38 |
+| Gap 20 pp, 75% closed | most / closes | 0.92 / 0.05 | 0.84 / 0.02 |
+| Gap 20 pp, 100% closed | most / closes | 0.99 / 0.40 | 0.98 / 0.24 |
 
-With 120 scenes the half-width is about 7.3 to 7.6 pp. The rule passes in 27% of studies if the true gap is 0, in 6% at 3.4 pp and in 1% at 7.6 pp. It would also pass if there were no default gap to explain.
+## 5. Rules that still need attention
 
-**Fix.** Use a relative rule: the default gap is above 0, P1's change is above 0, and less than half of the default gap remains. Otherwise use a 10 pp margin.
+No rule was changed here. Most important first.
 
-### 4.4 PA3 allows two readings of "search explains the gap"
+1. **A moderate interaction gets no plan verdict.** At interaction 1, P2-matched is above 0 in 99% of studies, but the reversal rule is met in only 23%. "Common plan suffices" is then at 0.01 and "signal" at 0.23, so about three studies in four support neither. The code prints NOT_SUPPORTED for the signal, although the interaction itself was detected. The report must then say "interaction detected, not confirmed by the retest", not "no interaction". The true gain there is 3.8 pp, below the 5 pp that counts as relevant, yet the common plan verdict is blocked.
+2. **"Search closes the gap" is hard to reach.** Even if search closes all of the gap, it is supported in 40% (20 pp gap) or 23% (10 pp gap) of studies. Its absence is not evidence that a gap remains.
+3. **"Explains most" and the slab verdict can both hold.** With half of the gap due to search and half to the slab, this happens in 12% of studies. It is not a logical contradiction: "most" is relative to the default gap, the slab share is relative to the gap that ikB4 leaves. But "most of the gap" and "mainly a planner-rule effect" read as two main causes. The slab sentence should say "of the gap that remains under ikB4".
+4. **"Explains most" is a point rule, so it is a coin flip at 50%.** Two routes raise the chance: 0.57 against 0.46 for route 1 alone. It is also reached in 5 to 10% of studies when search simply helps both shelves. Give the interval of the margin beside the verdict (`P1_margin`, `R2_margin`).
+5. **Switching does not need height.** It holds in 46% of studies without any interaction, together with "a common plan suffices" in 44%. §6 already says P3 can be positive without height mattering; the verdict sentence should repeat it.
+6. **"Common plan suffices" is near-automatic (0.96) only when plans differ and height does not matter,** which is what it should detect. It falls to 0.03 when all plans are equal and to 0.44 when the original plan is already strong.
 
-F can support this verdict, but PA3 does not say whether the remaining gap must be below 5 pp or whether more than half must be removed. The code uses the first: the 95% interval of the gap left under `all_branches` lies below 5 pp. F also has one seed pair only.
-
-**Fix.** State one reading. If it is not the first, one condition in `stats_verdict.py` changes.
-
-### 4.5 "Removes more than half" can pass for the wrong reason
-
-The gap also shrinks if the modified check makes the higher shelf worse. The share is a point estimate, and it is unstable when the gap is small.
-
-**Fix.** Also require a paired gain at −12.5 cm, and quote the interval of the share. Both are written (`F_changes`, `F_gap`).
-
-### 4.6 `jobs confirm` can lose shared rows
-
-This is in `jobs.py`, which this task does not own. `runner.merge` keeps one row per job key, filed under A, while `jobs.success_table` accepts only rows filed under C. If parity fails and the main sweep is rerun (PA10), the first seed pair of every scene would be missing from crossover selection. `success_table` also counts an unknown row as a failure, while the analysis disqualifies that plan (PA11), so the two lists could differ.
-
-**Fix, before launch.** Select by job key instead of experiment name, and disqualify plans with an unknown cell. The analysis tables are not affected.
-
-### 4.7 Smaller points
-
-1. **Layout sensitivity is empty.** The full-layout flag is never true in A1 or A0. Use the cell-layout flag. Both versions are written.
-2. **The 3-of-3 sensitivity has no meaning for P2**, which holds out one trial. It is applied to coverage and crossovers only. Say so in the protocol.
-3. **Reused main-sweep rows do not record planner caps.** "List exhausted" and "cap reached" cannot be separated there. They are shown as their own class, and class comparisons should use new rows only.
-4. **No family-wise control.** Verdicts use 95% intervals; the 98.33% ones are only reported. Several verdicts can hold together. State this, or use the 98.33% intervals for P1 to P3.
-5. **The A0 condition is only the sign of a point estimate.** Call it "same direction", not "replicated".
-6. **PA6 should say** whether "occurs in A1" means the A1 panel or the whole A1 tier. The default is the panel; `--a1-cell-keys` accepts the whole tier.
-7. **P3 cannot show a height-aware benefit**, because S1 does not use the height. The decomposition and height tables of D are the place to look.
-
-## 5. Decisions needed before the freeze
-
-1. P2 definition and the extra equal-information condition (4.1).
-2. Survival rule and which tiers it counts (4.2).
-3. P1 rule, and the reading of PA3 (4.3 to 4.5).
-4. The `jobs.py` fix (4.6).
-
-A changed rule means a small edit in `stats_verdict.py`, a rerun of the 51 tests and a new analysis commit. All tables these fixes need already exist.
+**Contradictions.** "Common plan" and "signal" exclude each other by construction. "Closes" implies "most", and "benefit" implies "signal". 400 random fact sets confirm this in the tests.

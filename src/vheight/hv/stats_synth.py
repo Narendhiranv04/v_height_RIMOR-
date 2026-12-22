@@ -37,7 +37,8 @@ def make_panel(sizes, seed, tiers):
                 panel.append({"scene_hash": scene, "root_id": root, "root_sha256": sha("file" + root), "tier": tier,
                               "L": length, "decision": "REPAIR" if length else "NOOP", "n_objects": 4,
                               "stratum_rank": rank, "panel_hash": rank_hash(root), "sub_B": rank < 5,
-                              "cell_key": sha(f"cell-{seed}-{length}-{rank - clone}"),
+                              "cell_key": sha(f"cell-{seed}-{length}-{rank - clone}" + (
+                                  f"-{tier}" if (rank - clone) % 4 else "")),  # a quarter occurs in both tiers
                               "leak_cell_in_v34_train": rank % 4 == 1, "leak_layout_in_v34_train": False,
                               "leak_exact_eval_in_v34_train": False})
                 if length:
@@ -164,6 +165,8 @@ def build(out, cfg, sizes=None, seed=0, unknown=0., tiers=("A1_HELDOUT_EVAL",), 
     plans = {i["scene_hash"]: by_scene[i["scene_hash"]]["plans"][0]["sequence"] if i["L"] else [] for i in panel}
     write_jsonl(out / "panel.jsonl", panel)
     write_jsonl(out / "bank.jsonl", banks)
+    (out / "a1_cell_keys.txt").write_text("".join(f"{k}\n" for k in sorted(
+        {i["cell_key"] for i in panel if i["tier"].startswith("A1")})))
     paths = {"panel": out / "panel.jsonl", "bank": out / "bank.jsonl", "manifests": [], "rows": [], "reused": []}
     base = cfg["experiment_D"]["base_cpu_s"]
     for tier in tiers:

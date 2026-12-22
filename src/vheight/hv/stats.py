@@ -1,14 +1,16 @@
 """Statistics of protocol `rimor-height-v1`, from manifests and rows to tables and verdicts (PA13).
 
     python -m vheight.hv.stats run --config C --panel P --bank B --manifests M... --rows RUNS... --out OUT
-           [--reused R...] [--dev] [--unblind-a0 --lock LOCK] [--a1-cell-keys FILE]
+           [--reused R...] [--dev] [--unblind-a0 --lock LOCK --a1-cell-keys FILE]
     python -m vheight.hv.stats lock --config C --panel P --bank B --manifests M... --rows RUNS...
            [--reused R...] --commit SHA --out LOCK
+    python -m vheight.hv.stats cells --scenes SCENES --flags MANIFEST_FLAGS --out FILE
 
 `run` writes OUT/tables/*.csv|md, OUT/report.md and OUT/meta.json (public-safe: neutral case labels, no
 IDs, scene hashes or paths) and OUT/private/ (the key to the labels and the problem list). It refuses
 any sealed-tier file or row unless --unblind-a0 is given with a lock that names this exact analysis
 code, its commit and the R schedule chosen on A1. `lock` writes that file from complete A1 rows.
+`cells` lists the layout keys of the whole A1 tier (PA19); an unblinded run needs that private file.
 """
 
 import argparse
@@ -21,14 +23,23 @@ from .config import file_sha, load
 from .jobs import SEALED, SHORT
 from .stats_core import Boot
 from .stats_data import (Sealed, analysis_hash, check_lock, leaks, load_inputs, make_lock, markdown, reconcile,
-                         write_table)
-from .stats_motion import Modified, Motion
+                         tier_cells, write_table)
+from .stats_motion import ROUTE, Modified, Motion
 from .stats_plans import CONTRASTS, Plans, confirmation
 from .stats_policy import Policies, continuity
 from .stats_verdict import judge
 
 A1 = "A1_HELDOUT_EVAL"
-PRIMARY = ("P1", "P1_default", "P1_change", "P2", "FIXED_MINUS_ORIGINAL", "P3", "S1_STRONGEST_R", "S1_R1", "S2_R2")
+# names of the route quantities in the order of ROUTE; "P1" is the gap left under ikB4
+SEARCH = {"P1": ("P1_default", "P1", "P1_change", "P1_margin", "P1_gain_low", "P1_change_high"),
+          "R2": ("R2_default", "R2_left", "R2_change", "R2_margin", "R2_gain_low", "R2_change_high"),
+          "BEYOND": ("BEYOND_before", "BEYOND_left", "BEYOND_change", "BEYOND_margin", "BEYOND_gain_low",
+                     "BEYOND_change_high")}
+SEARCH_LABEL = {"P1": "route 1: ikB4 against default, IK seeds 7 and 11", "R2":
+                "route 2: ikB4 + all_branches against default, seeds (7, 0)",
+                "BEYOND": "beyond ikB4: ikB4 + all_branches against ikB4, seeds (7, 0); in no verdict"}
+PRIMARY = ("P1", "P2", "P3", *SEARCH["P1"][:1], *SEARCH["P1"][2:5], *SEARCH["R2"][:5], "FIXED_MINUS_ORIGINAL",
+           "P2_POOLED_TIES", "P2_MATCHED", "S1_STRONGEST_R", "S1_R1", "S2_R2")
 
 
 def tier_weights(data, tier):
@@ -59,11 +70,32 @@ class Booter:
         return self.cache[name]
 
 
+def search_values(parts, kind, endpoint, number):
+    part = parts.get("A" if kind == "P1" else "F")
+    if part is None:
+        return None
+    values = part.primary(endpoint, "ikB4") if kind == "BEYOND" else part.primary(endpoint)
+    return part.scenes, values[ROUTE[number]]
+
+
+def search_table(parts):
+    """Both routes and the step beyond ikB4, every quantity, both endpoints."""
+    rows = []
+    for kind in SEARCH:
+        part = parts.get("A" if kind == "P1" else "F")
+        if part is not None:
+            rows += part.boot.table([({"tier": part.name, "endpoint": endpoint, "comparison": SEARCH_LABEL[kind],
+                                       "quantity": q}, search_values(parts, kind, endpoint, i)[1])
+                                     for endpoint in ("CF", "VERIFIED") for i, q in enumerate(ROUTE)])
+    return rows
+
+
 def primary_values(parts, endpoint, name):
     """(scenes, Values) of one primary contrast, or None."""
     motion, plans, policy = (parts.get(k) for k in "ACD")
-    if name.startswith("P1"):
-        return motion and (motion.scenes, {n: v for n, _, v in motion.primary(endpoint)}[name])
+    for kind, names in SEARCH.items():
+        if name in names:
+            return search_values(parts, kind, endpoint, names.index(name))
     if name in [n for n, _ in CONTRASTS]:
         return plans and (plans.scenes, plans.values(endpoint)[[n for n, _ in CONTRASTS].index(name)])
     pair = policy and {n: (a, b) for n, a, b in policy.comparisons()}.get(name)
@@ -76,10 +108,9 @@ def variants(data, tier, a1_cells):
     out = [("main: scenes within strata", "CF", None, False),
            ("VERIFIED endpoint", "VERIFIED", None, False),
            ("resampled by layout cluster (cell_key)", "CF", None, True),
-           ("cell layout not in V3.4 training", "CF", lambda s: not meta[s]["leak_cell_in_v34_train"], False),
-           ("full layout not in V3.4 training", "CF", lambda s: not meta[s]["leak_layout_in_v34_train"], False)]
+           ("cell layout not in V3.4 training", "CF", lambda s: not meta[s]["leak_cell_in_v34_train"], False)]
     if tier == SEALED:
-        out.append(("without layouts that occur in A1 (PA6)", "CF", lambda s: meta[s]["cell_key"] not in a1_cells, False))
+        out.append(("without layouts that occur anywhere in the A1 tier (PA6, PA19)", "CF", lambda s: meta[s]["cell_key"] not in a1_cells, False))
     return out
 
 
@@ -127,7 +158,8 @@ TABLES = {
 
 
 def f_facts(rows):
-    names = {"gap": "F_GAP", "gap removed": "F_REMOVED", "gap removed minus half the gap": "F_MARGIN"}
+    names = {"gap": "F_GAP", "gap removed": "F_REMOVED", "gap removed minus half the gap": "F_MARGIN",
+             "paired gain at -12.5 cm": "F_GAIN"}
     return {f"{names[r['quantity']]}_{'none' if r['modified_check'].startswith('none') else r['modified_check']}": r
             for r in rows if r["quantity"] in names and r["endpoint"] == "CF"}
 
@@ -154,6 +186,7 @@ def analyse(data, strongest=None, resamples=None):
             cases, matrix = parts["C"].crossover_tables()
             tables.setdefault("C_crossovers", []).extend(cases)
             tables.setdefault("C_crossover_matrix", []).extend(matrix)
+        tables.setdefault("A_F_search_routes", []).extend(search_table(parts))
         rows = primary_table(data, tier, parts, booter, data.a1_cells)
         tables["P_primary_and_sensitivity"].extend(rows)
         fact = {r["contrast"]: r for r in rows if r["analysis"].startswith("main") and r["status"] != "NOT_IN_MANIFEST"}
@@ -182,7 +215,8 @@ def report(tables, meta):
              f"bootstraps over scenes within strata, {meta['resamples']} resamples, seed {meta['bootstrap_seed']}. "
              "`lo98`/`hi98` are the 98.33% limits. An unknown or missing cell counts as no witness in `estimate`; "
              "`bound_lo`/`bound_hi` are the estimates under the least and most favourable completion, and the `outer_` "
-             "limits, which the verdicts use, are the intervals around them.",
+             "limits, which the verdicts use, are the intervals around them. `inner_lo95` is the lower 95% limit under "
+             "the most favourable completion, used by the one 'not above 0' condition.",
              "## Verdicts", markdown(tables["V_verdicts"]), "## Conditions", markdown(tables["V_conditions"]),
              "## Primary contrasts", markdown(primary, [c for c in show if any(c in r for r in primary)]),
              "## Reconciliation", markdown(tables["0_reconciliation"]), "## All tables",
@@ -201,7 +235,8 @@ def write(out, data, tables, chosen, args, resamples):
         "base_cpu_s": d.get("base_cpu_s"), "budget_multiples": d["budget_multiples"], "strongest_R": {
             SHORT[t]: v for t, v in chosen.items()}, "analysis_sha256": analysis_hash(),
         "config_sha256": data.cfg.get("config_sha256"), "unblinded_a0": bool(args.unblind_a0),
-        "inputs": {kind: [file_sha(p) for p in getattr(args, kind)] for kind in ("manifests", "rows", "reused")}}
+        "inputs": {kind: [file_sha(p) for p in getattr(args, kind)] for kind in ("manifests", "rows", "reused")},
+        "a1_cell_keys_sha256": args.a1_cell_keys and file_sha(args.a1_cell_keys)}
     for name, rows in tables.items():
         write_table(out / "tables", name, rows)
     (out / "report.md").write_text(report(tables, meta))
@@ -230,14 +265,22 @@ def main(argv=None):
             a.add_argument("--dev", action="store_true", help="file PILOT rows under the experiment they imitate")
             a.add_argument("--unblind-a0", action="store_true")
             a.add_argument("--lock", type=Path)
-            a.add_argument("--a1-cell-keys", type=Path, help="one cell_key per line for the whole A1 tier (PA6)")
+            a.add_argument("--a1-cell-keys", type=Path, help="output of `cells`; needed with --unblind-a0")
         else:
             a.add_argument("--commit", required=True)
+    a = sp.add_parser("cells")
+    for option in ("scenes", "flags", "out"):
+        a.add_argument("--" + option, type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "cells":
+        keys, roots = tier_cells(args.scenes, args.flags)
+        args.out.write_text("".join(f"{k}\n" for k in keys))
+        print(f"{len(keys)} cell layouts of {roots} A1-tier roots")
+        return 0
     cfg, unblind, lock = load(args.config), False, None
     if args.cmd == "run" and args.unblind_a0:
-        if not args.lock:
-            raise Sealed("--unblind-a0 needs --lock")
+        if not args.lock or not args.a1_cell_keys:
+            raise Sealed("--unblind-a0 needs --lock and --a1-cell-keys")
         lock, unblind = check_lock(json.loads(args.lock.read_text()), cfg), True
     data = load_inputs(cfg, args.panel, args.bank, args.manifests, args.rows, args.reused,
                        getattr(args, "dev", False), unblind)
@@ -253,11 +296,14 @@ def main(argv=None):
         print(json.dumps(value, indent=1, sort_keys=True))
         return 0
     if args.a1_cell_keys:
-        data.a1_cells |= set(args.a1_cell_keys.read_text().split())
+        whole = set(args.a1_cell_keys.read_text().split())
+        if not data.a1_cells <= whole:
+            raise SystemExit("--a1-cell-keys does not hold every A1 panel layout; it must list the whole tier")
+        data.a1_cells = whole
     tables, chosen = analyse(data, lock and lock["strongest_R"], args.resamples)
     write(args.out, data, tables, chosen, args, args.resamples or cfg["statistics"]["bootstrap"]["resamples"])
     for row in tables["V_verdicts"]:
-        print(f"{row['state']:16} {row['verdict']}  {row['note']}")
+        print(f"{row['state']:16} at 98.33%: {row['state_98']:14} {row['verdict']}  {row['note']}")
     bad = [r for r in tables["0_reconciliation"] if r["status"] != "OK"]
     print(f"reconciliation: {'OK' if not bad else 'CHECK ' + ', '.join(r['experiment'] + ' ' + r['tier'] for r in bad)}")
     return 0

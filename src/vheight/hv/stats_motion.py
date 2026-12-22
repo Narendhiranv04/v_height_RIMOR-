@@ -11,6 +11,17 @@ from .stats_data import ENDPOINT, bit
 
 LOW, HIGH = -12.5, 12.5
 BUDGETS = ("default", "ikB4")
+ROUTE = ("gap before", "gap left", "gap removed", "gap removed minus half the gap", "paired gain at -12.5 cm",
+         "paired change at +12.5 cm")
+
+
+def route(old_low, old_high, new_low, new_high):
+    """{quantity: Values} for one change of search or check, paired by scene (PA3, PA17)."""
+    return dict(zip(ROUTE, (
+        linear((1., old_high), (-1., old_low)), linear((1., new_high), (-1., new_low)),
+        linear((1., old_high), (-1., old_low), (-1., new_high), (1., new_low)),
+        linear((.5, old_high), (-.5, old_low), (-1., new_high), (1., new_low)),
+        linear((1., new_low), (-1., old_low)), linear((1., new_high), (-1., old_high)))))
 
 
 class Motion:
@@ -146,13 +157,9 @@ class Motion:
         return self.boot.table(keep) + more
 
     def primary(self, endpoint="CF"):
-        """P1, its default-budget counterpart and their paired difference."""
-        high = {b: self.cells(endpoint, HIGH, b, self.cross) for b in BUDGETS}
-        low = {b: self.cells(endpoint, LOW, b, self.cross) for b in BUDGETS}
-        return [("P1", "gap +12.5 minus -12.5, ikB4", self.gap(endpoint, "ikB4", self.cross)),
-                ("P1_default", "gap +12.5 minus -12.5, default", self.gap(endpoint, "default", self.cross)),
-                ("P1_change", "default gap minus ikB4 gap", linear(
-                    (1., high["default"]), (-1., low["default"]), (-1., high["ikB4"]), (1., low["ikB4"])))]
+        """Route 1 of the search verdict: ikB4 against default, mean over the cross seeds. "gap left" is P1."""
+        cells = [self.cells(endpoint, h, b, self.cross) for b in BUDGETS for h in (LOW, HIGH)]
+        return route(*cells)
 
     def union(self):
         """Best of the first k attempts against cumulative CPU, in one fixed order (a union, not a rate)."""
@@ -281,10 +288,18 @@ class Modified:
         self.L = np.array([data.meta[s]["L"] for s in self.scenes])
         self.boot = boot_for(self.scenes)
 
-    def cells(self, h, mod, endpoint="CF", scenes=None):
+    def cells(self, h, mod, endpoint="CF", scenes=None, budget=None):
         scenes = self.scenes if scenes is None else scenes
         exp = "A" if mod is None else "F"
-        return self.data.grid(exp, self.tier, scenes, [(h, 0, self.budget, *self.pair, mod)], ENDPOINT[endpoint])
+        return self.data.grid(exp, self.tier, scenes, [(h, 0, budget or self.budget, *self.pair, mod)],
+                              ENDPOINT[endpoint])
+
+    def primary(self, endpoint="CF", start="default", mod="all_branches"):
+        """Route 2 of the search verdict: ikB4 + all_branches against default, one seed pair (PA17).
+
+        ``start="ikB4"`` gives the step beyond ikB4, which is reported separately."""
+        return route(*(self.cells(h, None, endpoint, budget=start) for h in (LOW, HIGH)),
+                     *(self.cells(h, mod, endpoint) for h in (LOW, HIGH)))
 
     def changes(self):
         """Paired change of each modified check at each height."""
@@ -319,10 +334,10 @@ class Modified:
             new_low, new_high = (self.cells(h, mod, endpoint)[mask] for h in (LOW, HIGH))
             head = {"tier": self.name, "endpoint": endpoint, "modified_check": mod}
             left = linear((1., new_high), (-1., new_low))
-            removed = linear((1., high), (-1., low), (-1., new_high), (1., new_low))
-            margin = linear((.5, high), (-.5, low), (-1., new_high), (1., new_low))
-            rows += boot.table([({**head, "quantity": "gap"}, left), ({**head, "quantity": "gap removed"}, removed),
-                                ({**head, "quantity": "gap removed minus half the gap"}, margin)])
+            parts = route(low, high, new_low, new_high)
+            removed = parts["gap removed"]
+            rows += boot.table([({**head, "quantity": "gap"}, left), *(({**head, "quantity": q}, parts[q])
+                                                                       for q in ROUTE[2:])])
             if base is None or removed is None:
                 continue
             total, part = boot.draws(base.mid), boot.draws(removed.mid)
