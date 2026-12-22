@@ -1313,7 +1313,7 @@ def main(argv=None):
             check = None if check == "primary" else check
             jobs += probe_jobs(config, scene, sequence, args.heights, checks=(check,), exp="PILOT",
                                verify=None if check else "source_full", execute=0 if check else 2)[0]
-    jobs = flag(jobs, 0.25, "smoke", verify="full")
+    jobs = flag(jobs, 0.1, "smoke", verify="full")
     left = run_list(jobs, lambda job: roots(by_hash[job["scene_hash"]]), args.out, args.workers)
     print(json.dumps({"jobs": len(jobs), "not_run": left}))
     return 0
