@@ -33,7 +33,7 @@ experiment_B:
   heights_cm: [-12.5, -7.5, -5.0, 0.0, 12.5]
   probes: [target_isolated, target_original_clutter, target_planned_endpoint, first_relocation]
   budgets: [default, ikB4]
-  modified_checks: [ceiling_relaxed, finger_preshape_static]    # labelled, never merged with the primary checks
+  modified_checks: [all_branches, ceiling_relaxed, finger_preshape_static]    # labelled, never merged with the primary checks
 experiment_C:
   heights_cm: [-12.5, 0.0, 12.5]
   max_plans: 6
@@ -48,6 +48,12 @@ experiment_D:
   budget_multiples: [1, 2, 4]
   base_cpu_s: null       # frozen from the non-evaluation timing pilot
   seed_cycle: [[7, 0], [11, 1], [17, 2], [23, 3], [29, 4], [31, 5], [37, 6], [41, 7]]
+experiment_F:       # PA2: end-to-end modified checks, baseline plan, ikB4, seeds (7, 0)
+  heights_cm: [-12.5, 0.0, 12.5]
+  extra_heights_cm_B_roots: [-7.5, -5.0]     # ceiling_relaxed and both only
+  modified: [all_branches, ceiling_relaxed, all_branches+ceiling_relaxed]
+  budget: ikB4
+  seed_pair: [7, 0]
 statistics:
   bootstrap: {resamples: 5000, seed: 20261222, unit: scene, strata: decision_length}
   sensitivity_cluster: cell_key
