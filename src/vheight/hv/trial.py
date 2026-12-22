@@ -12,6 +12,7 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import signal
+import time
 
 from .. import ik
 from ..p3.calibrate import placement_m
@@ -115,7 +116,8 @@ def instrument(stats):
     """Count teacher queries, grasp plans, IK pose solves and RRT calls without changing results.
 
     ``stats["queries"]`` gets one entry per teacher query, with the counter increments made inside
-    it, so an RRT iteration cap is visible even when the first recorded reason was another one.
+    it, so an RRT iteration cap is visible even when the first recorded reason was another one, and
+    with the planning CPU and wall time of that query (execution is not included).
     """
     from .. import scene_adapter
 
@@ -130,6 +132,7 @@ def instrument(stats):
         entry = {"object": name, "complete": False, **readiness(e)}
         queries.append(entry)
         total["queries"] += 1
+        cpu, wall = time.process_time(), time.monotonic()
         try:
             result = query(e, name, dst, *args, **kwargs)
             entry["complete"] = True
@@ -137,6 +140,7 @@ def instrument(stats):
             return result
         finally:
             entry.update({k: v - before[k] for k, v in total.items() if v != before[k]})
+            entry.update(cpu_s=time.process_time() - cpu, wall_s=time.monotonic() - wall)
 
     def counted_plan(self, start, goal):
         kind = "rrt_free" if len(self.lo) == 7 else "rrt_carry"

@@ -106,8 +106,17 @@ class PureTests(unittest.TestCase):
         config, scenes, decisions = self.panel()
         jobs, skipped = g.build_panel_jobs(config, scenes, decisions, lambda scene: ROOT)
         probes = [j for j in jobs if j["kind"] == "probe"]
+        for field in ("execute", "verify"):         # flagged pairs are flagged at every height
+            flagged = {}
+            for job in probes:
+                if job[field]:
+                    flagged.setdefault((job["scene_hash"], job["probe"]), set()).add(job["h_cm"])
+            self.assertTrue(flagged and all(h == {-5.0, 0.0} for h in flagged.values()))
         # 3 scenes x 2 heights x 3 checks x 4 probes, less two redundant probes for the direct plan
-        self.assertEqual((len(probes), len(skipped)), (72 - 12, 12))
+        later = [j for j in probes if j["probe"] == g.RECONSTRUCTED]
+        self.assertEqual((len(probes) - len(later), len(skipped)), (72 - 12, 12))
+        self.assertEqual(len(later), 2 * 1 * 2 * 2)     # repair scenes x later moves x heights x checks
+        self.assertEqual({(j["prefix"], j["modified"]) for j in later}, {(1, None), (1, "ceiling_relaxed")})
         self.assertEqual(jobs, probes)
         self.assertEqual({j["modified"] for j in jobs}, set(g.TRACED))
         self.assertTrue(all("all_branches" in j["rules"] for j in jobs))
