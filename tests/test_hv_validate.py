@@ -150,6 +150,7 @@ class Weighted(unittest.TestCase):
         self.assertAlmostEqual(got["P1"]["estimate"], w0 * (0.5 + 0) / 2 + w1 * 0)
         self.assertAlmostEqual(got["P1_reduction"]["estimate"], w0 * 0.25 + w1 * 0.5)
         self.assertAlmostEqual(got["A.gain.ikB4_minus_default.h-12.5"]["estimate"], w0 * 0.25 + w1 * 0.5)
+        self.assertAlmostEqual(got["margin.route1"]["estimate"], (w0 * .5 + w1 * .5) / 2 - w0 * .25)
         self.assertAlmostEqual(got["route1.share_left"]["estimate"], w0 * .25 / (w0 * .5 + w1 * .5))
         self.assertEqual(got["P1"]["denominator"], 3)
 
@@ -159,6 +160,8 @@ class Weighted(unittest.TestCase):
         self.assertEqual(got["P1"]["unknown_cells"], 1)
         self.assertAlmostEqual(got["P1"]["bound_hi"] - got["P1"]["bound_lo"], w1 * 0.5)
         self.assertAlmostEqual(got["P1"]["bound_hi"], got["P1"]["estimate"])       # counted as a failure low
+        self.assertLessEqual(got["P1"]["outer_lo95"], got["P1"]["lo95"])
+        self.assertAlmostEqual(got["P1"]["outer_hi95"], got["P1"]["hi95"])
 
     def test_interval_matches_the_stratified_normal_formula(self):
         items = [scene(f"s{i}", i % 2)[0] for i in range(200)]
@@ -234,6 +237,7 @@ class Rules(unittest.TestCase):
 
     def route1(self, left):
         table = self.table(P1_default=(.20, .10, .30), P1_reduction=(.12, .02, .2), P1=left)
+        table["margin.route1"] = {"estimate": .10 - left[0]}
         table["A.gain.ikB4_minus_default.h-12.5"] = {"estimate": .1, "lo95": .02, "hi95": .2, "lo98": .01, "hi98": .3}
         return table
 
@@ -244,6 +248,12 @@ class Rules(unittest.TestCase):
         self.assertTrue(v.verdicts(self.route1((.01, -.02, .04)), {}, None, "95")["VERDICT.search_closes_gap"])
         self.assertFalse(v.verdicts(self.route1((.01, -.02, .045)), {}, None, "98")["route1.closes"])
         self.assertFalse(v.verdicts(self.route1((.10, .02, .18)), {}, None, "95")["route1.explains_most"])
+
+    def test_outer_verdict_must_hold_for_every_filling(self):
+        table = {"fixed_minus_original": {"lo95": .01, "outer_lo95": -.01}, "P2_pooled": {
+            "hi95": .04, "outer_hi95": .04, "lo95": -.04, "outer_lo95": -.05, "estimate": 0., "bound_lo": -.01}}
+        key = "VERDICT.better_common_plan_suffices"
+        self.assertEqual([v.verdicts(table, {}, None, "95", outer)[key] for outer in (False, True)], [True, False])
 
     def test_signal_and_benefit(self):
         table = self.table(P2_matched=(.05, .01, .1), P2_pooled=(.06, .01, .11))
