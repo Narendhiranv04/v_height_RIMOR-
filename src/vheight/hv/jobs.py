@@ -157,25 +157,30 @@ def pilot(panel, banks, cfg):
 # ---------------------------------------------------------------------------- crossovers
 
 
-def success_table(rows, cfg):
-    """{scene: {plan_hash: {h: [bool per seed pair]}}} from Experiment C rows (CF endpoint)."""
-    c = cfg["experiment_C"]
-    wanted = {(seed, rrt) for seed, rrt in c["seed_pairs"]}
-    default = {k: v for k, v in ik_params(cfg, c["budget"], 0).items() if k != "ik_seed"}
-    table = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
+def success_table(rows, panel, banks, cfg):
+    """{scene: {plan_hash: {h: {seed pair: True, False or None}}}} for the cells of Experiment C (CF endpoint).
+
+    Rows are matched by job identity, whichever arm logged them (PA19): A and C share the original plan
+    at (7, 0) and `runner.merge` keeps A's copy. None = UNKNOWN, or two rows that contradict each other."""
+    cells = {job["key"]: job for job in exp_C([i for i in panel if i["scene_hash"] in banks], banks, cfg)}
+    seen, table = {}, defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     for row in rows:
-        if (row["kind"] == "trial" and row["exp"] == "C" and row["modified"] is None
-                and row["grasp_order"] is None and (row["ik"]["ik_seed"], row["rrt_seed"]) in wanted
-                and all(row["ik"][k] == v for k, v in default.items())):
-            pair = (row["ik"]["ik_seed"], row["rrt_seed"])
-            table[row["scene_hash"]][row["plan_hash"]][float(row["h_cm"])][pair] = row["outcome"] == CF
+        key = key_of(row) if row["kind"] == "trial" else None
+        if key not in cells:
+            continue
+        job, result = cells[key], tuple(row.get(k) for k in ("outcome", "x_bit", "y_bit"))
+        known = seen.setdefault(key, result) == result and row["outcome"] != "UNKNOWN"
+        cell = table[job["scene_hash"]][job["plan_hash"]][job["h_cm"]]
+        pair = job["ik"]["ik_seed"], job["rrt_seed"]
+        cell[pair] = row["outcome"] == CF if known and cell.get(pair, True) is not None else None
     return table
 
 
 def rates(table, plan, heights, n):
-    """Successes of a plan per height, or None unless every cell is present."""
+    """Successes of a plan per height, or None unless every cell is present and known."""
     cells = [table[plan].get(h, {}) for h in heights]
-    return [sum(cell.values()) for cell in cells] if all(len(cell) == n for cell in cells) else None
+    complete = all(len(cell) == n and None not in cell.values() for cell in cells)
+    return [sum(cell.values()) for cell in cells] if complete else None
 
 
 def crossovers(table, root_ids, cfg):
@@ -220,9 +225,9 @@ def controls(table, chosen, crossing, panel, cfg):
 
 
 def exp_confirm(rows, panel, banks, cfg):
-    """CONFIRM trials and Experiment E jobs, built only from Experiment C rows of both tiers."""
+    """CONFIRM trials and Experiment E jobs, built only from the Experiment C cells of both tiers."""
     meta = {i["scene_hash"]: i for i in panel}
-    table = success_table(rows, cfg)
+    table = success_table(rows, panel, banks, cfg)
     root_ids = {s: i["root_id"] for s, i in meta.items()}
     found = crossovers(table, root_ids, cfg)
     rule = cfg["experiment_C"]["confirm"]

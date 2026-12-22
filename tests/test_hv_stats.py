@@ -9,13 +9,13 @@ from unittest import mock
 
 import numpy as np
 
-from vheight.hv import config, jobs, stats, stats_data as sd, stats_synth
+from vheight.hv import config, jobs, stats, stats_data as sd, stats_rules, stats_synth
 from vheight.hv.stats_core import Boot, bounded, clean, linear, paired_counts
-from vheight.hv.stats_motion import Modified, Motion
+from vheight.hv.stats_motion import ROUTE, Modified, Motion
 from vheight.hv.stats_plans import (CONTRASTS, Plans, choose, confirmation, coverage, crossing_scenes, height_null, held_out,
-                                    priority, scene_contrasts, survival)
+                                    needed, priority, scene_contrasts, survival, CONFIRM_SIGN)
 from vheight.hv.stats_policy import Policies
-from vheight.hv.stats_verdict import judge
+from vheight.hv.stats_verdict import BENEFIT, CLOSES, COMMON, MOST, SIGNAL, SLAB, SWITCHING, judge
 
 CFG = config.load(Path(__file__).parents[1] / "configs" / "height_verification_v1.yaml")
 A1, A0 = "A1_HELDOUT_EVAL", "A0_SEALED_BENCH"
@@ -222,12 +222,34 @@ class ChoiceTests(unittest.TestCase):
         same = np.repeat(S[:, :, :1], 3, 2)                 # nothing varies with height: nothing to permute
         self.assertTrue((height_null(same, exist, 1, 20)[1][:, :2] == 0).all())
 
-    def test_survival(self):
-        good = {"A": np.array([[1, 1], [0, 1], [0, 0]]), "B": np.array([[0, 0], [1, 0], [1, 1]])}
-        self.assertEqual(survival(good), (True, True))
-        good["A"] = np.array([[1, 0], [0, 1], [0, 0]])
-        self.assertEqual(survival(good), (False, True))
-        self.assertEqual(survival({"A": good["B"], "B": good["A"]}), (False, False))
+    def test_confirmation_rules(self):
+        """(reverses, strict, directional) for A and B at low, nominal, high."""
+        cell = lambda *k: [[1] * n + [0] * (2 - n) for n in k]
+        for a, b, want in (((2, 1, 0), (0, 1, 2), (True, True, True)), ((1, 1, 0), (0, 0, 2), (True, False, True)),
+                           ((1, 2, 0), (1, 0, 2), (True, False, True)), ((2, 1, 0), (1, 1, 1), (False, False, True)),
+                           ((2, 1, 0), (0, 1, 0), (False, False, True)), ((0, 1, 2), (2, 1, 0), (False, False, False)),
+                           ((1, 0, 1), (0, 0, 2), (False, False, True))):
+            self.assertEqual(tuple(survival([cell(*a), cell(*b)])), want, (a, b))
+        coin = survival(np.random.default_rng(0).random((40000, 2, 3, 2)) < .5).mean(0)
+        self.assertAlmostEqual(coin[0], (5 / 16) ** 2, delta=.006)            # PA16: about 10% by chance
+        self.assertEqual([needed(n) for n in (0, 2, 3, 9, 10, 12)], [3, 3, 3, 3, 4, 4])
+
+    def test_confirmation_bounds_enclose_every_completion(self):
+        rng = np.random.default_rng(3)
+        for _ in range(60):
+            cells = (rng.random((2, 3, 2)) < .5) * 1.
+            gaps = rng.permutation(12)[:4]
+            got = []
+            for fill in np.ndindex(*[2] * 4):
+                full = cells.copy().ravel()
+                full[gaps] = fill
+                got.append(survival(full.reshape(2, 3, 2)))
+            hole = cells.copy().ravel()
+            hole[gaps] = NAN
+            hole = hole.reshape(2, 3, 2)
+            worst, best = (survival(np.where(np.isnan(hole), side, hole)) for side in (CONFIRM_SIGN < 0, CONFIRM_SIGN > 0))
+            self.assertEqual(worst.tolist(), np.all(got, 0).tolist())
+            self.assertEqual(best.tolist(), np.any(got, 0).tolist())
 
 
 class StudyTests(Temporary):
@@ -306,8 +328,8 @@ class StudyTests(Temporary):
             rewrite(path, lambda r: {**r, "outcome": config.CF} if r["outcome"] == config.VWC else r)
         data = load(paths)
         motion = Motion(data, A1, stats.Booter(data, A1, 50))
-        got = {r["n"]: r["estimate"] for r in motion.boot.table([({"n": n}, v) for n, _, v in motion.primary()])}
-        self.assertEqual(got, {"P1": 0, "P1_default": 100, "P1_change": 100})
+        got = {r["n"]: r["estimate"] for r in motion.boot.table([({"n": n}, v) for n, v in motion.primary().items()])}
+        self.assertEqual(got, dict(zip(ROUTE, (100, 0, 100, 50, 100, 0))))
         change = [r for r in motion.pairs() if r["endpoint"] == "CF" and r["comparison"].startswith("ikB4 − default, seeds")]
         self.assertEqual({(r["h_cm"] < 0, r["gained"], r["lost"]) for r in change}, {(True, 16, 0), (False, 0, 0)})
         self.assertEqual({r["estimate"] for r in motion.instability()}, {0.})
@@ -378,15 +400,39 @@ class StudyTests(Temporary):
         self.assertEqual(got["ceiling_relaxed", "gap removed"], 100)
         self.assertEqual(got["ceiling_relaxed", "share of the gap removed"], 100)
         self.assertEqual(got["all_branches", "gap removed minus half the gap"], -50)
+        self.assertEqual(got["ceiling_relaxed", "paired gain at -12.5 cm"], 100)
+        self.assertEqual({q: v for (m, q), v in got.items() if m == "all_branches"}["paired gain at -12.5 cm"], 0)
         extra = [r for r in f.changes() if r["population"].startswith("Experiment B")]
         self.assertEqual({r["h_cm"] for r in extra}, {-7.5, -5.0})
         self.assertNotIn("all_branches", {r["modified_check"] for r in extra})
+
+    def test_search_routes(self):
+        """ikB4 alone rescues seed 11 only; all_branches rescues seed 7 as well."""
+        class Search(stats_synth.World):
+            def trial(self, token, scene, plan, h, ik, modified, order="-"):
+                good = h > 0 or (ik["ik_branches"] > 4 and (ik["ik_seed"] == 11 or "all_branches" in (modified or "")))
+                got, cpu = super().trial(token, scene, plan, h, ik, modified, order)
+                return {**got, "outcome": config.CF if good else "Y_FAIL", "failure_class": "EXECUTION",
+                        "y_fail": None if good else {"phase": "target", "reason": "EXECUTION_NOT_VERIFIED"}, "x_fail": None}, cpu
+        paths, data = study(self.path / "a", world=Search(0), confirm=False)
+        parts = stats.sections(data, A1, stats.Booter(data, A1, 50), None)
+        rows = {(r["comparison"].split(":")[0], r["quantity"]): r for r in stats.search_table(parts) if r["endpoint"] == "CF"}
+        got = {k: [rows[k, q]["estimate"] for q in ROUTE] for k in ("route 1", "route 2", "beyond ikB4")}
+        self.assertEqual(got, {"route 1": [100, 50, 50, 0, 50, 0], "route 2": [100, 0, 100, 50, 100, 0],
+                               "beyond ikB4": [100, 0, 100, 50, 100, 0]})
+        tables, _ = stats.analyse(data, resamples=50)
+        names = {r["contrast"]: r["estimate"] for r in tables["P_primary_and_sensitivity"] if r["analysis"].startswith("main")}
+        self.assertEqual((names["P1"], names["P1_margin"], names["R2_left"], names["R2_gain_low"]), (50, 0, 0, 100))
+        verdict = {r["verdict"]: (r["state"], r["note"]) for r in tables["V_verdicts"]}
+        self.assertEqual(verdict[MOST][0], "SUPPORTED")
+        self.assertNotIn("route 1", verdict[MOST][1])          # exactly half left is not less than half
+        self.assertEqual(verdict[CLOSES][0], "SUPPORTED")
 
     def test_crossovers_equal_the_job_builder(self):
         paths, data = study(self.path / "a", {A1: {0: 1, 1: 6, 2: 8, 3: 10}}, interaction=3.)
         plans = Plans(data, A1, stats.Booter(data, A1, 20), 1)
         source = [r for p in [*paths["rows"], *paths["reused"]] for r in config.read_jsonl(p)]
-        built = jobs.crossovers(jobs.success_table(source, CFG), {s: i["root_id"] for s, i in data.meta.items()}, CFG)
+        built = jobs.crossovers(jobs.success_table(source, data.panel, data.banks, CFG), {s: i["root_id"] for s, i in data.meta.items()}, CFG)
         self.assertGreater(len(built), 2)
         self.assertEqual(plans.found(), built)
         self.assertEqual({f["scene_hash"] for f in built}, {s for s, x in zip(
@@ -402,8 +448,60 @@ class StudyTests(Temporary):
         paths, _ = study(self.path / "a", {A1: {0: 1, 1: 6, 2: 8, 3: 10}}, interaction=3.)
         rewrite(paths["rows"][-1], lambda r: None if r["exp"] == "CONFIRM" else r)
         rows, summary = confirmation(load(paths), [A1], 1, 20)
-        self.assertTrue(all(r["survives_at_best"] and not r["survives_at_worst"] for r in rows))
-        self.assertEqual(summary[0]["survive_at_worst"], 0)
+        self.assertTrue(all(r["reverses_at_best"] and not r["reverses_at_worst"] for r in rows))
+        self.assertEqual((summary[0]["reverses_at_worst"], summary[0]["reverses_at_best"]), (0, summary[0]["confirmed"]))
+
+    def test_empty_confirmation_manifest_is_a_result(self):
+        paths, data = study(self.path / "a", confirm=False)
+        self.assertEqual(confirmation(data, [A1], 1, 5), ([], []))                 # not built yet: pending
+        empty = self.path / "a" / "CONFIRM.jsonl"
+        empty.write_text("")
+        paths["manifests"].append(empty)
+        summary = confirmation(load(paths), [A1], 1, 5)[1][0]
+        self.assertEqual((summary["confirmed"], summary["reverses_at_best"], summary["needed"]), (0, 0, 3))
+
+    def test_selection_equals_analysis_with_shared_unknown_and_conflicting_rows(self):
+        """`jobs confirm` and `Plans.found` list the same crossovers when A logged the shared cells (PA19)."""
+        sizes = {A1: {0: 2, 1: 6, 2: 8, 3: 10}, A0: {0: 1, 1: 4, 2: 4, 3: 6}}
+        folder = self.path / "a"
+        paths = stats_synth.build(folder, CFG, sizes, tiers=(A1, A0), interaction=3., confirm=False)
+        for tier in ("A1", "A0"):                               # the shared cells were rerun and logged once, as A rows
+            for exp in "AC":
+                rewrite(folder / f"{exp}_{tier}.jsonl", lambda j: {k: v for k, v in j.items() if k != "reuse"})
+            stored = [{k: v for k, v in row.items() if k != "reused_from"} for row in
+                      config.read_jsonl(folder / f"A_{tier}.reused.jsonl")]
+            log = folder / f"run_{tier.lower()}" / "runs.jsonl"
+            config.write_jsonl(log, [*config.read_jsonl(log), *stored])
+        paths["reused"] = []
+
+        def compare():
+            data = load(paths, unblind=True)
+            found = [f for t in (A1, A0) for f in Plans(data, t, stats.Booter(data, t, 5), 1).found()]
+            found.sort(key=lambda f: data.meta[f["scene_hash"]]["panel_hash"])
+            source = [r for p in paths["rows"] for r in config.read_jsonl(p)]
+            built = jobs.exp_confirm(source, data.panel, data.banks, CFG)[2]["crossovers"]
+            self.assertEqual(found, built)
+            return data, built
+        data, before = compare()
+        self.assertGreater(len(before), 5)
+        self.assertEqual({r["exp"] for r in data.rows.values() if r["kind"] == "trial"} - {"F"}, {"A", "C"})
+        first, second = before[0], before[1]
+
+        def damage(row):
+            if row["kind"] == "trial" and (row["scene_hash"], row["plan_hash"]) == (first["scene_hash"], first["A"]):
+                return {**row, "outcome": "UNKNOWN"} if row["h_cm"] == 0 and row["rrt_seed"] == 1 else row
+            return row
+        for path in paths["rows"]:
+            rewrite(path, damage)
+        log = paths["rows"][0]
+        rows = config.read_jsonl(log)
+        twin = next((r for p in paths["rows"] for r in config.read_jsonl(p) if r["kind"] == "trial" and r["exp"] == "C"
+                     and (r["scene_hash"], r["plan_hash"]) == (second["scene_hash"], second["B"])), None)
+        if twin:
+            config.write_jsonl(log, [*rows, {**twin, "outcome": "X_FAIL" if twin["outcome"] == config.CF else config.CF}])
+        after = {f["scene_hash"]: f for f in compare()[1]}
+        self.assertNotEqual(after.get(first["scene_hash"], {}).get("A"), first["A"])
+        self.assertNotEqual(after.get(second["scene_hash"], {}).get("B"), second["B"])
 
 
 class BudgetTests(unittest.TestCase):
@@ -447,6 +545,8 @@ class SealTests(Temporary):
         self.assertFalse((self.path / "out").exists())
         with self.assertRaises(sd.Sealed):
             stats.main(self.arguments(self.paths, self.path / "out", "--unblind-a0"))
+        with self.assertRaisesRegex(sd.Sealed, "a1-cell-keys"):
+            stats.main(self.arguments(self.paths, self.path / "out", "--unblind-a0", "--lock", str(self.lock())))
 
     def test_refused_by_name_marker_and_content(self):
         with self.assertRaises(sd.Sealed):                  # by name: the file need not exist
@@ -480,7 +580,13 @@ class SealTests(Temporary):
                                for k in ("manifests", "rows", "reused")}}
         best = Policies(load(a1), A1, stats.Booter(load(a1), A1, 5)).strongest
         wrong = next(p for p in sd.R_POLICIES if p != best)
-        extra = ("--unblind-a0", "--lock")
+        cells = self.path / "a" / "a1_cell_keys.txt"
+        extra = ("--unblind-a0", "--a1-cell-keys", str(cells), "--lock")
+        short = self.path / "short.txt"
+        short.write_text(cells.read_text().split()[0])
+        with self.assertRaisesRegex(SystemExit, "whole tier"):
+            stats.main(self.arguments(self.paths, self.path / "bad", "--unblind-a0", "--a1-cell-keys", str(short),
+                                      "--lock", str(self.lock(strongest_R=best))))
         with self.assertRaises(SystemExit):
             stats.main(self.arguments(self.paths, self.path / "bad", *extra, str(self.lock(strongest_R=wrong))))
         out = self.path / "out"
@@ -488,9 +594,27 @@ class SealTests(Temporary):
             stats.main(self.arguments(self.paths, out, *extra, str(self.lock(strongest_R=best))))
         self.assertEqual(json.loads((out / "meta.json").read_text())["strongest_R"], {"A1": best, "A0": best})
         rows = sd.read_table(out / "tables" / "P_primary_and_sensitivity.csv")
-        self.assertIn("without layouts that occur in A1 (PA6)", {r["analysis"] for r in rows if r["tier"] == "A0"})
+        name = "without layouts that occur anywhere in the A1 tier (PA6, PA19)"
+        counts = {r["analysis"]: int(r["n_scenes"]) for r in rows if r["tier"] == "A0" and r["contrast"] == "P1"}
+        shared = set(cells.read_text().split())
+        panel = [i for i in config.read_jsonl(self.paths["panel"]) if i["tier"] == A0]
+        self.assertEqual(counts[name], sum(i["cell_key"] not in shared for i in panel))
+        self.assertTrue(0 < counts[name] < len(panel))
+        self.assertFalse([k for k in counts if "full layout" in k])
         checks = sd.read_table(out / "tables" / "V_conditions.csv")
         self.assertNotEqual(next(r for r in checks if r["tier"] == "A0")["state"], "NOT_AVAILABLE")
+
+    def test_cell_key_file_covers_the_whole_tier(self):
+        scenes, flags, out = (self.path / n for n in ("scenes.jsonl", "flags.jsonl", "cells.txt"))
+        config.write_jsonl(scenes, [{"scene_hash": f"s{i}", "tier": A1 if i < 5 else A0} for i in range(8)])
+        config.write_jsonl(flags, [{"scene_hash": f"s{i}", "cell_key": f"c{i // 2}"} for i in range(8)])
+        arguments = ["cells", "--scenes", str(scenes), "--flags", str(flags), "--out", str(out)]
+        with mock.patch("builtins.print"):
+            stats.main(arguments)
+        self.assertEqual(out.read_text().split(), ["c0", "c1", "c2"])
+        config.write_jsonl(flags, [{"scene_hash": "s0", "cell_key": "c0"}])
+        with self.assertRaisesRegex(SystemExit, "4 of 5"):
+            stats.main(arguments)
 
     def test_lock_needs_complete_a1_and_a_commit(self):
         a1 = [p for p in self.paths["manifests"] if "A1" in p.name]
@@ -520,86 +644,177 @@ class SealTests(Temporary):
         self.assertEqual(sd.leaks([bad], data.panel), ["bad.md"])
 
 
-def fact(estimate, low, high, bounds=None):
+def fact(estimate, low, high, bounds=None, inner=None):
     lo, hi = bounds or (estimate, estimate)
     return {"estimate": estimate, "bound_lo": lo, "bound_hi": hi, "outer_lo95": low, "outer_hi95": high,
-            "outer_lo98": low - 1, "outer_hi98": high + 1, "unknown_cells": 0}
+            "outer_lo98": low - 1, "outer_hi98": high + 1, "inner_lo95": low if inner is None else inner,
+            "unknown_cells": 0}
+
+
+def search(prefix, before, removed, margin, gain, left):
+    names = ("P1_default", "P1_change", "P1_margin", "P1_gain_low", "P1") if prefix == "P1" else (
+        "R2_default", "R2_change", "R2_margin", "R2_gain_low", "R2_left")
+    return dict(zip(names, (before, removed, margin, gain, left)))
+
+
+GOOD = (fact(20, 10, 30), fact(15, 5, 25), fact(5, -5, 15), fact(14, 6, 22), fact(5, -3, 13))
 
 
 class VerdictTests(unittest.TestCase):
     def setUp(self):
-        self.a1 = {"P1": fact(20, 10, 30), "P1_default": fact(28, 20, 36), "P2": fact(0, -3, 3),
-                   "FIXED_MINUS_ORIGINAL": fact(0, -6, 6), "P3": fact(-8, -12, -4), "S1_STRONGEST_R": fact(-8, -12, -4),
-                   "F_GAP_none": fact(24, 14, 34), "F_GAP_all_branches": fact(22, 12, 32),
-                   "F_REMOVED_all_branches": fact(2, -4, 8), "F_MARGIN_all_branches": fact(-10, -20, 0),
-                   "F_REMOVED_ceiling_relaxed": fact(3, -6, 12), "F_MARGIN_ceiling_relaxed": fact(-9, -20, 2)}
-        self.confirm = {"confirmed": 12, "survive": 4, "survive_at_worst": 4, "survive_at_best": 4, "needed": 4,
-                        "tiers": "A1"}
+        bad = (fact(20, 10, 30), fact(1, -6, 8), fact(-9, -19, 1), fact(1, -4, 6), fact(19, 9, 29))
+        self.a1 = {**search("P1", *bad), **search("R2", *bad), "FIXED_MINUS_ORIGINAL": fact(0, -6, 6),
+                   "P2_POOLED_TIES": fact(0, -3, 3), "P2_MATCHED": fact(1, -4, 6), "P3": fact(-8, -12, -4),
+                   "S1_STRONGEST_R": fact(-8, -12, -4), "F_GAP_none": fact(24, 14, 34),
+                   "F_REMOVED_ceiling_relaxed": fact(3, -6, 12), "F_MARGIN_ceiling_relaxed": fact(-9, -20, 2),
+                   "F_GAIN_ceiling_relaxed": fact(3, -5, 11)}
+        self.confirm = {"confirmed": 12, "reverses": 4, "reverses_at_worst": 4, "reverses_at_best": 4, "needed": 4,
+                        "tiers": "A1+A0"}
 
-    def states(self, a0=None, confirm="default", **change):
+    def judge(self, a0=None, confirm="default", **change):
         facts = {"A1": {**self.a1, **change}, "A0": a0 or {}, "confirm": self.confirm if confirm == "default" else confirm}
-        conditions, verdicts = judge(facts)
-        self.conditions = conditions
-        return {v["verdict"].split(" (PA3)")[0]: v["state"] for v in verdicts}, {v["verdict"]: v["note"] for v in verdicts}
+        self.conditions, verdicts = judge(facts)
+        return {v["verdict"]: v for v in verdicts}
 
-    def test_search_explains(self):
-        name = "Search explains the gap"
-        self.assertEqual(self.states()[0][name], "NOT_SUPPORTED")
-        states, notes = self.states(P1=fact(1, -3, 4.9))
-        self.assertEqual(states[name], "SUPPORTED")
-        self.assertIn("P1", notes[name])
-        self.assertEqual(self.states(P1=fact(1, -3, 5))[0][name], "UNRESOLVED")     # must lie below, not touch
-        states, notes = self.states(F_GAP_all_branches=fact(0, -4, 4))
-        self.assertEqual((states[name], notes[name]), ("SUPPORTED", "rests on F (all_branches)"))
-        notes = self.states(P1=fact(1, -3, 4), P1_default=fact(2, -5, 9))[1]
-        self.assertIn("no gap to explain", notes[name])
-        self.assertIn("reversed", self.states(P1=fact(-20, -30, -10))[1][name])
+    def state(self, name, *args, **change):
+        return self.judge(*args, **change)[name]["state"]
+
+    def test_search_needs_all_four_conditions_on_one_route(self):
+        self.assertEqual(self.state(MOST), "NOT_SUPPORTED")
+        wrong = (fact(5, -1, 11), fact(5, -1, 11), fact(0, -9, 9), fact(5, -1, 11))
+        for route in ("P1", "R2"):
+            got = self.judge(**search(route, *GOOD))[MOST]
+            self.assertEqual(got["state"], "SUPPORTED")
+            self.assertIn({"P1": "route 1", "R2": "route 2"}[route], got["note"])
+            self.assertNotIn({"P1": "route 2", "R2": "route 1"}[route], got["note"])
+            for k, value in enumerate(wrong):
+                parts = list(GOOD)
+                parts[k] = value
+                self.assertNotEqual(self.state(MOST, **search(route, *parts)), "SUPPORTED", (route, k))
+        # half of the conditions on each route is not enough
+        self.assertNotEqual(self.state(MOST, **search("P1", *GOOD[:3], wrong[3], GOOD[4]),
+                                       **search("R2", wrong[0], *GOOD[1:])), "SUPPORTED")
+
+    def test_gap_that_shrinks_because_the_higher_shelf_gets_worse(self):
+        parts = (*GOOD[:3], fact(0, -5, 0), fact(1, -3, 4))
+        for name in (MOST, CLOSES):
+            self.assertEqual(self.state(name, **search("P1", *parts)), "NOT_SUPPORTED")
+
+    def test_search_closes(self):
+        self.assertEqual(self.state(CLOSES, **search("P1", *GOOD)), "UNRESOLVED")
+        self.assertEqual(self.state(CLOSES, **search("P1", *GOOD[:4], fact(1, -3, 5))), "UNRESOLVED")   # below, not touching
+        self.assertEqual(self.state(CLOSES, **search("P1", *GOOD[:4], fact(1, -3, 4.9))), "SUPPORTED")
+        got = self.judge(**search("R2", *GOOD[:4], fact(-9, -15, -3)))
+        self.assertEqual(got[CLOSES]["state"], "SUPPORTED")
+        self.assertIn("reversed", got[CLOSES]["note"])
+        # a small remaining gap on one route does not help the other
+        self.assertNotEqual(self.state(CLOSES, **search("P1", *GOOD), R2_left=fact(1, -3, 4)), "SUPPORTED")
+
+    def test_missing_route(self):
+        none = search("R2", *[None] * 5)
+        self.assertEqual(self.state(MOST, **none), "PENDING")
+        self.assertEqual(self.state(MOST, **none, **search("P1", *GOOD)), "SUPPORTED")
 
     def test_common_plan(self):
-        name = "A better common plan suffices"
-        self.assertEqual(self.states()[0][name], "UNRESOLVED")
-        self.assertEqual(self.states(FIXED_MINUS_ORIGINAL=fact(8, 2, 14))[0][name], "SUPPORTED")
-        self.assertEqual(self.states(FIXED_MINUS_ORIGINAL=fact(8, 2, 14), P2=fact(3, 0, 6))[0][name], "UNRESOLVED")
-        self.assertEqual(self.states(FIXED_MINUS_ORIGINAL=fact(-8, -12, 0))[0][name], "NOT_SUPPORTED")
+        gain = {"FIXED_MINUS_ORIGINAL": fact(8, 2, 14)}
+        self.assertEqual(self.state(COMMON), "UNRESOLVED")
+        self.assertEqual(self.state(COMMON, **gain), "SUPPORTED")
+        self.assertEqual(self.state(COMMON, **gain, P2_POOLED_TIES=fact(3, 0, 6)), "UNRESOLVED")
+        self.assertEqual(self.state(COMMON, FIXED_MINUS_ORIGINAL=fact(-8, -12, 0)), "NOT_SUPPORTED")
+        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=fact(5, .1, 10)), "NOT_SUPPORTED")
+        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=fact(5, 0, 10)), "SUPPORTED")
+        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=fact(4, -1, 10, inner=1)), "UNRESOLVED")  # unknown cells decide
+        self.assertEqual(self.state(COMMON, **gain, P2_MATCHED=None), "PENDING")
+        self.assertEqual(self.state(COMMON, FIXED_MINUS_ORIGINAL=fact(-8, -12, 0), P2_MATCHED=None), "PENDING")
+        self.assertEqual(self.state(COMMON, **gain, P2=fact(20, 10, 30)), "SUPPORTED")     # P2 as first defined: reported only
 
-    def test_height_aware(self):
-        name = "Height-aware selection is supported"
-        good = fact(7, 2, 12)
-        self.assertEqual(self.states(P2=good)[0][name], "SUPPORTED")
-        self.assertEqual(self.states(P2=fact(4.9, 2, 8))[0][name], "NOT_SUPPORTED")
-        self.assertEqual(self.states(P2=fact(7, 0, 14))[0][name], "UNRESOLVED")
-        self.assertEqual(self.states(P2=good, confirm=None)[0][name], "PENDING")
-        few = {**self.confirm, "survive_at_worst": 3, "survive_at_best": 3}
-        self.assertEqual(self.states(P2=good, confirm=few)[0][name], "NOT_SUPPORTED")
-        self.assertEqual(self.states(P2=good, confirm={**few, "survive_at_best": 4})[0][name], "UNRESOLVED")
-        self.assertEqual(self.states(P2=fact(6, 2, 12, (4.5, 7)))[0][name], "UNRESOLVED")
+    def test_signal_and_benefit(self):
+        signal = {"P2_MATCHED": fact(9, 4, 14)}
+        self.assertEqual(self.state(SIGNAL), "UNRESOLVED")
+        self.assertEqual(self.state(SIGNAL, **signal), "SUPPORTED")
+        self.assertEqual(self.state(SIGNAL, confirm=None, **signal), "PENDING")
+        few = {**self.confirm, "reverses_at_worst": 3, "reverses_at_best": 3}
+        self.assertEqual(self.state(SIGNAL, confirm=few, **signal), "NOT_SUPPORTED")
+        self.assertEqual(self.state(SIGNAL, confirm={**few, "reverses_at_best": 4}, **signal), "UNRESOLVED")
+        two = {"confirmed": 2, "reverses": 2, "reverses_at_worst": 2, "reverses_at_best": 2, "needed": needed(2), "tiers": "A1"}
+        self.assertEqual(self.state(SIGNAL, confirm=two, **signal), "NOT_SUPPORTED")
+        self.assertEqual(self.state(BENEFIT, **signal), "NOT_SUPPORTED")
+        good = {**signal, "P2_POOLED_TIES": fact(7, 2, 12)}
+        self.assertEqual(self.state(BENEFIT, **good), "SUPPORTED")
+        self.assertEqual(self.state(BENEFIT, **{**good, "P2_MATCHED": fact(9, -1, 19)}), "UNRESOLVED")
+        self.assertEqual(self.state(BENEFIT, confirm=few, **good), "NOT_SUPPORTED")
+        self.assertEqual(self.state(BENEFIT, **{**good, "P2_POOLED_TIES": fact(4.9, 2, 8)}), "NOT_SUPPORTED")
+        self.assertEqual(self.state(BENEFIT, **{**good, "P2_POOLED_TIES": fact(7, 0, 14)}), "UNRESOLVED")
+        self.assertEqual(self.state(BENEFIT, **{**good, "P2_POOLED_TIES": fact(6, 2, 12, (4.5, 7))}), "UNRESOLVED")
 
     def test_switching(self):
-        name, good = "Switching has algorithmic value", {"P3": fact(9, 3, 15), "S1_STRONGEST_R": fact(6, 1, 11)}
-        self.assertEqual(self.states(**good)[0][name], "PENDING")
-        self.assertEqual(self.states({"S1_STRONGEST_R": fact(1, -5, 7)}, **good)[0][name], "SUPPORTED")
-        self.assertEqual(self.states({"S1_STRONGEST_R": fact(0, -5, 7)}, **good)[0][name], "NOT_SUPPORTED")
-        self.assertEqual(self.states({"S1_STRONGEST_R": fact(1, -5, 7)}, **{**good, "S1_STRONGEST_R": fact(4, -1, 9)})[0][name],
-                         "UNRESOLVED")                                         # PA7
-        self.assertEqual(self.states()[0][name], "NOT_SUPPORTED")
+        good = {"P3": fact(9, 3, 15), "S1_STRONGEST_R": fact(6, 1, 11)}
+        same, other = {"S1_STRONGEST_R": fact(1, -5, 7)}, {"S1_STRONGEST_R": fact(0, -5, 7)}
+        self.assertEqual(self.state(SWITCHING, **good), "PENDING")
+        self.assertEqual(self.state(SWITCHING, same, **good), "SUPPORTED")
+        self.assertEqual(self.state(SWITCHING, other, **good), "NOT_SUPPORTED")
+        self.assertEqual(self.state(SWITCHING, same, **{**good, "S1_STRONGEST_R": fact(4, -1, 9)}), "UNRESOLVED")    # PA7
+        self.assertEqual(self.state(SWITCHING), "NOT_SUPPORTED")
+
+    def test_state_at_98(self):
+        # `fact` widens every interval by 1 pp for 98.33%
+        same = {"S1_STRONGEST_R": fact(1, -5, 7)}
+        got = self.judge(same, P3=fact(9, 3, 15), S1_STRONGEST_R=fact(6, 1, 11))[SWITCHING]
+        self.assertEqual((got["state"], got["state_98"]), ("SUPPORTED", "UNRESOLVED"))
+        got = self.judge(same, P3=fact(9, 3, 15), S1_STRONGEST_R=fact(6, 1.1, 11))[SWITCHING]
+        self.assertEqual((got["state"], got["state_98"]), ("SUPPORTED", "SUPPORTED"))
+        # a wider interval must not make "not above 0" easier
+        gain = {"FIXED_MINUS_ORIGINAL": fact(8, 2, 14), "P2_MATCHED": fact(5, .5, 10)}
+        self.assertEqual(self.judge(**gain)[COMMON]["state_98"], "NOT_SUPPORTED")
+        self.assertEqual(self.judge()[SLAB]["state_98"], "not required")
+
+    def test_98_never_supports_more_than_95(self):
+        rng = np.random.default_rng(1)
+        for _ in range(400):
+            change = {}
+            for name in self.a1:
+                x, w = rng.normal(5, 6), rng.uniform(1, 6)
+                change[name] = fact(x, x - w, x + w)
+            got = self.judge({"S1_STRONGEST_R": fact(1, -5, 7)}, **change)
+            for v in got.values():
+                self.assertFalse(v["state_98"] == "SUPPORTED" != v["state"])
+            held = {k for k, v in got.items() if v["state"] == "SUPPORTED"}
+            self.assertFalse({COMMON, SIGNAL} <= held)
+            self.assertTrue(CLOSES not in held or MOST in held)
+            self.assertTrue(BENEFIT not in held or SIGNAL in held)
+            self.assertEqual(got["Unresolved"]["state"] == "DOES_NOT_APPLY", bool(held - {SLAB}))
 
     def test_unresolved(self):
-        states, notes = self.states({"S1_STRONGEST_R": fact(1, -5, 7)})
-        self.assertEqual(states["Unresolved"], "APPLIES")
-        self.assertIn("width 12.0 pp", notes["Unresolved"])
-        self.assertEqual(self.states(P1=fact(0, -4, 4))[0]["Unresolved"], "DOES_NOT_APPLY")
-        self.assertEqual(self.states(P3=fact(9, 3, 15), S1_STRONGEST_R=fact(6, 1, 11))[0]["Unresolved"], "PENDING")
+        same = {"S1_STRONGEST_R": fact(1, -5, 7)}
+        got = self.judge(same)["Unresolved"]
+        self.assertEqual(got["state"], "APPLIES")
+        self.assertIn("width 12.0 pp", got["note"])
+        self.assertEqual(self.state("Unresolved", **search("P1", *GOOD)), "DOES_NOT_APPLY")
+        self.assertEqual(self.state("Unresolved", P3=fact(9, 3, 15), S1_STRONGEST_R=fact(6, 1, 11)), "PENDING")
 
-    def test_modified_check_labels(self):
-        slab, search = ("Low-height loss is mainly a planner-rule effect",
-                        "Low-height loss is mainly a search-truncation effect")
-        self.assertEqual(self.states()[0][slab], "NOT_SUPPORTED")
-        good = {"F_REMOVED_ceiling_relaxed": fact(15, 4, 26), "F_MARGIN_ceiling_relaxed": fact(3, -8, 14)}
-        states = self.states(**good)[0]                       # more than half is a point rule, the change an interval rule
-        self.assertEqual((states[slab], states[search]), ("SUPPORTED", "NOT_SUPPORTED"))
-        self.assertEqual(self.states(**{**good, "F_REMOVED_ceiling_relaxed": fact(15, -1, 30)})[0][slab], "UNRESOLVED")
-        self.assertEqual(self.states(**{**good, "F_MARGIN_ceiling_relaxed": fact(0, -8, 8)})[0][slab], "NOT_SUPPORTED")
-        self.assertEqual(self.states(**good, F_GAP_none=fact(-3, -9, 3))[0][slab], "NOT_SUPPORTED")
+    def test_slab_label(self):
+        self.assertEqual(self.state(SLAB), "NOT_SUPPORTED")
+        good = {"F_REMOVED_ceiling_relaxed": fact(15, 4, 26), "F_MARGIN_ceiling_relaxed": fact(3, -8, 14),
+                "F_GAIN_ceiling_relaxed": fact(14, 6, 22)}
+        self.assertEqual(self.state(SLAB, **good), "SUPPORTED")          # the half is a point rule, the changes interval rules
+        for change, want in (({"F_REMOVED_ceiling_relaxed": fact(15, -1, 30)}, "UNRESOLVED"),
+                             ({"F_MARGIN_ceiling_relaxed": fact(0, -8, 8)}, "NOT_SUPPORTED"),
+                             ({"F_GAIN_ceiling_relaxed": fact(1, -5, 7)}, "UNRESOLVED"),
+                             ({"F_GAIN_ceiling_relaxed": fact(-3, -6, 0)}, "NOT_SUPPORTED"),
+                             ({"F_GAP_none": fact(-3, -9, 3)}, "NOT_SUPPORTED")):
+            self.assertEqual(self.state(SLAB, **{**good, **change}), want)
+
+
+class RuleSimulationTests(unittest.TestCase):
+    def test_extreme_truths(self):
+        boots = {n: Boot(np.repeat([1, 2, 3], k), {1: 36, 2: 94, 3: 178}, 1, i, 200)
+                 for i, (n, k) in enumerate((("all", 40), ("A1", 32), ("A0", 16)))}
+        got, _, means = stats_rules.scenario(CFG, "x", {"closed": 1., "interaction": 5., "gap": 40.}, 5, boots, 1, 5.)
+        self.assertGreaterEqual(min(got["most"], got["signal"], got["benefit"]), .8)
+        self.assertEqual(got["common plan"], 0)
+        self.assertAlmostEqual(means["mean P1_default"], 40, delta=8)
+        got, *_ = stats_rules.scenario(CFG, "y", {"gap": 40.}, 5, boots, 1, 5.)
+        self.assertEqual((got["most"], got["signal"], got["benefit"], got["slab (PA3)"]), (0, 0, 0, 0))
 
 
 if __name__ == "__main__":

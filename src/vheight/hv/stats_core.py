@@ -135,6 +135,7 @@ class Boot:
                         for j, side in enumerate(("lo", "hi"))})
             row.update(unknown_cells=value.unknown, bound_lo=point[k, 0], bound_hi=point[k, 2],
                        outer_lo95=limits["95"][0, k, 0], outer_hi95=limits["95"][1, k, 2],
+                       inner_lo95=limits["95"][0, k, 2],     # lower limit under the most favourable completion
                        outer_lo98=limits["98"][0, k, 0], outer_hi98=limits["98"][1, k, 2])
             if value.plus[1]:
                 row.update(plus_k=value.plus[0], plus_n=value.plus[1])

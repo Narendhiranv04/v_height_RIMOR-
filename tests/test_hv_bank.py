@@ -2,9 +2,10 @@
 
 import copy
 from itertools import permutations
+from pathlib import Path
 import unittest
 
-from vheight.hv import bank
+from vheight.hv import bank, config, jobs
 from vheight.hv.config import plan_hash
 
 LEAKY = ("parking", "labels", "roles", "verified_K", "intended_blockers", "observed", "spec",
@@ -112,6 +113,65 @@ class BankTests(unittest.TestCase):
         self.assertEqual(plan_hash([]), "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945")
         self.assertEqual(plan_hash([("o00", (0, 1))]), plan_hash([["o00", [0, 1]]]))
         self.assertNotEqual(plan_hash(TWO), plan_hash(TWO[::-1]))
+
+
+class SelectionTests(unittest.TestCase):
+    """Crossover selection matches rows by job identity, whichever arm logged them (PA19)."""
+    CFG = config.load(Path(__file__).parents[1] / "configs" / "height_verification_v1.yaml")
+
+    def setUp(self):
+        self.item = {"scene_hash": "s", "root_id": "r", "tier": "A1_HELDOUT_EVAL", "L": 1, "decision": "REPAIR",
+                     "panel_hash": "p", "sub_B": False}
+        self.noop = {**self.item, "scene_hash": "n", "decision": "NOOP", "L": 0}
+        sequences = [[["o00", [0, i]]] for i in range(3)]
+        self.banks = {"s": {"scene_hash": "s", "plans": [{"slot": i, "sequence": s, "plan_hash": plan_hash(s)}
+                                                         for i, s in enumerate(sequences)]}}
+        self.hash = [plan_hash(s) for s in sequences]
+        hits = {0: (3, 1, 0), 1: (0, 2, 3), 2: (3, 3, 3)}
+        self.rows, seen = [], {}
+        for job in jobs.exp_C([self.item], self.banks, self.CFG):
+            rank = seen[job["slot"], job["h_cm"]] = seen.get((job["slot"], job["h_cm"]), 0) + 1
+            good = rank <= hits[job["slot"]][(-12.5, 0., 12.5).index(job["h_cm"])]
+            self.rows.append({**job, "outcome": config.CF if good else "Y_FAIL", "x_bit": 1, "y_bit": int(good)})
+
+    def pick(self, rows):
+        table = jobs.success_table(rows, [self.item, self.noop], self.banks, self.CFG)
+        return [(f["A"], f["B"]) for f in jobs.crossovers(table, {"s": "r"}, self.CFG)], table
+
+    def test_row_logged_by_experiment_A(self):
+        want = [(self.hash[0], self.hash[1])]
+        self.assertEqual(self.pick(self.rows)[0], want)
+        shared = {j["key"] for j in jobs.exp_A([self.item], {"s": self.banks["s"]["plans"][0]["sequence"]}, self.CFG)}
+        moved = [{**r, "exp": "A"} if r["key"] in shared else r for r in self.rows]
+        self.assertEqual(sum(r["exp"] == "A" for r in moved), 3)              # (7, 0) at the three heights
+        self.assertEqual(self.pick(moved)[0], want)
+        self.assertEqual(self.pick([r for r in moved if r["exp"] == "C"])[0], [])
+
+    def test_other_trials_are_ignored(self):
+        first = self.rows[0]
+        others = [{**first, "exp": "F", "modified": "all_branches"}, {**first, "grasp_order": 3}, {**first, "h_cm": 5.},
+                  {**first, "ik": {**first["ik"], "ik_branches": 99}}, {**first, "scene_hash": "n"},
+                  {**first, "rrt_seed": 9}, {**first, "kind": "continuity"}]
+        others = [{**r, "outcome": "UNKNOWN"} for r in others]
+        self.assertEqual(self.pick(others)[1], {})
+        self.assertEqual(self.pick(self.rows + others)[0], self.pick(self.rows)[0])
+
+    def test_unknown_missing_or_conflicting_cell_disqualifies(self):
+        heights, n = [-12.5, 0., 12.5], 3
+        spot = next(i for i, r in enumerate(self.rows) if r["slot"] == 0 and r["h_cm"] == 12.5)      # already a failure
+        lost = {**self.rows[spot], "outcome": "UNKNOWN", "x_bit": None, "y_bit": None}
+        rest = self.rows[:spot] + self.rows[spot + 1:]
+        twin = {**self.rows[spot], "outcome": config.CF, "y_bit": 1}
+        for rows in (rest, rest + [lost], self.rows + [twin], [twin] + self.rows, self.rows + [twin, self.rows[spot]]):
+            found, table = self.pick(rows)
+            self.assertEqual(found, [])
+            self.assertIsNone(jobs.rates(table["s"], self.hash[0], heights, n))
+        self.assertEqual(len(self.pick(self.rows + self.rows)[0]), 1)          # an identical copy is harmless
+        stable = next(i for i, r in enumerate(self.rows) if r["slot"] == 2)
+        table = self.pick(self.rows[:stable] + [{**self.rows[stable], "outcome": "UNKNOWN"}] + self.rows[stable + 1:])[1]
+        self.assertEqual(jobs.controls(table, [{"scene_hash": "s"}], set(), [self.item], self.CFG)[0]["plan"], None)
+        table = self.pick(self.rows)[1]
+        self.assertEqual(jobs.controls(table, [{"scene_hash": "s"}], set(), [self.item], self.CFG)[0]["plan"], self.hash[2])
 
 
 if __name__ == "__main__":

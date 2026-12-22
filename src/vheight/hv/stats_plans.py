@@ -340,54 +340,62 @@ class Plans:
 # ---------------------------------------------------------------------------- confirmation
 
 
+CONFIRM_RULES = ("reverses", "survives", "directionally_survives")
+CONFIRM_SIGN = np.array([[1, 0, -1], [-1, 0, 1]])[..., None]       # role A, B × low, nominal, high
+
+
 def survival(cells):
-    """(survives, directionally survives) for {role: 3 heights × 2 seeds of 0/1}."""
-    a, b = cells["A"], cells["B"]
-    full = bool(a[0].all() and not a[-1].any() and not b[0].any() and b[-1].all())
-    return full, bool((a[0].mean() - b[0].mean()) - (a[-1].mean() - b[-1].mean()) > 0)
+    """The three confirmation rules for cells of shape (…, role A/B, 3 heights, seeds): (…, 3) booleans.
+
+    reverses (PA16): A succeeds more often low than high and B more often high than low.
+    survives (strict, §4C): A passes every trial low and none high, B the reverse.
+    directionally survives (§4C): A − B is larger low than high."""
+    rate = np.asarray(cells, float).mean(-1)
+    a_low, a_high, b_low, b_high = rate[..., 0, 0], rate[..., 0, -1], rate[..., 1, 0], rate[..., 1, -1]
+    return np.stack([(a_low > a_high) & (b_high > b_low), (a_low == 1) & (a_high == 0) & (b_low == 0) & (b_high == 1),
+                     (a_low - b_low) - (a_high - b_high) > 0], -1)
+
+
+def needed(confirmed):
+    """At least one third, minimum three; so fewer than three confirmed scenes cannot pass."""
+    return max(3, int(np.ceil(confirmed / 3)))
 
 
 def confirmation(data, tiers, seed, draws=2000):
-    """Survival of the selected crossovers under ikB4 and fresh seeds, unknown cells bounded both ways."""
+    """The selected crossovers under ikB4 and fresh seeds, unknown cells bounded both ways, both tiers together."""
     rule, rows, arrays = data.cfg["experiment_C"]["confirm"], [], []
     heights = [float(h) for h in data.cfg["experiment_C"]["heights_cm"]]
     pairs = [tuple(int(v) for v in p) for p in rule["seed_pairs"]]
     for tier in tiers:
         index = data.index.get(("CONFIRM", tier), {})
         for scene in data.scenes("CONFIRM", tier):
-            cells, slots = {}, {}
-            for role in "AB":
-                slots[role] = next(s[2] for s in index if s[0] == scene and s[-1] == role)
-                spots = [(h, slots[role], rule["budget"], *p, None, role) for h in heights for p in pairs]
-                cells[role] = data.grid("CONFIRM", tier, [scene], spots, ENDPOINT["CF"]).reshape(
-                    len(heights), len(pairs))
-            stack = np.stack([cells["A"], cells["B"]])
+            slots = {role: next(s[2] for s in index if s[0] == scene and s[-1] == role) for role in "AB"}
+            stack = np.stack([data.grid("CONFIRM", tier, [scene], [(h, slots[role], rule["budget"], *p, None, role)
+                                                                   for h in heights for p in pairs], ENDPOINT["CF"])
+                              .reshape(len(heights), len(pairs)) for role in "AB"])
             unplanned = np.isinf(stack).any()
             stack = np.where(np.isinf(stack), np.nan, stack)
-            gaps = int(np.isnan(stack).sum())
-            sign = np.zeros_like(stack)
-            sign[0, 0] = sign[1, -1] = 1
-            sign[0, -1] = sign[1, 0] = -1
-            fill = {name: survival(dict(zip("AB", np.where(np.isnan(stack), best, stack)))) for name, best in (
-                ("low", (sign < 0) * 1.), ("mid", 0.), ("high", (sign > 0) * 1.))}
+            fill = {name: survival(np.where(np.isnan(stack), best, stack)) for name, best in (
+                ("_at_worst", CONFIRM_SIGN < 0), ("", 0.), ("_at_best", CONFIRM_SIGN > 0))}
             arrays.append(np.nan_to_num(stack))
-            low_free = {f"{r}_h{h:+g}": f"{int(np.nansum(cells[r][k]))}/{len(pairs)}" for r in "AB"
-                        for k, h in enumerate(heights)}
             rows.append({"tier": SHORT[tier], "case": data.label[scene], "L": data.meta[scene]["L"],
-                         "A_slot": slots["A"], "B_slot": slots["B"], **low_free,
-                         "survives": fill["mid"][0], "directionally_survives": fill["mid"][1],
-                         "survives_at_worst": fill["low"][0], "survives_at_best": fill["high"][0],
-                         "unknown_cells": gaps, "manifest_complete": not unplanned})
-    if not rows:
+                         "A_slot": slots["A"], "B_slot": slots["B"],
+                         **{f"{r}_h{h:+g}": f"{int(np.nansum(stack[i, k]))}/{len(pairs)}"
+                            for i, r in enumerate("AB") for k, h in enumerate(heights)},
+                         **{name + side: bool(fill[side][i]) for i, name in enumerate(CONFIRM_RULES) for side in fill},
+                         "unknown_cells": int(np.isnan(stack).sum()), "manifest_complete": not unplanned})
+    if not rows and not data.confirm_given:
         return [], []
-    rng, stack = np.random.default_rng([seed, 78]), np.stack(arrays)        # scenes × role × height × seed
-    null = [sum(survival({"A": x[0], "B": x[1]})[0] for x in permuted(stack, rng)) for _ in range(draws)]
-    n, k = len(rows), sum(r["survives"] for r in rows)
-    need = max(3, int(np.ceil(n / 3)))
-    summary = [{"confirmed": n, "survive": k, "survive_at_worst": sum(r["survives_at_worst"] for r in rows),
-                "survive_at_best": sum(r["survives_at_best"] for r in rows),
-                "directionally_survive": sum(r["directionally_survives"] for r in rows), "needed": need,
-                "null_mean_survive": float(np.mean(null)), "p_null_at_least_observed":
-                (1 + sum(x >= k for x in null)) / (draws + 1), "budget": rule["budget"],
-                "tiers": "+".join(sorted({r["tier"] for r in rows}))}]
-    return rows, summary
+    n = len(rows)
+    summary = {"confirmed": n, "needed": needed(n), "budget": rule["budget"], "draws": draws,
+               "tiers": "+".join(sorted({r["tier"] for r in rows})),
+               "null": "height labels shuffled within scene x plan x seed pair, unknown = no witness"}
+    rng = np.random.default_rng([seed, 78])
+    null = np.array([survival(permuted(np.stack(arrays), rng)).sum(0) if rows else np.zeros(3) for _ in range(draws)])
+    for i, name in enumerate(CONFIRM_RULES):
+        seen = sum(r[name] for r in rows)
+        summary.update({name: seen, **{name + side: sum(r[name + side] for r in rows)
+                                       for side in ("_at_worst", "_at_best")},
+                        name + "_null_mean": float(null[:, i].mean()),
+                        name + "_p_null_at_least_observed": float((1 + (null[:, i] >= seen).sum()) / (draws + 1))})
+    return rows, [summary]
