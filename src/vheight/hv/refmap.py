@@ -223,6 +223,36 @@ def structure_parts(rows, budget="default"):
     return {h: dict(v) for h, v in sorted(result.items())}
 
 
+def lost_contacts(rows, table, budget="default"):
+    """Nominal grasps lost at each height because no solution is clear: what their solutions touch.
+
+    ``touch``: grasps with at least one distinct solution touching a part. ``slab_links``: robot
+    links touching the slab, one count per grasp. ``slab_depth_mm``: over grasps with a slab-only
+    solution, the smallest slab penetration among those solutions (how far the arm is into it).
+    """
+    import numpy as np
+    nominal, result = reachable(table["primary", budget][0.0]), {}
+    for row in rows:
+        entry = result.setdefault(row["h_cm"], {"grasps": 0, "touch": Counter(), "slab_links": Counter(), "depth": []})
+        for cell in row["cells"]:
+            for grasp in cell["grasps"]:
+                key = (*cell["cell"], grasp["azimuth"], grasp["level"])
+                if key not in nominal or table["primary", budget][row["h_cm"]][key] != "ik_converged_structure_hit":
+                    continue
+                used = grasp["checks"]["primary"]["verdicts"][budget]["starts_used"]
+                solutions = [s for s in grasp["solutions"] if min(s["starts"]) < used]
+                entry["grasps"] += 1
+                entry["touch"].update({c[0] for s in solutions for c in s["contacts"]})
+                entry["slab_links"].update({c[1] for s in solutions for c in s["contacts"] if c[0] == SLAB})
+                depth = [-s["clearance_mm"]["slab"] for s in solutions if {c[0] for c in s["contacts"]} == {SLAB}]
+                entry["depth"] += [min(depth)] if depth else []
+    return {h: {"grasps": e["grasps"], "touch": dict(e["touch"].most_common()),
+                "slab_links": dict(e["slab_links"].most_common()),
+                "slab_depth_mm": {"n": len(e["depth"]), **{f"q{q}": round(float(np.percentile(e["depth"], q)), 1)
+                                                           for q in (0, 25, 50, 75, 100) if e["depth"]}}}
+            for h, e in sorted(result.items())}
+
+
 def chain_control_counts(rows, budget="default"):
     """Failed approach chains of kept branches: does another continuation complete the segment?"""
     result = {}
@@ -284,10 +314,22 @@ def report(rows, calibration=None):
             "breakdown": {label[k]: {axis: breakdown(v, axis) for axis in AXES} for k, v in table.items()},
             "lost_mechanisms": {label[k]: lost_mechanisms(v) for k, v in table.items()},
             "slab_attribution": {b: slab_attribution(rows, table, b) for b in BUDGETS},
+            "lost_contacts": {b: lost_contacts(rows, table, b) for b in BUDGETS},
             "structure_parts": {b: structure_parts(rows, b) for b in BUDGETS},
             "chain_controls": {b: chain_control_counts(rows, b) for b in BUDGETS},
             "preshape_flips": preshape_flips(rows),
             "cpu_h": round(sum(r["cpu_s"] for r in rows) / 3600, 3)}
+
+
+def write_identities(table, path):
+    """One line per check, budget and grasp identity, with its class at every height."""
+    import csv
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["check", "budget", "row", "col", "azimuth", "level", *(f"h={h:+g}" for h in HEIGHTS_CM)])
+        for (check, budget), by_height in sorted(table.items()):
+            for key in sorted(by_height[0.0]):
+                writer.writerow([check, budget, *key, *(by_height[h][key] for h in HEIGHTS_CM)])
 
 
 def main(argv=None):
@@ -312,6 +354,7 @@ def main(argv=None):
     result = report(rows, args.calibration)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "refmap_report.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
+    write_identities(reach_sets(rows), args.out / "refmap_identities.csv")
     print(json.dumps(result["reconcile"], indent=1))
     return 0
 
