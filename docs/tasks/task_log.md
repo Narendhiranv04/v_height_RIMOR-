@@ -37,3 +37,14 @@ User decision 2026-12-19: P3 authorized — full-inventory placement-sensitivity
 User decision 2026-12-19 (supersedes the 11×11 part above): the full 11×11 factorial sweep is removed. Evaluate only the 21 unique placements of the two axial sweeps (h at u=0; u at h=0; nominal shared) across all available compatible scenes, with one validated seed per placement; additional seeds (1, 2) only on a stratified robustness subset. Revised runtime to be estimated before launch.
 User decision 2026-12-19: launch the full 21-placement study (Part A, then Part B) without a further review stop once P3-E1 prep passes acceptance; no active monitoring (completion-driven only).
 Lead decision 2026-12-19 (pre-declared, before any sweep row was analysed): the main sweep keeps the default IK sampler (seed 7). After Part A+B, an **IK robustness pass** runs on every row at h ≤ −7.5 cm (u = 0): non-VERIFIED rows are re-evaluated with the 4× IK budget, and VERIFIED rows are re-run under one alternative IK seed (11). These are reported as separate columns: VERIFIED (default), VERIFIED (4× IK only), and VERIFIED-unstable. The main-protocol numbers are never replaced, and the pose effect at h ≤ −7.5 cm carries the IK caveat.
+
+## Height verification (`rimor-height-v1`), from 2026-12-22
+
+User decision 2026-12-22: execute the height-only verification from the attached prompt, end to end, on local branch `height-verification`; no push. Routing: **Claude Opus 5.6 only**, High for lead, science and independent validation, Medium for implementation, experiments and analysis, for every task and subtask, with **no automatic fallback**. The attachment names Opus 5.5; the user's message names 5.6 and governs. This supersedes the AGENTS.md roster and all earlier fallback decisions.
+
+| Task | Requested | Actual (verified in T3) | Scope | Status |
+|---|---|---|---|---|
+| HV-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | protocol, integration, interpretation | running |
+| HV-1 | Opus 5.6 Medium | to verify | P3 provenance, recount, early-exit audit (no simulation) | running |
+| HV-2 | Opus 5.6 Medium | to verify | panel, bank, evaluator wrapper, policies, continuity, runner, timing pilot | running |
+| HV-3 | Opus 5.6 Medium | to verify | reference grasp map, per-stage grasp probes, modified checks | running |
