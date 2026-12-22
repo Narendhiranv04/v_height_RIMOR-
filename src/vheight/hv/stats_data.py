@@ -1,7 +1,8 @@
 """Load manifests and rows, keep the sealed tier closed, and reconcile (protocol §2, §5, PA13).
 
 The manifest, never the log, defines which cells exist. A cell is looked up by its job key, so a key
-that two experiments share is found whichever experiment's row was written.
+that two experiments share is found whichever experiment's row was written. A rerun may replace only an
+UNKNOWN row; two decided rows of one key must agree, or the cell counts as unknown and is flagged.
 """
 
 from collections import Counter, defaultdict
@@ -17,10 +18,12 @@ import numpy as np
 
 from ..p2.protocol import canonical
 from .config import CF, VERIFIED, VERSION, file_sha, read_jsonl, sha
-from .jobs import SEALED, SHORT
+from .jobs import SEALED, SHORT, key_of
 
 R_POLICIES = ("R3_strong_order", "R2_strong", "R1_seeds")  # tie order of the strongest-R rule
 NOT_SEPARATED = "NO_PLAN_CAP_NOT_LOGGED"
+ROW_PINS = ("code_sha256", "config_sha256", "evaluator_sha256", "teacher_files_sha256", "teacher_commit",
+            "panel_sha256")       # provenance fields that must equal the frozen launch
 QUERY_COUNTS = ("grasp_plans", "ik_poses", "ik_solutions", "rrt_free", "rrt_carry", "rrt_free_cap",
                 "rrt_carry_cap")
 
@@ -34,7 +37,7 @@ class Sealed(SystemExit):
 def analysis_files():
     here = Path(__file__).resolve().parent
     return sorted([*here.glob("stats*.py"), *here.glob("figures.py"), *here.glob("fig_*.py"),
-                   here / "jobs.py", here / "config.py"])
+                   *(here / n for n in ("jobs.py", "config.py", "geometry.py", "refmap.py"))])
 
 
 def analysis_hash():
@@ -57,7 +60,7 @@ def make_lock(cfg, commit, strongest, inputs):
     if committed_hash(commit) != analysis_hash():
         raise SystemExit("The analysis files differ from that commit (or git is not available here)")
     return {"protocol": VERSION, "analysis_commit": commit, "analysis_sha256": analysis_hash(),
-            "config_sha256": cfg.get("config_sha256"), "strongest_R": strongest, "a1_inputs": inputs}
+            "config_sha256": cfg.get("config_sha256"), "strongest_R": strongest, "inputs": inputs}
 
 
 def check_lock(lock, cfg):
@@ -77,20 +80,41 @@ def check_lock(lock, cfg):
     return lock
 
 
+def check_inputs(lock, args):
+    """Every file the lock was made from must be given again, unchanged; more files may follow."""
+    given = input_hashes(args)
+    changed = [f"{kind} ({len(missing)})" for kind, hashes in (lock.get("inputs") or {}).items()
+               if (missing := set(hashes) - set(given[kind]))]
+    if changed or not (lock.get("inputs") or {}).get("rows"):
+        raise Sealed("Locked input files are missing or have changed: " + (", ".join(changed) or "lock lists no rows"))
+
+
+def input_hashes(args):
+    one = lambda name: [file_sha(getattr(args, name))] if getattr(args, name, None) else []
+    return {**{kind: [file_sha(p) for p in getattr(args, kind)] for kind in ("manifests", "rows", "reused")},
+            **{name: one(name) for name in ("panel", "bank", "freeze")}}
+
+
 def open_sealed(path):
     raise Sealed(f"{Path(path).name}: sealed-tier data need --unblind-a0 and --lock")
 
 
-def guard_path(path, unblind):
-    """Refuse from names and markers alone, before the file is opened."""
+def guard_path(path, unblind, blind_a1=False):
+    """Refuse from names and markers alone, before the file is opened.
+
+    ``blind_a1`` accepts a blind run directory for its A1 rows; A0 names and A0 rows stay refused."""
     path = Path(path)
-    if not unblind and ("A0" in re.split(r"[^A-Za-z0-9]+", path.name) or (path.parent / "BLIND").exists()):
+    if unblind:
+        return
+    if any("A0" in re.split(r"[^A-Za-z0-9]+", name.upper()) for name in (path.name, path.parent.name)):
         open_sealed(path)
+    if (path.parent / "BLIND").exists() and not blind_a1:
+        raise Sealed(f"{path.name}: this run directory is blind; A1 needs --unblind-a1, A0 needs --unblind-a0")
 
 
-def stream(path, unblind):
+def stream(path, unblind, blind_a1=False):
     """Rows of a JSONL file; stops at the first sealed row unless unblinded."""
-    guard_path(path, unblind)
+    guard_path(path, unblind, blind_a1)
     with open(path) as handle:
         for line in handle:
             if line.strip():
@@ -120,21 +144,53 @@ def stage_of(row):
     return stage, "EXECUTION" if executed else NOT_SEPARATED
 
 
-def slim_attempt(a):
+def witness_of(record):
+    """The ordered witness IDs of a trial row or a policy attempt, as one string; None if not recorded."""
+    if record.get("witnesses") is not None:
+        return "|".join(record["witnesses"])
+    xy = record.get("xy")
+    return None if not xy or "x" not in xy else "|".join(xy["x"].get("witnesses", []) + xy["y"].get("witnesses", []))
+
+
+def slim_attempt(a, row):
     total = (a.get("counters") or {}).get("total", {})
+    same = a.get("grasp_order") is None and a.get("plan_hash") and a.get("ik")
     return {k: a.get(k) for k in ("attempt", "slot", "budget", "outcome", "cpu_end_s", "wall_end_s",
-                                  "cpu_start_s", "failure_class")} | {
-        "queries": total.get("queries", 0), "grasp_plans": total.get("grasp_plans", 0)}
+                                  "cpu_start_s", "failure_class", "x_bit", "y_bit")} | {
+        "queries": total.get("queries", 0), "grasp_plans": total.get("grasp_plans", 0), "witness": witness_of(a),
+        "trial_key": key_of({"kind": "trial", "scene_hash": row["scene_hash"], "h_cm": row["h_cm"], "grasp_order": None,
+                             "modified": None, **{k: a[k] for k in ("plan_hash", "ik", "rrt_seed")}}) if same else None}
+
+
+def slim_queries(row):
+    """One entry per planner query: action, result, capped RRT calls, CPU and wall time."""
+    out, queries = [], (row.get("counters") or {}).get("queries") or []
+    grasps = row.get("grasps") or []
+    for q, g in zip(queries, grasps if len(grasps) == len(queries) else [None] * len(queries)):
+        action = "unknown" if g is None else "target" if g["phase"] == "y" else f"move {int(g['step']) + 1}"
+        out.append({"action": action, "planned": q.get("planned"), "cpu_s": q.get("cpu_s"), "wall_s": q.get("wall_s"),
+                    "capped": bool(q.get("rrt_free_cap", 0) + q.get("rrt_carry_cap", 0)),
+                    "grasp_plans": q.get("grasp_plans", 0)})
+    return out
+
+
+def slim_probe(row):
+    from .stats_geometry import slim_probe as shrink     # kept with the tables that read it
+    return shrink(row)
 
 
 def slim(row):
     """Only what the tables need; the raw record is dropped at once."""
     out = {k: row.get(k) for k in ("key", "kind", "exp", "tier", "scene_hash", "L", "outcome", "x_bit", "y_bit",
                                    "cpu_s", "wall_s", "failure_class", "unknown_reason", "max_penetration_mm")}
+    origin = row.get("provenance") or {}
     out["reused"] = row.get("reused_from") is not None
-    out["synthetic"] = bool((row.get("provenance") or {}).get("synthetic"))
+    out["synthetic"] = bool(origin.get("synthetic"))
+    out["pins"] = pins_of(tuple(origin.get(k) for k in ROW_PINS))
+    out["import_cpu_s"] = origin.get("shared_import_cpu_s")
     if row["kind"] == "trial":
         out["stage"], out["class"] = stage_of(row)
+        out["witness"], out["queries"] = witness_of(row), slim_queries(row)
         grasps, queries = row.get("grasps") or [], (row.get("counters") or {}).get("queries") or []
         if grasps:
             out["first"] = {"tried": grasps[0]["tried"], "ok": int(bool(grasps[0]["ok"])),
@@ -144,7 +200,9 @@ def slim(row):
     elif row["kind"] == "policy" and "attempts" in row:
         out.update({k: row.get(k) for k in ("stop", "used_cpu_s", "used_wall_s", "cf_within", "verified_within",
                                             "base_cpu_s", "limit_cpu_s")})
-        out["attempts"] = [slim_attempt(a) for a in row["attempts"]]
+        out["attempts"] = [slim_attempt(a, row) for a in row["attempts"]]
+    elif row["kind"] == "probe":
+        out.update(slim_probe(row))
     elif row["kind"] == "continuity" and "continuous" in row:
         out.update({k: row.get(k) for k in ("agree", "agree_verified", "agree_y_all_branches", "mismatch_stage",
                                             "same_target_grasp", "same_target_grasp_all_branches", "arm_error_rad")})
@@ -156,6 +214,12 @@ def slim(row):
                    drift_z_mm=max((abs(d["z_mm"]) for d in drift), default=0.),
                    drift_deg=max((d["rotation_deg"] for d in drift), default=0.))
     return out
+
+
+@lru_cache(maxsize=None)
+def pins_of(values):
+    """One shared tuple per distinct provenance."""
+    return values
 
 
 def budget_problems(row):
@@ -217,6 +281,8 @@ def coordinate(job):
     h = float(job["h_cm"])
     if job["kind"] == "policy":
         return h, job["policy"]
+    if job["kind"] == "probe":
+        return h, job["probe"], job.get("prefix"), job["modified"]
     where = (h, job["slot"], job["budget"], int(job["ik"]["ik_seed"]), int(job["rrt_seed"]))
     return where if job["kind"] == "continuity" else (*where, job["modified"])
 
@@ -226,7 +292,7 @@ def dev_experiments(job, bank_scenes):
     if job["exp"] != "PILOT":
         return (job["exp"],)
     if job["kind"] != "trial":
-        return {"policy": ("D",), "continuity": ("E",)}[job["kind"]]
+        return {"policy": ("D",), "continuity": ("E",), "probe": ("B",)}[job["kind"]]
     if job["modified"]:
         return ("F",)
     names = ("A",) if job["slot"] == 0 else ()
@@ -243,6 +309,7 @@ class Data:
         self.banks = {b["scene_hash"]: b for b in banks}
         self.index, self.jobs = defaultdict(dict), defaultdict(list)
         self.confirm_given = False       # a confirmation manifest was read, even an empty one
+        self.freeze, self.replaced, self.repeated = None, [], set()
         self.rows, self.seen, self.conflicts = {}, defaultdict(Counter), set()
         self.label, count = {}, Counter()
         for item in self.panel:
@@ -261,21 +328,35 @@ class Data:
                 if self.index[exp, tier].setdefault(spot, job["key"]) != job["key"]:
                     raise ValueError(f"Two {exp} jobs share one cell")
                 if exp == job["exp"] or self.dev:
-                    self.jobs[exp, tier].append({**{k: job.get(k) for k in ("key", "scene_hash", "role", "h_cm",
+                    self.jobs[exp, tier].append({**{k: job.get(k) for k in ("key", "kind", "scene_hash", "role", "h_cm",
                                                  "plan_hash", "slot", "reuse", "budget")}, "exp": exp})
 
-    def add_rows(self, rows, reused=False):
+    def add_rows(self, rows, reused=False, source="run"):
+        """``source`` names the run directory; a second directory holds reruns."""
         for raw in rows:
             row = slim(raw)
             key = row["key"]
-            origin = f"reused:{row['exp']}" if row["reused"] else "new"
+            row["source"] = f"reused:{row['exp']}" if row["reused"] else f"new:{source}"
             if row["reused"] != reused:
                 raise ValueError("Reused rows belong in a reused file, new rows in runs.jsonl")
-            self.seen[key][origin] += 1
+            self.seen[key][row["source"]] += 1
             old = self.rows.setdefault(key, row)
-            if old is not row and (old["outcome"], old["x_bit"], old["y_bit"]) != (
-                    row["outcome"], row["x_bit"], row["y_bit"]):
+            if old is row:
+                continue
+            lost = [r["outcome"] == "UNKNOWN" for r in (old, row)]
+            if any(lost) and old["source"] != row["source"]:
+                kept, gone = (row, old) if lost[0] and not lost[1] else (old, row)
+                self.rows[key] = kept
+                self.replaced.append((key, gone, kept))
+            elif self.result(old) != self.result(row):
                 self.conflicts.add(key)
+            else:
+                self.repeated.add(key)
+
+    @staticmethod
+    def result(row):
+        """What two decided rows of one job must share. Rows without witness IDs are compared on the bits."""
+        return tuple(row.get(k) for k in ("outcome", "x_bit", "y_bit", "witness"))
 
     def tiers(self):
         return sorted({t for _, t in self.index}, key=lambda t: ("B" in SHORT[t], SHORT[t] != "A1", t))
@@ -305,10 +386,15 @@ class Data:
 
 
 def is_duplicate(seen):
-    """More than one new row, a new and a reused row, or two reused rows from one experiment."""
-    new = seen["new"]
-    old = [n for origin, n in seen.items() if origin != "new"]
-    return new > 1 or (new and old) or any(n > 1 for n in old)
+    """Two rows in one log, or a new and a reused row. A second run directory is a rerun, not a duplicate."""
+    return any(n > 1 for n in seen.values()) or len({origin.split(":")[0] for origin in seen}) > 1
+
+
+def pin_flags(freeze, row):
+    """Provenance fields of a row that differ from the frozen launch. A pin may list several allowed values."""
+    allowed = lambda v: v if isinstance(v, list) else [v]
+    return [f"provenance:{name}" for name, value in zip(ROW_PINS, row["pins"])
+            if freeze.get(name) is not None and value not in allowed(freeze[name])]
 
 
 def reconcile(data):
@@ -332,6 +418,12 @@ def reconcile(data):
                     flags.append("duplicate")
                 if key in data.conflicts:
                     flags.append("conflicting")
+                count["rerun_agrees"] += key in data.repeated and not is_duplicate(seen)
+                count["replaced_unknown"] += any(k == key for k, *_ in data.replaced) if data.replaced else 0
+                if data.freeze and not row["reused"]:
+                    differs = pin_flags(data.freeze, row)
+                    flags += differs
+                    count["provenance_differs"] += bool(differs)
                 if bool(job["reuse"]) != row["reused"]:
                     flags.append("reuse_flag_differs")
                 if row["tier"] != tier or row["L"] != data.meta[job["scene_hash"]]["L"]:
@@ -349,11 +441,12 @@ def reconcile(data):
                 problems.append({"exp": exp, "tier": SHORT[tier], "problem": flag, "case":
                                  data.label[job["scene_hash"]], "key": key})
         fixed = ("jobs", "new", "reused", "missing", "duplicate", "conflicting", "invalid_start",
-                 "reuse_flag_differs", "metadata_differs", "budget_flag_wrong", "policy_attempts_crashed",
-                 "shared_with_other_experiment")
+                 "reuse_flag_differs", "metadata_differs", "budget_flag_wrong", "provenance_differs",
+                 "policy_attempts_crashed", "shared_with_other_experiment", "rerun_agrees", "replaced_unknown")
         unknown = {k: n for k, n in count.items() if k.startswith("unknown:")}
-        problem = any(count[k] for k in fixed[3:10]) or unknown
+        problem = any(count[k] for k in fixed[3:11]) or unknown
         table.append({"experiment": exp, "tier": SHORT[tier], **{k: count[k] for k in fixed},
+                      "provenance": "checked against the freeze file" if data.freeze else "NOT CHECKED",
                       "unknown": sum(unknown.values()),
                       "unknown_by_class": "; ".join(f"{k[8:]}={n}" for k, n in sorted(unknown.items())) or "none",
                       "status": "CHECK" if problem else "OK"})
@@ -364,6 +457,30 @@ def reconcile(data):
     problems += [{"exp": data.rows[k]["exp"], "tier": SHORT[data.rows[k]["tier"]], "problem": "no_manifest_job",
                   "key": k} for k in extra]
     return table, problems
+
+
+
+def replaced_rows(data):
+    """Every row that was set aside because a second run of the same job exists."""
+    return [{"experiment": gone["exp"], "tier": SHORT[data.meta[gone["scene_hash"]]["tier"]],
+             "case": data.label[gone["scene_hash"]], "set_aside": gone["outcome"],
+             "class": gone["failure_class"], "from": gone["source"], "kept": kept["outcome"], "kept_from": kept["source"]}
+            for _, gone, kept in data.replaced if gone["scene_hash"] in data.meta]
+
+
+def input_table(args, freeze):
+    """Given files against the freeze file. Confirmation and continuity manifests are built later."""
+    if not freeze:
+        return []
+    rows, frozen = [], dict(freeze.get("manifests_sha256") or {})
+    for kind in ("panel", "bank"):
+        same = file_sha(getattr(args, kind)) == freeze.get(f"{kind}_sha256")
+        rows.append({"input": kind, "status": "OK" if same else "DIFFERS"})
+    for path in args.manifests:
+        want = frozen.get(Path(path).name)
+        rows.append({"input": Path(path).name, "status": "NOT_FROZEN" if want is None else
+                     "OK" if file_sha(path) == want else "DIFFERS"})
+    return rows
 
 # ---------------------------------------------------------------------------- output
 
@@ -420,19 +537,21 @@ def leaks(paths, panel, banks=()):
     return sorted(set(found))
 
 
-def load_inputs(cfg, panel_path, bank_path, manifests, rows, reused, dev=False, unblind=False):
+def load_inputs(cfg, panel_path, bank_path, manifests, rows, reused, dev=False, unblind=False, blind_a1=False,
+                freeze=None):
     """Everything the tables need. Refuses sealed data before looking at an outcome."""
     panel = [i for i in read_jsonl(panel_path) if unblind or i["tier"] != SEALED]
     known = {i["scene_hash"] for i in panel}
     banks = [b for b in read_jsonl(bank_path) if b["scene_hash"] in known]
     data = Data(cfg, panel, banks, dev)
     data.a1_cells = {i["cell_key"] for i in panel if SHORT[i["tier"]] == "A1"}     # replaced by the whole tier
+    data.freeze = freeze
     for path in [*manifests, *rows, *reused]:
-        guard_path(path, unblind)
+        guard_path(path, unblind, blind_a1)
     data.confirm_given = any(Path(p).stem.startswith("CONFIRM") for p in manifests)
     data.add_manifest(job for path in manifests for job in stream(path, unblind))
-    for path in rows:
-        data.add_rows(stream(path, unblind))
+    for number, path in enumerate(rows, 1):
+        data.add_rows(stream(path, unblind, blind_a1), source=f"run {number}")
     for path in reused:
         data.add_rows(stream(path, unblind), reused=True)
     return data
