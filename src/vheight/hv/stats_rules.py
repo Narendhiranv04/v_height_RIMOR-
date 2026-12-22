@@ -24,6 +24,7 @@ A1, A0 = "A1_HELDOUT_EVAL", "A0_SEALED_BENCH"
 BASE = {"gap": 20.,             # default-budget gap in pp
         "closed": 0.,           # share of that gap closed by ikB4 (and by ikB4 + all_branches)
         "how": "lower",         # the gap closes because the lower shelf improves ("lower") or the higher worsens
+        "lift": 0.,             # logit gain of ikB4 at both heights; if set, "closed" is not used
         "slab": 0.,             # share of the ikB4 gap closed by ceiling_relaxed
         "interaction": 0.,      # sd of the plan × height effect, logit
         "plan_sd": 1.2,         # sd of the plan effect, logit
@@ -55,6 +56,10 @@ class Truth:
         low, high = (top - left, top) if p["how"] == "lower" else (top - gap, top - gap + left)
         self.default = [shift_for(x, normal) for x in (top - gap, top)]
         self.strong = [shift_for(x, normal) for x in (low, high)]
+        if p["lift"]:
+            self.strong = [x + p["lift"] for x in self.default]
+            low, high = (float(sig(normal + x).mean()) for x in self.strong)
+            left = high - low
         self.relaxed = [shift_for(low + p["slab"] * left, normal), self.strong[1]]
 
     def motion(self, rng, n):
@@ -174,6 +179,7 @@ def scenarios():
             for g in (20., 10.) for c in (0, .25, .5, .75, 1.)]
     out += [("no gap", {"gap": 0.})]
     out += [(f"gap 20 pp, {100 * c:g}% closed by a worse higher shelf", {"closed": c, "how": "higher"}) for c in (.75, 1.)]
+    out += [(f"gap 20 pp, search helps both shelves by {x:g} logit", {"lift": x}) for x in (.7, 1.5)]
     out += [(f"gap 20 pp, slab closes {100 * c:g}%", {"slab": c}) for c in (.25, .5, .75, 1.)]
     out += [("gap 20 pp, search closes 75%, slab the rest", {"closed": .75, "slab": 1.}),
             ("gap 20 pp, search closes 50%, slab the rest", {"closed": .5, "slab": 1.})]
