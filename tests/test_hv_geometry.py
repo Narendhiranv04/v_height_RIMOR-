@@ -113,6 +113,8 @@ class PureTests(unittest.TestCase):
         self.assertTrue(all("all_branches" in j["rules"] for j in jobs))
         self.assertEqual(len({j["key"] for j in jobs}), len(jobs))
         self.assertTrue(all(j["modified"] is None for j in probes if j["execute"] or j["verify"]))
+        from vheight.hv.runner import merge
+        self.assertEqual(len(merge([jobs])[0]), len(jobs))      # the shared runner accepts every key
         reversed_jobs, _ = g.build_panel_jobs(config, scenes[::-1], decisions, lambda scene: ROOT)
         self.assertEqual([j["key"] for j in reversed_jobs], [j["key"] for j in jobs])
         config["source_tier_executed"]["A1"]["2"] = 4

@@ -119,3 +119,12 @@ HV-4 ran the rules on synthetic studies with assumed success probabilities (`doc
 - "Explains most" is quoted with the interval of the share left.
 - The switching verdict always says that it does not show that height matters.
 - An empty confirmation manifest fails the signal condition; a missing one leaves it pending. "P2-matched not above 0" always uses the 95% interval.
+
+### Amendments PA21–PA24 (2026-12-22, after HV-3's reference map and training-scene smoke; still before any evaluation run)
+
+The map uses one cylinder on an empty shelf and no evaluation root. It loses 224 of 607 nominal grasps at −12.5 cm, and 214 of them return without the planner-only slab. At +12.5 cm none of the 209 lost grasps return: the arm meets the shelf floor and the cabinet base.
+
+- **PA21. `all_branches` in B** is a second verdict on each traced probe, not a separate job, because every kept branch is already traced.
+- **PA22. The slab's status.** The slab is a deliberate rule of the benchmark planner: over the shelf, no part of the arm may be higher than the tallest object plus 0.10 m. It is not a shelf surface and not a bug. Results with it are correct for the benchmark. Results without it describe a different planner under the same physical checks, and say nothing about whether the rule is a good one.
+- **PA23. Two directions.** Low and high shelves lose grasps for different reasons, so every height result is also given as −12.5 against 0 and +12.5 against 0. Relaxed heights are compared with relaxed nominal.
+- **PA24. ikB4 is not a superset of the default in outcome.** A larger budget can change the nearest branch and end a grasp earlier. Losses under ikB4 are therefore read together with `all_branches`.

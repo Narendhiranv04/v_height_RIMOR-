@@ -1059,8 +1059,9 @@ def panel_scenes(config, scenes, decisions, tier, counts):
 
 
 def job_key(job):
-    fields = {k: v for k, v in job.items() if k != "key"}
-    return f"{job['kind']}|{job['h_cm']:+g}|" + digest(fields)[:32]
+    """The shared runner's canonical key; it refuses a manifest whose keys differ from its own."""
+    from .jobs import key_of
+    return key_of(job)
 
 
 def full_budgets(config, seed=7):
@@ -1116,7 +1117,8 @@ def build_panel_jobs(config, scenes, decisions, roots, verify_fraction=0.1, exec
     primary = [j for j in probes if j["modified"] is None]
     others = [j for j in probes if j["modified"] is not None]
     primary = flag(flag(primary, verify_fraction, "verify", verify="query"), execute_fraction, "execute", execute=2)
-    return primary + others, skipped
+    # the flags are part of the canonical key, so the keys are final only now
+    return [{**job, "key": job_key(job)} for job in primary + others], skipped
 
 
 def estimate(jobs, costs):
@@ -1313,7 +1315,7 @@ def main(argv=None):
             check = None if check == "primary" else check
             jobs += probe_jobs(config, scene, sequence, args.heights, checks=(check,), exp="PILOT",
                                verify=None if check else "source_full", execute=0 if check else 2)[0]
-    jobs = flag(jobs, 0.1, "smoke", verify="full")
+    jobs = [{**job, "key": job_key(job)} for job in flag(jobs, 0.1, "smoke", verify="full")]
     left = run_list(jobs, lambda job: roots(by_hash[job["scene_hash"]]), args.out, args.workers)
     print(json.dumps({"jobs": len(jobs), "not_run": left}))
     return 0
