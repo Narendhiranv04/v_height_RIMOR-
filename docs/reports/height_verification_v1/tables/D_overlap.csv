@@ -1,0 +1,11 @@
+tier,policy,compared,outcome_agrees,witnesses_agree,witnesses_not_recorded,no_trial_with_these_settings,trial_row_unknown,outcome_mismatch,witness_mismatch,status
+A0,R1_seeds,223,223,223,0,16,0,0,0,OK
+A0,R2_strong,144,144,144,0,42,0,0,0,OK
+A0,R3_strong_order,144,144,144,0,0,0,0,0,OK
+A0,S1_switch,240,240,240,0,0,0,0,0,OK
+A0,S2_switch_strong,143,143,143,0,38,0,0,0,OK
+A1,R1_seeds,418,418,418,0,14,0,0,0,OK
+A1,R2_strong,283,283,283,0,41,0,0,0,OK
+A1,R3_strong_order,287,287,287,0,0,0,0,0,OK
+A1,S1_switch,446,446,446,0,0,0,0,0,OK
+A1,S2_switch_strong,284,284,284,0,43,0,0,0,OK

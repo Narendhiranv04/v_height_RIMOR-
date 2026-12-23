@@ -1,0 +1,7 @@
+tier,policy,success_pct,bound_lo,bound_hi,k,n,strongest,choice_depends_on_unknown_cells
+A1,R1_seeds,61.426968,61.426968,61.426968,178,288,yes,no
+A1,R2_strong,60.713484,60.713484,60.713484,176,288,,
+A1,R3_strong_order,59.307359,59.307359,59.307359,172,288,,
+A0,R1_seeds,64.655248,64.655248,64.655248,93,144,yes,no
+A0,R2_strong,64.550822,64.550822,64.550822,93,144,,
+A0,R3_strong_order,64.091153,64.091153,64.091153,92,144,,

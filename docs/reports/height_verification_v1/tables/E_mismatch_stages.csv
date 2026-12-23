@@ -1,0 +1,6 @@
+tier,role,mismatch_stage,k
+A0,crossover_A,Y:PLAN,1
+A0,crossover_B,Y:PLAN,1
+A1,control,Y:PLAN,1
+A1,crossover_B,CONTACT,2
+A1,crossover_B,Y:PLAN,1

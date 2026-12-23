@@ -1,0 +1,25 @@
+tier,endpoint,rule,scenes_with,k,n,weighted_pct,k_if_unknown_were_witnesses,L1_k/n,L2_k/n,L3_k/n
+A1,CF,2 of 3,common plan,33,96,33.701299,33,8/12,16/30,9/54
+A1,CF,2 of 3,only height-specific plans,5,96,5.1924,5,0/12,3/30,2/54
+A1,CF,2 of 3,a height without a plan,58,96,61.106301,58,4/12,11/30,43/54
+A1,CF,3 of 3,common plan,17,96,17.236652,17,5/12,9/30,3/54
+A1,CF,3 of 3,only height-specific plans,3,96,3.051948,3,0/12,3/30,0/54
+A1,CF,3 of 3,a height without a plan,76,96,79.7114,76,7/12,18/30,51/54
+A1,VERIFIED,2 of 3,common plan,41,96,42.061087,41,9/12,18/30,14/54
+A1,VERIFIED,2 of 3,only height-specific plans,6,96,6.315536,6,0/12,2/30,4/54
+A1,VERIFIED,2 of 3,a height without a plan,49,96,51.623377,49,3/12,10/30,36/54
+A1,VERIFIED,3 of 3,common plan,29,96,29.622415,29,7/12,14/30,8/54
+A1,VERIFIED,3 of 3,only height-specific plans,4,96,4.122174,4,0/12,3/30,1/54
+A1,VERIFIED,3 of 3,a height without a plan,63,96,66.255411,63,5/12,13/30,45/54
+A0,CF,2 of 3,common plan,19,48,39.493486,19,5/6,7/15,7/27
+A0,CF,2 of 3,only height-specific plans,1,48,2.005563,1,0/6,0/15,1/27
+A0,CF,2 of 3,a height without a plan,28,48,58.500952,28,1/6,8/15,19/27
+A0,CF,3 of 3,common plan,5,48,10.019031,5,2/6,1/15,2/27
+A0,CF,3 of 3,only height-specific plans,1,48,1.844532,1,1/6,0/15,0/27
+A0,CF,3 of 3,a height without a plan,42,48,88.136437,42,3/6,14/15,25/27
+A0,VERIFIED,2 of 3,common plan,23,48,48.142292,23,5/6,9/15,9/27
+A0,VERIFIED,2 of 3,only height-specific plans,2,48,4.324403,2,0/6,1/15,1/27
+A0,VERIFIED,2 of 3,a height without a plan,23,48,47.533304,23,1/6,5/15,17/27
+A0,VERIFIED,3 of 3,common plan,15,48,32.106573,15,3/6,8/15,4/27
+A0,VERIFIED,3 of 3,only height-specific plans,0,48,0,0,0/6,0/15,0/27
+A0,VERIFIED,3 of 3,a height without a plan,33,48,67.893427,33,3/6,7/15,23/27

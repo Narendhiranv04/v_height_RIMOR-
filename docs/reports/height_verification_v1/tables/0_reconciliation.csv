@@ -1,0 +1,15 @@
+experiment,tier,jobs,new,reused,missing,duplicate,conflicting,invalid_start,reuse_flag_differs,metadata_differs,budget_flag_wrong,provenance_differs,policy_attempts_crashed,shared_with_other_experiment,rerun_agrees,replaced_unknown,provenance,unknown,unknown_by_class,status
+A,A0,2400,2400,0,0,0,0,0,0,0,0,0,0,144,0,0,checked against the freeze file,0,none,OK
+A,A1,4800,4800,0,0,0,0,0,0,0,0,0,0,288,0,0,checked against the freeze file,0,none,OK
+B,A1,1550,1550,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+C,A0,2592,2592,0,0,0,0,0,0,0,0,0,0,144,0,0,checked against the freeze file,0,none,OK
+C,A1,5184,5184,0,0,0,0,0,0,0,0,0,0,288,0,0,checked against the freeze file,0,none,OK
+CONFIRM,A0,36,36,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+CONFIRM,A1,96,96,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+D,A0,720,720,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+D,A1,1440,1440,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+E,A0,27,27,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+E,A1,72,72,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+F,A0,540,540,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+F,A1,1176,1176,0,0,0,0,0,0,0,0,0,0,0,0,0,checked against the freeze file,0,none,OK
+rows without a manifest job,all,0,0,0,,,,,,,,,,,,,,,,OK

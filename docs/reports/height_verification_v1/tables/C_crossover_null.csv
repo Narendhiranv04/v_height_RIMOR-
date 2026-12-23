@@ -1,0 +1,16 @@
+tier,quantity,n_scenes,observed,null_mean,null_lo95,null_hi95,p_null_at_least_observed,draws,null
+A1,"scenes with a crossover, primary rule",96,8,17.8085,12,24,1,2000,height labels shuffled within scene x plan x seed pair
+A1,"scenes with a crossover, strict rule",96,1,0.351,0,2,0.29935,2000,height labels shuffled within scene x plan x seed pair
+A1,"scenes with only height-specific plans, 2 of 3",96,5,15.846,11,21,1,2000,height labels shuffled within scene x plan x seed pair
+A1,"scenes with only height-specific plans, 3 of 3",96,3,13.6295,9,18,1,2000,height labels shuffled within scene x plan x seed pair
+A1,"in-sample per-height gain, pp, unweighted",96,1.851852,8.534086,7.407407,9.837963,1,2000,height labels shuffled within scene x plan x seed pair
+A0,"scenes with a crossover, primary rule",48,3,7.9395,3,13,0.991004,2000,height labels shuffled within scene x plan x seed pair
+A0,"scenes with a crossover, strict rule",48,0,0.0945,0,1,1,2000,height labels shuffled within scene x plan x seed pair
+A0,"scenes with only height-specific plans, 2 of 3",48,1,5.2355,2,9,0.998501,2000,height labels shuffled within scene x plan x seed pair
+A0,"scenes with only height-specific plans, 3 of 3",48,1,8.576,5,12,1,2000,height labels shuffled within scene x plan x seed pair
+A0,"in-sample per-height gain, pp, unweighted",48,2.546296,8.081944,6.481481,9.722222,1,2000,height labels shuffled within scene x plan x seed pair
+A0+A1,"scenes with a crossover, primary rule",144,11,25.5845,18,34,1,2000,height labels shuffled within scene x plan x seed pair
+A0+A1,"scenes with a crossover, strict rule",144,1,0.436,0,2,0.355822,2000,height labels shuffled within scene x plan x seed pair
+A0+A1,"scenes with only height-specific plans, 2 of 3",144,6,21.102,15,28,1,2000,height labels shuffled within scene x plan x seed pair
+A0+A1,"scenes with only height-specific plans, 3 of 3",144,4,22.304,16,29,1,2000,height labels shuffled within scene x plan x seed pair
+A0+A1,"in-sample per-height gain, pp, unweighted",144,2.083333,8.404051,7.407407,9.41358,1,2000,height labels shuffled within scene x plan x seed pair

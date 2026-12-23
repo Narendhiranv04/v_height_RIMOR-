@@ -1,0 +1,3 @@
+tier,endpoint,contrast,meaning,n_scenes,estimate,lo95,hi95,slot_chosen_per_fold,commonest_category,unknown_filled_as_failure
+A1,CF,BEST_SLOT_MINUS_ORIGINAL,"one bank slot for all scenes, chosen across scenes on training seeds, held-out seed",96,-10.985517,-16.519788,-5.720325,1/1/1,destination/destination/destination,0
+A0,CF,BEST_SLOT_MINUS_ORIGINAL,"one bank slot for all scenes, chosen across scenes on training seeds, held-out seed",48,-10.721059,-18.757958,-2.895631,1/1/1,destination/destination/destination,0

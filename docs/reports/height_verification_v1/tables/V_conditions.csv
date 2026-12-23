@@ -1,0 +1,24 @@
+verdict,route,condition,tier,state,estimate,outer_lo95,outer_hi95,outer_lo98,outer_hi98,unknown_cells,interval_width_pp,state_98
+Search explains most of the gap,route 1,"default gap above 0 (ikB4, IK seeds 7 and 11)",A1,PASS,30.634559,21.35218,39.408041,19.466877,41.430032,0,18.055861,PASS
+Search explains most of the gap,route 1,gap removed above 0,A1,INTERVAL_TOO_WIDE,4.814584,-1.042703,10.672183,-2.322093,11.930828,0,11.714886,INTERVAL_TOO_WIDE
+Search explains most of the gap,route 1,less than half of the default gap left (point estimate),A1,CONTRADICTED,-10.502695,-16.833811,-4.308187,-18.064098,-2.924421,0,12.525624,CONTRADICTED
+Search explains most of the gap,route 1,paired gain at -12.5 cm above 0,A1,PASS,8.353372,3.25539,13.70379,2.021618,15.07197,0,10.4484,PASS
+Search closes the gap,route 1,"remaining gap, interval below 5 pp",A1,CONTRADICTED,25.819974,16.417899,34.846727,14.424855,36.547125,0,18.428828,CONTRADICTED
+Search explains most of the gap,route 2,"default gap above 0 (ikB4 + all_branches, seeds (7, 0))",A1,PASS,29.461489,19.710521,39.171745,17.611606,41.450767,0,19.461224,PASS
+Search explains most of the gap,route 2,gap removed above 0,A1,INTERVAL_TOO_WIDE,3.069836,-3.846232,10.342005,-5.243228,12.088631,0,14.188237,INTERVAL_TOO_WIDE
+Search explains most of the gap,route 2,less than half of the default gap left (point estimate),A1,CONTRADICTED,-11.660908,-18.156492,-4.818719,-19.686702,-3.255083,0,13.337773,CONTRADICTED
+Search explains most of the gap,route 2,paired gain at -12.5 cm above 0,A1,PASS,7.801732,1.201861,14.817302,-0.176003,16.366681,0,13.615441,INTERVAL_TOO_WIDE
+Search closes the gap,route 2,"remaining gap, interval below 5 pp",A1,CONTRADICTED,26.391653,16.887035,35.445181,15.037379,37.86948,0,18.558146,CONTRADICTED
+A better common plan suffices,,held-out gain of the best fixed plan over the original above 0,A1,PASS,5.255197,2.64263,7.978996,2.168553,8.624909,0,5.336366,PASS
+A better common plan suffices,,"P2-pooled, interval below 5 pp",A1,PASS,0.916039,0,2.058148,-0.113035,2.295976,0,2.058148,PASS
+Plan ranking depends on height (signal),,P2-matched above 0 (height-specific information in the trials),A1,PASS,15.4488,12.104397,18.747371,11.366654,19.526482,0,6.642974,PASS
+Plan ranking depends on height (signal),,"confirmed crossovers that reverse again: at least one third, minimum three (6 of 11, needed 4)",A0+A1,PASS,,,,,,,,PASS
+Height-aware selection is supported (benefit),,P2-pooled above 0,A1,INTERVAL_TOO_WIDE,0.916039,0,2.058148,-0.113035,2.295976,0,2.058148,INTERVAL_TOO_WIDE
+Height-aware selection is supported (benefit),,P2-pooled point estimate at least 5 pp,A1,CONTRADICTED,0.916039,0,2.058148,-0.113035,2.295976,0,2.058148,CONTRADICTED
+Switching has algorithmic value,,P3 = S1 - R3 above 0,A1,INTERVAL_TOO_WIDE,1.967292,-0.494629,4.701138,-1.155203,5.149738,0,5.195767,INTERVAL_TOO_WIDE
+Switching has algorithmic value,,S1 minus strongest R above 0 (PA7),A1,INTERVAL_TOO_WIDE,-0.152317,-3.734167,3.072872,-4.555976,3.789075,0,6.807039,INTERVAL_TOO_WIDE
+Switching has algorithmic value,,same direction on A0 against the locked R schedule (point estimate),A0,PASS,0.011711,-5.495755,6.037183,-6.493697,7.584077,0,11.532938,PASS
+"Low-height loss is mainly a planner-rule effect (PA3, ceiling_relaxed)",,"ikB4 gap at (7, 0) is positive (point estimate)",A1,PASS,25.840243,16.317475,34.811602,14.318166,36.845092,0,18.494127,PASS
+"Low-height loss is mainly a planner-rule effect (PA3, ceiling_relaxed)",,more than half of the ikB4 gap removed (point estimate),A1,PASS,21.395338,14.210257,28.502735,12.813506,30.426955,0,14.292478,PASS
+"Low-height loss is mainly a planner-rule effect (PA3, ceiling_relaxed)",,gap removed above 0,A1,PASS,34.31546,24.467961,44.107426,22.047847,46.468948,0,19.639465,PASS
+"Low-height loss is mainly a planner-rule effect (PA3, ceiling_relaxed)",,paired gain at -12.5 cm above 0,A1,PASS,34.31546,24.597211,43.897549,22.602236,45.984487,0,19.300338,PASS

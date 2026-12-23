@@ -1,0 +1,39 @@
+tier,contrast,against,event,k,n,opposite_event_k,with_another_plan,winning_slots
+A1,P3,R3_strong_order,extra success at h=-12.5,8,96,2,8,slot 1=7; slot 2=1
+A1,P3,R3_strong_order,extra success at h=+0,1,96,3,1,slot 1=1
+A1,P3,R3_strong_order,extra success at h=+12.5,2,96,0,2,slot 1=1; slot 2=1
+A1,P3,R3_strong_order,scene gains at exactly 1 of 3 heights,9,96,,,
+A1,P3,R3_strong_order,scene gains at exactly 2 of 3 heights,1,96,,,
+A1,P3,R3_strong_order,scene gains at exactly 3 of 3 heights,0,96,,,
+A1,S1_R1,R1_seeds,extra success at h=-12.5,8,96,5,7,slot 0=1; slot 1=6; slot 2=1
+A1,S1_R1,R1_seeds,extra success at h=+0,0,96,2,0,
+A1,S1_R1,R1_seeds,extra success at h=+12.5,2,96,3,2,slot 1=1; slot 2=1
+A1,S1_R1,R1_seeds,scene gains at exactly 1 of 3 heights,8,96,,,
+A1,S1_R1,R1_seeds,scene gains at exactly 2 of 3 heights,1,96,,,
+A1,S1_R1,R1_seeds,scene gains at exactly 3 of 3 heights,0,96,,,
+A1,S1_STRONGEST_R,R1_seeds,extra success at h=-12.5,8,96,5,7,slot 0=1; slot 1=6; slot 2=1
+A1,S1_STRONGEST_R,R1_seeds,extra success at h=+0,0,96,2,0,
+A1,S1_STRONGEST_R,R1_seeds,extra success at h=+12.5,2,96,3,2,slot 1=1; slot 2=1
+A1,S1_STRONGEST_R,R1_seeds,scene gains at exactly 1 of 3 heights,8,96,,,
+A1,S1_STRONGEST_R,R1_seeds,scene gains at exactly 2 of 3 heights,1,96,,,
+A1,S1_STRONGEST_R,R1_seeds,scene gains at exactly 3 of 3 heights,0,96,,,
+A1,S1 winners,,same winning plan at -12.5 and +12.5 cm,25,35,,,
+A0,P3,R3_strong_order,extra success at h=-12.5,2,48,3,2,slot 1=1; slot 2=1
+A0,P3,R3_strong_order,extra success at h=+0,5,48,5,5,slot 1=4; slot 2=1
+A0,P3,R3_strong_order,extra success at h=+12.5,1,48,0,1,slot 1=1
+A0,P3,R3_strong_order,scene gains at exactly 1 of 3 heights,5,48,,,
+A0,P3,R3_strong_order,scene gains at exactly 2 of 3 heights,0,48,,,
+A0,P3,R3_strong_order,scene gains at exactly 3 of 3 heights,1,48,,,
+A0,S1_R1,R1_seeds,extra success at h=-12.5,3,48,5,3,slot 1=1; slot 2=2
+A0,S1_R1,R1_seeds,extra success at h=+0,3,48,4,3,slot 1=2; slot 2=1
+A0,S1_R1,R1_seeds,extra success at h=+12.5,2,48,0,2,slot 1=2
+A0,S1_R1,R1_seeds,scene gains at exactly 1 of 3 heights,5,48,,,
+A0,S1_R1,R1_seeds,scene gains at exactly 2 of 3 heights,0,48,,,
+A0,S1_R1,R1_seeds,scene gains at exactly 3 of 3 heights,1,48,,,
+A0,S1_STRONGEST_R,R1_seeds,extra success at h=-12.5,3,48,5,3,slot 1=1; slot 2=2
+A0,S1_STRONGEST_R,R1_seeds,extra success at h=+0,3,48,4,3,slot 1=2; slot 2=1
+A0,S1_STRONGEST_R,R1_seeds,extra success at h=+12.5,2,48,0,2,slot 1=2
+A0,S1_STRONGEST_R,R1_seeds,scene gains at exactly 1 of 3 heights,5,48,,,
+A0,S1_STRONGEST_R,R1_seeds,scene gains at exactly 2 of 3 heights,0,48,,,
+A0,S1_STRONGEST_R,R1_seeds,scene gains at exactly 3 of 3 heights,1,48,,,
+A0,S1 winners,,same winning plan at -12.5 and +12.5 cm,17,20,,,
