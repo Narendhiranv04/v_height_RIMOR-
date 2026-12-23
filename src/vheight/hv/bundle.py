@@ -21,7 +21,7 @@ C_held_out_rates C_common_plan C_crossovers C_crossover_matrix C_crossover_null 
 C_slot_rule C_slot_rates D_success D_contrasts D_decomposition D_strongest_R D_effort D_overlap E_agreement
 E_mismatch_stages E_runs""".split()
 CF = "VERIFIED_CONTACT_FREE"
-PRIVATE = re.compile(r"3ds66|/home/|\b\d{1,3}(?:\.\d{1,3}){3}\b|[0-9a-f]{32,}|@")
+PRIVATE = re.compile(r"3ds66|/home/|\b\d{1,3}(?:\.\d{1,3}){3}\b|[0-9a-f]{32,}|@", re.I)
 
 
 def rows(path):
@@ -55,7 +55,7 @@ def key_tables(t):
     def add(title, head, body):
         out.append(f"## {title}\n"); out.append(table(head, body))
 
-    add("Verdicts", ["verdict", "state", "at 98.33%"], [[r["verdict"], r["state"], r["state_98"]] for r in R["V_verdicts"]])
+    add("Verdicts", ["verdict", "state", "at 98.33%", "note"], [[r["verdict"], r["state"], r["state_98"], r["note"]] for r in R["V_verdicts"]])
     add("Original plan, contact-free rate (%), mean of IK seeds 7 and 11", ["tier", "height (cm)", "default", "ikB4"],
         [[tier, h, *(rate(r) for b in ("default", "ikB4") for r in R["A_rates"] if r["tier"] == tier and r["h_cm"] == h
                      and r["endpoint"] == "CF" and r["budget"] == b and r["ik_seed"].startswith("mean"))]
@@ -93,7 +93,8 @@ def posthoc(t, private, after, f_rows):
            "Written after the outcomes were known. Descriptive, no test. A failed trial means that the bounded search found no witness.\n",
            "## Why the losing plan failed in the retest\n",
            "Plan A at +12.5 cm and plan B at -12.5 cm. Reasons are counts of rejected grasps at the failing action. *Merged* is the planner's combined "
-           "message \"out of reach, or the arm would hit the structure there\"; it can hide the ceiling rule.\n"]
+           "message \"out of reach, or the arm would hit the structure there\"; it can hide the ceiling rule. "
+           "Only the first failing action of a trial is shown.\n"]
     body, tally = [], defaultdict(Counter)
     for r in jsonl(after):
         c = case.get(r["scene_hash"])
@@ -133,6 +134,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ("stats", "figures", "after", "a1", "out"):
         ap.add_argument(f"--{name}", type=Path, required=True)
+    ap.add_argument("--also-scan", type=Path, nargs="*", default=[], help="more public text files to scan for private text")
     a = ap.parse_args(argv)
     t = a.stats / "tables"
     for sub in ("tables", "figures"):
@@ -143,12 +145,12 @@ def main(argv=None):
         shutil.copyfile(p, a.out / "figures" / p.name)
     (a.out / "key_tables.md").write_text(key_tables(t))
     (a.out / "posthoc.md").write_text(posthoc(t, a.stats / "private", a.after, a.a1))
-    for p in a.out.rglob("*"):
+    for p in [*a.out.rglob("*"), *a.also_scan]:
         if p.suffix in (".csv", ".md"):
             hit = PRIVATE.search(p.read_text())
             if hit:
                 raise SystemExit(f"private-looking text {hit.group()!r} in {p}")
-    print("bundle written; no private identifier found")
+    print("bundle written; no match for the private-text patterns in its text files")
 
 
 if __name__ == "__main__":

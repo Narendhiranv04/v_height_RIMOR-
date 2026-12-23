@@ -44,7 +44,7 @@ User decision 2026-12-22: execute the height-only verification from the attached
 
 | Task | Requested | Actual (verified in T3) | Scope | Status |
 |---|---|---|---|---|
-| HV-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | protocol, integration, interpretation | running |
+| HV-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | protocol, integration, interpretation | **done** |
 | HV-1 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | P3 provenance, recount, early-exit audit (no simulation) | **done**: hashes and reference counts match; ±12.5 cm CF gap +28.4 pp on A1, also in L0 and Y alone; branch-stop rule and planner slab flagged | 
 | HV-2 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | panel, bank, evaluator wrapper, policies, continuity, runner, timing pilot | **done**: parity 88/88 exact; B = 23.43 s; A, C, D, F after reuse 16,625 jobs, about 156 CPU h; amendments PA7–PA13 |
 | HV-3 | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium (executedModel confirmed) | reference grasp map, per-stage grasp probes, modified checks | **done**: map reproduces P3 at all 11 heights; low loss mostly planner slab, high loss structure; 3,520 grasp comparisons without mismatch; job keys unified by lead |
@@ -54,4 +54,5 @@ User decision 2026-12-22: execute the height-only verification from the attached
 | – | – | – | analysis commit for A1: `ce7c032883c2c46c80979e15a29c7b875737e3b9` | committed before any A1 row was read |
 | – | – | – | A1 run: 13,862 jobs, 0 UNKNOWN, 1,214 of 1,214 P3 rows exact; lock file sha256 `06683ec3267c72037e28203eaa38b9bb013e7992594fa40b6d9073b39572970f`, strongest R schedule R1_seeds | locked 2026-12-23 before any A0 row was read; A0 running blind |
 | – | – | – | A0 run 6,108 jobs (rows sha256 `7f33680652a650caef1951cccfa394097c4b0e67a711646dc5ced3fc3b6e92c7`), 582 of 582 P3 rows exact; retest 132 and continuity 99 jobs (rows sha256 `8649702df41d196b51d5d3826cf334554f8e94905b3757dcd8aae1fb05a70f74`) | done, 0 unknown; A0 opened with the lock |
-| – | – | – | final two-tier analysis and recount: 0 differences; report draft `height_verification_v1_report.md` | waiting for final review HV-7 |
+| – | – | – | final two-tier analysis and recount: 0 differences; report draft `height_verification_v1_report.md` | reviewed by HV-7 |
+| HV-7 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (executedModel confirmed) | independent final review of the report at `076ae2c`; own recount from raw rows; no simulation | **ACCEPT AFTER FIXES**: numbers match; 5 must-fix and 10 should-fix wording findings, all applied by the lead |

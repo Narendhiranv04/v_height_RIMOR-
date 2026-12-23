@@ -4,7 +4,7 @@ Written after the outcomes were known. Descriptive, no test. A failed trial mean
 
 ## Why the losing plan failed in the retest
 
-Plan A at +12.5 cm and plan B at -12.5 cm. Reasons are counts of rejected grasps at the failing action. *Merged* is the planner's combined message "out of reach, or the arm would hit the structure there"; it can hide the ceiling rule.
+Plan A at +12.5 cm and plan B at -12.5 cm. Reasons are counts of rejected grasps at the failing action. *Merged* is the planner's combined message "out of reach, or the arm would hit the structure there"; it can hide the ceiling rule. Only the first failing action of a trial is shown.
 
 | case | reversed again | a common plan exists (2 of 3) | plan | seeds | result | merged | ceiling named | floor named |
 |---|---|---|---|---|---|---|---|---|

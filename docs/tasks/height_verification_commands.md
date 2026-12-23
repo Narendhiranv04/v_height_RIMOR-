@@ -18,6 +18,7 @@ Host names and absolute paths are left out. `$P1` and `$P2` are the private P3 o
 | 23 Dec | laptop | `hv.stats run --unblind-a0 --lock X/lock.json ... --out X/stats_final` | reconciliation OK |
 | 23 Dec | laptop | `hv.validate run --confirm CONFIRM.jsonl ...`, `hv.validate compare` | no difference |
 | 23 Dec | server | `hv.figures --tables X/stats_final --out X/figures --refmap refmap_identities.csv` | 15 figures |
-| 23 Dec | laptop | `hv.bundle --stats X/stats_final --figures X/figures --after X/after/runs.jsonl --a1 X/a1/runs.jsonl --out docs/reports/height_verification_v1` | no private identifier found |
+| 23 Dec | laptop | `hv.bundle --stats X/stats_final --figures X/figures --after X/after/runs.jsonl --a1 X/a1/runs.jsonl --out docs/reports/height_verification_v1 --also-scan REPORT LOGS` | no match for private-text patterns; the hashes in the task log are of files and commits |
+| 23 Dec | laptop | `python -m unittest` on `tests/` | 324 tests, no failure, 32 skipped |
 
 Full argument lists are in [HV4_analysis.md](../reports/HV4_analysis.md) §2.
