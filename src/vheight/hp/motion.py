@@ -424,14 +424,21 @@ class Motion:
         return entry[1]
 
     def _chain(self, stage, q, origin, points, grasp):
+        """Source chain, cached for this exact world. A miss of the arm alone (out of reach, structure)
+        does not depend on the other objects, so it is kept for every world."""
+        motion = stage, *(np.asarray(v, float).tobytes() for v in (q, [origin, *points], grasp["R"]))
+        key = motion if motion in self._chains else \
+            (motion, self._world(), self.env._focus_i, self.env._check_width)
+
         def compute():
             try:
                 return self.env.chain(q, origin, points, grasp["R"])
             except RuntimeError as error:
-                raise Failure(stage, *classify_chain(str(error)), str(error)) from None
+                failure = Failure(stage, *classify_chain(str(error)), str(error))
+                if failure.kind in ("reach", "structure"):
+                    self._chains[motion] = 0, failure
+                raise failure from None
 
-        key = (self._world(), self.env._focus_i, self.env._check_width, np.asarray(q, float).tobytes(),
-               np.asarray([origin, *points], float).tobytes(), np.asarray(grasp["R"], float).tobytes())
         return self._cached(self._chains, key, 0, compute)
 
     def _route(self, name, cell, grasp, seed, iters):

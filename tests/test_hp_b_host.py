@@ -78,6 +78,34 @@ class HostTests(unittest.TestCase):
             self.assertEqual(json.dumps(hypo.layer.plan(name, goal), default=np.ndarray.tolist),
                              json.dumps(fresh.plan(name, goal), default=np.ndarray.tolist))
 
+    def test_guide_agrees_with_motion(self):
+        """Chains split into arm and objects: same verdict per grasp and stage as the source chain."""
+        from vheight.hp.hypo import Guide, placement
+        from vheight.hp.motion import Failure, Motion
+        guide = Guide(self.view, .5)
+        others = [n for n in guide.names if n != "t0"]
+        cell = next((r, c) for r in range(1, 6) for c in range(6)
+                    if [r, c] not in [self.view["goal"], *self.view["initial_cells"].values()])
+        seen = set()
+        for where in (placement(guide.names), placement(guide.names, removed=others[:1]),
+                      placement(guide.names, {others[0]: cell}, others[1:2])):
+            guide.put(where)
+            guide.env._focus("t0")
+            for gid, kept in guide.solutions("t0").items():
+                grasp = guide.grasps("t0")[gid]
+                guide.env._check_width = grasp["open_width"]
+                for q in kept[:3]:
+                    ask = "approach", q, grasp["position"], [grasp["position"] - grasp["approach"] * .13], grasp
+                    result = []
+                    for chain in (guide._chain, lambda *a: Motion._chain(guide, *a)):
+                        try:
+                            result.append(np.array(chain(*ask)).tolist())
+                        except Failure as failure:
+                            result.append("fails")
+                    self.assertEqual(*result)
+                    seen.add(result[0] == "fails")
+        self.assertEqual(seen, {True, False})
+
     def test_questions_leave_the_execution_environment_alone(self):
         from vheight.hp.motion import Motion
         from vheight.hv.geometry import fingerprint

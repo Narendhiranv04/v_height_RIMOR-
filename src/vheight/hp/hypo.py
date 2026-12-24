@@ -6,11 +6,12 @@ height of the full scene). Answers come from the same motion layer as the execut
 iteration caps, and are memoised. A "no" is a miss of this finite search, nothing more.
 """
 
+from contextlib import contextmanager
 import time
 
 import numpy as np
 
-from .motion import Failure, Motion
+from .motion import Failure, Motion, classify_chain
 
 AWAY = 50.0             # m behind the shelf
 REMOVED = "removed"
@@ -67,28 +68,39 @@ def count_stages(failures):
     return stages
 
 
-class Hypothetical:
-    def __init__(self, view, h, clock=None, ik_seed=7, ceiling_relaxed=False,
-                 carry_iters=CARRY_ITERS, free_iters=FREE_ITERS):
-        began = time.process_time()
-        self.layer = Motion(view, h, clock, ik_seed, ceiling_relaxed,
-                            carry_iters=carry_iters, free_iters=free_iters)
-        env = self.env = self.layer.env
-        self.names, self.goal = sorted(env.obj_index), tuple(view["goal"])
+@contextmanager
+def no_shortcut(scene):
+    """The source shortens every searched free move, which costs seconds. A question needs no short path;
+    the path the search returns has already passed the same checks."""
+    before, scene.shortcut = scene.shortcut, lambda path, *_, **__: path
+    try:
+        yield
+    finally:
+        scene.shortcut = before
+
+
+class Guide(Motion):
+    """A motion layer whose objects can be put anywhere. Same answers as ``Motion``, less work.
+
+    An arm chain is computed once without objects; whether an object stops it is asked per object and
+    place, with the source check. So the many placements of one search share these results.
+    """
+
+    def __init__(self, *args, **options):
+        super().__init__(*args, **options)
+        env = self.env
+        self.names = sorted(env.obj_index)
         self.bodies = {n: env.model.body(n).id for n in self.names}
         self.adr = {n: env.obj_qadr[env.obj_id(n)] for n in self.names}
-        self.start = {n: (env.data.qpos[self.adr[n]:self.adr[n] + 7].copy(), env.data.xpos[self.bodies[n]].copy())
+        self.begin = {n: (env.data.qpos[self.adr[n]:self.adr[n] + 7].copy(), env.data.xpos[self.bodies[n]].copy())
                       for n in self.names}
-        self.arm = env.q_now()
-        self.answers, self.asked, self.picked, self.ik_seed = {}, set(), set(), int(ik_seed)
-        self.counters = {"questions": 0, "answered_from_memory": 0, "yes": 0, "cpu_s": 0.0}
-        self.counters["cpu_s"] += time.process_time() - began
+        self.where, self._bare, self._touch = placement(self.names), {}, {}
 
-    def put(self, where, arm=None):
-        """Write a placement and an arm pose into this environment. No physics step."""
-        env = self.env
+    def put(self, where):
+        """Write a placement. Objects at their start get their settled pose back bit for bit."""
+        env, self.where = self.env, where
         for k, (name, at) in enumerate(where):
-            pose, position = (v.copy() for v in self.start[name])
+            pose, position = (v.copy() for v in self.begin[name])
             if at == REMOVED:
                 position[:] = AWAY + k, 0.0, position[2]
             elif at is not None:
@@ -97,7 +109,65 @@ class Hypothetical:
                 pose[:3], pose[3:] = position, (1, 0, 0, 0)
             env.data.qpos[self.adr[name]:self.adr[name] + 7] = pose
             env.data.xpos[self.bodies[name]] = position
-        env.data.qpos[env.qadr] = self.arm if arm is None else arm
+
+    def _chain(self, stage, q, origin, points, grasp):
+        env = self.env
+        key = tuple(np.asarray(v, float).tobytes() for v in (q, [origin, *points], grasp["R"]))
+        if key not in self._bare:
+            env.object_check = False
+            try:
+                self._bare[key] = env.chain(q, origin, points, grasp["R"])
+            except RuntimeError as error:
+                self._bare[key] = classify_chain(str(error)), str(error)
+            finally:
+                env.object_check = True
+        path = self._bare[key]
+        if isinstance(path, tuple):
+            raise Failure(stage, *path[0], path[1])
+        focus, width = env.objects[env._focus_i]["name"], env._check_width
+        present = [(name, at) for name, at in self.where if name != focus and at != REMOVED]
+        keys = [(key, focus, width, *item) for item in present]
+        known = [k[3] for k in keys if self._touch.get(k)]
+        if not known:
+            for k in keys:
+                if k not in self._touch and self._touches(path, k):
+                    known = [k[3]]
+                    break
+        if known:
+            raise Failure(stage, "object", known, "in the way")
+        return path
+
+    def _touches(self, path, key):
+        *_, name, at = key
+        where = self.where
+        self.put(tuple((n, at if n == name else REMOVED) for n, _ in where))
+        try:
+            hit = self._touch[key] = any(self.env._object_hits(q) for q in path[1:])
+        finally:
+            self.put(where)
+        return hit
+
+    def _free(self, q0, q1, seed, iters=None):
+        from ..scene_adapter import S
+        with no_shortcut(S):
+            return super()._free(q0, q1, seed, iters)
+
+
+class Hypothetical:
+    def __init__(self, view, h, clock=None, ik_seed=7, ceiling_relaxed=False,
+                 carry_iters=CARRY_ITERS, free_iters=FREE_ITERS):
+        began = time.process_time()
+        self.layer = Guide(view, h, clock, ik_seed, ceiling_relaxed, carry_iters=carry_iters, free_iters=free_iters)
+        self.env, self.names, self.goal = self.layer.env, self.layer.names, tuple(view["goal"])
+        self.arm = self.env.q_now()
+        self.answers, self.asked, self.picked, self.ik_seed = {}, set(), set(), int(ik_seed)
+        self.counters = {"questions": 0, "answered_from_memory": 0, "yes": 0, "cpu_s": 0.0}
+        self.counters["cpu_s"] += time.process_time() - began
+
+    def put(self, where, arm=None):
+        """Placement and arm pose for the next question. No physics step."""
+        self.layer.put(where)
+        self.env.data.qpos[self.env.qadr] = self.arm if arm is None else arm
 
     def ask(self, where, name, cell, arm=None, seed=0):
         """Does ``name`` -> ``cell`` plan with the others placed as ``where``, the arm at ``arm`` or q_ref?"""
@@ -187,7 +257,7 @@ class Hypothetical:
         from .motion import carry_overlaps
         began, env, layer = time.process_time(), self.env, self.layer
         self.put(placement(self.names, {mover: cell}, [n for n in self.names if n not in (mover, name)]))
-        ends = [self.start[name][1][:2]] + ([env.cell_xy(self.goal)] if name == "t0" else [])
+        ends = [self.layer.begin[name][1][:2]] + ([env.cell_xy(self.goal)] if name == "t0" else [])
         table, blocked = layer.grasps(name), 0
         for gid, kept in layer.solutions(name).items():
             if any(q is not None for q in kept):
