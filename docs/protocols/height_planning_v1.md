@@ -77,7 +77,11 @@ Known work covers all the parts: reverse-time search among movable obstacles (St
 
 - **Operating region.** Measured before any method runs: structure and reference-pose validity, then isolated target pick, carry and place over the grid, from 0.55 m outwards in 25 mm steps, 5 mm near changes.
 - **Development scenes.** Scenes of the earlier study.
-- **Evaluation scenes.** New scenes from the unchanged upstream generator with new seeds. Reject any whose cell layout occurs in the existing 3,489 scenes. RIMOR decisions come from the frozen bundle.
+- **Evaluation scenes**, three labelled strata, fixed before any of them is solved:
+  - `upstream` (28 requested): new scenes from the unchanged upstream generator with new seeds, requested K 0/1/2/none = 8/6/8/6. Three-relocation requests are left out because they cost about 17 CPU min or more per scene.
+  - `random` (24): a frozen generator of our own with 3–8 other objects in uniformly random cells and **no feasibility or difficulty filter**. Upstream construction checks solvability at 0.55 m; this stratum does not.
+  - `heldout_k3` (8): existing K = 3 scenes of the earlier held-out tier that were never in the earlier panel, picked by hash without reading outcomes. They are unused by this planner's development but not new.
+  - Any layout that occurs in the known 3,489 scenes is rejected in the first two strata. RIMOR decisions come from the frozen bundle.
 - **Heights.** Per scene three real-valued draws: one in the lower, middle and upper third of the operating region. A nominal copy is not needed for the primary question.
 - **All-comers set.** Every valid evaluation pair.
 - **Witnessed set (primary, as set by the assignment).** Pairs for which an offline source, independent of M1–M5's ranking, found a plan that passes section 4. Sources: the generator's own construction plan (parking cells and order), then unguided random legal sequences with a much larger budget. Witnesses are stored privately and never read by a method.
