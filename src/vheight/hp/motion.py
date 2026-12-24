@@ -266,7 +266,8 @@ class Motion:
         self.initial = {name: env.obj_pos(name) for name in env.obj_index}
         self.counters = {"ik_objects": 0, "ik_cpu_s": 0.0, "moves": 0, "branches": 0, "free_moves": 0,
                          "free_move_failures": 0, "routes": 0}
-        self._solved, self._routes, self._chains, self._frees = {}, {}, {}, {}
+        self._solved, self._routes, self._frees = {}, {}, {}
+        self._arm_chains, self._chains = {}, {}
         source_hits = env._static_hits
 
         def static_hits(q):                  # called at every waypoint and sample of the source planners
@@ -356,6 +357,8 @@ class Motion:
         env._focus(index)
         env.objects[index]["pos"] = env.obj_pos(index)       # what query() refreshes
         here = env.objects[index]["pos"]
+        if np.abs(here - self.initial[name]).max() < SAME_POSE:
+            here = self.initial[name]                        # resting objects drift by nanometres to micrometres
         table, found = self.grasps(name, here), self._solutions_here(name, here)
         q0, plans, failures, waiting = env.q_now(), [], [], []
         self.counters["moves"] += 1
@@ -430,22 +433,37 @@ class Motion:
         return entry[1]
 
     def _chain(self, stage, q, origin, points, grasp):
-        """Source chain, cached for this exact world. A miss of the arm alone (out of reach, structure)
-        does not depend on the other objects, so it is kept for every world."""
-        motion = stage, *(np.asarray(v, float).tobytes() for v in (q, [origin, *points], grasp["R"]))
-        key = motion if motion in self._chains else \
-            (motion, self._world(), self.env._focus_i, self.env._check_width)
+        """The source chain, with its arm part kept for every placement.
 
-        def compute():
+        The path itself, reach, structure and branch jumps do not depend on other objects: that part is
+        ``chain`` with the source's own object switch off. The object check of every waypoint is then
+        made in the present world. The two give the verdict and the path of one ``chain`` call.
+        """
+        env = self.env
+        key = tuple(np.asarray(v, float).tobytes() for v in (q, [origin, *points], grasp["R"]))
+        path = self._arm_chains.get(key)
+        if path is None:
+            env.object_check = False
             try:
-                return self.env.chain(q, origin, points, grasp["R"])
+                path = env.chain(q, origin, points, grasp["R"])
             except RuntimeError as error:
-                failure = Failure(stage, *classify_chain(str(error)), str(error))
-                if failure.kind in ("reach", "structure"):
-                    self._chains[motion] = 0, failure
-                raise failure from None
+                path = classify_chain(str(error)), str(error)
+            finally:
+                env.object_check = True
+            self._arm_chains[key] = path
+        if isinstance(path, tuple):
+            raise Failure(stage, *path[0], path[1])
+        hit = self._in_the_way(key, path)
+        if hit:
+            raise Failure(stage, "object", hit, "the arm / hand would hit " + ", ".join(hit))
+        return path
 
-        return self._cached(self._chains, key, 0, compute)
+    def _in_the_way(self, key, path):
+        """Objects at the first blocked waypoint of a chain in the present world."""
+        key = key, self._world(), self.env._focus_i, self.env._check_width
+        if key not in self._chains:
+            self._chains[key] = next((hit for q in path[1:] if (hit := self.env._object_hits(q))), [])
+        return self._chains[key]
 
     def _route(self, name, cell, grasp, seed, iters):
         """Carry route of the object centre. It does not depend on the grasp level: with NO_OVERPASS

@@ -36,7 +36,7 @@ class Layer:
     def __init__(self, v, h, timer, ik_seed=7, *_, **__):
         self.view, self.h, self.clock, self.ik_seed = v, h, timer, ik_seed
         self.start = {k: tuple(c) for k, c in v["initial_cells"].items()}
-        self.where, self.arm, self.counters = dict(self.start), "ref", {}
+        self.where, self.arm, self.counters, self.env = dict(self.start), "ref", {}, None
         self.plans = []
 
     def plan(self, name, cell, seed=0, avoid=(), first=True):
@@ -127,7 +127,7 @@ def world(rules, work=0., valid=True):
     class G(Guess):
         pass
     G.rules = rules
-    return SimpleNamespace(Motion=L, Execution=Run, Hypothetical=G, warm=lambda: None, more=lambda *_: 0, layers=layers,
+    return SimpleNamespace(Motion=L, Execution=Run, Hypothetical=G, warm=lambda: None, more=lambda *_: 0, tune=lambda env: None, layers=layers,
                            replay=lambda v, h, t, max_moves: {"valid": valid, "class": FREE})
 
 

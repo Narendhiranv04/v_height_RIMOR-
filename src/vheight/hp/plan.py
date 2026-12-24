@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 from . import heights
 from .clock import Clock, Deadline
-from .hypo import more_solutions
+from .hypo import more_solutions, quick_ik
 from .streams import MAX_MOVES, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
@@ -35,7 +35,7 @@ def parts():
     from .hypo import Hypothetical
     from .motion import Motion, warm
     return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, replay=replay, warm=warm,
-                           more=more_solutions)
+                           more=more_solutions, tune=quick_ik)
 
 
 class Edge:
@@ -198,6 +198,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
 
     try:
         layer = use.Motion(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
+        use.tune(layer.env)
         run = use.Execution(layer)
         if run.failed:
             stop = "INVALID_START"

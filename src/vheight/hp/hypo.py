@@ -11,7 +11,7 @@ import time
 
 import numpy as np
 
-from .motion import Failure, Motion, carry_overlaps, classify_chain
+from .motion import Failure, Motion, carry_overlaps
 
 AWAY = 50.0             # m behind the shelf
 REMOVED = "removed"
@@ -48,6 +48,43 @@ def more_solutions(layer, name, seed):
         del layer._solved[key]
     layer._solved[name] = at, merged
     return sum(map(len, merged.values())) - sum(map(len, known.values()))
+
+
+def quick_ik(env):
+    """Replace ``env.ik`` by the same arithmetic without its overhead (np.cross, repeated allocation).
+    Bit-identical results, tested; the source function takes most of the time of every chain."""
+    import math
+    import mujoco
+    model, d, dadr, qadr, site = env.model, env.ik_data, env.dadr, env.qadr, env.site_id
+    lo, hi, damping, eye = env.jrange[:, 0], env.jrange[:, 1], 1e-4 * np.eye(6), np.eye(7)
+    jp, jr, solve = np.zeros((3, model.nv)), np.zeros((3, model.nv)), np.linalg.solve
+
+    def ik(p, R, q0, iters=100, tol=1e-4):
+        q = np.clip(np.asarray(q0, float), lo, hi)
+        rest = env.q_home.copy()
+        rest[0] = math.atan2(p[1], p[0])
+        d.qpos[:] = env.data.qpos
+        (a, b, c), (e, f, g), (h, i, j) = np.asarray(R, float).tolist()
+        for _ in range(iters):
+            d.qpos[qadr] = q
+            mujoco.mj_kinematics(model, d)
+            mujoco.mj_comPos(model, d)
+            e_p = p - d.site_xpos[site]
+            A, B, C, E, F, G, H, I, J_ = d.site_xmat[site].tolist()
+            e_r = 0.5 * np.array([(0 + (E * h - H * e)) + (F * i - I * f) + (G * j - J_ * g),
+                                  (0 + (H * a - A * h)) + (I * b - B * i) + (J_ * c - C * j),
+                                  (0 + (A * e - E * a)) + (B * f - F * b) + (C * g - G * c)])
+            if math.sqrt(e_p.dot(e_p)) < tol and math.sqrt(e_r.dot(e_r)) < tol:
+                break
+            mujoco.mj_jacSite(model, d, jp, jr, site)
+            J = np.concatenate([jp, jr])[:, dadr]
+            JJt = J @ J.T + damping
+            dq = J.T @ solve(JJt, np.concatenate([e_p, 0.5 * e_r]))
+            null = (eye - J.T @ solve(JJt, J)) @ (0.1 * (rest - q))
+            q = np.clip(q + dq + null, lo, hi)
+        return q
+
+    env.ik = ik
 
 
 class Answer:
@@ -92,8 +129,7 @@ def short_smoothing(scene, carry):
 class Guide(Motion):
     """A motion layer whose objects can be put anywhere. Same answers as ``Motion``, less work.
 
-    An arm chain is computed once without objects; whether an object stops it is asked per object and
-    place, with the source check. So the many placements of one search share these results.
+    Whether an object stops an arm chain is asked per object and place, with the source check. So the many placements of one search share these results.
     """
 
     free_misses = 3
@@ -106,7 +142,8 @@ class Guide(Motion):
         self.adr = {n: env.obj_qadr[env.obj_id(n)] for n in self.names}
         self.begin = {n: (env.data.qpos[self.adr[n]:self.adr[n] + 7].copy(), env.data.xpos[self.bodies[n]].copy())
                       for n in self.names}
-        self.where, self._bare, self._touch = placement(self.names), {}, {}
+        self.where, self._touch = placement(self.names), {}
+        quick_ik(env)
 
     def put(self, where):
         """Write a placement. Objects at their start get their settled pose back bit for bit."""
@@ -122,32 +159,19 @@ class Guide(Motion):
             env.data.qpos[self.adr[name]:self.adr[name] + 7] = pose
             env.data.xpos[self.bodies[name]] = position
 
-    def _chain(self, stage, q, origin, points, grasp):
+    def _in_the_way(self, key, path):
+        """One object that stops the chain, asked per object and place, so that placements share answers."""
         env = self.env
-        key = tuple(np.asarray(v, float).tobytes() for v in (q, [origin, *points], grasp["R"]))
-        if key not in self._bare:
-            env.object_check = False
-            try:
-                self._bare[key] = env.chain(q, origin, points, grasp["R"])
-            except RuntimeError as error:
-                self._bare[key] = classify_chain(str(error)), str(error)
-            finally:
-                env.object_check = True
-        path = self._bare[key]
-        if isinstance(path, tuple):
-            raise Failure(stage, *path[0], path[1])
-        focus, width = env.objects[env._focus_i]["name"], env._check_width
-        present = [(name, at) for name, at in self.where if name != focus and at != REMOVED]
-        keys = [(key, focus, width, *item) for item in present]
-        known = [k[3] for k in keys if self._touch.get(k)]
-        if not known:
-            for k in keys:
-                if k not in self._touch and self._touches(path, k):
-                    known = [k[3]]
-                    break
-        if known:
-            raise Failure(stage, "object", known, "in the way")
-        return path
+        focus = env.objects[env._focus_i]["name"]
+        keys = [(key, focus, env._check_width, *item) for item in self.where
+                if item[0] != focus and item[1] != REMOVED]
+        for k in keys:
+            if self._touch.get(k):
+                return [k[3]]
+        for k in keys:
+            if k not in self._touch and self._touches(path, k):
+                return [k[3]]
+        return []
 
     def _touches(self, path, key):
         *_, name, at = key

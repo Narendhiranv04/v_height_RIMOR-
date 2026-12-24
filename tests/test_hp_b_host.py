@@ -9,6 +9,16 @@ import numpy as np
 SNAPSHOT = os.environ.get("RIMOR_TEACHER_SNAPSHOT")
 
 
+class SplitOnly:
+    """The plain motion layer's object check on a guide's environment."""
+
+    def __init__(self, guide):
+        from vheight.hp.motion import Motion
+        self.env, self._arm_chains, self._chains = guide.env, {}, {}
+        self._world = lambda: Motion._world(self)
+        self._in_the_way = lambda *a: Motion._in_the_way(self, *a)
+
+
 @unittest.skipUnless(SNAPSHOT, "needs the pinned teacher snapshot")
 class HostTests(unittest.TestCase):
     @classmethod
@@ -105,8 +115,21 @@ class HostTests(unittest.TestCase):
             hypo.layer.carry_iters, hypo.layer.free_iters = 1000, 300
             self.assertIsNotNone(hypo.layer.plan("t0", goal)[0])
 
-    def test_guide_agrees_with_motion(self):
-        """Chains split into arm and objects: same verdict per grasp and stage as the source chain."""
+    def test_quick_ik_is_the_source(self):
+        from vheight.hp.hypo import quick_ik
+        from vheight.hp.motion import Motion
+        layer = Motion(self.view, .5)
+        env, results = layer.env, []
+        grasps, rng = layer.grasps("t0"), np.random.default_rng(0)
+        starts = [env.q_home + rng.normal(scale=.5, size=7) for _ in grasps]
+        for _ in range(2):
+            results.append([env.ik(g["position"], g["R"], q, iters=60, tol=2e-4) for g, q in zip(grasps.values(), starts)])
+            quick_ik(env)
+        self.assertIn("ik", vars(env))
+        np.testing.assert_array_equal(*results)
+
+    def test_guide_agrees_with_source(self):
+        """Chains split into arm and objects: verdict and path of the source chain."""
         from vheight.hp.hypo import Guide, placement
         from vheight.hp.motion import Failure, Motion
         guide = Guide(self.view, .5)
@@ -124,12 +147,15 @@ class HostTests(unittest.TestCase):
                 for q in kept[:3]:
                     ask = "approach", q, grasp["position"], [grasp["position"] - grasp["approach"] * .13], grasp
                     result = []
-                    for chain in (guide._chain, lambda *a: Motion._chain(guide, *a)):
+                    source = lambda _, q, at, points, g: guide.env.chain(q, at, points, g["R"])
+                    split = lambda *a: Motion._chain(SplitOnly(guide), *a)
+                    for chain in (guide._chain, split, source):
                         try:
                             result.append(np.array(chain(*ask)).tolist())
-                        except Failure as failure:
+                        except (Failure, RuntimeError):
                             result.append("fails")
-                    self.assertEqual(*result)
+                    self.assertEqual(result[0], result[1])
+                    self.assertEqual(result[0], result[2])
                     seen.add(result[0] == "fails")
         self.assertEqual(seen, {True, False})
 
