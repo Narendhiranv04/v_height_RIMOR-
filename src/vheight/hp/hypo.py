@@ -11,11 +11,12 @@ import time
 
 import numpy as np
 
-from .motion import Failure, Motion, classify_chain
+from .motion import Failure, Motion, carry_overlaps, classify_chain
 
 AWAY = 50.0             # m behind the shelf
 REMOVED = "removed"
 CARRY_ITERS, FREE_ITERS = 100, 40        # caps for hypothetical path searches (docs/reports/HP_B_planner.md)
+KEPT_PLANS = 6          # plans per (object, destination) tried first in another placement
 PICK_STAGES = ("ik", "approach", "lift")
 
 
@@ -49,16 +50,21 @@ def more_solutions(layer, name, seed):
 
 
 class Answer:
-    """``ok``; the arm pose the move would end in; failure stages and the objects they name."""
+    """``ok``; ``sure``; the arm pose the move would end in; failure stages and the objects they name.
 
-    def __init__(self, plan, failures):
-        self.ok = plan is not None
-        self.arm = None if plan is None else np.asarray(plan["segments"][-1]["q"][-1], float)
-        self.stages = {} if self.ok else count_stages(failures)
-        self.objects = [] if self.ok else sorted({o for f in failures for o in f["objects"]})
-        # every branch already failed before the carry: no destination can help in this placement
-        self.unpickable = not self.ok and set(self.stages) <= set(PICK_STAGES)
-        self.needs_free_move = not self.ok and "free_move" in self.stages
+    A branch that fails only because the capped free-move search found no path still counts as ``ok``,
+    but not ``sure``: free moves only rank (protocol section 6), the executor searches them longer.
+    """
+
+    def __init__(self, plan, failures=()):
+        self.sure = plan is not None
+        self.ok = self.sure or any(f["stage"] == "free_move" and f["capped"] for f in failures)
+        self.arm = np.asarray(plan["segments"][-1]["q"][-1], float) if self.sure else None
+        self.stages = {} if self.sure else count_stages(failures)
+        self.objects = [] if self.sure else sorted({o for f in failures for o in f["objects"]})
+        # every branch fails before the object has left its place: no destination can help here
+        self.unpickable = not self.ok and all(
+            f["stage"] in PICK_STAGES or f["reason"].endswith("at the start") for f in failures)
 
 
 def count_stages(failures):
@@ -147,6 +153,31 @@ class Guide(Motion):
             self.put(where)
         return hit
 
+    def holds(self, plan, q0, seed):
+        """Is a plan found in another placement valid in this one, from arm pose ``q0``?"""
+        env, name, grasp = self.env, plan["name"], plan["grasp"]
+        paths = {s["phase"]: s["q"] for s in plan["segments"] if s["kind"] == "cart"}
+        env._focus(name)
+        env._check_width = grasp["open_width"]
+        try:
+            for item in self.where:
+                if item[0] != name and item[1] != REMOVED:
+                    key = plan["serial"], name, None, *item
+                    if self._touch.get(key) or key not in self._touch and self._touches(
+                            [None, *(q for path in paths.values() for q in path)], key):
+                        return False
+            route = plan["carry_xy"]
+            for a, b in zip(route, route[1:]):
+                n = max(2, int(np.linalg.norm(b - a) / 0.01))
+                if any(carry_overlaps(env, name, grasp, a + (b - a) * k / n) for k in range(n + 1)):
+                    return False
+            self._free(q0, paths["approach"][0], seed)
+            return True
+        except Failure:
+            return False
+        finally:
+            env._check_width = None
+
     def _free(self, q0, q1, seed, iters=None):
         from ..scene_adapter import S
         with no_shortcut(S):
@@ -160,8 +191,9 @@ class Hypothetical:
         self.layer = Guide(view, h, clock, ik_seed, ceiling_relaxed, carry_iters=carry_iters, free_iters=free_iters)
         self.env, self.names, self.goal = self.layer.env, self.layer.names, tuple(view["goal"])
         self.arm = self.env.q_now()
+        self.plans, self.unpickable = {}, set()
         self.answers, self.asked, self.picked, self.ik_seed = {}, set(), set(), int(ik_seed)
-        self.counters = {"questions": 0, "answered_from_memory": 0, "yes": 0, "cpu_s": 0.0}
+        self.counters = {"questions": 0, "answered_from_memory": 0, "yes": 0, "plans_reused": 0, "cpu_s": 0.0}
         self.counters["cpu_s"] += time.process_time() - began
 
     def put(self, where, arm=None):
@@ -182,30 +214,52 @@ class Hypothetical:
         began = time.process_time()
         try:
             self.put(where, arm)
-            answer = Answer(*self.layer.plan(name, cell, seed=seed))
+            answer = self._answer(name, cell, seed)
         finally:
             self.counters["cpu_s"] += time.process_time() - began
         self.answers[(*question, "yes" if answer.ok else seed)] = answer
         self.picked.update([name] if not answer.unpickable else [])
         self.asked.add(name)
+        if answer.unpickable:
+            self.unpickable.add((where, name))
         self.counters["questions"] += 1
         self.counters["yes"] += answer.ok
         return answer
+
+    def _answer(self, name, cell, seed):
+        """Plans that answered this question in other placements first, then the motion layer."""
+        kept, q0 = self.plans.setdefault((name, cell), []), self.env.q_now()
+        for plan in kept:
+            if self.layer.holds(plan, q0, seed):
+                self.counters["plans_reused"] += 1
+                return Answer(plan)
+        plan, failures = self.layer.plan(name, cell, seed=seed)
+        if plan is not None:
+            grasp = self.layer.grasps(name)[plan["grasp_id"]]
+            kept.insert(0, {**plan, "grasp": grasp, "serial": self.counters["questions"]})
+            del kept[KEPT_PLANS:]
+        return Answer(plan, failures)
 
     def target(self, moved=None, removed=(), seed=0):
         return self.ask(placement(self.names, moved, removed), "t0", self.goal, seed=seed)
 
     def relocation(self, name, cell, moved=None, arm=None, seed=0):
-        """From the predicted arm pose; if only free moves fail there, from q_ref, as the executor can."""
+        """From the predicted arm pose; if the free move is the obstacle, from q_ref, as the executor can."""
         where = placement(self.names, moved)
         answer = self.ask(where, name, cell, arm, seed)
-        if answer.needs_free_move and arm is not None:
-            return self.ask(where, name, cell, None, seed)
+        if not answer.sure and "free_move" in answer.stages and arm is not None:
+            again = self.ask(where, name, cell, None, seed)
+            return again if again.ok else answer
         return answer
+
+    def stuck(self, name, moved=None):
+        """Known from an earlier question: ``name`` cannot be picked in this placement."""
+        return (placement(self.names, moved), name) in self.unpickable
 
     def new_pass(self, number):
         """New IK starts for the target and for every object that no question could pick so far."""
         began = time.process_time()
+        self.unpickable.clear()
         for name in sorted({"t0"} | (self.asked - self.picked)):
             more_solutions(self.layer, name, self.ik_seed + 1000 * number)
         self.counters["cpu_s"] += time.process_time() - began
@@ -217,7 +271,6 @@ class Hypothetical:
         straight motion is valid without other objects. Hard: approach, lift, lower, retreat, and the
         footprint at both carry ends. The carry route and the free move are left out: they can go around.
         """
-        from .motion import carry_overlaps
         from ..scene_adapter import S
         began, layer, env = time.process_time(), self.layer, self.env
         alone = placement(self.names, removed=[n for n in self.names if n != "t0"])
@@ -254,7 +307,6 @@ class Hypothetical:
     def blocked_grasps(self, mover, cell, name):
         """How many grasps of ``name`` lose their hand pose, or its straight way in or out, if ``mover``
         stands at ``cell``. Footprint rule of the level hand only; the arm behind it is ignored."""
-        from .motion import carry_overlaps
         began, env, layer = time.process_time(), self.env, self.layer
         self.put(placement(self.names, {mover: cell}, [n for n in self.names if n not in (mover, name)]))
         ends = [self.layer.begin[name][1][:2]] + ([env.cell_xy(self.goal)] if name == "t0" else [])

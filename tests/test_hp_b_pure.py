@@ -98,7 +98,7 @@ class Guess:
     def answer(self, name, cell, moved, removed):
         where = {**self.start, **moved, **{o: None for o in removed}}
         ok = self.rules.clear(self.h, name, cell, where, self.start)
-        return SimpleNamespace(ok=ok, arm=name, unpickable=False)
+        return SimpleNamespace(ok=ok, sure=ok, arm=name)
 
     def target(self, moved=None, removed=(), seed=0):
         self.asked.append(tuple(removed))
@@ -106,6 +106,9 @@ class Guess:
 
     def relocation(self, name, cell, moved=None, arm=None, seed=0):
         return self.answer(name, cell, moved or {}, ())
+
+    def stuck(self, name, moved=None):
+        return False
 
     def new_pass(self, number):
         pass

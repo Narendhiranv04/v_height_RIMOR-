@@ -97,8 +97,8 @@ class Sweep:
     """M3 and M4: subset sweep (protocol section 6). ``hypo`` answers the questions; its height is the
     only difference between the two methods.
 
-    ``hypo`` needs ``target(moved, removed, seed)``, ``relocation(name, cell, moved, arm, seed)`` and
-    ``new_pass(number)``.
+    ``hypo`` needs ``target(moved, removed, seed)``, ``relocation(name, cell, moved, arm, seed)``,
+    ``stuck(name, moved)`` and ``new_pass(number)``.
     One pass proposes at most one sequence per kept subset, smaller subsets first.
     """
 
@@ -134,12 +134,15 @@ class Sweep:
         for size in range(len(self.objects) + 1):
             if size > self.limit:
                 return
+            kept = []
             for subset in self._subsets(size):
+                self.counters["subsets_asked"] += 1
+                answer = self.hypo.target(removed=subset, seed=number)
+                if answer.ok:
+                    kept.append((not answer.sure, subset))
+            for _, subset in sorted(kept, key=lambda item: item[0]):      # stable
                 if size > self.limit:
                     return
-                self.counters["subsets_asked"] += 1
-                if not self.hypo.target(removed=subset, seed=number).ok:
-                    continue
                 self.counters["subsets_kept"] += 1
                 sequence = self._place(subset, number)
                 if sequence is None:
@@ -164,16 +167,14 @@ class Sweep:
             if self.rank_cells:
                 cells.sort(key=lambda c: self._blocked(name, c, subset))
             for cell in cells[:CELL_TRIES]:
-                if left[0] <= 0:
+                if left[0] <= 0 or self.hypo.stuck(name, moved):
                     return None
                 left[0] -= 1
                 there = {**moved, name: cell}
-                if not self.hypo.target(there, later, seed=number).ok:      # cheap: usually fails early
+                if not self.hypo.target(there, later, seed=number).ok:
                     continue
                 answer = self.hypo.relocation(name, cell, moved, arm, seed=number)
                 if not answer.ok:
-                    if answer.unpickable:
-                        return None
                     continue
                 rest = search(later, there, answer.arm)
                 if rest is not None:

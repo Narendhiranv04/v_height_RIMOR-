@@ -74,9 +74,33 @@ class HostTests(unittest.TestCase):
         hypo.relocation(others[0], cell, {}, hypo.arm + .1)
         hypo.put(placement(hypo.names))
         fresh = Motion(self.view, .5, carry_iters=CARRY_ITERS, free_iters=FREE_ITERS)
+
+        def told(answer):
+            """Bit-exact cartesian segments and the grasps that failed. The guide leaves its free moves
+            unshortened and names one object per failure instead of all."""
+            plan, failures = answer
+            paths = plan and [np.array(s["q"]).tolist() for s in plan["segments"] if s["kind"] == "cart"]
+            return paths, plan and (plan["grasp_id"], plan["branch"]), [(f["grasp"], f["branch"]) for f in failures]
+
         for name, goal in (("t0", tuple(self.view["goal"])), (others[0], cell)):
-            self.assertEqual(json.dumps(hypo.layer.plan(name, goal), default=np.ndarray.tolist),
-                             json.dumps(fresh.plan(name, goal), default=np.ndarray.tolist))
+            self.assertEqual(told(hypo.layer.plan(name, goal)), told(fresh.plan(name, goal)))
+
+    def test_reused_plans_agree_with_planning(self):
+        """A plan kept from another placement is only used where the layer would plan too."""
+        from vheight.hp.hypo import placement
+        hypo, goal = self.hypo(.55), tuple(self.view["goal"])
+        others = [n for n in hypo.names if n != "t0"]
+        taken = [goal, *map(tuple, self.view["initial_cells"].values())]
+        cells = [(r, c) for r in range(6) for c in range(6) if (r, c) not in taken]
+        self.assertTrue(hypo.target(removed=others).ok)
+        for cell in cells[::3]:
+            hypo.target({others[0]: cell}, others[1:])
+        self.assertGreater(hypo.counters["plans_reused"], 0)
+        reused = [k for k, a in hypo.answers.items() if a.sure and k[1] == "t0"]
+        for where, *_ in reused[:6]:
+            hypo.put(where)
+            hypo.layer.carry_iters, hypo.layer.free_iters = 1000, 300
+            self.assertIsNotNone(hypo.layer.plan("t0", goal)[0])
 
     def test_guide_agrees_with_motion(self):
         """Chains split into arm and objects: same verdict per grasp and stage as the source chain."""
