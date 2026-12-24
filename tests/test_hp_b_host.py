@@ -83,6 +83,7 @@ class HostTests(unittest.TestCase):
             return paths, plan and (plan["grasp_id"], plan["branch"]), [(f["grasp"], f["branch"]) for f in failures]
 
         for name, goal in (("t0", tuple(self.view["goal"])), (others[0], cell)):
+            hypo.layer.free_misses = 0
             with hypo.layer._quick():
                 expected = told(fresh.plan(name, goal))
             self.assertEqual(told(hypo.layer.plan(name, goal)), expected)

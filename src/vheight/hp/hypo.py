@@ -96,7 +96,7 @@ class Guide(Motion):
     place, with the source check. So the many placements of one search share these results.
     """
 
-    free_move_ends = True
+    free_misses = 3
 
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
