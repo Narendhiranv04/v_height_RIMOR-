@@ -20,7 +20,7 @@ from .streams import MAX_MOVES, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
-CAPS = ((100, 40), (400, 160), (5000, 1000))        # (carry, free) search iterations by attempt
+CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
 EXEC_TRIES = 4                                      # executions of one step per attempt
 REDO_PREFIX = 3                                     # every third failure also gives up the step before
 MAX_STATES = 60                                     # saved states kept at once

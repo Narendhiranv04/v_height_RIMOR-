@@ -15,7 +15,7 @@ from .motion import Failure, Motion, carry_overlaps
 
 AWAY = 50.0             # m behind the shelf
 REMOVED = "removed"
-CARRY_ITERS, FREE_ITERS = 100, 40        # caps for hypothetical path searches (docs/reports/HP_B_planner.md)
+CARRY_ITERS, FREE_ITERS = 200, 40        # caps for hypothetical path searches (docs/reports/HP_B_planner.md)
 CARRY_SMOOTHING = 40
 KEPT_PLANS = 6          # plans per (object, destination) tried first in another placement
 PICK_STAGES = ("ik", "approach", "lift")
@@ -90,16 +90,16 @@ def quick_ik(env):
 class Answer:
     """``ok``; ``sure``; the arm pose the move would end in; failure stages and the objects they name.
 
-    A branch for which only the capped free-move search found no path still counts as ``ok``,
-    but not ``sure``: free moves only rank (protocol section 6), the executor searches them longer.
+    ``ok`` but not ``sure``: everything holds except that the short free-move search found no path. Such
+    misses rank and never exclude (protocol section 6); most are found by the executor's longer search.
     """
 
-    def __init__(self, plan, failures=()):
-        self.sure = plan is not None
-        self.ok = self.sure or any(f["stage"] == "free_move" and f["capped"] for f in failures)
-        self.arm = np.asarray(plan["segments"][-1]["q"][-1], float) if self.sure else None
-        self.stages = {} if self.sure else count_stages(failures)
-        self.objects = [] if self.sure else sorted({o for f in failures for o in f["objects"]})
+    def __init__(self, plan, failures=(), sure=True):
+        self.ok = plan is not None
+        self.sure = self.ok and sure
+        self.arm = np.asarray(plan["segments"][-1]["q"][-1], float) if self.ok else None
+        self.stages = {} if self.ok else count_stages(failures)
+        self.objects = [] if self.ok else sorted({o for f in failures for o in f["objects"]})
         # every branch fails before the object has left its place: no destination can help here
         self.unpickable = not self.ok and all(
             f["stage"] in PICK_STAGES or f["reason"].endswith("at the start") for f in failures)
@@ -132,8 +132,6 @@ class Guide(Motion):
     Whether an object stops an arm chain is asked per object and place, with the source check. So the many placements of one search share these results.
     """
 
-    free_misses = 3
-
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
         env = self.env
@@ -142,7 +140,7 @@ class Guide(Motion):
         self.adr = {n: env.obj_qadr[env.obj_id(n)] for n in self.names}
         self.begin = {n: (env.data.qpos[self.adr[n]:self.adr[n] + 7].copy(), env.data.xpos[self.bodies[n]].copy())
                       for n in self.names}
-        self.where, self._touch = placement(self.names), {}
+        self.where, self._touch, self.sure = placement(self.names), {}, True
         quick_ik(env)
 
     def put(self, where):
@@ -201,6 +199,7 @@ class Guide(Motion):
                 n = max(2, int(np.linalg.norm(b - a) / 0.01))
                 if any(carry_overlaps(env, name, grasp, a + (b - a) * k / n) for k in range(n + 1)):
                     return False
+            self.sure = True
             with self._quick():
                 self._free(q0, paths["approach"][0], seed)
             return True
@@ -209,7 +208,18 @@ class Guide(Motion):
         finally:
             env._check_width = None
 
+    def _free(self, q0, q1, seed, iters=None):
+        """A search that ends without a path leaves the question open (``sure``) instead of failing."""
+        try:
+            return super()._free(q0, q1, seed, iters)
+        except Failure as failure:
+            if not failure.capped or iters == 0:
+                raise
+            self.sure = False
+            return [q0, q1]
+
     def plan(self, *args, **options):
+        self.sure = True
         with self._quick():
             return super().plan(*args, **options)
 
@@ -266,13 +276,13 @@ class Hypothetical:
         for plan in kept:
             if self.layer.holds(plan, q0, seed):
                 self.counters["plans_reused"] += 1
-                return Answer(plan)
+                return Answer(plan, sure=self.layer.sure)
         plan, failures = self.layer.plan(name, cell, seed=seed)
         if plan is not None:
             grasp = self.layer.grasps(name)[plan["grasp_id"]]
             kept.insert(0, {**plan, "grasp": grasp, "serial": self.counters["questions"]})
             del kept[KEPT_PLANS:]
-        return Answer(plan, failures)
+        return Answer(plan, failures, self.layer.sure)
 
     def target(self, moved=None, removed=(), seed=0):
         return self.ask(placement(self.names, moved, removed), "t0", self.goal, seed=seed)
@@ -281,7 +291,7 @@ class Hypothetical:
         """From the predicted arm pose; if the free move is the obstacle, from q_ref, as the executor can."""
         where = placement(self.names, moved)
         answer = self.ask(where, name, cell, arm, seed)
-        if not answer.sure and "free_move" in answer.stages and arm is not None:
+        if not answer.sure and (answer.ok or "free_move" in answer.stages) and arm is not None:
             again = self.ask(where, name, cell, None, seed)
             return again if again.ok else answer
         return answer

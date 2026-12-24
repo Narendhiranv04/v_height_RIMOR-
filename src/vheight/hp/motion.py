@@ -244,9 +244,6 @@ class Motion:
     ``solutions(name)[grasp]``; it keeps its meaning wherever the arm is.
     """
 
-    # Hypothetical layer only: after this many branches that lack nothing but a free move, give up. 0 = never.
-    free_misses = 0
-
     def __init__(self, view, h, clock=None, ik_seed=7, ceiling_relaxed=False, *, n_random=N_RANDOM,
                  free_iters=SOURCE_ITERS, carry_iters=SOURCE_ITERS, allow_untested=False):
         from ..hv.geometry import modified
@@ -392,9 +389,6 @@ class Motion:
                         waiting.append((failure.stage != "free_move", gid, k))
                         continue
                     fail(gid, k, failure)
-                    if self.free_misses and self.free_misses == sum(
-                            f["capped"] and f["stage"] == "free_move" for f in failures):
-                        return None, failures
                     continue
                 finally:
                     env._check_width = None

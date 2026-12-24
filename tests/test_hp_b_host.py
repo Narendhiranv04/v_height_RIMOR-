@@ -90,10 +90,9 @@ class HostTests(unittest.TestCase):
             unsmoothed and names one object per failure instead of all."""
             plan, failures = answer
             paths = plan and [np.array(s["q"]).tolist() for s in plan["segments"] if s["kind"] == "cart"]
-            return paths, plan and (plan["grasp_id"], plan["branch"]), [(f["grasp"], f["branch"]) for f in failures]
+            return paths, plan and (plan["grasp_id"], plan["branch"]), [(f["grasp"], f["branch"]) for f in failures if f["stage"] != "free_move"]
 
         for name, goal in (("t0", tuple(self.view["goal"])), (others[0], cell)):
-            hypo.layer.free_misses = 0
             with hypo.layer._quick():
                 expected = told(fresh.plan(name, goal))
             self.assertEqual(told(hypo.layer.plan(name, goal)), expected)
@@ -112,7 +111,7 @@ class HostTests(unittest.TestCase):
         reused = [k for k, a in hypo.answers.items() if a.sure and k[1] == "t0"]
         for where, *_ in reused[:6]:
             hypo.put(where)
-            hypo.layer.carry_iters, hypo.layer.free_iters = 1000, 300
+            hypo.layer.carry_iters, hypo.layer.free_iters = 1000, 1000
             self.assertIsNotNone(hypo.layer.plan("t0", goal)[0])
 
     def test_quick_ik_is_the_source(self):
