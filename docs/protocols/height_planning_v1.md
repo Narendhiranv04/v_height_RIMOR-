@@ -78,7 +78,8 @@ Known work covers all the parts: reverse-time search among movable obstacles (St
 
 ## 8. Benchmark
 
-- **Operating region.** Measured before any method runs: structure and reference-pose validity, then isolated target pick, carry and place over the grid, from 0.55 m outwards in 25 mm steps, 5 mm near changes.
+- **Operating region: 0.305 to 0.680 m**, measured before any method ran on evaluation scenes (`docs/reports/HP_A_calibration.md`). Rule: the unbroken run of tested heights around 0.55 m with a clear reference pose, valid development scenes, all 36 cells pickable for an isolated target of every tested size, and complete isolated transfers for at least 57 of 60 sampled pairs. The upper end is sharp. The lower end is soft and not monotone. No gap was found at the 25 tested heights inside; heights in between are not certified.
+  - Below 0.47 m the low front step of the shelf sinks into the floor and no longer constrains the arm. This follows from translating the whole shelf, as in the earlier study (0.425 m), and it is kept. Results are also given separately for h ≥ 0.47 m and h < 0.47 m.
 - **Development scenes.** Scenes of the earlier study.
 - **Evaluation scenes**, three labelled strata, fixed before any of them is solved:
   - `upstream` (28 requested): new scenes from the unchanged upstream generator with new seeds, requested K 0/1/2/none = 8/6/8/6. Three-relocation requests are left out because they cost about 17 CPU min or more per scene.
@@ -86,7 +87,7 @@ Known work covers all the parts: reverse-time search among movable obstacles (St
   - `heldout_k3` (8): existing K = 3 scenes of the earlier held-out tier that were never in the earlier panel, picked by hash without reading outcomes. They are unused by this planner's development but not new.
   - Any layout that occurs in the known 3,489 scenes is rejected in the first two strata. RIMOR decisions come from the frozen bundle.
 - **Heights.** Per scene three real-valued draws: one in the lower, middle and upper third of the operating region. A nominal copy is not needed for the primary question.
-- **All-comers set.** Every valid evaluation pair.
+- **All-comers set.** Every valid evaluation pair. Frozen before any solve: 60 scenes, 180 pairs, manifest SHA-256 `06544a7f9a056bf5af84ba8e9da862450b08a41326484ea4e5ec33ed71df9abe`.
 - **Witnessed set (primary, as set by the assignment).** Pairs for which an offline source, independent of M1–M5's ranking, found a plan that passes section 4. Sources: the generator's own construction plan (parking cells and order), then unguided random legal sequences with a much larger budget. Witnesses are stored privately and never read by a method.
 - **Audit.** For a random sample of unwitnessed pairs a second source is run (guided search with a large budget and other seeds). Pairs that only a method solves are reported, not added to the primary set.
 - **Known bias.** The constructive source checks its blockers and parking cells at 0.55 m, so pairs it witnesses favour nominal knowledge, and random sequences rarely find three-move plans. The same paired difference is therefore always shown on the all-comers set, where no witness is needed: a pair no method solves adds zero.
