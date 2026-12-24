@@ -1,17 +1,18 @@
 # Planning a rearrangement at a given shelf height: results
 
 **Protocol:** [`rimor-hp-v1`](../protocols/height_planning_v1.md), frozen at `f526702` before any method ran on the evaluation set. **Date:** 2026-12-24. **Lead:** Claude Opus 5.6, high effort.
-Tables: [height_planning_v1/tables](height_planning_v1/tables). Brackets are 95% intervals from resampling scenes. "Points" are percentage points.
+Tables: [height_planning_v1/tables](height_planning_v1/tables). Brackets are 95% intervals from resampling scenes. "Points" are percentage points. Corrected once after an [independent review](HP_R_review.md).
 
 ## 1. Verdict
 
-**Planning at the actual shelf height solves more cases than the same search run at 0.55 m, and both beat the existing RIMOR plans. The gain is clear at low shelves and close to zero elsewhere.**
+**Using the given shelf height when choosing the sequence helps at low shelves, on these scenes and at this budget. At 0.47 m and above there is almost no gain. The likely reason: the arm cannot make many of the moves chosen at 0.55 m when the shelf is low, whatever the other objects do.**
 
 - **All 180 scene-height pairs, 93.72 CPU s each:** 147 solved when planned at the given height, 131 when planned at 0.55 m, 101 with the six-plan bank, 86 with the original RIMOR sequence.
-- **Primary comparison (120 pairs with a known plan):** given height against 0.55 m, 117 to 111, **+5.0 points [0.8, 10.4]**. This only just meets the 5-point target set in advance and rests on eight pairs (7 won, 1 lost).
-- **Where:** below 0.47 m the given height wins 15 pairs and loses 1. At 0.47 m and above it wins 2 and loses none, out of 100.
-- **Repeat with a second seed, low shelves only:** 47 against 34 of 60 pairs, 13 won and none lost.
-- **Main doubt:** the 0.55 m search never learns from its failures at the real height. A simple fix there might close much of the gap. We did not test that (section 7).
+- **Primary comparison (120 pairs with a known plan): borderline.** Given height against 0.55 m, 117 to 111, +5.0 points [0.8, 10.4]. This meets the rule and the 5-point target set in advance, but only just. It rests on eight pairs (7 won, 1 lost), and other standard tests do not exclude zero.
+- **The firmer evidence is secondary:** on all pairs +8.9 points [4.4, 13.3], 17 won and 1 lost. Below 0.47 m it is 15 won and 1 lost; at 0.47 m and above 2 won and none lost, out of 100 pairs.
+- **It depends on the scenes.** The low-shelf wins come mostly from random scenes and hard three-move scenes. For new scenes from the original generator there is no clear gain, even at low shelves (3 won, 1 lost).
+- **A broader search gives most of the improvement over the old plans.** Searching at 0.55 m already solves 30 more pairs than the bank; the given height adds 16.
+- **Not settled:** whether a cheap reach check at the given height would do as well as planning there. That is the next test (section 7).
 
 ## 2. The problem and the test set
 
@@ -29,6 +30,8 @@ Tables: [height_planning_v1/tables](height_planning_v1/tables). Brackets are 95%
 | `random` | 24 | 72 | new scenes with 3–8 other objects in random cells, no check of any kind |
 | `heldout_k3` | 8 | 24 | existing three-move scenes, never used in development, but not new |
 
+Two of the scenes contain only the target, so nothing can be rearranged there.
+
 **Pairs with a known plan.** 120 of 180 pairs (47 of 60 scenes).
 
 | Source | Pairs with a plan |
@@ -42,7 +45,7 @@ Tables: [height_planning_v1/tables](height_planning_v1/tables). Brackets are 95%
 
 By height third the primary set has 34, 43 and 43 pairs. Of the 47 scenes, 32 have a known plan at all three heights and 9 at two. The unguided source reached its 2-hour cap after 65 of 67 jobs, so two pairs never got that attempt.
 
-**The known-plan set misses solvable pairs.** A separate search with 300 CPU s found a plan in 6 of 8 randomly drawn pairs without one. We therefore always show all 180 pairs too.
+**The known-plan set misses solvable pairs.** We ran the given-height search again, with another seed and 300 CPU s, on 8 randomly drawn pairs without a known plan. It found a plan in 6. It had already solved those 6 in the main run, so this is not independent evidence. We always show all 180 pairs too.
 
 ## 3. The methods
 
@@ -55,13 +58,13 @@ All methods hand sequences ("move object A to cell x, then …") to the same mot
 | Planned at 0.55 m | search over small sets of objects, checked in a simulated shelf at 0.55 m |
 | **Planned at given height** | the same search, checked in a shelf at the given height |
 
-The search asks, for sets of up to three objects, whether the target can be moved once they are gone. For each set that works it looks for an order and for free cells. Every fifth sequence is random, so that a wrong guess cannot hide a solution. Each part of this is known from earlier work ([method challenge](HP1_method_challenge.md)), so we claim no new method. Finer rankings of objects and cells did not help in development and are off.
+The search asks, for sets of up to three objects, whether the target can be moved once they are gone. For each set that works it looks for an order and for free cells. At least every fifth sequence is random, so that a wrong guess cannot hide a solution. More are random when the search has nothing to propose: in the evaluation 62% of the sequences at 0.55 m and 81% at the given height. They were cheap and gave the first plan in only 2 and 1 pairs. Each part of this is known from earlier work ([method challenge](HP1_method_challenge.md)), so we claim no new method. Finer rankings of objects and cells did not help in development and are off.
 
 **Pilot (development scenes).** The two searches tied: 34 and 33 of 36 pairs, then 21 and 23 of 24, given height first. Before the evaluation we wrote down that we expected a tie.
 
 ## 4. Results
 
-720 of 720 solves finished, with no crash, no time-out and no plan rejected on replay. An independent recount matched all 4,034 numbers.
+720 of 720 solves finished, with no crash, no time-out and no plan rejected on replay. A second program recounted all 4,034 numbers from the raw rows with no difference. It uses the same random seed for the intervals, so it does not test how stable they are. The reviewer recomputed the counts and most intervals separately.
 
 ![Pairs solved by shelf height](height_planning_v1/figures/recovery_by_height.png)
 
@@ -78,7 +81,16 @@ The search asks, for sets of up to three objects, whether the target can be move
 | Six-plan bank | +13.3 [5.2, 22.4], 18 : 2 | +25.6 [16.1, 35.0], 48 : 2 |
 | Original sequence | +25.8 [14.2, 38.5], 33 : 2 | +33.9 [22.8, 45.0], 63 : 2 |
 
-**Primary result.** By the rule fixed in advance (interval above 0, estimate at least 5 points), planning at the given height helps, and in practice. It meets that rule with nothing to spare: the estimate is exactly 5.0, the result rests on eight pairs, and a sign test over scenes gives p = 0.125. If only the offline sources define the known plans, the difference is +2.9 [−1.1, 8.4] on 102 pairs. The all-pairs result is clearer (sign test p = 0.0005) but secondary.
+**Primary result.** The rule fixed in advance was: interval above 0 and estimate at least 5 points means a practical gain. That is met, but only just.
+
+- The estimate is exactly 5.0 and rests on eight pairs.
+- The lower limit moves with the random seed: in 97 of 300 other seeds it is 0.0. With a million resamples it is 0.8.
+- Other tests do not exclude zero: a cluster-robust interval gives [−0.2, 10.2], a sign-flip test over scenes p = 0.11, a sign test p = 0.125.
+- If known plans come from the offline sources only, the difference is +2.9 [−1.1, 8.4] on 102 pairs.
+
+All other comparisons are secondary. They are not corrected for the number of comparisons, so read them as descriptive.
+
+**Is a broader search alone enough?** Mostly. Against the six-plan bank, the search at 0.55 m gains 16.7 points [7.2, 26.7] on all pairs (38 : 8) and 8.3 [−1.6, 19.0] with a known plan (18 : 8).
 
 **Where the gain is.** At low shelves.
 
@@ -87,12 +99,21 @@ The search asks, for sets of up to three objects, whether the target can be move
 | below 0.47 m | 80 | 46 | 60 | 15 : 1 |
 | 0.47 m and above | 100 | 85 | 87 | 2 : 0 |
 
-By group, all pairs: `random` +12.5 (9 : 0), `heldout_k3` +20.8 (5 : 0), `upstream` +2.4 [−2.4, 8.3] (3 : 1).
+On pairs with a known plan the low-shelf gain is weaker: +13.0 [2.0, 26.0], 7 : 1, sign test p = 0.125. On all pairs the difference grows by 10.6 points per 0.1 m away from 0.55 m [3.3, 18.5].
 
-**Why.** Height decides which cells and orders work more than which objects must move.
+By group, all pairs: `random` +12.5 (9 : 0), `heldout_k3` +20.8 (5 : 0), `upstream` +2.4 [−2.4, 8.3] (3 : 1). Below 0.47 m: 7 : 0, 5 : 0 and 3 : 1.
 
-- In the low third, 45% of the sequences proposed at the given height could be executed (59 of 132), against 8% of those proposed at 0.55 m (39 of 482). In the high third it was 68% (56 of 82) against 42% (55 of 132).
-- In 13 of the 17 pairs that only the given-height search solved, the 0.55 m search had tried the same set of objects, but never the winning cells and order.
+**Why: most likely what the arm can reach without hitting the shelf.** In the low third we looked at the guided sequences (random ones left out).
+
+| Low third, guided sequences | Planned at 0.55 m | Planned at given height |
+|---|---|---|
+| First sequence of a pair could be executed | 13 of 52 (25%) | 23 of 50 (46%) |
+| All sequences | 39 of 482 (8%) | 59 of 132 (45%) |
+| Failed sequences stopped only by reach, the shelf or a joint jump, with no other object named | 300 of 443 | 2 of 73 |
+
+The first row is the fair one. In the second, a single scene with no other objects gives 112 of the 482 attempts. The last row says that most sequences chosen at 0.55 m fail at a low shelf for reasons that have nothing to do with the other objects.
+
+In 13 of the 17 pairs that only the given-height search solved, the 0.55 m search had tried the same set of objects, with other cells or another order.
 
 **Fewer objects moved.** Where both methods solve a pair:
 
@@ -111,7 +132,15 @@ Median execution time is the same in all three comparisons. Move counts are the 
 | Planned at 0.55 m | 40 | 75 | 109 | 131 |
 | Planned at given height | 41 | 79 | 124 | 147 |
 
-**Speed.** On pairs both solve, the search gives its first plan 1.4 s later than the original sequence (median) and 0.3 s earlier than the 0.55 m search. The searches overtake the other two after about 20 CPU s.
+**Speed.** On pairs both solve, the search gives its first plan 1.4 s later than the original sequence (median) and 0.3 s earlier than the 0.55 m search. On all pairs both searches lead from about 15 CPU s. With a known plan the given-height search leads from about 20 s and the 0.55 m search from about 25 s.
+
+| Given height against 0.55 m, solved by | All pairs (180) | Known plan (120) |
+|---|---|---|
+| 23.43 CPU s | 115 to 104 | 96 to 93 |
+| 46.86 CPU s | 138 to 119 | 113 to 105 |
+| 93.72 CPU s | 147 to 131 | 117 to 111 |
+
+Leaving out the time spent on guidance does not change the difference at the full budget.
 
 ![Pairs solved against CPU time](height_planning_v1/figures/solved_against_cpu.png)
 
@@ -133,7 +162,7 @@ Written into the protocol before they ran, but chosen because the gain was in th
 | Planned at given height | 47 | 47 | 47 |
 | Difference | +18.3 [8.3, 30.0], 12 : 1 | +21.7 [11.7, 31.7], 13 : 0 | |
 
-The gain at low shelves is not luck of one seed. Both seeds use the same scenes, so this is not a new sample.
+The gain at low shelves is not luck of one planner seed. Both seeds use the same scenes, so this is not a new sample.
 
 **Longer budget.** The 0.55 m search got 300 CPU s, 3.2 times the normal budget, on the 12 low-third pairs that only the given-height search had solved. It then solved 6, after 96 to 240 s. The given-height search had needed 14 to 85 s for the 12. So for half of these pairs the gain is speed. The other half stayed unsolved, which does not show that the 0.55 m search could never solve them. These pairs were picked because the 0.55 m search failed on them, so some recovery is expected.
 
@@ -147,14 +176,14 @@ The earlier study found that a rule of the benchmark planner, which keeps the ar
 | Planned at 0.55 m | 23 | 23 |
 | Planned at given height | 21 | 23 |
 
-On these pairs the two searches tie either way. The evaluation gain was not tested without the rule.
+On these pairs the given height brings no gain either way. The evaluation gain was not tested without the rule.
 
 ## 7. Strongest reasons this could be wrong
 
-1. **The 0.55 m search may be too weak an opponent.** Its proposals come from the wrong height and are not corrected when they fail at the real one. In the low third 92% of them failed. A cheap filter, such as dropping cells the arm cannot reach at the given height, might recover much of the gain. Then the finding would be "check reach at the real height", not "plan at the real height". This is the most useful next test.
-2. **The primary result is thin.** It sits on the threshold, rests on eight pairs, and is not clear of zero when known plans come from offline sources only. The set also favours plans that work at 0.55 m, which should shrink the difference, but we cannot say by how much.
+1. **The finding may be about reach, not about planning at the height.** Most low-shelf failures of the 0.55 m search involve no other object. **Next test:** the same 0.55 m search, plus a check at the given height that each proposed move can be reached with all other objects removed. If that closes the gap, checking reach at the real height is enough. If not, planning around the objects at the real height matters. Filtering afterwards would not settle it: in the 12 low-third pairs won, the failed reach attempts took only 193 of 1,125 CPU s.
+2. **The primary result is borderline** (section 4). The set also favours plans that work at 0.55 m, which should shrink the difference, but we cannot say by how much.
 3. **The gain is at heights where the shelf is odd.** Below 0.47 m the front step sinks into the floor. The arm therefore has more room there than at a real shelf with that step.
-4. **It may depend on the arm ceiling rule**, which hurts low shelves most. Without it the two searches tied on 24 development pairs, but they also tied there with it.
+4. **It may depend on the arm ceiling rule**, which hurts low shelves most. Without it the two searches tied on 24 development pairs, but the given height brought no gain there with the rule either.
 5. **Development did not predict the result.** Two development samples showed a tie. Those scenes were mostly from the original generator, where the evaluation gain is also small (+2.4). The gain comes mainly from the two other groups, and how common such scenes are in practice is our choice, not a measurement.
 6. **The original sequence and the bank were not made for every group.** RIMOR was built for scenes like `upstream`. There, the given-height search beats the original sequence by 13.1 points [4.8, 23.8], not 33.9.
 
@@ -187,4 +216,4 @@ Witness, audit, table, recount, figure and film commands: [HP_C_runner.md](HP_C_
 
 - **Used:** 22.9 of 24 CPU-hours for everything, including development. The evaluation's 720 solves took 8.8. At most four single-thread processes ran at once, about seven hours elapsed.
 - **To settle the primary comparison** (80% chance to detect a true 5-point gain, using the spread seen here): about 340 pairs from 113 scenes, roughly 22 CPU-hours with all four methods and new known plans. This is a rough estimate.
-- **Replays:** two films of one `heldout_k3` scene, kept private. At 0.338 m only the given-height search found a plan (three moves); at 0.477 m the original sequence works, moving other objects. Both were executed again from the stored paths with no deviation and no contact.
+- **Replays:** two films of one `heldout_k3` scene, kept private. The reviewer replayed eight more plans, also without deviation or contact. At 0.338 m only the given-height search found a plan (three moves); at 0.477 m the original sequence works, moving other objects. Both were executed again from the stored paths with no deviation and no contact.
