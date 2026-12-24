@@ -16,6 +16,7 @@ from .motion import Failure, Motion, carry_overlaps, classify_chain
 AWAY = 50.0             # m behind the shelf
 REMOVED = "removed"
 CARRY_ITERS, FREE_ITERS = 100, 40        # caps for hypothetical path searches (docs/reports/HP_B_planner.md)
+CARRY_SMOOTHING = 40
 KEPT_PLANS = 6          # plans per (object, destination) tried first in another placement
 PICK_STAGES = ("ik", "approach", "lift")
 
@@ -52,7 +53,7 @@ def more_solutions(layer, name, seed):
 class Answer:
     """``ok``; ``sure``; the arm pose the move would end in; failure stages and the objects they name.
 
-    A branch that fails only because the capped free-move search found no path still counts as ``ok``,
+    A branch for which only the capped free-move search found no path still counts as ``ok``,
     but not ``sure``: free moves only rank (protocol section 6), the executor searches them longer.
     """
 
@@ -75,14 +76,17 @@ def count_stages(failures):
 
 
 @contextmanager
-def no_shortcut(scene):
-    """The source shortens every searched free move, which costs seconds. A question needs no short path;
-    the path the search returns has already passed the same checks."""
-    before, scene.shortcut = scene.shortcut, lambda path, *_, **__: path
+def short_smoothing(scene, carry):
+    """The source smooths every searched path in 300 rounds, which costs more than the search. A question
+    needs no short path: free moves stay as found, carry routes get ``CARRY_SMOOTHING`` rounds. The paths
+    pass the same checks."""
+    before, there = scene.shortcut, carry["shortcut"]
+    scene.shortcut = lambda path, *_, **__: path
+    carry["shortcut"] = lambda path, edge_free, seed=None: there(path, edge_free, iters=CARRY_SMOOTHING, seed=seed)
     try:
         yield
     finally:
-        scene.shortcut = before
+        scene.shortcut, carry["shortcut"] = before, there
 
 
 class Guide(Motion):
@@ -91,6 +95,8 @@ class Guide(Motion):
     An arm chain is computed once without objects; whether an object stops it is asked per object and
     place, with the source check. So the many placements of one search share these results.
     """
+
+    free_move_ends = True
 
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
@@ -171,17 +177,21 @@ class Guide(Motion):
                 n = max(2, int(np.linalg.norm(b - a) / 0.01))
                 if any(carry_overlaps(env, name, grasp, a + (b - a) * k / n) for k in range(n + 1)):
                     return False
-            self._free(q0, paths["approach"][0], seed)
+            with self._quick():
+                self._free(q0, paths["approach"][0], seed)
             return True
         except Failure:
             return False
         finally:
             env._check_width = None
 
-    def _free(self, q0, q1, seed, iters=None):
+    def plan(self, *args, **options):
+        with self._quick():
+            return super().plan(*args, **options)
+
+    def _quick(self):
         from ..scene_adapter import S
-        with no_shortcut(S):
-            return super()._free(q0, q1, seed, iters)
+        return short_smoothing(S, type(self.env).plan_carry_xy.__globals__)
 
 
 class Hypothetical:

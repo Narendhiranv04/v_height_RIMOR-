@@ -77,13 +77,15 @@ class HostTests(unittest.TestCase):
 
         def told(answer):
             """Bit-exact cartesian segments and the grasps that failed. The guide leaves its free moves
-            unshortened and names one object per failure instead of all."""
+            unsmoothed and names one object per failure instead of all."""
             plan, failures = answer
             paths = plan and [np.array(s["q"]).tolist() for s in plan["segments"] if s["kind"] == "cart"]
             return paths, plan and (plan["grasp_id"], plan["branch"]), [(f["grasp"], f["branch"]) for f in failures]
 
         for name, goal in (("t0", tuple(self.view["goal"])), (others[0], cell)):
-            self.assertEqual(told(hypo.layer.plan(name, goal)), told(fresh.plan(name, goal)))
+            with hypo.layer._quick():
+                expected = told(fresh.plan(name, goal))
+            self.assertEqual(told(hypo.layer.plan(name, goal)), expected)
 
     def test_reused_plans_agree_with_planning(self):
         """A plan kept from another placement is only used where the layer would plan too."""

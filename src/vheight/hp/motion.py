@@ -244,6 +244,8 @@ class Motion:
     ``solutions(name)[grasp]``; it keeps its meaning wherever the arm is.
     """
 
+    free_move_ends = False       # hypothetical layer only: a missing free move settles the question
+
     def __init__(self, view, h, clock=None, ik_seed=7, ceiling_relaxed=False, *, n_random=N_RANDOM,
                  free_iters=SOURCE_ITERS, carry_iters=SOURCE_ITERS, allow_untested=False):
         from ..hv.geometry import modified
@@ -342,8 +344,8 @@ class Motion:
         """Plan ``name`` -> ``cell`` from the present state. -> (plan or None, failures).
 
         ``first=True`` goes over all branches twice: with straight carry routes and free moves only,
-        then with path searches (``carry_iters``, ``free_iters``) where a straight one was blocked. So
-        no search runs while a cheaper branch is untried.
+        then with path searches (``carry_iters``, ``free_iters``) where a straight one was blocked,
+        beginning with the branches that lack only the free move.
         ``first=False`` tries everything and returns the plan with the shortest execution time; the
         others are under ``alternatives``, in the same order.
         ``avoid``: (grasp, branch) pairs left out.
@@ -371,11 +373,11 @@ class Motion:
                 order = [branch] if branch < len(kept) and kept[branch] is not None else []
             if not order:
                 fail(gid, branch, Failure("ik", "no_solution"))
-            waiting += [(gid, k) for k in order if (gid, k) not in avoid]
+            waiting += [(0, gid, k) for k in order if (gid, k) not in avoid]
         searches = (self.carry_iters, self.free_iters)
         for iters in ([(0, 0), searches] if first else [searches]):
             tried, waiting = waiting, []
-            for gid, k in tried:
+            for _, gid, k in sorted(tried, key=lambda item: item[0]):          # stable
                 self.clock.check()
                 self.counters["branches"] += 1
                 env._check_width = table[gid]["open_width"]
@@ -383,9 +385,11 @@ class Motion:
                     plan = self._branch(name, cell, table[gid], k, found[gid][k], q0, seed, iters)
                 except Failure as failure:
                     if failure.capped and iters != searches:
-                        waiting.append((gid, k))
-                    else:
-                        fail(gid, k, failure)
+                        waiting.append((failure.stage != "free_move", gid, k))
+                        continue
+                    fail(gid, k, failure)
+                    if self.free_move_ends and failure.stage == "free_move" and failure.capped:
+                        return None, failures
                     continue
                 finally:
                     env._check_width = None
