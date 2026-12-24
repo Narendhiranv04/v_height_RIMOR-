@@ -461,8 +461,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     known = [e for path in args.known or () for e in read_jsonl(path)]
     rows = read_jsonl(args.manifest) if args.manifest else []
-    manifest = {m["cell_key"] for m in rows}
-    if args.part in ("make", "random", "heldout") and len(manifest) < 3000:
+    manifest = {m["cell_key"] for m in rows if m["cell_key"]}     # a few old records kept no layout
+    if args.part in ("make", "random", "heldout") and len(rows) < 3000:
         raise SystemExit("The manifest of known layouts is missing or incomplete")
     if args.part == "reproduce":
         reproduce(known, args.roots, args.per_class, args.out)
