@@ -6,7 +6,8 @@ A job is ``{"root_id", "h", "source", "budget_s", "seed"}``, optionally ``ceilin
 
 ``constructive``  the generator's own parking plan at ``h``: the direct transfer, then its repair
                   sets in every order, then their recorded parking alternatives, then all other
-                  subsets of its intended blockers. Reads construction fields of the root.
+                  subsets of its intended blockers, then of all objects it gave a parking cell.
+                  Reads construction fields of the root; without them only the direct transfer.
 ``unguided``      random legal sequences, shortest first, a fixed share of the budget per length.
 
 Neither source looks at failures, conflicts, geometry or a method's output to choose what to try
@@ -80,12 +81,13 @@ def repair_sets(root):
 def constructive(root, max_moves=MAX_MOVES):
     """Sequences in a fixed order; every one legal, none twice."""
     view, seen = query_view(root), set()
-    first = {name: cells[:1] for name, cells in root["parking"].items()}
-    every = {name: list(dict.fromkeys(map(tuple, root["parking"][name] + root.get("alt_parking", {}).get(name, []))))
-             for name in root["parking"]}
-    movable = [name for name in root["intended_blockers"] if every.get(name)]
+    parked, others = root.get("parking") or {}, root.get("alt_parking") or {}
+    first = {name: cells[:1] for name, cells in parked.items()}
+    every = {name: list(dict.fromkeys(map(tuple, parked[name] + others.get(name, [])))) for name in parked}
+    movable = [name for name in root.get("intended_blockers") or () if every.get(name)]
     main = [s for s in repair_sets(root) if len(s) <= max_moves and all(every.get(n) for n in s)]
-    subsets = [s for size in range(1, max_moves + 1) for s in combinations(movable, size)]
+    subsets, rest = ([s for size in range(1, max_moves + 1) for s in combinations(names, size)]
+                     for names in (movable, sorted(n for n in every if every[n])))
 
     def new(names, cells):
         for order in permutations(range(len(names))):
@@ -96,7 +98,8 @@ def constructive(root, max_moves=MAX_MOVES):
                 yield sequence
 
     yield []
-    for group, parking in ((main, first), (main, every), (subsets, first), (subsets, every)):
+    for group, parking in ((main, first), (main, every), (subsets, first), (subsets, every),
+                           (rest, first), (rest, every)):
         for names in group:
             for cells in product(*(parking[n] for n in names)):
                 yield from new(names, cells)

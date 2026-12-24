@@ -2,20 +2,31 @@
 
     python -m vheight.hp.generate reproduce --known LEDGER --roots DIR --per-class 1 --out OUT
         rebuild known scenes from their recorded seeds and compare them exactly (also the timing run)
-    python -m vheight.hp.generate make --plan 0:8,1:5,2:10,3:13,NONE:8 --name N --manifest M --out OUT
+    python -m vheight.hp.generate make --plan 0:8,1:6,2:8,NONE:6 --name N --manifest M --out OUT
         --known LEDGER --budget-s S
+        stratum ``upstream``: requests in a pre-drawn random order
+    python -m vheight.hp.generate random --count 24 --name N --manifest M --out OUT
+        stratum ``random``: layouts drawn without any look at feasibility
+    python -m vheight.hp.generate heldout --count 8 --scenes S --panel P --roots DIR --manifest M --out OUT
+        stratum ``heldout_k3``: existing scenes that the earlier panel did not use
     python -m vheight.hp.generate public --out OUT --code V34_CODE
+        input of the frozen decision model
+    python -m vheight.hp.generate freeze --out OUT --pred P --stored-decisions D --stored-pred P --frozen DIR
+        decisions, six-plan banks, three heights per scene and the manifest
 
-Construction runs at the nominal height with the source planner. The teacher's labelling is skipped,
-so a fresh scene carries no verified K. Repeated inverse-kinematics and structure queries are
+Upstream construction runs at the nominal height with the source planner. The teacher's labelling is
+skipped, so a fresh scene carries no verified K. Repeated inverse-kinematics and structure queries are
 memoised on their exact inputs (``memo``), which changes no result: ``reproduce`` checks this.
+Nothing here plans, solves or previews a scene at an evaluation height.
 """
 
 import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 from pathlib import Path
+import random
 import signal
 import time
 
@@ -24,6 +35,10 @@ import numpy as np
 DENSE = "NONE"
 DENSE_TRIES = 4           # run_shelf66_none.CERT_TRIES
 WALL_S = 4200             # run_shelf66_full.TEACH_WALL_S
+SALT = "rimor-hp-v1"
+# Fields of an evaluation root. Labels, verified K and audits stay behind.
+KEPT = ("ids", "domain", "spec", "objects", "initial_cells", "target_src", "goal", "geometry", "source_files",
+        "roles", "parking", "alt_parking", "intended_blockers", "greedy_blockers", "requested_class", "stratum")
 
 
 def read_jsonl(path):
@@ -114,12 +129,12 @@ def construct(kind, spec, seed, root_id):
     return T.trimmed_scene(json.loads(json.dumps(record)))
 
 
-def attempt(kind, spec, seed, root_id):
+def attempt(kind, spec, seed, root_id, limit_s=WALL_S):
     """(construction or None, trim, ledger fields). A rejection keeps its reason and cost."""
     F, _, A, _ = modules()
     began, stats, scene, trim = time.process_time(), Counter(), None, None
     signal.signal(signal.SIGALRM, F.R._alarm)
-    signal.alarm(WALL_S)
+    signal.alarm(max(1, int(min(limit_s, WALL_S))))
     try:
         with memo() as stats:
             scene, trim = construct(kind, spec, seed, root_id)
@@ -172,43 +187,221 @@ def refusal(record, taken):
     return "KNOWN_LAYOUT" if cell_key(record) in taken else None
 
 
-def make(plan, name, manifest, known, out, budget_s, max_tries=8):
-    """Build scenes class by class. Resumable: the ledger decides what is still missing."""
+def salted(*parts):
+    return sha256("|".join([SALT, *map(str, parts)]).encode()).hexdigest()
+
+
+def ledger_rows(out):
+    return [e for path in sorted(Path(out).glob("ledger_*.jsonl")) for e in read_jsonl(path)]
+
+
+def store(out, name, entry, record, manifest):
+    """Accept or reject a finished layout, write its root and its ledger line."""
     from ..p3.inventory import cell_key, scene_hash
-    F, D, A, _ = modules()
-    out, G = Path(out), A.env()
+    out = Path(out)
     (out / "roots").mkdir(parents=True, exist_ok=True)
-    began, log = time.process_time(), out / f"ledger_{name}.jsonl"
-    for kind, wanted in plan:
+    if record is not None:
+        taken = manifest | {e["cell_key"] for e in ledger_rows(out) if e["accepted"]}
+        entry.update(cell_key=cell_key(record), scene_hash=scene_hash(record), n_objects=len(record["objects"]) - 1)
+        reason = refusal(record, taken)
+        if reason:
+            entry.update(accepted=False, reason=reason)
+        else:
+            record = {k: record[k] for k in KEPT if k in record}
+            (out / "roots" / (entry["root_id"] + ".json")).write_text(json.dumps(record, sort_keys=True))
+    with (out / f"ledger_{name}.jsonl").open("a") as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    print(entry["kind"], entry["slot"], entry["accepted"], entry["reason"], f"{entry['cpu_s']:.0f} s", flush=True)
+
+
+def request_order(plan, name):
+    """All requested scenes in one random order, so that a budget stop does not favour cheap classes."""
+    requests = [kind for kind, count in plan for _ in range(count)]
+    random.Random(salted("requests", name)).shuffle(requests)
+    return requests
+
+
+def make(plan, name, manifest, known, out, budget_s, max_tries=6):
+    """Stratum ``upstream``. One request after the other, each until it is accepted. Resumable."""
+    F, D, A, _ = modules()
+    G = A.env()
+    for index, kind in enumerate(request_order(plan, name)):
         while True:
-            ledgers = [e for path in out.glob("ledger_*.jsonl") for e in read_jsonl(path)]
-            mine = [e for e in ledgers if e["name"] == name and e["kind"] == kind]
-            done = sum(e["accepted"] for e in mine)
-            if done >= wanted or len(mine) >= max_tries * wanted:
+            mine = [e for e in ledger_rows(out) if e["name"] == name]
+            tried = [e for e in mine if e["request"] == index]
+            if any(e["accepted"] for e in tried) or len(tried) >= max_tries:
                 break
-            if time.process_time() - began > budget_s:
-                print("budget reached", flush=True)
+            left = budget_s - sum(e["cpu_s"] for e in mine)
+            if left < 5:
+                print("budget reached at request", index, flush=True)
                 return
-            slot = len(mine)
-            spec = specs_for(kind, known, mine, name, slot)
-            wave = 9 if kind == DENSE else int(kind)      # seeds depend on (name, wave, slot)
-            ids = F.bc.ids(D.DOMAIN, name, wave, slot, spec, G["config_hash"], A.TEACHER_VERSION, G["protocol"])
-            scene, trim, entry = attempt(kind, spec, ids["construction_seed"], ids["root_id"])
-            entry = {"name": name, "kind": kind, "slot": slot, "spec": spec, "root_id": ids["root_id"],
-                     "construction_seed": ids["construction_seed"], **entry}
-            if scene is not None:
-                record = root_record(kind, spec, ids, scene, trim)
-                taken = manifest | {e["cell_key"] for e in ledgers if e.get("cell_key")}
-                entry.update(cell_key=cell_key(record), scene_hash=scene_hash(record),
-                             n_objects=len(record["objects"]) - 1)
-                reason = refusal(record, taken)
-                if reason:
-                    entry.update(accepted=False, reason=reason)
-                else:
-                    (out / "roots" / (ids["root_id"] + ".json")).write_text(json.dumps(record, sort_keys=True))
-            with log.open("a") as handle:
-                handle.write(json.dumps(entry, sort_keys=True) + "\n")
-            print(kind, slot, entry["accepted"], entry["reason"], f"{entry['cpu_s']:.0f} s", flush=True)
+            slot = 100 * index + len(tried)               # seeds depend on (name, wave, slot)
+            spec = specs_for(kind, known, [e for e in mine if e["accepted"]], name, slot)
+            ids = F.bc.ids(D.DOMAIN, name, index, slot, spec, G["config_hash"], A.TEACHER_VERSION, G["protocol"])
+            scene, trim, entry = attempt(kind, spec, ids["construction_seed"], ids["root_id"], left)
+            record = scene and {**root_record(kind, spec, ids, scene, trim), "stratum": "upstream"}
+            store(out, name, {"name": name, "stratum": "upstream", "kind": kind, "request": index, "slot": slot,
+                              "spec": spec, "root_id": ids["root_id"],
+                              "construction_seed": ids["construction_seed"], **entry}, record, manifest)
+
+
+def random_layout(seed, A):
+    """Objects, cells and goal without any look at feasibility. Ranges of the upstream generator."""
+    rng = np.random.default_rng(seed)
+    rows, columns = A.GRID["R"], A.GRID["C"]
+    source, length = (str(rng.choice(["near", "mid", "far"])), str(rng.choice(["short", "medium", "long"])))
+    lo, hi = A.DISP[length]
+    while True:
+        start = (int(rng.choice(A.ROWS[source])), int(rng.integers(1, columns - 1)))
+        goals = [(r, c) for r in range(1, rows) for c in range(columns) if lo <= A.cheb((r, c), start) <= hi]
+        if goals:
+            break
+    goal = goals[int(rng.integers(len(goals)))]
+    objects = [{"id": "t0", "shape": "cylinder", "size": float(rng.uniform(0.016, 0.020)),
+                "height": float(rng.uniform(0.12, 0.16)), "color": "green"}]
+    for j in range(int(rng.integers(3, 9))):
+        round_ = bool(rng.integers(2))
+        objects.append({"id": f"o{j:02d}", "shape": "cylinder" if round_ else "box",
+                        "size": float(rng.uniform(0.013, 0.018) if round_ else rng.uniform(0.012, 0.016)),
+                        "height": float(rng.uniform(0.12, 0.18)), "color": A.COLORS[j % len(A.COLORS)]})
+    free = [(r, c) for r in range(rows) for c in range(columns) if (r, c) not in (start, goal)]
+    chosen = rng.choice(len(free), len(objects) - 1, replace=False)
+    cells = {"t0": list(start), **{o["id"]: list(free[k]) for o, k in zip(objects[1:], chosen)}}
+    return objects, cells, list(goal), {"source": source, "displacement": length}
+
+
+def make_random(count, name, manifest, out):
+    """Stratum ``random``. Rejects only repeated layouts and invalid starts at the nominal height."""
+    from ..hv.bank import query_view
+    from .motion import Motion
+    _, D, A, _ = modules()
+    G = A.env()
+    while True:
+        mine = [e for e in ledger_rows(out) if e["name"] == name]
+        if sum(e["accepted"] for e in mine) >= count:
+            return
+        began, slot = time.process_time(), len(mine)
+        seed = int(salted("random", name, slot)[:8], 16)
+        objects, cells, goal, spec = random_layout(seed, A)
+        root_id = f"hp-{name}-s{slot:03d}"
+        record = {"ids": {"root_id": root_id, "construction_seed": seed, "config_hash": G["config_hash"],
+                          "robot_protocol": G["protocol"], "generator_version": SALT + "-random-1"},
+                  "domain": D.DOMAIN, "spec": spec, "objects": objects, "initial_cells": cells,
+                  "target_src": cells["t0"], "goal": goal, "geometry": G["geometry"],
+                  "source_files": G["source_files"], "requested_class": None, "stratum": "random"}
+        record = json.loads(json.dumps(record))
+        start = Motion(query_view(record), 0.55).start
+        valid = start["outcome"] == "VERIFIED"
+        store(out, name, {"name": name, "stratum": "random", "kind": "random", "slot": slot, "spec": spec,
+                          "root_id": root_id, "construction_seed": seed, "accepted": valid,
+                          "reason": None if valid else "INVALID_START",
+                          "cpu_s": time.process_time() - began}, record if valid else None, manifest)
+
+
+def pick_heldout(scenes, panel, manifest_rows, count):
+    """Existing K = 3 scenes of tier A1 outside the panel and the V3.4 training layouts, by salted hash."""
+    flags = {m["scene_hash"]: m for m in manifest_rows}
+    used = {p["scene_hash"] for p in panel}
+    used_cells = {p["cell_key"] for p in panel}
+    rows = [s for s in scenes if s["tier"].startswith("A1") and str(s["K"]) == "3" and s["scene_hash"] not in used
+            and flags[s["scene_hash"]]["leak_cell_in_v34_train"] is False
+            and flags[s["scene_hash"]]["cell_key"] not in used_cells]
+    chosen, cells = [], set()
+    for row in sorted(rows, key=lambda s: sha256(f"{SALT}|heldout_k3|{s['scene_hash']}".encode()).hexdigest()):
+        key = flags[row["scene_hash"]]["cell_key"]
+        if key not in cells and len(chosen) < count:
+            cells.add(key)
+            chosen.append(row)
+    if len(chosen) < count:
+        raise ValueError(f"Only {len(chosen)} held-out scenes qualify")
+    return chosen, len(rows)
+
+
+def copy_heldout(chosen, roots, out, name="heldout"):
+    for slot, row in enumerate(chosen):
+        path = Path(roots) / (row["root_id"] + ".json")
+        text = path.read_bytes()
+        if sha256(text).hexdigest() != row["root_sha256"]:
+            raise ValueError("Root SHA-256 differs from the index")
+        record = {**json.loads(text), "requested_class": "3", "stratum": "heldout_k3"}
+        store(out, name, {"name": name, "stratum": "heldout_k3", "kind": "heldout_k3", "slot": slot, "accepted": True,
+                          "reason": None, "root_id": row["root_id"], "cpu_s": 0.0}, record, set())
+
+
+# ------------------------------------------------------------------------------------ freezing
+
+
+def draw_heights(scene, region):
+    """One uniform real height per third of the region, from the scene hash, to 0.1 mm."""
+    rng, (lo, hi) = random.Random(salted("heights", scene)), region
+    return [round(lo + (hi - lo) * (k + rng.random()) / 3, 4) for k in range(3)]
+
+
+def plan_bank(root, sequence, proposals):
+    """``hv.bank.build``; from the direct plan when the model proposes no relocation."""
+    from ..hv import bank
+    from ..hv.config import plan_hash
+    if sequence:
+        return bank.build(root, sequence, proposals)
+    view = bank.query_view(root)
+    root_id = view["ids"]["root_id"]
+    found = {k: v for part in bank.neighbourhood(view, [], proposals).values() for k, v in part.items()}
+    ranked = sorted(found.items(), key=lambda i: (i[1]["destination_source"] == "fallback", bank.choice_hash(root_id, i[0])))
+    chosen = [("original", "[]", {"sequence": [], "destination_source": "original", "edit": None})]
+    chosen += [("fill:longer", key, record) for key, record in ranked[:bank.MAX_PLANS - 1]]
+    return {"root_id": root_id, "unavailable": [], "n_candidates": {"longer": len(found)}, "plans": [
+        {"slot": slot, "category": category, "plan_hash": plan_hash(record["sequence"]),
+         "n_moves": len(record["sequence"]), "choice_hash": bank.choice_hash(root_id, key), **record,
+         "legality": bank.trace(view, record["sequence"])} for slot, (category, key, record) in enumerate(chosen)]}
+
+
+def freeze(out, predictions, stored_decisions, stored_predictions, frozen):
+    """Write decisions, banks, heights and the manifest. Refuses to overwrite a frozen set."""
+    from ..hv import bank
+    from ..p2.protocol import decode_rimor
+    from .heights import REGION
+    out, frozen = Path(out), Path(frozen)
+    (frozen / "roots").mkdir(parents=True)                       # fails if it exists
+    new = {p["root_id"]: p for p in predictions}
+    old = {p["root_id"]: p for p in stored_predictions}
+    stored = {d["root_id"]: d for d in stored_decisions}
+    accepted = sorted((e for e in ledger_rows(out) if e["accepted"]), key=lambda e: (e["stratum"], e["root_id"]))
+    if len({e["cell_key"] for e in accepted}) != len(accepted):
+        raise ValueError("Two evaluation scenes share a layout")
+    scenes, decisions, banks = [], [], []
+    for e in accepted:
+        text = (out / "roots" / (e["root_id"] + ".json")).read_text()
+        root, held = json.loads(text), e["stratum"] == "heldout_k3"
+        prediction = (old if held else new)[e["root_id"]]
+        moves = [[m["object_index"], m["destination_cell"]] for m in prediction["moves"]]
+        if held and (stored[e["root_id"]]["decision"], stored[e["root_id"]]["seq"]) != (prediction["decision"], moves):
+            raise ValueError("Stored decision and stored prediction differ")
+        sequence = decode_rimor(root, moves)
+        (frozen / "roots" / (e["root_id"] + ".json")).write_text(text)
+        decisions.append({"root_id": e["root_id"], "scene_hash": e["scene_hash"], "decision": prediction["decision"],
+                          "sequence": sequence, "proposals": bank.decode_proposals(root, prediction),
+                          "source": "stored" if held else "new"})
+        banks.append({"scene_hash": e["scene_hash"], "decision": prediction["decision"],
+                      "abstained": prediction["decision"] == "ABSTAIN",
+                      **plan_bank(root, sequence, decisions[-1]["proposals"])})
+        scenes.append({"root_id": e["root_id"], "scene_hash": e["scene_hash"], "cell_key": e["cell_key"],
+                       "stratum": e["stratum"], "requested_class": root["requested_class"],
+                       "n_objects": e["n_objects"], "root_sha256": sha256(text.encode()).hexdigest(),
+                       "heights": draw_heights(e["scene_hash"], REGION)})
+    files = {"scenes.jsonl": scenes, "decisions.jsonl": decisions, "bank.jsonl": banks}
+    for name, rows in files.items():
+        (frozen / name).write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
+    manifest = {"protocol": SALT, "region_m": list(REGION), "scenes": len(scenes),
+                "pairs": sum(len(s["heights"]) for s in scenes),
+                "strata": dict(Counter(s["stratum"] for s in scenes)),
+                "decisions": {f"{s['stratum']}:{d['decision']}": 0 for s, d in zip(scenes, decisions)},
+                "sha256": {name: sha256((frozen / name).read_bytes()).hexdigest() for name in files}}
+    for s, d in zip(scenes, decisions):
+        manifest["decisions"][f"{s['stratum']}:{d['decision']}"] += 1
+    (frozen / "MANIFEST.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    for path in frozen.rglob("*.json*"):
+        path.chmod(0o440)
+    return manifest
 
 
 # ------------------------------------------------------------------------------------ known scenes
@@ -246,37 +439,47 @@ def write_public(out, code):
     """Input rows for the frozen decision model, exactly as in the earlier study."""
     from ..p3.decide import load_contracts, public_row
     contracts, rows = load_contracts(code), []
-    for path in sorted((Path(out) / "roots").glob("*.json")):
-        root = json.loads(path.read_text())
-        rows.append(public_row(contracts, root["ids"]["root_id"], root) + "\n")
+    for e in sorted((e for e in ledger_rows(out) if e["accepted"] and e["stratum"] != "heldout_k3"),
+                    key=lambda e: e["root_id"]):
+        root = json.loads((Path(out) / "roots" / (e["root_id"] + ".json")).read_text())
+        rows.append(public_row(contracts, e["root_id"], root) + "\n")
     (Path(out) / "public.jsonl").write_text("".join(rows))
     return len(rows)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("part", choices=("reproduce", "make", "public"))
+    ap.add_argument("part", choices=("reproduce", "make", "random", "heldout", "public", "freeze"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--known", nargs="+", help="upstream ledgers")
-    ap.add_argument("--roots")
+    for name in ("roots", "plan", "name", "manifest", "code", "scenes", "panel", "pred", "stored-decisions",
+                 "stored-pred", "frozen"):
+        ap.add_argument("--" + name)
     ap.add_argument("--per-class", type=int, default=1)
-    ap.add_argument("--plan", help="class:count,...")
-    ap.add_argument("--name")
-    ap.add_argument("--manifest")
+    ap.add_argument("--count", type=int)
     ap.add_argument("--budget-s", type=float, default=3600)
-    ap.add_argument("--code")
     args = ap.parse_args(argv)
     known = [e for path in args.known or () for e in read_jsonl(path)]
+    rows = read_jsonl(args.manifest) if args.manifest else []
+    manifest = {m["cell_key"] for m in rows}
+    if args.part in ("make", "random", "heldout") and len(manifest) < 3000:
+        raise SystemExit("The manifest of known layouts is missing or incomplete")
     if args.part == "reproduce":
         reproduce(known, args.roots, args.per_class, args.out)
     elif args.part == "make":
         plan = [(k, int(n)) for k, n in (item.split(":") for item in args.plan.split(","))]
-        manifest = {m["cell_key"] for m in read_jsonl(args.manifest)}
-        if len(manifest) < 1000:
-            raise SystemExit("The manifest of known layouts is missing or incomplete")
         make(plan, args.name, manifest, known, args.out, args.budget_s)
-    else:
+    elif args.part == "random":
+        make_random(args.count, args.name, manifest, args.out)
+    elif args.part == "heldout":
+        chosen, eligible = pick_heldout(read_jsonl(args.scenes), read_jsonl(args.panel), rows, args.count)
+        print("eligible", eligible)
+        copy_heldout(chosen, args.roots, args.out)
+    elif args.part == "public":
         print(write_public(args.out, args.code))
+    else:
+        print(json.dumps(freeze(args.out, read_jsonl(args.pred), read_jsonl(args.stored_decisions),
+                                read_jsonl(args.stored_pred), args.frozen), indent=1))
 
 
 if __name__ == "__main__":

@@ -37,8 +37,12 @@ class SourceTests(unittest.TestCase):
         self.assertIn([["o01", [5, 4]], ["o00", [4, 0]]], tried)
         self.assertEqual(len(tried), len({json.dumps(s) for s in tried}))
         self.assertTrue(all(legal(query_view(scene), s) for s in tried))
-        self.assertFalse(any(n == "o02" for s in tried for n, _ in s))
+        last = [any(n == "o02" for n, _ in s) for s in tried]
+        self.assertEqual(last, sorted(last))                    # objects that are no blockers come last
         scene["greedy_blockers"], scene["intended_blockers"] = [], []
+        self.assertEqual(list(witness.constructive(scene))[:2], [[], [["o00", [5, 0]]]])
+        for key in ("parking", "alt_parking", "greedy_blockers", "intended_blockers"):
+            del scene[key]
         self.assertEqual(list(witness.constructive(scene)), [[]])
 
     def test_unguided(self):
@@ -102,6 +106,46 @@ class TableTests(unittest.TestCase):
         self.assertEqual(generate.same_scene({**record, "goal": [2]}, record), ["goal"])
 
 
+class SceneSetTests(unittest.TestCase):
+    def test_heights_one_per_third(self):
+        region = (.4, .7)
+        for scene in ("a", "b", "c"):
+            drawn = generate.draw_heights(scene, region)
+            self.assertEqual(drawn, generate.draw_heights(scene, region))
+            for k, h in enumerate(drawn):
+                self.assertTrue(.4 + .1 * k - 5e-5 <= h <= .5 + .1 * k + 5e-5)
+                self.assertEqual(h, round(h, 4))
+        self.assertNotEqual(generate.draw_heights("a", region), generate.draw_heights("b", region))
+
+    def test_request_order(self):
+        order = generate.request_order([("0", 8), ("NONE", 6)], "x")
+        self.assertEqual(sorted(order), ["0"] * 8 + ["NONE"] * 6)
+        self.assertEqual(order, generate.request_order([("0", 8), ("NONE", 6)], "x"))
+        self.assertNotEqual(order, ["0"] * 8 + ["NONE"] * 6)
+
+    def test_heldout_choice(self):
+        def scene(i, tier="A1_X", K="3"):
+            return {"scene_hash": f"s{i}", "tier": tier, "K": K}
+        scenes = [scene(i) for i in range(6)] + [scene(6, "A0_X"), scene(7, K="2")]
+        flags = [{"scene_hash": f"s{i}", "cell_key": f"c{i}", "leak_cell_in_v34_train": i == 0} for i in range(8)]
+        flags[2]["cell_key"] = "c1"                                    # s2 shares the layout of a panel scene
+        chosen, eligible = generate.pick_heldout(scenes, [{"scene_hash": "s1", "cell_key": "c1"}], flags, 2)
+        self.assertEqual(eligible, 3)
+        self.assertLessEqual({c["scene_hash"] for c in chosen}, {"s3", "s4", "s5"})
+        with self.assertRaises(ValueError):
+            generate.pick_heldout(scenes, [], flags, 9)
+
+    def test_direct_bank(self):
+        scene = root()
+        bank = generate.plan_bank(scene, [], {"o00": [[5, 0], [2, 3]]})
+        plans = [p["sequence"] for p in bank["plans"]]
+        self.assertEqual(plans[:2], [[], [["o00", [5, 0]]]])           # direct, then the only legal proposal
+        self.assertEqual(len(plans), 6)
+        self.assertTrue(all(len(p) == 1 and legal(query_view(scene), p) for p in plans[1:]))
+        same = generate.plan_bank(scene, [["o00", [5, 0]]], {})
+        self.assertEqual(same["plans"][0]["sequence"], [["o00", [5, 0]]])
+
+
 @unittest.skipUnless(SNAPSHOT, "needs the pinned teacher snapshot")
 class HostTests(unittest.TestCase):
     @classmethod
@@ -151,6 +195,26 @@ class HostTests(unittest.TestCase):
             for a, b in zip((plan or {"segments": []})["segments"], (plans[0][0] or {"segments": []})["segments"]):
                 if a["kind"] != "grip":
                     np.testing.assert_array_equal(np.asarray(a["q"]), np.asarray(b["q"]))
+
+    def test_known_scenes_are_rebuilt_exactly(self):
+        raw = Path(SNAPSHOT) / "raw"
+        known = [e for e in generate.read_jsonl(raw / "ledger.jsonl") if e["spec"]["K"] in (0, 1)]
+        with tempfile.TemporaryDirectory() as folder:
+            generate.reproduce(known, raw / "roots", 1, Path(folder) / "rows")
+            rows = generate.read_jsonl(Path(folder) / "rows")
+        self.assertEqual([(r["kind"], r["differences"]) for r in rows], [("0", []), ("1", [])])
+
+    def test_random_layouts(self):
+        from vheight.scene_adapter import A
+        seen = set()
+        for seed in range(40):
+            objects, cells, goal, _ = generate.random_layout(seed, A)
+            self.assertTrue(3 <= len(objects) - 1 <= 8)
+            occupied = [tuple(c) for c in cells.values()]
+            self.assertEqual(len(set(occupied + [tuple(goal)])), len(objects) + 1)
+            self.assertTrue(1 <= cells["t0"][0] and 1 <= cells["t0"][1] <= 4 and goal[0] >= 1)
+            seen.add(len(objects) - 1)
+        self.assertEqual(seen, set(range(3, 9)))
 
 
 if __name__ == "__main__":
