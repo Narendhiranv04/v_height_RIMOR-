@@ -195,6 +195,15 @@ class StreamTests(unittest.TestCase):
         stream = self.sweep(Rules(h_only=.9))
         self.assertEqual({source for _, source in take(stream, 20)}, {"random"})
 
+    def test_a_long_search_gives_the_unguided_stream_a_turn(self):
+        """Every subset clears the target but nothing can be moved: proposals must still come."""
+        v = view(5)
+        rules = Rules(["o00"], {f"o{k:02d}": [] for k in range(5)})
+        stream = self.sweep(rules, v=v)
+        sources = [stream.next() for _ in range(3)]
+        self.assertEqual({item[1] for item in sources}, {"random"})
+        self.assertEqual(stream.passes, 0)
+
     def test_height_blind_equals_height_aware_at_nominal(self):
         v, rules = view(), Rules(["o01"])
         a = plan.solve(v, .55, 5, 0, "M3", use=world(rules))

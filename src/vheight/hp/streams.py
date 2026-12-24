@@ -17,6 +17,7 @@ MAX_MOVES = 3
 UNGUIDED_EVERY = 5            # every fifth sequence of M3 and M4 comes from M5
 CELL_TRIES = 12               # relocation questions per level of one depth-first search
 QUESTIONS = 60                # questions about cells per subset and pass
+PATIENCE = 100                # so many cell questions without a proposal also give M5 a turn
 RANDOM_LENGTHS = (0, 1, 2, 3, 1, 2, 3, 1, 2, 3)
 
 
@@ -107,28 +108,36 @@ class Sweep:
         self.hypo, self.seed, self.limit = hypo, seed, max_moves
         self.rank_subsets, self.rank_cells = rank_subsets, rank_cells
         self.unguided = Random(view, seed, max_moves)
-        self.passes, self.given = 0, 0
+        self.passes, self.given, self.asked = 0, 0, 0
         self.counters = {"subsets_asked": 0, "subsets_kept": 0, "subsets_without_sequence": 0}
         self._pass, self._dry, self._conflicts, self._blocks = None, False, None, {}
 
     def next(self):
         if self._dry or (self.given + 1) % UNGUIDED_EVERY == 0:        # also after a pass without a proposal
             self._dry = False
-            self.unguided.limit = self.limit
-            item = self.unguided.next()
+            item = self._unguided()
             if item is not None:
-                self.given += 1
                 return item
         if self._pass is None:
             if self.passes:
                 self.hypo.new_pass(self.passes)
             self._pass, self._dry = self._sweep(self.passes), True
         for sequence in self._pass:
-            if len(sequence) <= self.limit:
-                self.given, self._dry = self.given + 1, False
+            if sequence is None:                       # many questions without a proposal
+                item, self._dry = self._unguided(), False
+                if item is not None:
+                    return item
+            elif len(sequence) <= self.limit:
+                self.given, self.asked, self._dry = self.given + 1, 0, False
                 return sequence, "sweep"
         self._pass, self.passes = None, self.passes + 1
         return None
+
+    def _unguided(self):
+        self.asked, self.unguided.limit = 0, self.limit
+        item = self.unguided.next()
+        self.given += item is not None
+        return item
 
     def _sweep(self, number):
         for size in range(len(self.objects) + 1):
@@ -147,6 +156,8 @@ class Sweep:
                 sequence = self._place(subset, number)
                 if sequence is None:
                     self.counters["subsets_without_sequence"] += 1
+                    if self.asked >= PATIENCE:
+                        yield None
                 else:
                     yield sequence
 
@@ -170,6 +181,7 @@ class Sweep:
                 if left[0] <= 0 or self.hypo.stuck(name, moved):
                     return None
                 left[0] -= 1
+                self.asked += 1
                 there = {**moved, name: cell}
                 if not self.hypo.target(there, later, seed=number).ok:
                     continue
