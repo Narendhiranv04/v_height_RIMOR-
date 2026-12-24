@@ -245,7 +245,7 @@ class SolveTests(unittest.TestCase):
             if candidate["solved"]:
                 best = len(candidate["sequence"])
         self.assertTrue(any(solved))
-        self.assertEqual((result["relocations"], result["stop_reason"]), (1, "shorter_pass_over"))
+        self.assertEqual((result["relocations"], result["stop_reason"]), (1, "shorter_passes_over"))
         self.assertEqual(result["incumbents"][-1]["relocations"], 1)
 
     def test_deadline_returns_the_incumbent(self):

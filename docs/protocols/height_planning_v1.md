@@ -71,7 +71,10 @@ Known work covers all the parts: reverse-time search among movable obstacles (St
 - M3 and M4 differ only in `h_g`. Only sequences pass from the hypothetical environment to the executor, never grasps, so M3 needs no grasp matching. Its CPU cost is charged and also logged separately; results are reported charged and with the guidance cost removed.
 - At h = 0.55 m M3 and M4 must produce the same sequences. This is a built-in check.
 - *Reading of M4 − M3.* It is the value of asking the discrete question at the right height, given exact motion checks. It includes grasps that appear or disappear with height, because that is how height acts.
-- *Stopping.* All methods stop at a direct solution. After a solution with k moves, a method tries only shorter sequences, until its present pass over them ends or the budget is spent. Execution time breaks ties between plans found. The CLI can use the remaining time to shorten the motion (`--polish`); the evaluation does not.
+- *Stopping.* All methods stop at a direct solution. After a solution with k moves, a method tries only shorter sequences, for up to three more passes over them (new seeds each) or until the budget is spent. Execution time breaks ties between plans found. The CLI can use the remaining time to shorten the motion (`--polish`); the evaluation does not.
+- *When a solution counts.* At the CPU time at which the replay from scratch has confirmed it, not when it was first executed. The same for all methods.
+
+**Development outcome (HP-B, 12 old scenes, 3 heights, 46.86 CPU s, partly tuning data).** Solved of 36: M1 27, M2 30, M3 33, M4 34, M4 with rankings 33, M5 18. Second run after CPU noise: M3 29, M4 32. Decisions: rankings off; M5 is not in the evaluation; the strongest baseline is **M3**, so the primary contrast M4 − M3 is also the mechanism ablation. M4 − M2 and M4 − M1 answer the practical question. One correction by the lead after this test: three passes over shorter sequences instead of one.
 
 ## 8. Benchmark
 
@@ -90,7 +93,7 @@ Known work covers all the parts: reverse-time search among movable obstacles (St
 
 ## 9. Outcomes
 
-Primary: paired difference in the contact-free continuous solve rate at the full budget on the witnessed set, M4 against the strongest of M1, M2, M3 and M5, chosen on development data. Mechanism ablation: M4 against M3. Checkpoints 23.43, 46.86 and 93.72 CPU s.
+Primary: paired difference in the contact-free continuous solve rate at the full budget on the witnessed set, M4 against the strongest of M1, M2, M3 and M5, chosen on development data. Mechanism ablation: M4 against M3. Checkpoints 23.43, 46.86 and 93.72 CPU s. All methods of a pair run one after another on the same pinned performance core, in an order rotated by hash, because the clock was seen to vary by a factor of 0.65 to 1.57 between runs.
 
 Secondary: all-comers coverage, share solved with ≤ 0, 1, 2, 3 relocations, time to first solution, execution time, failure stage, rescues and losses, relocation cost on jointly solved pairs. Intervals: bootstrap over scene families with all heights of a scene together.
 

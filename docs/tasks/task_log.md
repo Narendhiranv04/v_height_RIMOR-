@@ -66,4 +66,5 @@ User decision 2026-12-24: execute the height-planning assignment end to end on a
 | HP-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | decision sheet, planner architecture, integration | running |
 | HP-1 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (executedModel confirmed) | one challenge to the method, prior work | **done** (`4b14fe3`): adopted subset sweep as the core planner, sequences as the only interface, hard and soft conflicts, cheap checks first. Not adopted: all-comers as primary set (the assignment fixes the witnessed set; both are reported) |
 | HP-A | Opus 5.6 Medium | to be verified | motion layer, execution and replay, height calibration, new scenes, witnesses | launched |
-| HP-B | Opus 5.6 Medium | to be verified | hypothetical scene, sequence streams M1–M5, executor loop, one-query CLI, tests | launched |
+| HP-B | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | hypothetical scene, sequence streams M1–M5, executor loop, one-query CLI, tests | **done** (`eed4736`), 9,080 CPU s; M4 34, M3 33, M2 30, M1 27, M5 18 of 36 development pairs; merged with one lead correction (three passes over shorter sequences) |
+| HP-C | Opus 5.6 Medium | to be verified | pinned runner, metrics, figures, independent recount, replays, cost pilot on development scenes | launched |

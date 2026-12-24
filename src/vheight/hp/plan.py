@@ -25,6 +25,7 @@ EXEC_TRIES = 4                                      # executions of one step per
 REDO_PREFIX = 3                                     # every third failure also gives up the step before
 MAX_STATES = 60                                     # saved states kept at once
 EMPTY_PASSES = 6                                    # consecutive empty passes before giving up
+PASSES_AFTER = 3                                    # passes over the shorter sequences after an incumbent
 # order in which the layer checks a move, then what can happen to a planned one
 ORDER = ("ik", "approach", "lift", "carry_route", "carry", "lower", "retreat", "free_move", "execute", "contact")
 
@@ -209,13 +210,14 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                                         ceiling_relaxed)
             stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
                           rank_subsets=rank_subsets, rank_cells=rank_cells)
-        empty = 0
+        empty = after = 0
         while stop is None:
             clock.check()
             item = stream.next()
             if item is None:
-                empty += 1
-                stop = "shorter_pass_over" if best else "stream_empty" if empty >= EMPTY_PASSES else None
+                empty, after = empty + 1, after + bool(best)
+                stop = ("shorter_passes_over" if after >= PASSES_AFTER else None) if best else \
+                    "stream_empty" if empty >= EMPTY_PASSES else None
                 continue
             empty, (sequence, source) = 0, item
             entry = {"source": source, "sequence": sequence, "start_cpu_s": round(clock.spent(), 3)}
@@ -229,7 +231,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 entry["replayed"] = False
                 executor.reject_last()
             else:
-                stream.limit = best["summary"]["relocations"] - 1
+                stream.limit, after = best["summary"]["relocations"] - 1, 0
                 stop = "direct_solution" if stream.limit < 0 else None
         if polish and best:
             shorten(executor, best, confirm)
