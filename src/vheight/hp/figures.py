@@ -131,8 +131,8 @@ def solved_against_cpu(tables, out, plt):
         axis.set_title(f"{title}, n = {n}")
     legend(fig, axes[0])
     finish(fig, plt, out, "solved_against_cpu", "Pairs solved against CPU time",
-           ["A pair counts from the time its first contact-free plan was confirmed by a replay. Read every 2 s.",
-            KNOWN + " " + UNKNOWN], rows, is_development(tables))
+           ["A pair counts from the time its first contact-free plan was confirmed by a replay. Read every 2 s. " + UNKNOWN,
+            KNOWN], rows, is_development(tables))
 
 
 def draw(tables, out):

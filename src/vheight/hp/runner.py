@@ -16,7 +16,7 @@ fixed hash order that keeps stratum and height third balanced, so a stop leaves 
 
 One line per job is appended to OUT/rows.jsonl (single write + fsync); traces go to OUT/traces. The same
 command resumes. OUT/STOP, the CPU cap and low disk stop new pairs; running pairs are finished. SIGTERM
-kills the running jobs without recording them. The wall watchdog gives UNKNOWN / ADMIN_WALL.
+(``kill $(cat OUT/runner.pid)``) kills the running jobs without recording them. The wall watchdog gives UNKNOWN / ADMIN_WALL.
 
 ``--blind`` shows counts of finished jobs, harness crashes and total CPU, nothing else. It is
 mandatory for every stratum except ``development``.
@@ -363,6 +363,7 @@ class Runner:
         with (self.out / "runner.lock").open("w") as lock:
             flock(lock, LOCK_EX | LOCK_NB)
             self.check_same_launch()
+            (self.out / "runner.pid").write_text(f"{os.getpid()}\n")
             removed = repair_tail(self.rows)
             if removed:
                 self.event(f"TRUNCATED_PARTIAL_TAIL bytes={removed}")
@@ -528,7 +529,7 @@ def main(argv=None):
     if len(set(keys)) != len(keys):
         raise SystemExit("A job appears twice")
     units = units[:args.limit]
-    os.nice(args.nice)
+    os.nice(max(0, args.nice - os.nice(0)))       # absolute, also under an outer nice
     os.sched_setaffinity(0, set(os.sched_getaffinity(0)) - set(args.cores) or set(args.cores))
     from . import plan, witness
     from .motion import warm
