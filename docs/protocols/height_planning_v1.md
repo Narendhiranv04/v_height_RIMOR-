@@ -1,6 +1,6 @@
 # Protocol `rimor-hp-v1`: plan a rearrangement at a supplied shelf height
 
-Status: **DRAFT 1 (2026-12-24), before the method challenge.** Nothing here is frozen until section 11 records a freeze.
+Status: **DRAFT 2 (2026-12-24), after the method challenge HP-1** (`docs/reports/HP1_method_challenge.md`). Nothing here is frozen until section 11 records a freeze.
 It extends the finished study `rimor-height-v1` on a new branch. That study's files, tables and results are not changed.
 
 ## 1. Question
@@ -32,46 +32,46 @@ One environment is built at `h` and settled once. In it, in order: every relocat
 
 A plan gives an upper bound on relocations. A failure is `UNKNOWN` with a stage. It is never infeasibility.
 
-## 5. Common motion layer (all methods)
+## 5. Common executor (all methods)
 
-Profiling on development scenes: IK takes about 7.7 of the 8–10 CPU s of one 32-grasp query, almost all on poses without a solution. Chains and collision checks cost milliseconds. So every method gets the same motion layer:
+Every method is only a **stream of discrete sequences** (object, destination cell). One shared executor turns a sequence into motion at the true `h`. So a difference between methods is a difference in the sequences and their order, never in motion planning.
 
-- batched damped-least-squares IK over all grasps and starts of one object at once, then the source's own pose-error and structure checks on every kept solution;
-- IK solutions cached per (object, start pose, grasp) within one query. They depend only on pose and structure, and G3 picks every object from its initial pose;
-- approach, lift, carry, lower, retreat and free moves from the source functions with source margins;
-- all kept IK branches are tried. The source's early stop after an "out of reach" error at `q_ref` saves effort and is not a validity rule.
+- Batched damped-least-squares IK over all grasps and starts of one object, cached per (object, start pose, grasp). The source's own pose-error and structure checks decide which solutions are kept.
+- Cheap checks first: cached IK, approach and lift chains, carry route, carry, lower and retreat chains, free move last. All kept IK branches are tried. The source's early stop after an "out of reach" error at `q_ref` saves effort and is not a validity rule.
+- Each step is planned from the simulated state actually reached. If a step fails in planning, one inserted free move to `q_ref` and a new attempt follow. If it fails in execution or makes contact, the state before the step is restored and other grasps or branches are tried, up to a fixed number.
+- Executed prefixes are cached under (object poses, arm, fingers, height) and restored bit for bit. A failed step is not repeated from the same state with the same seeds.
+- Every new round uses new IK and path seeds.
 
-The speed-up is engineering, not a contribution. Because it is shared, it cannot create a difference between methods.
+The speed-up is engineering, not a contribution, and M1 and M2 get it too.
 
-## 6. Proposed planner
+## 6. Proposed planner: subset sweep at the supplied height
 
-For object `o` at its initial cell, a *primitive* is (grasp, IK branch, destination) with its joint path planned in the shelf **without other objects** at height `h`. For each primitive record
+A second environment at the **guidance height** `h_g` is used for hypothetical questions. Objects can be placed at cell centres or removed in it. Nothing is executed there.
 
-- `hits`: which object, at its present cell, comes within the margin, and at which stage (approach, lift, carry, lower, retreat);
-- `forbidden`: the cells in which a parked object would block it, per stage.
+1. *Which objects.* For each subset of non-target objects, by size 0 to 3, ask whether the target transfer plans with that subset removed. Keep the subsets that clear it.
+2. *Where and in what order.* For each kept subset, search depth first over orders and legal cells. Accept a cell if the relocation plans from the predicted arm state and the target transfer still plans with the moved objects at their new cells and the rest of the subset removed.
+3. Each complete sequence goes to the executor. The next one follows if it fails.
+4. Every fifth sequence comes from the unguided stream M5, so that a wrong hypothetical answer cannot exclude a solution.
+5. When a pass over all kept subsets ends, a new pass starts with new cell orders and seeds.
 
-Search, target first:
+Optional ranking, **kept only if it helps on development data**: subsets ordered by the number of target motions they free, and cells ordered by how few target and later relocation motions they block. Only conflicts at the grasp, approach, lift, lower, retreat and carry end points may count as "must move". Conflicts on the carry route and the free move only rank, because the route can go around (measured in HP-1).
 
-1. List target primitives, ordered by the number of blocking objects, then by path length.
-2. For a target primitive, its blockers must be moved earlier. For each blocker choose a primitive whose destination is outside the forbidden cells of every later motion. If that primitive has blockers of its own, they are moved earlier still. Depth ≤ 3.
-3. Candidates are tried by number of moves, then by total remaining conflicts. Obstruction counts only rank; they exclude nothing.
-4. A candidate is executed step by step in simulation. The first try of a step uses its predicted grasp and branch, then other grasps and branches for the same move (continuous repair). If the step still fails, the search returns to the discrete level with the recorded object and stage.
-5. A fixed share of the budget goes to unguided legal sequences, so that a wrong ranking cannot exclude a solution.
-6. Executed prefixes are cached under (object poses, arm state, height) and restored bit for bit.
-
-This is close to known work: reverse search over swept volumes for movable obstacles, minimum constraint removal, and conflict-driven task and motion planning. No novelty is claimed before the prior-work check.
+Known work covers all the parts: reverse-time search among movable obstacles (Stilman et al. 2007), minimum constraint removal (Hauser 2014), recursive clearing (Krontiris and Bekris 2015) and lazy arm-path checks (Wang et al. 2022). **No method novelty is claimed.** The open question is empirical: does choosing the sequence at the actual height give more verified plans, and through which mechanism.
 
 ## 7. Methods
 
-| ID | Method | Task-level knowledge |
+| ID | Sequence stream | Task-level knowledge |
 |---|---|---|
-| M1 | Original RIMOR V3.4 sequence, retried with new motion seeds until the deadline | frozen decision |
-| M2 | Existing six-plan bank, switching and retrying (order frozen on development data) | frozen decision and proposals |
-| M3 | Planner of section 6 with primitives and conflicts computed at **0.55 m** | scene only, height-blind |
-| M4 | Planner of section 6 with primitives and conflicts computed at **h** | scene and height |
-| M5 | Unguided search over the same actions, shortest sequences first (development; included in the evaluation if it is the strongest baseline) | scene only |
+| M1 | Original RIMOR V3.4 sequence, repeated with new seeds | frozen decision (direct plan if it abstained) |
+| M2 | Six-plan bank of the earlier study, round robin, new seeds each round | frozen decision and proposals |
+| M3 | Section 6 with `h_g = 0.55 m` | scene only, height-blind |
+| M4 | Section 6 with `h_g = h` | scene and height |
+| M5 | Random legal sequences, a fixed share per length | scene only, no geometry |
 
-All use the motion layer of section 5, the rule of section 4, true geometry at `h` in every motion check, one thread, and the same budget and stopping rule. M3's nominal table is not charged to its budget, which favours the baseline. At h = 0.55 m, M3 and M4 must produce identical searches; this is a built-in check.
+- M3 and M4 differ only in `h_g`. Only sequences pass from the hypothetical environment to the executor, never grasps, so M3 needs no grasp matching. Its CPU cost is charged and also logged separately; results are reported charged and with the guidance cost removed.
+- At h = 0.55 m M3 and M4 must produce the same sequences. This is a built-in check.
+- *Reading of M4 − M3.* It is the value of asking the discrete question at the right height, given exact motion checks. It includes grasps that appear or disappear with height, because that is how height acts.
+- *Stopping.* All methods stop at a direct solution. After a solution with k moves, a method tries only shorter sequences, until its present pass over them ends or the budget is spent. Execution time breaks ties between plans found. The CLI can use the remaining time to shorten the motion (`--polish`); the evaluation does not.
 
 ## 8. Benchmark
 
@@ -80,12 +80,13 @@ All use the motion layer of section 5, the rule of section 4, true geometry at `
 - **Evaluation scenes.** New scenes from the unchanged upstream generator with new seeds. Reject any whose cell layout occurs in the existing 3,489 scenes. RIMOR decisions come from the frozen bundle.
 - **Heights.** Per scene three real-valued draws: one in the lower, middle and upper third of the operating region. A nominal copy is not needed for the primary question.
 - **All-comers set.** Every valid evaluation pair.
-- **Witnessed set (primary).** Pairs for which an offline source, independent of M1–M5's ranking, found a plan that passes section 4. Sources: the generator's own construction plan (parking cells and order), then unguided random legal sequences with a much larger budget. Witnesses are stored privately and never read by a method.
+- **Witnessed set (primary, as set by the assignment).** Pairs for which an offline source, independent of M1–M5's ranking, found a plan that passes section 4. Sources: the generator's own construction plan (parking cells and order), then unguided random legal sequences with a much larger budget. Witnesses are stored privately and never read by a method.
 - **Audit.** For a random sample of unwitnessed pairs a second source is run (guided search with a large budget and other seeds). Pairs that only a method solves are reported, not added to the primary set.
+- **Known bias.** The constructive source checks its blockers and parking cells at 0.55 m, so pairs it witnesses favour nominal knowledge, and random sequences rarely find three-move plans. The same paired difference is therefore always shown on the all-comers set, where no witness is needed: a pair no method solves adds zero.
 
 ## 9. Outcomes
 
-Primary: paired difference in the contact-free continuous solve rate at the full budget on the witnessed set, M4 against the strongest baseline chosen on development data. Mechanism ablation: M4 against M3. Checkpoints 23.43, 46.86 and 93.72 CPU s.
+Primary: paired difference in the contact-free continuous solve rate at the full budget on the witnessed set, M4 against the strongest of M1, M2, M3 and M5, chosen on development data. Mechanism ablation: M4 against M3. Checkpoints 23.43, 46.86 and 93.72 CPU s.
 
 Secondary: all-comers coverage, share solved with ≤ 0, 1, 2, 3 relocations, time to first solution, execution time, failure stage, rescues and losses, relocation cost on jointly solved pairs. Intervals: bootstrap over scene families with all heights of a scene together.
 
