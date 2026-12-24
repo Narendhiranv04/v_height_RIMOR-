@@ -207,7 +207,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             executor = Executor(view, layer, run, seed, use.more)
             if method in ("M3", "M4"):
                 hypo = use.Hypothetical(view, heights.NOMINAL if method == "M3" else h, clock, IK_SEED + int(seed),
-                                        ceiling_relaxed)
+                                        ceiling_relaxed, allow_untested=allow_untested)
             stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
                           rank_subsets=rank_subsets, rank_cells=rank_cells)
         empty = after = 0

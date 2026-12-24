@@ -230,9 +230,10 @@ class Guide(Motion):
 
 class Hypothetical:
     def __init__(self, view, h, clock=None, ik_seed=7, ceiling_relaxed=False,
-                 carry_iters=CARRY_ITERS, free_iters=FREE_ITERS):
+                 carry_iters=CARRY_ITERS, free_iters=FREE_ITERS, allow_untested=False):
         began = time.process_time()
-        self.layer = Guide(view, h, clock, ik_seed, ceiling_relaxed, carry_iters=carry_iters, free_iters=free_iters)
+        self.layer = Guide(view, h, clock, ik_seed, ceiling_relaxed, carry_iters=carry_iters, free_iters=free_iters,
+                           allow_untested=allow_untested)
         self.env, self.names, self.goal = self.layer.env, self.layer.names, tuple(view["goal"])
         self.arm = self.env.q_now()
         self.plans, self.unpickable = {}, set()

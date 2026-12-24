@@ -106,4 +106,36 @@ Same inputs without the planner's `arm_ceiling` rule (`ceiling_relaxed`), with s
 
 ## 11. Limits and freeze
 
-At most four single-thread workers, 8 GB free RAM, 20 GB free disk, 24 CPU-hours in total and eight hours elapsed for pilot and evaluation. Freeze record: to be added.
+At most four single-thread workers, 8 GB free RAM, 20 GB free disk, 24 CPU-hours in total and eight hours elapsed for pilot and evaluation.
+
+**Frozen 2026-12-24, before any method ran on an evaluation scene.** The constructive witness source was already running, blind.
+
+| Item | Frozen value |
+|---|---|
+| Evaluation set | 60 scenes, 180 pairs, manifest `06544a7f…` |
+| Methods | M1, M2, M3, M4; rankings off; `max_moves` 3; seed 0 |
+| Budget and checkpoints | 93.72 CPU s per solve; 23.43, 46.86, 93.72 |
+| Order | balanced hash order of pairs; methods of a pair rotated, same pinned performance core |
+| Cost basis | 139.5 CPU s per pair on 8 other development scenes, so about 7 CPU-hours (upper end of the interval 10.4) |
+| Caps | methods 10.0 CPU-hours; if reached, the finished prefix of the balanced order is the sample |
+| Witness sources | constructive, 60 CPU s (15 s in `random`, which has no construction and gets only the direct transfer); unguided, 120 CPU s, only where neither the constructive source nor M1 or M2 has a plan, cap 2.0 CPU-hours |
+| Audit | guided search, other seed, 300 CPU s, 8 hash-drawn unwitnessed pairs |
+| **Primary contrast** | M4 − M3, contact-free continuous solve rate at 93.72 CPU s, on W |
+| W | pairs with a plan from the constructive or unguided source, M1 or M2. Nothing from M3 or M4 enters |
+| Secondary | M4 − M2 and M4 − M1; all contrasts also on all-comers and on W_off (offline sources only); no multiplicity correction, so read them as descriptive |
+| Interval | 95% bootstrap over scenes, 10,000 resamples |
+| Speed | first confirmed solution on pairs both solve, M4 against M3, with and without the guidance cost |
+| Splits | stratum, height third, h below or above 0.47 m, distance from 0.55 m |
+
+How the primary contrast will be read, fixed now:
+
+- interval above 0: height-specific sequence choice helps; "practically" only if the estimate is at least 5 points;
+- interval contains 0 and lies below 5 points: no useful gain at this budget;
+- interval contains 0 and 5 points: unresolved, with the sample size that would settle it;
+- interval below 0: it hurts.
+
+Expectation written down before the run: M4 and M3 tied in development (34 and 33 of 36; 21 and 23 of 24), so the first case is unlikely. M4 and M3 both beat M1 and M2 there.
+
+**Timing parity.** On pinned performance cores the earlier study's default trials took 0.61 to 1.02 times their stored CPU time (median 0.83), with identical outcomes. The checkpoints therefore buy somewhat more work than the same seconds in the earlier study.
+
+**Ceiling track.** Development scenes of the cost pilot only (8 scenes, 3 heights), M1, M3 and M4 without the `arm_ceiling` rule, cap 1.3 CPU-hours. It is descriptive.
