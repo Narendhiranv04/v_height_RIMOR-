@@ -268,6 +268,14 @@ class Motion:
             return source_hits(q)
 
         env._static_hits = static_hits
+        source_fingers, fingers = env._finger_q, {}
+
+        def finger_q(width):                 # interpolated per object check in the source; fixed per width
+            if width not in fingers:
+                fingers[width] = source_fingers(width)
+            return fingers[width]
+
+        env._finger_q = finger_q
 
     # -- grasps and inverse kinematics
 

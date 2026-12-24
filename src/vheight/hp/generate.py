@@ -36,7 +36,7 @@ def read_jsonl(path):
 
 @contextmanager
 def memo():
-    """Cache ``ik`` and ``_static_hits`` of the source environment by the exact bytes of their inputs.
+    """Cache ``ik``, ``_static_hits`` and ``_finger_q`` of the source environment by their exact inputs.
 
     ``ik`` depends on the arm model, the pose and the start only; ``_static_hits`` on the arm, the
     shelf with its arm ceiling, and the configuration (its fingers stay at the compiled default).
@@ -46,7 +46,8 @@ def memo():
     from ..scene_adapter import S
     check_pinned(("ik", "_static_hits", "_build_static_ck"))
     env = S.XArm7TableEnv
-    source_ik, source_hits, solved, hits, stats = env.ik, env._static_hits, {}, {}, Counter()
+    source_ik, source_hits, source_fingers = env.ik, env._static_hits, env._finger_q
+    solved, hits, stats = {}, {}, Counter()
 
     def ik(self, p, R, q0, iters=100, tol=1e-4):
         key = (np.asarray(p, float).tobytes(), np.asarray(R, float).tobytes(),
@@ -69,11 +70,18 @@ def memo():
             hits[key] = source_hits(self, q)
         return list(hits[key])
 
-    env.ik, env._static_hits = ik, static_hits
+    def finger_q(self, width):                 # calibrated per environment, so cached per environment
+        cache = vars(self).setdefault("_finger_memo", {})
+        key = id(self._grip_cal[0]), float(width)
+        if key not in cache:
+            cache[key] = source_fingers(self, width)
+        return cache[key].copy()
+
+    env.ik, env._static_hits, env._finger_q = ik, static_hits, finger_q
     try:
         yield stats
     finally:
-        env.ik, env._static_hits = source_ik, source_hits
+        env.ik, env._static_hits, env._finger_q = source_ik, source_hits, source_fingers
 
 
 # ------------------------------------------------------------------------------------ construction
