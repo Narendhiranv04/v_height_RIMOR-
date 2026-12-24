@@ -120,7 +120,7 @@ def solved_against_cpu(tables, out, plt):
         n = next(r["n"] for r in rows if r["set"] == name)
         for c in CHECKPOINTS:
             axis.axvline(c, color=SOFT, lw=1.2, ls=(0, (6, 4)), zorder=1)
-            axis.text(c - 1, 1.03, f"{c:g} s", ha="right", va="top", fontsize=7.5, color=SOFT)
+            axis.text(c - 1, .02, f"{c:g} s", ha="right", va="bottom", fontsize=7.5, color=SOFT)
         for method, (label, colour, marker) in STYLE.items():
             part = [r for r in rows if r["set"] == name and r["method"] == method and r["n"]]
             axis.plot([r["cpu_s"] for r in part], [r["k"] / r["n"] for r in part], drawstyle="steps-post", color=colour,

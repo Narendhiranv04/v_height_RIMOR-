@@ -153,7 +153,7 @@ def show(view, trace, prefix, failure=None, allow_untested=False):
     if not summary["class"] and not failure:
         raise SystemExit("This trace does not reach the goal; say with --failure where the solve stopped")
     end = f"{summary['relocations']} relocation(s), contact-free" if summary["class"] == FREE else \
-        summary["class"] or "no plan found"
+        summary["class"] or "Then no plan found"
     title = f"Shelf height {trace['h']:g} m: {describe(trace['steps'])}. {end}"
     last = failure or "target at its goal"
     pages = [framed(*item) for item in ((image, title, f"{label}   ({SPEED:g}x speed)") for image, label in frames)]
