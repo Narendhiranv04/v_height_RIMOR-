@@ -7,8 +7,8 @@ from math import isfinite
 from numbers import Real
 
 NOMINAL = 0.55
-# Operating region in metres. Until calibrated it is the span of the earlier height study.
-REGION = (0.425, 0.675)
+# Operating region in metres, from the isolated-target calibration (docs/reports/HP_A_calibration.md).
+REGION = (0.305, 0.68)
 # Outside these no reading of the number as an elevation in metres makes sense (a value in cm, or an
 # offset from nominal instead of an elevation).
 PLAUSIBLE = (0.05, 2.0)
