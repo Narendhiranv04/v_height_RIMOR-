@@ -139,3 +139,12 @@ Expectation written down before the run: M4 and M3 tied in development (34 and 3
 **Timing parity.** On pinned performance cores the earlier study's default trials took 0.61 to 1.02 times their stored CPU time (median 0.83), with identical outcomes. The checkpoints therefore buy somewhat more work than the same seconds in the earlier study.
 
 **Ceiling track.** Development scenes of the cost pilot only (8 scenes, 3 heights), M1, M3 and M4 without the `arm_ceiling` rule, cap 1.3 CPU-hours. It is descriptive.
+
+## 12. Checks added after the results were opened (2026-12-24, 14:20 IST)
+
+The primary contrast came out positive, against the written expectation, and mostly in the lower height third. Two checks were chosen after seeing this and are labelled post hoc. Both are written here before they run.
+
+- **P1, second seed.** M3 and M4 with seed 1 on all 60 pairs of the lower third, same budget, cap 1.9 CPU-hours. The third was chosen because the effect is there; the pairs inside it are not selected. Question: does the difference survive new planner randomness? The scenes are the same, so this is not a new sample.
+- **P2, longer budget.** M3 with seed 0 and 300 CPU s on every lower-third pair that M4 solved and M3 did not, cap 1.1 CPU-hours. Question: is the difference one of speed at this budget or does M3 stay without a plan? These pairs are selected on M3's failure, so some recovery is expected from selection alone.
+
+Neither replaces the frozen result.
