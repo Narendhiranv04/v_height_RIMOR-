@@ -129,8 +129,11 @@ def lone_view(size, cell, goal):
             "objects": [{"id": "t0", "shape": "cylinder", "size": radius, "height": height, "color": "green"}]}
 
 
-def picks(layer, name="t0"):
-    """Grasps with a solution, with approach and lift, and whether one is reached from ``q_ref``."""
+def picks(layer, count=True, name="t0"):
+    """Grasps with a solution, with approach and lift, and whether one is reached from ``q_ref``.
+
+    ``count=False`` stops at the first complete pick and leaves the counts out.
+    """
     from ..scene_adapter import S
     from .motion import Failure
     env, reached, ready = layer.env, [], False
@@ -157,6 +160,8 @@ def picks(layer, name="t0"):
             env._check_width = None
         if good:
             reached.append(grasp["azimuth_deg"])
+        if ready and not count:
+            return {"pick": True}
     return {"ik_grasps": sum(map(bool, solved.values())), "grasps": len(reached),
             "azimuths": len(set(reached)), "pick": ready}
 
@@ -186,7 +191,7 @@ def measure(h, views, sizes, with_pairs=True):
                 goal = (5, 5) if (r, c) != (5, 5) else (5, 4)
                 with virtual_ceiling_of(TALLEST):
                     layer = Motion(lone_view(size, (r, c), goal), h, free_iters=1000, allow_untested=True)
-                cells[f"{r},{c}"] = picks(layer)
+                cells[f"{r},{c}"] = picks(layer, count=size == "typical")
                 if size == "typical" and with_pairs:
                     for k, (start, end) in enumerate(wanted):
                         if start == (r, c):
@@ -232,8 +237,8 @@ def flat(row):
         cells = row["sizes"].get(size, {}).get("cells")
         values = list(cells.values()) if cells else []
         out[f"{size}_cells"] = sum(c["pick"] for c in values) if cells else ""
-        out[f"{size}_median_azimuths"] = statistics.median(c["azimuths"] for c in values) if cells else ""
         if size == "typical" and cells:
+            out["typical_median_azimuths"] = statistics.median(c["azimuths"] for c in values)
             for r in range(6):
                 out[f"typical_row{r}"] = sum(cells[f"{r},{c}"]["pick"] for c in range(6))
             done = row["sizes"][size]["pairs"]
