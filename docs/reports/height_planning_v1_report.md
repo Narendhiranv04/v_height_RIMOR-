@@ -203,7 +203,7 @@ $PY -B -m vheight.hp.cli --scene scene.json --height 0.475 --trace out.json
 $PY -B -m vheight.hp.cli --scene scene.json --height 0.475 --replay out.json
 
 # tests
-$PY -B -m pytest tests -k hp
+$PY -B -m unittest discover -s tests -p "test_hp_*.py"
 
 # full evaluation; the same line resumes a stopped run
 $PY -B -m vheight.hp.runner run --scenes $SCENES --roots $ROOTS --witness $OUT/witness \
