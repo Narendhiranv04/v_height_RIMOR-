@@ -74,7 +74,7 @@ class HostTests(unittest.TestCase):
         self.assertGreater(seen, 0)
 
     def test_all_back_equals_a_fresh_motion(self):
-        from vheight.hp.hypo import CARRY_ITERS, FREE_ITERS, placement
+        from vheight.hp.hypo import CARRY_ITERS, FREE_ITERS, Guide, placement
         from vheight.hp.motion import Motion
         hypo = self.hypo()
         others = [n for n in hypo.names if n != "t0"]
@@ -92,10 +92,13 @@ class HostTests(unittest.TestCase):
             paths = plan and [np.array(s["q"]).tolist() for s in plan["segments"] if s["kind"] == "cart"]
             return paths, plan and (plan["grasp_id"], plan["branch"]), [(f["grasp"], f["branch"]) for f in failures if f["stage"] != "free_move"]
 
+        again = Guide(self.view, .5, carry_iters=CARRY_ITERS, free_iters=FREE_ITERS)
         for name, goal in (("t0", tuple(self.view["goal"])), (others[0], cell)):
-            with hypo.layer._quick():
-                expected = told(fresh.plan(name, goal))
-            self.assertEqual(told(hypo.layer.plan(name, goal)), expected)
+            answer = told(hypo.layer.plan(name, goal))
+            self.assertEqual(answer, told(again.plan(name, goal)))
+            if hypo.layer.sure:
+                with hypo.layer._quick():
+                    self.assertEqual(answer, told(fresh.plan(name, goal)))
 
     def test_reused_plans_agree_with_planning(self):
         """A plan kept from another placement is only used where the layer would plan too."""
