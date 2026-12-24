@@ -1,6 +1,6 @@
 # Protocol `rimor-hp-v1`: plan a rearrangement at a supplied shelf height
 
-Status: **DRAFT 2 (2026-12-24), after the method challenge HP-1** (`docs/reports/HP1_method_challenge.md`). Nothing here is frozen until section 11 records a freeze.
+Status: **frozen 2026-12-24 at `f526702`** (section 11), before any method ran on an evaluation scene. Section 12 was added after the results were opened. Results: [report](../reports/height_planning_v1_report.md).
 It extends the finished study `rimor-height-v1` on a new branch. That study's files, tables and results are not changed.
 
 ## 1. Question
@@ -140,7 +140,7 @@ Expectation written down before the run: M4 and M3 tied in development (34 and 3
 
 **Ceiling track.** Development scenes of the cost pilot only (8 scenes, 3 heights), M1, M3 and M4 without the `arm_ceiling` rule, cap 1.3 CPU-hours. It is descriptive.
 
-## 12. Checks added after the results were opened (2026-12-24, 14:20 IST)
+## 12. Checks added after the results were opened (2026-12-24, 14:11 IST)
 
 The primary contrast came out positive, against the written expectation, and mostly in the lower height third. Two checks were chosen after seeing this and are labelled post hoc. Both are written here before they run.
 

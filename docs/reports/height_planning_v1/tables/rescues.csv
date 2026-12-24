@@ -1,0 +1,9 @@
+baseline,class,count,in_bank,rescued
+M1,same sequence,0,0,63
+M1,other destination or order,12,0,63
+M1,subset,25,3,63
+M1,other or additional object,26,0,63
+M2,same sequence,0,0,48
+M2,other destination or order,8,0,48
+M2,subset,19,0,48
+M2,other or additional object,21,0,48

@@ -63,7 +63,7 @@ User decision 2026-12-24: execute the height-planning assignment end to end on a
 
 | Task | Requested | Actual | Scope | Status |
 |---|---|---|---|---|
-| HP-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | decision sheet, planner architecture, integration | running |
+| HP-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | decision sheet, planner architecture, integration, evaluation run and report | evaluation done at `f526702`: 720 solves, 0 crashes, recount 0 of 4,034 numbers differ; two post hoc checks run |
 | HP-1 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (executedModel confirmed) | one challenge to the method, prior work | **done** (`4b14fe3`): adopted subset sweep as the core planner, sequences as the only interface, hard and soft conflicts, cheap checks first. Not adopted: all-comers as primary set (the assignment fixes the witnessed set; both are reported) |
 | HP-A | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | motion layer, execution and replay, height calibration, new scenes, witnesses | **done** (`23a8223`), 15,799 CPU s; region 0.305–0.680 m; 60 scenes and 180 pairs frozen unsolved; lead keeps the region below 0.47 m and splits results there |
 | HP-B | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | hypothetical scene, sequence streams M1–M5, executor loop, one-query CLI, tests | **done** (`eed4736`), 9,080 CPU s; M4 34, M3 33, M2 30, M1 27, M5 18 of 36 development pairs; merged with one lead correction (three passes over shorter sequences) |
