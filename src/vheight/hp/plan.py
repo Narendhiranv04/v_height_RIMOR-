@@ -1,0 +1,276 @@
+"""One query: the shared executor loop and ``solve`` (protocol sections 4 to 7).
+
+A method is only a stream of sequences. Everything below treats all streams alike: the same prefix
+cache, inserted free moves to ``q_ref``, retries, incumbent rule, deadline and final replay.
+
+Retry rule. A step keeps a record per (exact simulated state, object, destination). What the next
+attempt from that state changes follows from why the last one failed:
+``path``  a path search used up its iterations: new path seed and larger caps;
+``ik``    every branch was stopped by a deterministic check: new IK starts for that object;
+``exec``  planned, but the execution failed or touched something: other branches, then a new path seed.
+"""
+
+from collections import deque
+from types import SimpleNamespace
+
+from . import heights
+from .clock import Clock, Deadline
+from .hypo import more_solutions, quick_ik
+from .streams import MAX_MOVES, TARGET, make
+
+FREE = "VERIFIED_CONTACT_FREE"
+IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
+CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
+EXEC_TRIES = 4                                      # executions of one step per attempt
+REDO_PREFIX = 3                                     # every third failure also gives up the step before
+MAX_STATES = 60                                     # saved states kept at once
+EMPTY_PASSES = 6                                    # consecutive empty passes before giving up
+# order in which the layer checks a move, then what can happen to a planned one
+ORDER = ("ik", "approach", "lift", "carry_route", "carry", "lower", "retreat", "free_move", "execute", "contact")
+
+
+def parts():
+    """The simulation parts, imported late. Tests pass their own."""
+    from .execute import Execution, replay
+    from .hypo import Hypothetical
+    from .motion import Motion, warm
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, replay=replay, warm=warm,
+                           more=more_solutions, tune=quick_ik)
+
+
+class Edge:
+    """What is known about one step from one exact state."""
+
+    def __init__(self):
+        self.attempts, self.needs, self.ik_round, self.avoid, self.child = 0, None, 0, set(), None
+
+
+class State:
+    """A verified, contact-free prefix. ``edge`` and ``used`` say how it was reached."""
+
+    def __init__(self, run, edge=None, used=None):
+        self.key, self.token, self.edge, self.used = run.state_key(), run.save(), edge, used
+        self.ready = None
+
+
+class Executor:
+    def __init__(self, view, layer, run, seed, more=more_solutions):
+        self.layer, self.run, self.seed, self.more = layer, run, int(seed), more
+        self.goal = list(view["goal"])
+        self.root, self.edges, self.live, self.ik_rounds = State(run), {}, deque(), {}
+        self.counters = {"attempts": 0, "steps_planned": 0, "steps_from_cache": 0, "executions": 0,
+                         "executions_failed": 0, "executions_with_contact": 0, "ready_moves": 0,
+                         "ik_extensions": 0, "ik_added": 0, "prefixes_redone": 0}
+
+    def attempt(self, sequence):
+        """Take ``sequence`` and then the target as far as possible. -> report; ``solved`` in it."""
+        self.counters["attempts"] += 1
+        state = self.root
+        steps = [*sequence, [TARGET, self.goal]]
+        for depth, (name, cell) in enumerate(steps):
+            edge = self.edges.setdefault((state.key, name, tuple(cell)), Edge())
+            if edge.child is None:
+                failure = self._step(state, edge, name, tuple(cell))
+                if failure:
+                    if state.edge is not None and edge.attempts % REDO_PREFIX == 0:
+                        self.counters["prefixes_redone"] += 1
+                        state.edge.child = None
+                        state.edge.avoid.add(state.used)
+                    return {"solved": False, "depth": depth, "object": name, **failure}
+            else:
+                self.counters["steps_from_cache"] += 1
+            state = edge.child
+        self.run.load(state.token)
+        self.last = state
+        return {"solved": True, "depth": len(steps)}
+
+    def reject_last(self):
+        """The last solution did not replay: never use that final step again."""
+        self.last.edge.child = None
+        self.last.edge.avoid.add(self.last.used)
+
+    def _step(self, state, edge, name, cell):
+        layer, number = self.layer, edge.attempts
+        if edge.needs == "ik" and self.ik_rounds.get(name, 0) == edge.ik_round:
+            self.ik_rounds[name] = edge.ik_round + 1
+            self.counters["ik_extensions"] += 1
+            self.counters["ik_added"] += self.more(layer, name, layer.ik_seed + 1000 * self.ik_rounds[name])
+        edge.attempts, edge.ik_round = number + 1, self.ik_rounds.get(name, 0)
+        layer.carry_iters, layer.free_iters = CAPS[min(number, len(CAPS) - 1)]
+        seed = 1000 * self.seed + number
+        failures = self._try(state.token, edge, name, cell, seed)
+        if failures and any(f["stage"] == "free_move" for f in failures):
+            token = self._ready(state, seed)
+            if token is not None:
+                failures = self._try(token, edge, name, cell, seed)      # says more than the first one
+        if not failures:
+            return None
+        planned = [f for f in failures if f["stage"] not in ("execute", "contact")]
+        capped = any(f["capped"] for f in planned)
+        edge.needs = "exec" if len(planned) < len(failures) else "path" if capped else "ik"
+        if edge.needs == "exec" and planned and not capped:
+            edge.avoid.clear()                     # all branches used up: start over with a new path seed
+        stage = max((f["stage"] for f in failures), key=ORDER.index)
+        kinds = sorted({f["kind"] for f in failures if f["stage"] == stage})
+        return {"stage": stage, "kinds": kinds, "needs": edge.needs, "attempt": number,
+                "objects": sorted({o for f in failures if f["stage"] == stage for o in f["objects"]}),
+                "stages": {s: n for s in ORDER if (n := sum(f["stage"] == s for f in failures))}}
+
+    def _try(self, token, edge, name, cell, seed):
+        """Plan and execute one step from ``token``. Sets ``edge.child`` or returns the failures."""
+        ran = []
+        for _ in range(EXEC_TRIES):
+            self.run.load(token)
+            self.counters["steps_planned"] += 1
+            plan, failures = self.layer.plan(name, cell, seed=seed, avoid=frozenset(edge.avoid))
+            if plan is None:
+                return ran + (failures or [{"stage": "ik", "kind": "no_solution", "objects": [], "capped": False}])
+            record = self.run.do(plan)
+            used = plan["grasp_id"], plan["branch"]
+            self.counters["executions"] += 1
+            if record["ok"] and record["contact_free"]:
+                edge.child = State(self.run, edge, used)
+                self.live.append(edge)
+                if len(self.live) > MAX_STATES:
+                    self.live.popleft().child = None
+                return None
+            self.counters["executions_with_contact" if record["ok"] else "executions_failed"] += 1
+            edge.avoid.add(used)
+            ran.append({"stage": "contact" if record["ok"] else "execute", "capped": False,
+                        "kind": "contact" if record["ok"] else record["status"].split(":")[0],
+                        "objects": record.get("displaced", [])})
+        return ran
+
+    def _ready(self, state, seed):
+        """The state after an inserted free move to ``q_ref``, or None. Nothing to gain at ``q_ref``."""
+        if state is self.root or state.ready is not None:
+            return state.ready
+        self.run.load(state.token)
+        path = self.layer.free_to_ready(seed)
+        if path is None:
+            return None
+        record = self.run.ready(path)
+        self.counters["ready_moves"] += 1
+        if record["ok"] and record["contact_free"]:
+            state.ready = self.run.save()
+        return state.ready
+
+
+def progress(report):
+    """How far a failed attempt got: the target's own step, then the stage, then the steps done."""
+    return report["object"] == TARGET, ORDER.index(report["stage"]), report["depth"]
+
+
+def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_moves=MAX_MOVES, rank_subsets=False,
+          rank_cells=False, ceiling_relaxed=False, polish=False, allow_untested=False, use=None):
+    """Best plan found for ``view`` at shelf height ``h`` (metres) within ``budget_s`` CPU seconds.
+
+    ``record`` is the frozen decision (M1) or bank (M2) and is refused for the other methods.
+    The replay that confirms a plan is charged. A plan found before the deadline is confirmed even if
+    that runs past it (``replay_cpu_s`` and ``cpu_s`` show by how much).
+    """
+    use = use or parts()
+    h = heights.check(h, allow_untested)
+    use.warm()
+    clock = Clock(budget_s)
+    best, incumbents, candidates, furthest = None, [], [], None
+    executor = stream = hypo = layer = None
+    replay_cpu, rejected, stop = 0.0, 0, None
+
+    def guidance():
+        return hypo.counters["cpu_s"] if hypo else 0.0
+
+    def confirm(source):
+        """Replay the present run from scratch; make it the incumbent if it gives the same class."""
+        nonlocal best, replay_cpu, rejected
+        summary, trace, found = run.summary(), run.trace(), clock.spent()
+        check = use.replay(view, h, trace, max_moves=max_moves)
+        took = clock.spent() - found
+        replay_cpu += took
+        if not (check["valid"] and check["class"] == summary["class"] == FREE):
+            rejected += 1
+            return False
+        best = {"summary": summary, "trace": trace}
+        incumbents.append({"cpu_s": found, "confirmed_cpu_s": clock.spent(), "guidance_cpu_s": guidance(),
+                           "relocations": summary["relocations"], "duration_s": summary["duration_s"],
+                           "sequence": summary["sequence"], "source": source, "replay_cpu_s": took})
+        return True
+
+    try:
+        layer = use.Motion(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
+        use.tune(layer.env)
+        run = use.Execution(layer)
+        if run.failed:
+            stop = "INVALID_START"
+        else:
+            executor = Executor(view, layer, run, seed, use.more)
+            if method in ("M3", "M4"):
+                hypo = use.Hypothetical(view, heights.NOMINAL if method == "M3" else h, clock, IK_SEED + int(seed),
+                                        ceiling_relaxed)
+            stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
+                          rank_subsets=rank_subsets, rank_cells=rank_cells)
+        empty = 0
+        while stop is None:
+            clock.check()
+            item = stream.next()
+            if item is None:
+                empty += 1
+                stop = "shorter_pass_over" if best else "stream_empty" if empty >= EMPTY_PASSES else None
+                continue
+            empty, (sequence, source) = 0, item
+            entry = {"source": source, "sequence": sequence, "start_cpu_s": round(clock.spent(), 3)}
+            candidates.append(entry)
+            report = executor.attempt(sequence)
+            entry.update(report, end_cpu_s=round(clock.spent(), 3))
+            if not report["solved"]:
+                if furthest is None or progress(report) > progress(furthest):
+                    furthest = report
+            elif not confirm(source):
+                entry["replayed"] = False
+                executor.reject_last()
+            else:
+                stream.limit = best["summary"]["relocations"] - 1
+                stop = "direct_solution" if stream.limit < 0 else None
+        if polish and best:
+            shorten(executor, best, confirm)
+    except Deadline:
+        stop = stop or "budget"
+    summary = best["summary"] if best else {}
+    counters = {**(executor.counters if executor else {}), "replay_rejected": rejected, "replay_cpu_s": replay_cpu,
+                "guidance_cpu_s": guidance(), "layer": dict(layer.counters) if layer else {},
+                "guidance": dict(hypo.counters) if hypo else {}, "stream": dict(getattr(stream, "counters", {})),
+                "guidance_layer": dict(hypo.layer.counters) if hypo and hasattr(hypo, "layer") else {},
+                "passes": stream.passes if stream else 0}
+    failure = None
+    if not best:
+        failure = {**{k: v for k, v in (furthest or {"stage": "start" if stop == "INVALID_START" else "none",
+                                                     "objects": []}).items() if k != "solved"}, "evidence": "UNKNOWN"}
+    return {"method": method, "h": h, "seed": int(seed), "budget_s": float(budget_s), "max_moves": max_moves,
+            "ranking": {"subsets": rank_subsets, "cells": rank_cells}, "ceiling_relaxed": ceiling_relaxed,
+            "solved": best is not None, "class": summary.get("class"), "sequence": summary.get("sequence"),
+            "relocations": summary.get("relocations"), "duration_s": summary.get("duration_s"),
+            "first_solution_cpu_s": incumbents[0]["cpu_s"] if incumbents else None,
+            "best_cpu_s": incumbents[-1]["cpu_s"] if incumbents else None, "incumbents": incumbents,
+            "cpu_s": clock.spent(), "stop_reason": stop, "failure": failure, "counters": counters,
+            "candidates": candidates, "trace": best["trace"] if best else None}
+
+
+def shorten(executor, best, confirm):
+    """``--polish``: the same sequence with the fastest branch of every step, new path seeds each
+    round, until the deadline or ten rounds without a gain."""
+    run, layer, idle, number = executor.run, executor.layer, 0, 0
+    steps = [*best["summary"]["sequence"], [TARGET, executor.goal]]
+    shortest = best["summary"]["duration_s"]
+    layer.carry_iters, layer.free_iters = CAPS[0]
+    while idle < 10:
+        run.load(executor.root.token)
+        ok = True
+        for name, cell in steps:
+            plan, _ = layer.plan(name, tuple(cell), seed=1000 * executor.seed + 500 + number, first=False)
+            record = run.do(plan) if plan else {"ok": False}
+            ok = record["ok"] and record["contact_free"]
+            if not ok:
+                break
+        number, idle = number + 1, idle + 1
+        if ok and run.summary()["duration_s"] < shortest - 1e-6 and confirm("polish"):
+            shortest, idle = run.summary()["duration_s"], 0
