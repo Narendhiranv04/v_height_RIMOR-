@@ -56,3 +56,13 @@ User decision 2026-12-22: execute the height-only verification from the attached
 | – | – | – | A0 run 6,108 jobs (rows sha256 `7f33680652a650caef1951cccfa394097c4b0e67a711646dc5ced3fc3b6e92c7`), 582 of 582 P3 rows exact; retest 132 and continuity 99 jobs (rows sha256 `8649702df41d196b51d5d3826cf334554f8e94905b3757dcd8aae1fb05a70f74`) | done, 0 unknown; A0 opened with the lock |
 | – | – | – | final two-tier analysis and recount: 0 differences; report draft `height_verification_v1_report.md` | reviewed by HV-7 |
 | HV-7 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (executedModel confirmed) | independent final review of the report at `076ae2c`; own recount from raw rows; no simulation | **ACCEPT AFTER FIXES**: numbers match; 5 must-fix and 10 should-fix wording findings, all applied by the lead |
+
+## Height planning (`rimor-hp-v1`), from 2026-12-24
+
+User decision 2026-12-24: execute the height-planning assignment end to end on a new local branch from `9617b3c`; routing Claude Opus 5.6 only, High for lead, specialist and reviewer, Medium for workers A, B and C; no push, no hardware, no new learning. This replaces the P2 stopping point and the older model roster. Limits: 4 single-thread workers, 24 CPU-hours and 8 hours elapsed for pilot and evaluation.
+
+| Task | Requested | Actual | Scope | Status |
+|---|---|---|---|---|
+| HP-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high (lead thread) | decision sheet, planner architecture, integration | running |
+| HP-1 | Opus 5.6 High | to be verified | one challenge to the method, prior work | launched |
+| HP-A | Opus 5.6 Medium | to be verified | motion layer, execution and replay, height calibration, new scenes, witnesses | launched |
