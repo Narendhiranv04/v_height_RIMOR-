@@ -1,0 +1,115 @@
+"""Hypothetical scenes, caches and whole queries. Compute host only."""
+
+import json
+import os
+import unittest
+
+import numpy as np
+
+SNAPSHOT = os.environ.get("RIMOR_TEACHER_SNAPSHOT")
+
+
+@unittest.skipUnless(SNAPSHOT, "needs the pinned teacher snapshot")
+class HostTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from vheight.hp.motion import warm
+        from vheight.hv.bank import query_view
+        from vheight.source import ROOTS, read_root
+        warm()
+        views = [query_view(read_root(r)) for r in ROOTS]
+        cls.view = max(views, key=lambda v: len(v["objects"]))
+
+    def hypo(self, h=.5):
+        from vheight.hp.hypo import Hypothetical
+        return Hypothetical(self.view, h)
+
+    def poses(self, env, n=150):
+        """Arm poses around the shelf: the IK solutions are where hits happen."""
+        rng = np.random.default_rng(0)
+        return [env.q_ready + rng.normal(scale=.5, size=7) for _ in range(n)]
+
+    def test_removed_object_changes_no_check(self):
+        from vheight.hp.hypo import placement
+        from vheight.hp.motion import Motion
+        hypo = self.hypo()
+        env, gone = hypo.env, next(n for n in hypo.names if n != "t0")
+        qs = self.poses(env) + [q for n in hypo.names for kept in hypo.layer.solutions(n).values() for q in kept]
+        hypo.put(placement(hypo.names))
+        full = [(env._static_hits(q), env._object_hits(q, every=True)) for q in qs]
+        self.assertTrue(any(gone in hits for _, hits in full))
+        hypo.put(placement(hypo.names, removed=[gone]))
+        for q, (static, hits) in zip(qs, full):
+            self.assertEqual(env._static_hits(q), static)
+            self.assertEqual(env._object_hits(q, every=True), [n for n in hits if n != gone])
+        self.assertIsNone(env.cell_of(gone))
+        # the carry route equals that of an environment built without the object
+        less = {**self.view, "objects": [o for o in self.view["objects"] if o["id"] != gone],
+                "initial_cells": {k: v for k, v in self.view["initial_cells"].items() if k != gone}}
+        other, seen = Motion(less, .5), 0
+        env._focus("t0"), other.env._focus("t0")
+        for gid, grasp in hypo.layer.grasps("t0").items():
+            result = []
+            for layer in (hypo.layer, other):
+                try:
+                    result.append(np.array(layer._route("t0", tuple(self.view["goal"]), grasp, 0, 50)))
+                except Exception as error:
+                    result.append(str(error))
+            self.assertIs(type(result[0]), type(result[1]))
+            if isinstance(result[0], np.ndarray):
+                np.testing.assert_allclose(*result, atol=1e-4)
+                seen += 1
+            else:
+                self.assertEqual(*result)
+        self.assertGreater(seen, 0)
+
+    def test_all_back_equals_a_fresh_motion(self):
+        from vheight.hp.hypo import CARRY_ITERS, FREE_ITERS, placement
+        from vheight.hp.motion import Motion
+        hypo = self.hypo()
+        others = [n for n in hypo.names if n != "t0"]
+        cell = next((r, c) for r in range(6) for c in range(6)
+                    if [r, c] not in [self.view["goal"], *self.view["initial_cells"].values()])
+        hypo.target(removed=others)
+        hypo.relocation(others[0], cell, {}, hypo.arm + .1)
+        hypo.put(placement(hypo.names))
+        fresh = Motion(self.view, .5, carry_iters=CARRY_ITERS, free_iters=FREE_ITERS)
+        for name, goal in (("t0", tuple(self.view["goal"])), (others[0], cell)):
+            self.assertEqual(json.dumps(hypo.layer.plan(name, goal), default=np.ndarray.tolist),
+                             json.dumps(fresh.plan(name, goal), default=np.ndarray.tolist))
+
+    def test_questions_leave_the_execution_environment_alone(self):
+        from vheight.hp.motion import Motion
+        from vheight.hv.geometry import fingerprint
+        layer, hypo = Motion(self.view, .5), self.hypo()
+        before = fingerprint(layer.env)
+        hypo.target(removed=[n for n in hypo.names if n != "t0"])
+        hypo.target_conflicts()
+        self.assertEqual(fingerprint(layer.env), before)
+
+    def test_more_solutions_keeps_branches(self):
+        from vheight.hp.hypo import more_solutions
+        layer = self.hypo().layer
+        before = {g: [q.copy() for q in kept] for g, kept in layer.solutions("t0").items()}
+        more_solutions(layer, "t0", 1007)
+        for g, kept in before.items():
+            for a, b in zip(kept, layer.solutions("t0")[g]):
+                np.testing.assert_allclose(a, b, atol=1e-3)
+
+    def test_query(self):
+        from vheight.hp.execute import replay
+        from vheight.hp.plan import solve
+        runs = [solve(self.view, .55, 40, 0, method) for method in ("M4", "M3", "M4")]
+        n = min(len(r["candidates"]) for r in runs)
+        self.assertEqual(*([c["sequence"] for c in r["candidates"]][:n] for r in runs[:2]))
+        self.assertEqual(*([c["sequence"] for c in r["candidates"]][:n] for r in runs[::2]))
+        for r in runs:
+            if r["solved"]:
+                self.assertTrue(replay(self.view, .55, json.loads(json.dumps(r["trace"])))["valid"])
+                self.assertLessEqual(r["first_solution_cpu_s"], 40)
+            else:
+                self.assertEqual(r["failure"]["evidence"], "UNKNOWN")
+
+
+if __name__ == "__main__":
+    unittest.main()

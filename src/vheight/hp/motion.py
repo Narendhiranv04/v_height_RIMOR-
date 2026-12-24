@@ -229,8 +229,11 @@ def carry_overlaps(env, name, grasp, xy):
 
 
 class Failure(Exception):
-    def __init__(self, stage, kind, objects=(), reason=""):
+    """``capped``: a path search used all its iterations, so another seed or a larger cap may help."""
+
+    def __init__(self, stage, kind, objects=(), reason="", capped=False):
         super().__init__(reason)
+        self.capped = capped
         self.stage, self.kind, self.objects, self.reason = stage, kind, sorted(set(objects)), reason
 
 
@@ -260,7 +263,7 @@ class Motion:
         self.initial = {name: env.obj_pos(name) for name in env.obj_index}
         self.counters = {"ik_objects": 0, "ik_cpu_s": 0.0, "moves": 0, "branches": 0, "free_moves": 0,
                          "free_move_failures": 0, "routes": 0}
-        self._solved, self._routes = {}, {}
+        self._solved, self._routes, self._chains, self._frees = {}, {}, {}, {}
         source_hits = env._static_hits
 
         def static_hits(q):                  # called at every waypoint and sample of the source planners
@@ -335,11 +338,15 @@ class Motion:
 
     # -- one move
 
-    def plan(self, name, cell, grasps=None, seed=0, first=True):
+    def plan(self, name, cell, grasps=None, seed=0, first=True, avoid=()):
         """Plan ``name`` -> ``cell`` from the present state. -> (plan or None, failures).
 
+        ``first=True`` goes over all branches twice: with straight carry routes and free moves only,
+        then with path searches (``carry_iters``, ``free_iters``) where a straight one was blocked. So
+        no search runs while a cheaper branch is untried.
         ``first=False`` tries everything and returns the plan with the shortest execution time; the
         others are under ``alternatives``, in the same order.
+        ``avoid``: (grasp, branch) pairs left out.
         """
         env, cell = self.env, tuple(int(v) for v in cell)
         index = env.obj_id(name)
@@ -347,42 +354,44 @@ class Motion:
         env.objects[index]["pos"] = env.obj_pos(index)       # what query() refreshes
         here = env.objects[index]["pos"]
         table, found = self.grasps(name, here), self._solutions_here(name, here)
-        q0, plans, failures = env.q_now(), [], []
+        q0, plans, failures, waiting = env.q_now(), [], [], []
         self.counters["moves"] += 1
+
+        def fail(gid, branch, failure):
+            failures.append({"grasp": gid, "branch": branch, "stage": failure.stage, "kind": failure.kind,
+                             "objects": failure.objects, "capped": failure.capped,
+                             "reason": failure.reason[:160]})
+
         for gid, branch in ([(g, None) for g in table] if grasps is None else grasps):
-            grasp, kept = table[gid], found[gid]
+            kept = found[gid]
             if branch is None:
                 order = sorted((k for k, q in enumerate(kept) if q is not None),
                                key=lambda k: np.linalg.norm(kept[k] - q0))
             else:
                 order = [branch] if branch < len(kept) and kept[branch] is not None else []
-
-            def fail(failure, branch=None):
-                failures.append({"grasp": gid, "branch": branch, "stage": failure.stage,
-                                 "kind": failure.kind, "objects": failure.objects,
-                                 "reason": failure.reason[:160]})
             if not order:
-                fail(Failure("ik", "no_solution"), branch)
-                continue
-            env._check_width = grasp["open_width"]
-            try:
+                fail(gid, branch, Failure("ik", "no_solution"))
+            waiting += [(gid, k) for k in order if (gid, k) not in avoid]
+        searches = (self.carry_iters, self.free_iters)
+        for iters in ([(0, 0), searches] if first else [searches]):
+            tried, waiting = waiting, []
+            for gid, k in tried:
+                self.clock.check()
+                self.counters["branches"] += 1
+                env._check_width = table[gid]["open_width"]
                 try:
-                    route = self._route(name, cell, grasp, seed)      # the same for every branch
+                    plan = self._branch(name, cell, table[gid], k, found[gid][k], q0, seed, iters)
                 except Failure as failure:
-                    fail(failure, branch)
+                    if failure.capped and iters != searches:
+                        waiting.append((gid, k))
+                    else:
+                        fail(gid, k, failure)
                     continue
-                for k in order:
-                    self.clock.check()
-                    self.counters["branches"] += 1
-                    try:
-                        plans.append(self._branch(name, cell, grasp, k, kept[k], q0, route, seed))
-                    except Failure as failure:
-                        fail(failure, k)
-                        continue
-                    if first:
-                        return plans[0], failures
-            finally:
-                env._check_width = None
+                finally:
+                    env._check_width = None
+                if first:
+                    return plan, failures
+                plans.append(plan)
         if not plans:
             return None, failures
         plans.sort(key=self.duration)
@@ -394,28 +403,55 @@ class Motion:
         return sum(len(env.segment_traj(s)) for s in plan["segments"]
                    if s["kind"] != "grip") * env.model.opt.timestep
 
-    def _chain(self, stage, q, origin, points, grasp):
-        try:
-            return self.env.chain(q, origin, points, grasp["R"])
-        except RuntimeError as error:
-            raise Failure(stage, *classify_chain(str(error)), str(error)) from None
+    def _world(self):
+        """Exact object poses as the source checks read them: part of every cache key."""
+        env = self.env
+        return b"".join([*(env.data.qpos[a:a + 7].tobytes() for a in env.obj_qadr),
+                         *(env.obj_pos(j).tobytes() for j in range(len(env.objects)))])
 
-    def _route(self, name, cell, grasp, seed):
+    @staticmethod
+    def _cached(cache, key, iters, compute):
+        """A result found with a cap holds for every cap; a capped miss only up to its own."""
+        entry = cache.get(key)
+        if entry is None or (isinstance(entry[1], Failure) and entry[1].capped and entry[0] < iters):
+            try:
+                entry = iters, compute()
+            except Failure as failure:
+                entry = iters, failure
+            cache[key] = entry
+        if isinstance(entry[1], Failure):
+            raise entry[1].with_traceback(None)
+        return entry[1]
+
+    def _chain(self, stage, q, origin, points, grasp):
+        def compute():
+            try:
+                return self.env.chain(q, origin, points, grasp["R"])
+            except RuntimeError as error:
+                raise Failure(stage, *classify_chain(str(error)), str(error)) from None
+
+        key = (self._world(), self.env._focus_i, self.env._check_width, np.asarray(q, float).tobytes(),
+               np.asarray([origin, *points], float).tobytes(), np.asarray(grasp["R"], float).tobytes())
+        return self._cached(self._chains, key, 0, compute)
+
+    def _route(self, name, cell, grasp, seed, iters):
+        """Carry route of the object centre. It does not depend on the grasp level: with NO_OVERPASS
+        the source checks every hand band against every neighbour."""
+        from ..scene_adapter import S
         env, start = self.env, grasp["position"][:2]
-        others = tuple(np.round(np.concatenate([env.obj_pos(j) for j in range(len(env.objects))]), 6))
-        key = name, cell, grasp["id"], seed, others
-        if key not in self._routes:
+
+        def compute():
             self.counters["routes"] += 1
             try:
-                with rrt_iterations(self.carry_iters):
-                    self._routes[key] = env.plan_carry_xy(name, cell, grasp, seed=seed, start_xy=start)
+                with rrt_iterations(iters):
+                    return env.plan_carry_xy(name, cell, grasp, seed=seed, start_xy=start)
             except (RuntimeError, ValueError) as error:
-                self._routes[key] = Failure("carry_route", "route",
-                                            self._route_objects(name, cell, grasp, str(error)), str(error))
-        result = self._routes[key]
-        if isinstance(result, Failure):
-            raise result
-        return result
+                raise Failure("carry_route", "route", self._route_objects(name, cell, grasp, str(error)),
+                              str(error), capped="no sideways route" in str(error)) from None
+
+        level = None if S.NO_OVERPASS else grasp["grasp_level"]
+        key = (name, cell, grasp["azimuth_deg"], grasp["open_width"], level, start.tobytes(), seed, self._world())
+        return self._cached(self._routes, key, iters, compute)
 
     def _route_objects(self, name, cell, grasp, text):
         env, start, goal = self.env, grasp["position"][:2], self.env.cell_xy(cell)
@@ -428,31 +464,38 @@ class Motion:
         n = max(2, int(np.linalg.norm(goal - start) / 0.01))        # what stands on the straight route
         return [o for k in range(n + 1) for o in carry_overlaps(env, name, grasp, start + (goal - start) * k / n)]
 
-    def _free(self, q0, q1, seed):
-        env = self.env
-        self.counters["free_moves"] += 1
-        try:
-            with rrt_iterations(self.free_iters):
-                return env.plan_free_move(q0, q1, seed)
-        except RuntimeError as error:
-            self.counters["free_move_failures"] += 1
-            text, q0, q1 = str(error), np.asarray(q0, float), np.asarray(q1, float)
-            for end, q in (("start", q0), ("goal", q1)):
-                if f"{end} configuration is in collision" in text:
-                    objects = env._object_hits(q, every=True)
-                    raise Failure("free_move", "structure" if env._static_hits(q) else "object",
-                                  objects, text) from None
-            n = max(2, int(np.abs(q1 - q0).max() / 0.1))             # what stands on the straight move
-            objects = {o for k in range(n + 1) for o in env._object_hits(q0 + (q1 - q0) * k / n, every=True)}
-            raise Failure("free_move", "route", objects, text) from None
+    def _free(self, q0, q1, seed, iters=None):
+        env, iters = self.env, self.free_iters if iters is None else iters
+        q0, q1 = np.asarray(q0, float), np.asarray(q1, float)
 
-    def _branch(self, name, cell, grasp, branch, q_grasp, q0, route, seed):
-        """The source's segments for one IK solution. The free move, the costly part, comes last."""
+        def compute():
+            self.counters["free_moves"] += 1
+            try:
+                with rrt_iterations(iters):
+                    return env.plan_free_move(q0, q1, seed)
+            except RuntimeError as error:
+                self.counters["free_move_failures"] += 1
+                text = str(error)
+                for end, q in (("start", q0), ("goal", q1)):
+                    if f"{end} configuration is in collision" in text:
+                        raise Failure("free_move", "structure" if env._static_hits(q) else "object",
+                                      env._object_hits(q, every=True), text) from None
+                n = max(2, int(np.abs(q1 - q0).max() / 0.1))         # what stands on the straight move
+                objects = {o for k in range(n + 1) for o in env._object_hits(q0 + (q1 - q0) * k / n, every=True)}
+                raise Failure("free_move", "route", objects, text, capped=True) from None
+
+        key = (q0.tobytes(), q1.tobytes(), seed, env._check_width, env.data.qpos[env.grip_qadr].tobytes(),
+               self._world())
+        return self._cached(self._frees, key, iters, compute)
+
+    def _branch(self, name, cell, grasp, branch, q_grasp, q0, seed, iters):
+        """The source's segments for one IK solution, cheap stages first and the free move last."""
         from ..scene_adapter import S
         axis, at = grasp["approach"], grasp["position"]
         up = at + np.array([0, 0, S.CARRY_LIFT])
         back = self._chain("approach", q_grasp, at, [at - axis * S.PRE_DIST], grasp)
         lift = self._chain("lift", q_grasp, at, [up], grasp)
+        route = self._route(name, cell, grasp, seed, iters[0])
         points = [np.array([x, y, up[2]]) for x, y in route[1:]]
         carry = self._chain("carry", lift[-1], up, points, grasp)
         put = np.array([*route[-1], at[2]])
@@ -465,7 +508,7 @@ class Motion:
             except Failure:
                 if distance == RETREATS[-1]:
                     raise
-        move = self._free(q0, back[-1], seed)
+        move = self._free(q0, back[-1], seed, iters[1])
         width = grasp["open_width"]
         segments = [("open", "grip", width), ("to_hover", "joint", move), ("approach", "cart", back[::-1]),
                     ("close", "grip", None), ("lift", "cart", lift), ("carry", "cart", carry),
