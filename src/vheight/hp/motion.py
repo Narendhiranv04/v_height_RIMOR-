@@ -341,6 +341,7 @@ class Motion:
         ``first=False`` tries everything and returns the plan with the shortest execution time; the
         others are under ``alternatives``, in the same order.
         """
+        self.clock.check()
         env, cell = self.env, tuple(int(v) for v in cell)
         index = env.obj_id(name)
         env._focus(index)
