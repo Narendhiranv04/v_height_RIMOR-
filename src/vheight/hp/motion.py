@@ -15,7 +15,7 @@ import time
 
 import numpy as np
 
-from . import heights
+from . import heights, mounts
 from .clock import Clock
 
 STAGES = ("ik", "approach", "free_move", "lift", "carry_route", "carry", "lower", "retreat")
@@ -197,6 +197,21 @@ def rrt_iterations(iters):
         A.RRT_ITERS = before
 
 
+@contextmanager
+def smoothing_rounds(rounds):
+    """Rounds of the source's smoothing of a free move. ``None`` keeps its 300."""
+    from ..scene_adapter import S
+    if rounds is None:
+        yield
+        return
+    before = S.shortcut
+    S.shortcut = lambda path, edge_free, iters=None, seed=None: before(path, edge_free, iters=rounds, seed=seed)
+    try:
+        yield
+    finally:
+        S.shortcut = before
+
+
 def carry_overlaps(env, name, grasp, xy):
     """Objects whose column the carried object or the level hand overlaps with its centre at ``xy``.
 
@@ -249,13 +264,16 @@ class Motion:
         from ..hv.geometry import modified
         from ..p2.teacher import build_env, check_start
         from ..scene_adapter import A
-        self.view, self.h = check_view(view), heights.check(h, allow_untested)
+        self.view, self.h = check_view(view), heights.check(h, allow_untested, ceiling_relaxed)
         self.clock = clock or Clock()
         self.ik_seed, self.n_random = int(ik_seed), int(n_random)
         self.free_iters, self.carry_iters = free_iters, carry_iters
+        self.smoothing = None                      # rounds for free moves; None = the source's 300
+        self.footprint_first = False               # M6: refuse hands without room before their chains are built
         self.ceiling_relaxed = bool(ceiling_relaxed)
-        with modified("ceiling_relaxed" if ceiling_relaxed else None):      # only the build reads it
-            self.env = env = build_env(view, heights.pose(h, allow_untested))
+        self.mount = mounts.current()
+        with modified("ceiling_relaxed" if ceiling_relaxed else None), mounts.building(self.h):   # only the build
+            self.env = env = build_env(view, heights.pose(h, allow_untested, ceiling_relaxed))
         A.settle(env, view["initial_cells"])
         self.start = check_start(view, env)
         env._focus_i = None
@@ -375,6 +393,10 @@ class Motion:
                              "reason": failure.reason[:160]})
 
         for gid, branch in ([(g, None) for g in table] if grasps is None else grasps):
+            blocked = self.footprint_first and self._no_room(name, cell, table[gid])
+            if blocked:
+                fail(gid, branch, blocked)
+                continue
             kept = found[gid]
             if branch is None:
                 order = sorted((k for k, q in enumerate(kept) if q is not None),
@@ -383,7 +405,12 @@ class Motion:
                 order = [branch] if branch < len(kept) and kept[branch] is not None else []
             if not order:
                 fail(gid, branch, Failure("ik", "no_solution"))
-            waiting += [(0, gid, k) for k in order if (gid, k) not in avoid]
+            for k in order:
+                blocked = self.footprint_first and self._known_block(name, kept[k])
+                if blocked:
+                    fail(gid, k, blocked)
+                elif (gid, k) not in avoid:
+                    waiting.append((0, gid, k))
         searches = (self.carry_iters, self.free_iters)
         for iters in ([(0, 0), searches] if first else [searches]):
             tried, waiting = waiting, []
@@ -408,6 +435,20 @@ class Motion:
             return None, failures
         plans.sort(key=self.duration)
         return {**plans[0], "alternatives": plans[1:]}, failures
+
+    def _no_room(self, name, cell, grasp):
+        """The failure of a carry route whose hand or object has no room where it starts or ends, else None.
+        ``_route`` would say the same, but only after the approach and lift chains of every IK branch."""
+        env = self.env
+        for xy, where in ((grasp["position"][:2], "start"), (env.cell_xy(cell), "goal")):
+            hit = carry_overlaps(env, name, grasp, xy)
+            if hit:
+                return Failure("carry_route", "route", hit, f"no room for the hand at the {where}")
+        return None
+
+    def _known_block(self, name, q):
+        """What an earlier question already showed about this branch and the present placement, or None."""
+        return None
 
     def duration(self, plan):
         """Moving time of a plan at the source speed limits, in seconds."""
@@ -435,13 +476,8 @@ class Motion:
             raise entry[1].with_traceback(None)
         return entry[1]
 
-    def _chain(self, stage, q, origin, points, grasp):
-        """The source chain, with its arm part kept for every placement.
-
-        The path itself, reach, structure and branch jumps do not depend on other objects: that part is
-        ``chain`` with the source's own object switch off. The object check of every waypoint is then
-        made in the present world. The two give the verdict and the path of one ``chain`` call.
-        """
+    def arm_chain(self, stage, q, origin, points, grasp):
+        """-> (cache key, path) of the source chain without its object check: reach, structure, branch jumps."""
         env = self.env
         key = tuple(np.asarray(v, float).tobytes() for v in (q, [origin, *points], grasp["R"]))
         path = self._arm_chains.get(key)
@@ -456,6 +492,16 @@ class Motion:
             self._arm_chains[key] = path
         if isinstance(path, tuple):
             raise Failure(stage, *path[0], path[1])
+        return key, path
+
+    def _chain(self, stage, q, origin, points, grasp):
+        """The source chain, with its arm part kept for every placement.
+
+        The path itself, reach, structure and branch jumps do not depend on other objects: that part is
+        ``chain`` with the source's own object switch off. The object check of every waypoint is then
+        made in the present world. The two give the verdict and the path of one ``chain`` call.
+        """
+        key, path = self.arm_chain(stage, q, origin, points, grasp)
         hit = self._in_the_way(key, path)
         if hit:
             raise Failure(stage, "object", hit, "the arm / hand would hit " + ", ".join(hit))
@@ -505,7 +551,7 @@ class Motion:
         def compute():
             self.counters["free_moves"] += 1
             try:
-                with rrt_iterations(iters):
+                with rrt_iterations(iters), smoothing_rounds(self.smoothing):
                     return env.plan_free_move(q0, q1, seed)
             except RuntimeError as error:
                 self.counters["free_move_failures"] += 1

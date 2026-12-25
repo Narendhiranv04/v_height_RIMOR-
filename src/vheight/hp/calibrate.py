@@ -15,7 +15,7 @@ import random
 import statistics
 import time
 
-from . import heights
+from . import heights, mounts
 
 BUDGETS = {"12/4": {"ik_seed": 7, "ik_random_seeds": 12, "ik_limit": 4, "ik_branches": 4},
            "63/16": {"ik_seed": 7, "ik_random_seeds": 63, "ik_limit": 16, "ik_branches": 16}}
@@ -167,21 +167,24 @@ def picks(layer, count=True, name="t0"):
 
 
 def structure(h):
-    """What the translated shelf means physically at elevation h (metres)."""
+    """What the shelf means physically at elevation h (metres), for the present mount."""
     dz = h - heights.NOMINAL
+    if mounts.current() == mounts.FLOOR:
+        return {"board_underside_m": round(h - 0.03, 4), "cabinet_below_floor_m": 0.0,
+                "front_step_top_m": 0.08, "front_step_gap_m": 0.0}
     return {"board_underside_m": round(h - 0.03, 4), "cabinet_below_floor_m": round(max(0.0, -dz), 4),
             "front_step_top_m": round(0.08 + dz, 4), "front_step_gap_m": round(max(0.0, dz), 4)}
 
 
-def measure(h, views, sizes, with_pairs=True):
+def measure(h, views, sizes, with_pairs=True, relaxed=False):
     """One row per height: reference pose, structure, and the isolated target for every size."""
     from ..hv.geometry import virtual_ceiling_of
     from .motion import Motion
     began, row = time.process_time(), {"h": h, "structure": structure(h), "sizes": {}}
     with virtual_ceiling_of(TALLEST):
-        empty = Motion(lone_view("typical", (5, 0), (5, 1)), h, allow_untested=True)
+        empty = Motion(lone_view("typical", (5, 0), (5, 1)), h, ceiling_relaxed=relaxed, allow_untested=True)
     row["q_ref_static_hits"] = empty.start["static_hits"]
-    starts = [Motion(v, h, allow_untested=True).start for v in views]
+    starts = [Motion(v, h, ceiling_relaxed=relaxed, allow_untested=True).start for v in views]
     row["scenes_valid"], row["scenes"] = sum(s["outcome"] == "VERIFIED" for s in starts), len(starts)
     wanted = pairs()
     for size in sizes:
@@ -190,7 +193,8 @@ def measure(h, views, sizes, with_pairs=True):
             for c in range(6):
                 goal = (5, 5) if (r, c) != (5, 5) else (5, 4)
                 with virtual_ceiling_of(TALLEST):
-                    layer = Motion(lone_view(size, (r, c), goal), h, free_iters=1000, allow_untested=True)
+                    layer = Motion(lone_view(size, (r, c), goal), h, ceiling_relaxed=relaxed, free_iters=1000,
+                                   allow_untested=True)
                 cells[f"{r},{c}"] = picks(layer, count=size == "typical")
                 if size == "typical" and with_pairs:
                     for k, (start, end) in enumerate(wanted):
@@ -199,7 +203,7 @@ def measure(h, views, sizes, with_pairs=True):
                             done[k] = plan is not None
         row["sizes"][size] = {"cells": cells, "pairs": [done.get(k) for k in range(len(wanted))]
                               if done else None}
-    row["cpu_s"] = time.process_time() - began
+    row.update(cpu_s=time.process_time() - began, mount=mounts.current(), ceiling_relaxed=relaxed)
     return row
 
 
@@ -216,11 +220,11 @@ def outward(direction, limit):
         k += 1
 
 
-def sweep(levels, views, out, stop_early, all_sizes_every=4):
+def sweep(levels, views, out, stop_early, all_sizes_every=4, relaxed=False):
     nothing = 0
     with Path(out).open("a") as handle:
         for k, h in enumerate(levels):
-            row = measure(h, views, list(SIZES) if k % all_sizes_every == 0 else ["typical"])
+            row = measure(h, views, list(SIZES) if k % all_sizes_every == 0 else ["typical"], relaxed=relaxed)
             handle.write(json.dumps(row) + "\n")
             handle.flush()
             print(json.dumps(flat(row)), flush=True)
@@ -266,14 +270,18 @@ def main(argv=None):
     ap.add_argument("--scenes", type=int, default=6)
     ap.add_argument("--heights", type=float, nargs="+")
     ap.add_argument("--direction", choices=("up", "down"))
+    ap.add_argument("--mount", choices=mounts.MOUNTS, default=mounts.LEGACY)
+    ap.add_argument("--ceiling-relaxed", action="store_true")
     args = ap.parse_args(argv)
     if args.part == "table":
         write_table(args.rows, args.out)
         return
+    mounts.select(args.mount)
     views = development_views(args.panel, args.roots, args.scenes)
     if args.part == "region":
         limit = heights.PLAUSIBLE[args.direction == "up"] if args.direction else None
-        sweep(args.heights or outward(args.direction, limit), views, args.out, not args.heights)
+        sweep(args.heights or outward(args.direction, limit), views, args.out, not args.heights,
+              relaxed=args.ceiling_relaxed)
         return
     rows = compare_ik(views, args.heights or [0.425, heights.NOMINAL, 0.675])
     result = summarise_ik(rows)

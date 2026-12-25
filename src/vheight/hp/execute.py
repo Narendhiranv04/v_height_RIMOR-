@@ -12,6 +12,7 @@ import time
 
 import numpy as np
 
+from . import mounts
 from .motion import Motion, PHASES, VIEW_KEYS
 
 RULE = "hp-witness-1"
@@ -213,6 +214,8 @@ class Execution:
         result = {"rule": RULE, "h": self.layer.h, "ceiling_relaxed": self.layer.ceiling_relaxed,
                   "view_sha256": view_hash(self.layer.view), "steps": list(self.steps),
                   "class": self.summary()["class"]}
+        if self.layer.mount != mounts.LEGACY:              # traces of rimor-hp-v1 have no such field
+            result["mount"] = self.layer.mount
         return {**result, "sha256": trace_hash(result)}
 
 
@@ -229,6 +232,8 @@ def static_problems(view, h, trace, max_moves=3):
         bad.append("trace_hash")
     if trace.get("h") != float(h):
         bad.append("height")
+    if trace.get("mount", mounts.LEGACY) != mounts.current():
+        bad.append("mount")
     if trace.get("view_sha256") != view_hash(view):
         bad.append("view")
     moves = [s for s in trace["steps"] if s["op"] == "move"]

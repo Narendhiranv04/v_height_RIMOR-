@@ -11,7 +11,7 @@ import time
 
 import numpy as np
 
-from .motion import Failure, Motion, carry_overlaps
+from .motion import RETREATS, Failure, Motion, carry_overlaps
 
 AWAY = 50.0             # m behind the shelf
 REMOVED = "removed"
@@ -141,6 +141,7 @@ class Guide(Motion):
         self.begin = {n: (env.data.qpos[self.adr[n]:self.adr[n] + 7].copy(), env.data.xpos[self.bodies[n]].copy())
                       for n in self.names}
         self.where, self._touch, self.sure = placement(self.names), {}, True
+        self._room, self._blocks = {}, {}          # M6: what stands in a hand's place, in a branch's pick
         quick_ik(env)
 
     def put(self, where):
@@ -170,6 +171,38 @@ class Guide(Motion):
             if k not in self._touch and self._touches(path, k):
                 return [k[3]]
         return []
+
+    # M6 only: the same verdicts, remembered per object and place instead of asked per placement
+
+    def _no_room(self, name, cell, grasp):
+        """As the parent, one overlap test per (hand pose, object, place)."""
+        room = self._room.setdefault((name, cell, grasp["id"]), {})
+        others = [item for item in self.where if item[0] != name and item[1] != REMOVED]
+        if any(item not in room for item in others):
+            hit = {*carry_overlaps(self.env, name, grasp, grasp["position"][:2])}, \
+                {*carry_overlaps(self.env, name, grasp, self.env.cell_xy(cell))}
+            room.update({item: "start" if item[0] in hit[0] else "goal" if item[0] in hit[1] else None
+                         for item in others})
+        found = [(room[item], item[0]) for item in others if room[item]]
+        if not found:
+            return None
+        where = "start" if any(w == "start" for w, _ in found) else "goal"
+        return Failure("carry_route", "route", [n for w, n in found if w == where], f"no room for the hand at the {where}")
+
+    def _known_block(self, name, q):
+        for item, stage in self._blocks.get((name, q.tobytes()), {}).items():
+            if item in self.where:
+                return Failure(stage, "object", [item[0]], f"known: {item[0]} is in the way")
+        return None
+
+    def _branch(self, name, cell, grasp, branch, q_grasp, *rest):
+        try:
+            return super()._branch(name, cell, grasp, branch, q_grasp, *rest)
+        except Failure as failure:
+            if self.footprint_first and failure.kind == "object" and failure.stage in ("approach", "lift"):
+                known = self._blocks.setdefault((name, q_grasp.tobytes()), {})
+                known.update({item: failure.stage for item in self.where if item[0] in failure.objects})
+            raise
 
     def _touches(self, path, key):
         *_, name, at = key
@@ -362,3 +395,145 @@ class Hypothetical:
                 blocked += any(carry_overlaps(env, name, table[gid], xy - back * d) for xy in ends for d in (0, .13))
         self.counters["cpu_s"] += time.process_time() - began
         return blocked
+
+
+PROBES = 6              # grasps of one nominal question that may be refused at the real height
+
+
+class Reached(Hypothetical):
+    """M3-R: nominal guidance that also asks whether the arm alone can make the move at the real height.
+
+    Every "yes" at 0.55 m names a grasp and a carry route. ``layer``, the executor's own motion layer at
+    ``h``, then checks that grasp for that move with the shelf, the joint limits and the source chain
+    rules, and with no other object: kept IK solutions, approach, lift, carry along the same route, lower,
+    retreat. If no IK branch passes, the grasp is refused for this (object, destination) and the nominal
+    question is asked again without it. So reach at ``h`` steers subsets, orders, cells and grasps, while
+    everything about the other objects still comes from 0.55 m.
+
+    The chains are cached in ``layer`` and serve the executor later. A refusal is a miss of this finite
+    search: it is forgotten at the next pass, which also adds IK starts, and the unguided share stays.
+    """
+
+    def __init__(self, view, h, clock, ik_seed, ceiling_relaxed=False, *, layer, probes=PROBES, **options):
+        super().__init__(view, h, clock, ik_seed, ceiling_relaxed, **options)
+        self.true, self.probes = layer, probes
+        self.refused, self.picks, self.passed = {}, {}, {}
+        self.counters.update(probes=0, probe_hits=0, probe_refusals=0, probe_cpu_s=0.0)
+
+    def pick(self, name):
+        """{grasp: [(branch, end of the lift), ...]} that approach and lift at ``h``, nothing else in the shelf."""
+        from ..scene_adapter import S
+        if name not in self.picks:
+            layer, found = self.true, {}
+            table, q0 = layer.grasps(name), layer.env.q_ready
+            for gid, kept in layer.solutions(name).items():
+                grasp = table[gid]
+                at, axis = grasp["position"], grasp["approach"]
+                for k in sorted((k for k, q in enumerate(kept) if q is not None),
+                                key=lambda k: np.linalg.norm(kept[k] - q0)):
+                    try:
+                        layer.arm_chain("approach", kept[k], at, [at - axis * S.PRE_DIST], grasp)
+                        _, lift = layer.arm_chain("lift", kept[k], at, [at + np.array([0, 0, S.CARRY_LIFT])], grasp)
+                    except Failure:
+                        continue
+                    found.setdefault(gid, []).append((k, lift[-1]))
+            self.picks[name] = found
+        return self.picks[name]
+
+    def reaches(self, name, gid, route):
+        """A branch of this grasp whose arm motion along ``route`` works at ``h``, or None."""
+        from ..scene_adapter import S
+        key = name, gid, np.asarray(route, float).tobytes()
+        if key in self.passed:
+            self.counters["probe_hits"] += 1
+            return self.passed[key]
+        self.counters["probes"] += 1
+        layer, grasp, result = self.true, self.true.grasps(name)[gid], None
+        at, axis = grasp["position"], grasp["approach"]
+        up = at + np.array([0, 0, S.CARRY_LIFT])
+        points = [np.array([x, y, up[2]]) for x, y in route[1:]]
+        put = np.array([*route[-1], at[2]])
+        for branch, lifted in self.pick(name).get(gid, ()):
+            try:
+                _, carry = layer.arm_chain("carry", lifted, up, points, grasp)
+                _, lower = layer.arm_chain("lower", carry[-1], points[-1], [put], grasp)
+            except Failure:
+                continue
+            for distance in RETREATS:
+                try:
+                    layer.arm_chain("retreat", lower[-1], put, [put - axis * (distance or S.PRE_DIST)], grasp)
+                    result = branch
+                    break
+                except Failure:
+                    continue
+            if result is not None:
+                break
+        self.passed[key] = result
+        return result
+
+    def _probe(self, call, *args):
+        began, layer, env = time.process_time(), self.true, self.true.env
+        focus, width = env._focus_i, env._check_width
+        try:
+            env._check_width = layer.grasps(args[0])[args[1]]["open_width"] if len(args) > 1 else None
+            return call(*args)
+        finally:
+            env._focus_i, env._check_width = focus, width
+            self.counters["probe_cpu_s"] += time.process_time() - began
+
+    def _answer(self, name, cell, seed):
+        if not self.probes:
+            return super()._answer(name, cell, seed)
+        can = self._probe(self.pick, name)
+        refused = self.refused.setdefault((name, cell), set())
+        if not can:
+            return Answer(None, [{"stage": "approach", "reason": "no pick at the real height", "objects": []}])
+        kept, q0 = self.plans.setdefault((name, cell), []), self.env.q_now()
+        for plan in kept:
+            if self.layer.holds(plan, q0, seed):
+                self.counters["plans_reused"] += 1
+                return Answer(plan, sure=self.layer.sure)
+        missing = {"stage": "carry", "reason": "refused at the real height", "objects": []}
+        for _ in range(self.probes):
+            grasps = [(g, None) for g in sorted(can) if g not in refused]
+            if not grasps:
+                return Answer(None, [missing])
+            plan, failures = self.layer.plan(name, cell, grasps, seed=seed)
+            if plan is None:
+                return Answer(None, failures + [missing] * bool(refused), self.layer.sure)
+            sure = self.layer.sure
+            if self._probe(self.reaches, name, plan["grasp_id"], plan["carry_xy"]) is not None:
+                grasp = self.layer.grasps(name)[plan["grasp_id"]]
+                kept.insert(0, {**plan, "grasp": grasp, "serial": self.counters["questions"]})
+                del kept[KEPT_PLANS:]
+                return Answer(plan, failures, sure)
+            self.counters["probe_refusals"] += 1
+            refused.add(plan["grasp_id"])
+        return Answer(None, [missing])
+
+    def new_pass(self, number):
+        """As the parent; what was refused at ``h`` is open again, with new IK starts there too."""
+        names = sorted({"t0"} | (self.asked - self.picked)) if self.probes else []
+        super().new_pass(number)
+        began = time.process_time()
+        for name in names:
+            more_solutions(self.true, name, self.ik_seed + 1000 * number)
+        if self.probes:
+            self.refused, self.picks, self.passed = {}, {}, {}
+        self.counters["cpu_s"] += time.process_time() - began
+
+
+class Shared(Hypothetical):
+    """M6: guidance at the real height on top of the executor's own arithmetic.
+
+    ``layer`` is the executor's motion layer, built from the same scene at the same height, so its IK
+    solutions and arm-only chains are the same numbers. Both layers then fill one cache.
+    """
+
+    def __init__(self, view, h, clock, ik_seed, ceiling_relaxed=False, *, layer, **options):
+        super().__init__(view, h, clock, ik_seed, ceiling_relaxed, **options)
+        if layer.h != self.layer.h or layer.ik_seed != self.layer.ik_seed or any(
+                not np.array_equal(layer.initial[n], self.layer.initial[n]) for n in self.names):
+            raise RuntimeError("The two layers do not start from the same state")
+        self.layer._solved, self.layer._arm_chains = layer._solved, layer._arm_chains
+        self.layer.footprint_first = True

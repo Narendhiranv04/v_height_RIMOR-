@@ -17,6 +17,7 @@ class SplitOnly:
         self.env, self._arm_chains, self._chains = guide.env, {}, {}
         self._world = lambda: Motion._world(self)
         self._in_the_way = lambda *a: Motion._in_the_way(self, *a)
+        self.arm_chain = lambda *a: Motion.arm_chain(self, *a)
 
 
 @unittest.skipUnless(SNAPSHOT, "needs the pinned teacher snapshot")

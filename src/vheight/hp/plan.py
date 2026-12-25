@@ -16,11 +16,13 @@ from types import SimpleNamespace
 from . import heights
 from .clock import Clock, Deadline
 from .hypo import more_solutions, quick_ik
-from .streams import MAX_MOVES, TARGET, make
+from .streams import GUIDED, MAX_MOVES, NEW, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
 CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
+AT_NOMINAL = ("M3", "M3R", "M6N")                     # guidance at 0.55 m whatever the height
+SMOOTHING = 40                                      # M6: rounds of free-move smoothing in the executor (docs/reports/HP2_method.md)
 EXEC_TRIES = 4                                      # executions of one step per attempt
 REDO_PREFIX = 3                                     # every third failure also gives up the step before
 MAX_STATES = 60                                     # saved states kept at once
@@ -33,9 +35,9 @@ ORDER = ("ik", "approach", "lift", "carry_route", "carry", "lower", "retreat", "
 def parts():
     """The simulation parts, imported late. Tests pass their own."""
     from .execute import Execution, replay
-    from .hypo import Hypothetical
+    from .hypo import Hypothetical, Reached, Shared
     from .motion import Motion, warm
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, replay=replay, warm=warm,
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, Reached=Reached, Shared=Shared, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -171,7 +173,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     that runs past it (``replay_cpu_s`` and ``cpu_s`` show by how much).
     """
     use = use or parts()
-    h = heights.check(h, allow_untested)
+    h = heights.check(h, allow_untested, ceiling_relaxed)
     use.warm()
     clock = Clock(budget_s)
     best, incumbents, candidates, furthest = None, [], [], None
@@ -200,14 +202,20 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     try:
         layer = use.Motion(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
+        if method in NEW:
+            layer.smoothing, layer.footprint_first = SMOOTHING, True
         run = use.Execution(layer)
         if run.failed:
             stop = "INVALID_START"
         else:
             executor = Executor(view, layer, run, seed, use.more)
-            if method in ("M3", "M4"):
-                hypo = use.Hypothetical(view, heights.NOMINAL if method == "M3" else h, clock, IK_SEED + int(seed),
-                                        ceiling_relaxed, allow_untested=allow_untested)
+            if method in GUIDED:
+                kind = "Reached" if method == "M3R" else "Shared" if method in ("M6", "M6C") else "Hypothetical"
+                hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
+                                          IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
+                                          **({} if kind == "Hypothetical" else {"layer": layer}))
+                if method == "M6N":
+                    hypo.layer.footprint_first = True
             stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
                           rank_subsets=rank_subsets, rank_cells=rank_cells)
         empty = after = 0
@@ -224,6 +232,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             candidates.append(entry)
             report = executor.attempt(sequence)
             entry.update(report, end_cpu_s=round(clock.spent(), 3))
+            stream.tell(source, report)
             if not report["solved"]:
                 if furthest is None or progress(report) > progress(furthest):
                     furthest = report

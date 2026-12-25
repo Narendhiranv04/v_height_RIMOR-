@@ -38,10 +38,12 @@ import signal
 import sys
 import time
 
+from .mounts import LEGACY, MOUNTS
+from .streams import METHODS as ALL_METHODS
 from ..p3.sweep import (_native, append_line, code_hash, dir_size_gb, git_commit, mem_available_gb,
                         repair_tail)
 
-SALT = "rimor-hp-v1"
+SALT = "rimor-hp-v1"             # also the launch order of later studies
 METHODS = ("M1", "M2", "M3", "M4")
 BUDGET = 93.72
 AUDIT_SEED = 1001
@@ -159,13 +161,13 @@ def unwitnessed(scenes, rows, sources):
 OFFLINE = [("witness", "constructive"), ("method", "M1"), ("method", "M2")]
 
 
-def job_list(kind, scenes, rows, budget_s, seed, count=None, ceiling_relaxed=False):
+def job_list(kind, scenes, rows, budget_s, seed, count=None, ceiling_relaxed=False, offline=OFFLINE):
     if kind == "constructive":
         return [job(p, "witness", kind, budget_s, seed, ceiling_relaxed) for p in balanced(pairs_of(scenes))]
     if any(bool(r["ceiling_relaxed"]) != ceiling_relaxed for r in rows):
         raise SystemExit("Rows of the other track")
     if kind == "unguided":
-        return [job(p, "witness", kind, budget_s, seed, ceiling_relaxed) for p in unwitnessed(scenes, rows, OFFLINE)]
+        return [job(p, "witness", kind, budget_s, seed, ceiling_relaxed) for p in unwitnessed(scenes, rows, offline)]
     pairs = unwitnessed(scenes, rows, [*OFFLINE, ("witness", "unguided")])
     pairs.sort(key=lambda p: digest("audit", p["root_id"], p["h"]))
     return [job(p, "audit", "M4", budget_s, seed, ceiling_relaxed) for p in pairs[:count]]
@@ -461,7 +463,7 @@ def parser():
     for name in ("scenes", "roots", "witness", "out"):
         a.add_argument("--" + name, type=Path, required=True)
     a.add_argument("--jobs", type=Path, help="job list instead of the methods")
-    a.add_argument("--methods", nargs="+", default=list(METHODS), choices=(*METHODS, "M5"))
+    a.add_argument("--methods", nargs="+", default=list(METHODS), choices=ALL_METHODS)
     a.add_argument("--budget", type=float, default=BUDGET)
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--cores", type=lambda s: [int(v) for v in s.split(",")], default=[4, 5, 6, 7])
@@ -470,6 +472,7 @@ def parser():
     a.add_argument("--blind", action="store_true")
     a.add_argument("--ceiling-relaxed", action="store_true", help="sensitivity track")
     a.add_argument("--allow-untested", action="store_true", help="development: heights outside the region")
+    a.add_argument("--mount", choices=MOUNTS, default=LEGACY)
     for name, value in (("ram-floor-gb", 8.), ("disk-floor-gb", 20.), ("out-cap-gb", 6.), ("wall-extra-s", 60.),
                         ("log-every-s", 60.), ("poll-s", .1)):
         a.add_argument("--" + name, type=float, default=value)
@@ -481,6 +484,8 @@ def parser():
     a.add_argument("--seed", type=int)
     a.add_argument("--rows", type=Path, nargs="*", default=[])
     a.add_argument("--count", type=int, help="audit: sample size")
+    a.add_argument("--after-constructive", action="store_true",
+                   help="unguided: wherever the constructive source alone found nothing (M1 and M2 not run)")
     a.add_argument("--ceiling-relaxed", action="store_true")
     a.add_argument("--to", type=Path, required=True)
     a = sp.add_parser("status")
@@ -497,7 +502,7 @@ def write_jobs(args):
     scenes, *_ = load_scenes(args.scenes)
     seed = args.seed if args.seed is not None else AUDIT_SEED if args.kind == "audit" else 0
     jobs = job_list(args.kind, scenes, [r for p in args.rows for r in read_jsonl(p)], args.budget, seed,
-                    args.count, args.ceiling_relaxed)
+                    args.count, args.ceiling_relaxed, OFFLINE[:1] if args.after_constructive else OFFLINE)
     with args.to.open("x") as handle:
         handle.writelines(json.dumps({**j, "derived": args.kind != "constructive"}, sort_keys=True) + "\n"
                           for j in jobs)
@@ -531,15 +536,16 @@ def main(argv=None):
     units = units[:args.limit]
     os.nice(max(0, args.nice - os.nice(0)))       # absolute, also under an outer nice
     os.sched_setaffinity(0, set(os.sched_getaffinity(0)) - set(args.cores) or set(args.cores))
-    from . import plan, witness
+    from . import mounts, plan, witness
     from .motion import warm
+    mounts.select(args.mount)                     # every fork inherits it; traces record it
     plan.parts()                                  # imported once here; every fork shares it
     warm()
     provenance = {"code_sha256": code_hash(), "git_commit": git_commit(), "validator_sha256": witness.validator_hash(),
                   "scenes_sha256": file_sha(args.scenes / "scenes.jsonl"),
                   "bank_sha256": file_sha(args.scenes / "bank.jsonl"),
                   "jobs_sha256": sha256("\n".join(keys).encode()).hexdigest(),
-                  "allow_untested": args.allow_untested}
+                  "allow_untested": args.allow_untested, "mount": args.mount}
     info = {s["root_id"]: {k: s.get(k) for k in ("n_objects", "requested_class")} for s in scenes}
 
     def extra(item):

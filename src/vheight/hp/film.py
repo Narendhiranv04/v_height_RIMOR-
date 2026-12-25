@@ -22,6 +22,8 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from . import mounts
+
 SIZE, FPS, SPEED = (640, 480), 15, 4.0
 CAPTION = 58
 FREE = "VERIFIED_CONTACT_FREE"
@@ -167,7 +169,7 @@ def show(view, trace, prefix, failure=None, allow_untested=False):
 # -------------------------------------------------------------------------------- failed solves
 
 
-def furthest(view, h, method, budget_s, seed, record=None, allow_untested=False):
+def furthest(view, h, method, budget_s, seed, record=None, allow_untested=False, ceiling_relaxed=False):
     """-> (result of the repeated solve, trace of the longest contact-free prefix)."""
     from .execute import Execution
     from .plan import parts, solve
@@ -185,7 +187,8 @@ def furthest(view, h, method, budget_s, seed, record=None, allow_untested=False)
             return result
 
     use = SimpleNamespace(**{**vars(parts()), "Execution": Watched})
-    result = solve(view, h, budget_s, seed, method, record=record, use=use, allow_untested=allow_untested)
+    result = solve(view, h, budget_s, seed, method, record=record, use=use, allow_untested=allow_untested,
+                   ceiling_relaxed=ceiling_relaxed)
     result.pop("trace")
     return result, kept["trace"]
 
@@ -206,20 +209,26 @@ def main(argv=None):
         part.add_argument("--root", required=True)
         part.add_argument("--out", required=True)
         part.add_argument("--allow-untested", action="store_true")
+        part.add_argument("--mount", choices=mounts.MOUNTS, default=None, help="default: that of the trace, else translated")
+    b.add_argument("--ceiling-relaxed", action="store_true")
     args = ap.parse_args(argv)
     from ..hv.bank import query_view
     root = json.loads(Path(args.root).read_text())
     view = query_view(root)
     if args.cmd == "show":
-        print(json.dumps(show(view, read_trace(args.trace), args.out, args.failure, args.allow_untested)))
+        trace = read_trace(args.trace)
+        mounts.select(args.mount or trace.get("mount", mounts.LEGACY))
+        print(json.dumps(show(view, trace, args.out, args.failure, args.allow_untested)))
         return
+    mounts.select(args.mount or mounts.LEGACY)
     record = None
     if args.method in ("M1", "M2"):
         plans = next(b["plans"] for b in map(json.loads, Path(args.bank).read_text().splitlines())
                      if b["root_id"] == root["ids"]["root_id"])
         record = {"sequence": plans[0]["sequence"]} if args.method == "M1" else {
             "plans": [{"sequence": p["sequence"]} for p in plans]}
-    result, trace = furthest(view, args.height, args.method, args.budget, args.seed, record, args.allow_untested)
+    result, trace = furthest(view, args.height, args.method, args.budget, args.seed, record, args.allow_untested,
+                             args.ceiling_relaxed)
     if result["solved"]:
         raise SystemExit("This time the solve succeeded; nothing written")
     if trace is None:

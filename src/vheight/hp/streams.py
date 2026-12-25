@@ -12,12 +12,16 @@ import numpy as np
 
 from ..hv.bank import SIDE, TARGET, legal
 
-METHODS = ("M1", "M2", "M3", "M4", "M5")
+NEW = ("M6", "M6C", "M6N")    # the full method; without repairs; with guidance at the nominal height
+METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", *NEW)
+GUIDED = ("M3", "M4", "M3R", *NEW)
 MAX_MOVES = 3
 UNGUIDED_EVERY = 5            # every fifth sequence of M3 and M4 comes from M5
 CELL_TRIES = 12               # relocation questions per level of one depth-first search
 QUESTIONS = 60                # questions about cells per subset and pass
 PATIENCE = 100                # so many cell questions without a proposal also give M5 a turn
+REPAIRS = 3                   # M6: further placements of one subset after failed ones, per pass
+PICK = ("ik", "approach", "lift", "free_move")       # stages in which an object has not left its place
 RANDOM_LENGTHS = (0, 1, 2, 3, 1, 2, 3, 1, 2, 3)
 
 
@@ -34,7 +38,21 @@ def as_sequence(pairs):
     return [[name, [int(v) for v in cell]] for name, cell in pairs]
 
 
-class Fixed:
+def culprit(sequence, report):
+    """The decision a failed step depended on: (steps before, object) or (steps before, object, cell)."""
+    depth, name = report["depth"], report["object"]
+    before = tuple((n, tuple(c)) for n, c in sequence[:depth])
+    if name == TARGET or before and report["stage"] in PICK:
+        return before, name
+    return before, name, tuple(sequence[depth][1])
+
+
+class Stream:
+    def tell(self, source, report):
+        """Only M6 listens to the executor."""
+
+
+class Fixed(Stream):
     """M1 (one recorded sequence) and M2 (the recorded bank), round robin."""
 
     def __init__(self, view, sequences, source, max_moves=MAX_MOVES):
@@ -53,7 +71,7 @@ class Fixed:
         return None
 
 
-class Random:
+class Random(Stream):
     """M5: legal sequences without geometry, a fixed share per length, uniform within a length.
 
     Without repetition within a pass, except that the direct plan returns with its share.
@@ -94,7 +112,7 @@ class Random:
             return as_sequence(pick), "random"
 
 
-class Sweep:
+class Sweep(Stream):
     """M3 and M4: subset sweep (protocol section 6). ``hypo`` answers the questions; its height is the
     only difference between the two methods.
 
@@ -103,10 +121,11 @@ class Sweep:
     One pass proposes at most one sequence per kept subset, smaller subsets first.
     """
 
-    def __init__(self, view, hypo, seed, max_moves=MAX_MOVES, rank_subsets=False, rank_cells=False):
+    def __init__(self, view, hypo, seed, max_moves=MAX_MOVES, rank_subsets=False, rank_cells=False, lazy=False, repairs=0):
         self.objects, self.cells = movable(view), free_cells(view)
         self.hypo, self.seed, self.limit = hypo, seed, max_moves
-        self.rank_subsets, self.rank_cells = rank_subsets, rank_cells
+        self.rank_subsets, self.rank_cells, self.lazy = rank_subsets, rank_cells, lazy
+        self.repairs, self.report = repairs, None         # M6: how the executor fared with the last proposal
         self.unguided = Random(view, seed, max_moves)
         self.passes, self.given, self.asked = 0, 0, 0
         self.counters = {"subsets_asked": 0, "subsets_kept": 0, "subsets_without_sequence": 0}
@@ -143,16 +162,13 @@ class Sweep:
         for size in range(len(self.objects) + 1):
             if size > self.limit:
                 return
-            kept = []
-            for subset in self._subsets(size):
-                self.counters["subsets_asked"] += 1
-                answer = self.hypo.target(removed=subset, seed=number)
-                if answer.ok:
-                    kept.append((not answer.sure, subset))
-            for _, subset in sorted(kept, key=lambda item: item[0]):      # stable
+            for subset in (self._as_found if self.lazy else self._all_first)(size, number):
                 if size > self.limit:
                     return
                 self.counters["subsets_kept"] += 1
+                if self.repairs:
+                    yield from self._with_repairs(subset, number)
+                    continue
                 sequence = self._place(subset, number)
                 if sequence is None:
                     self.counters["subsets_without_sequence"] += 1
@@ -161,23 +177,87 @@ class Sweep:
                 else:
                     yield sequence
 
+    def _with_repairs(self, subset, number):
+        """M6: stay with a subset that the guidance keeps while its placements fail in execution.
+
+        A step that failed because a capped path search ended is asked again at once; the executor then
+        searches longer. If it still fails, exactly the decision it depended on is taken back: a step that
+        never left its place blames the placements before it, so the last of them changes (or the order);
+        any other failure blames its own cell. The search is otherwise the same depth-first search, so
+        the executed prefix in front of the changed decision is kept. Nothing is excluded for good: the next
+        pass starts without ``dead``.
+        """
+        dead = set()
+        for number_of_tries in range(self.repairs + 1):
+            sequence = self._place(subset, number, dead)
+            if sequence is None:
+                self.counters["subsets_without_sequence"] += not number_of_tries
+                if self.asked >= PATIENCE:
+                    yield None
+                return
+            self.counters["repairs"] = self.counters.get("repairs", 0) + bool(number_of_tries)
+            for again in (False, True):
+                if again:
+                    self.counters["longer_searches"] = self.counters.get("longer_searches", 0) + 1
+                self.report = None
+                yield sequence
+                if self.report is None or self.report["solved"]:
+                    return
+                if self.report["needs"] != "path":
+                    break
+            dead.add(culprit(sequence, self.report))
+
+    def tell(self, source, report):
+        """What the executor made of the last proposal."""
+        if source == "sweep":
+            self.report = report
+
+    def _all_first(self, size, number):
+        """The kept subsets of one size, after every one has been asked."""
+        kept = []
+        for subset in self._subsets(size):
+            self.counters["subsets_asked"] += 1
+            answer = self.hypo.target(removed=subset, seed=number)
+            if answer.ok:
+                kept.append((not answer.sure, subset))
+        yield from (subset for _, subset in sorted(kept, key=lambda item: item[0]))      # stable
+
+    def _as_found(self, size, number):
+        """The same subsets, each as soon as it is found; those with an open free move last."""
+        unsure = []
+        for subset in self._subsets(size):
+            if size > self.limit:
+                return
+            self.counters["subsets_asked"] += 1
+            answer = self.hypo.target(removed=subset, seed=number)
+            if answer.ok and answer.sure:
+                yield subset
+            elif answer.ok:
+                unsure.append(subset)
+        yield from unsure
+
     def _rng(self, number, *key):
         return np.random.default_rng([self.seed, 3, number, *key])
 
-    def _place(self, subset, number):
-        """First complete sequence of a depth-first search over orders and cells, or None."""
+    def _place(self, subset, number, dead=()):
+        """First complete sequence of a depth-first search over orders and cells, or None. ``dead``: see
+        ``_with_repairs``."""
         rng = self._rng(number, *(self.objects.index(n) for n in subset))
         orders = list(permutations(subset))
         left = [QUESTIONS]
 
-        def search(order, moved, arm):
+        def search(order, moved, arm, before=()):
             if not order:
-                return []
+                return None if (before, TARGET) in dead else []
             name, later = order[0], order[1:]
             cells = [c for c in (self.cells[k] for k in rng.permutation(len(self.cells))) if c not in moved.values()]
             if self.rank_cells:
                 cells.sort(key=lambda c: self._blocked(name, c, subset))
+            if (before, name) in dead:
+                return None
             for cell in cells[:CELL_TRIES]:
+                if (before, name, cell) in dead:
+                    continue
                 if left[0] <= 0 or self.hypo.stuck(name, moved):
                     return None
                 left[0] -= 1
@@ -188,7 +268,7 @@ class Sweep:
                 answer = self.hypo.relocation(name, cell, moved, arm, seed=number)
                 if not answer.ok:
                     continue
-                rest = search(later, there, answer.arm)
+                rest = search(later, there, answer.arm, (*before, (name, cell)))
                 if rest is not None:
                     return [(name, cell), *rest]
             return None
@@ -232,4 +312,5 @@ def make(method, view, seed, *, hypo=None, record=None, max_moves=MAX_MOVES, ran
         return Fixed(view, [p["sequence"] for p in record["plans"]] or [[]], "bank", max_moves)
     if method == "M5":
         return Random(view, seed, max_moves)
-    return Sweep(view, hypo, seed, max_moves, rank_subsets, rank_cells)
+    return Sweep(view, hypo, seed, max_moves, rank_subsets, rank_cells, lazy=method in NEW,
+                 repairs=REPAIRS if method in ("M6", "M6N") else 0)

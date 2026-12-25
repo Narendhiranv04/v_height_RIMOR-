@@ -251,7 +251,7 @@ def search(root, h, source, budget_s, seed, ceiling_relaxed=False, allow_unteste
 def validator_hash():
     """Hash of the files that decide a class: execution, replay and the motion layer they build on."""
     here = Path(__file__).parent
-    return sha256(b"".join((here / f).read_bytes() for f in ("execute.py", "motion.py", "heights.py"))).hexdigest()
+    return sha256(b"".join((here / f).read_bytes() for f in ("execute.py", "motion.py", "heights.py", "mounts.py"))).hexdigest()
 
 
 # --------------------------------------------------------------------------------------- jobs
