@@ -58,7 +58,7 @@ M4 has the lowest mean time and the fewest relocations of the three baselines wi
 - `upstream`: the unchanged generator with new seeds, requested classes 0/1/2/none = 12/14/10/12. `random`: 60 uniformly random layouts, no feasibility filter apart from a valid start at 0.55 m. Known layouts are refused, including those of v1.
 - Track `main` (slab off): one uniform height in each third of 0.15 to 0.68 m, and 0.55 m as a control for every fifth scene. Track `slab` (slab on, as in v1): the same scenes, one uniform height in 0.305 to 0.47 m. Heights come from a salted hash of the scene.
 - All heights of a scene are in the same split. Every valid pair is kept and reported. Invalid starts are counted separately.
-- Offline witnesses, independent of all methods: the generator's own construction plan (60 CPU s; only the direct transfer for `random`), then random legal sequences (60 CPU s) where that found nothing. Stored privately, closed to the methods.
+- Offline witnesses, independent of all methods: the generator's own construction plan (60 CPU s; for `random`, which has none, only the direct transfer, 15 CPU s), then random legal sequences (60 CPU s) where that found nothing. Stored privately, closed to the methods.
 
 ## 5. Contrasts
 
