@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from . import heights
 from .clock import Clock, Deadline
 from .hypo import more_solutions, quick_ik
-from .streams import GUIDED, MAX_MOVES, NEW, TARGET, make
+from .streams import FIELDS, GUIDED, MAX_MOVES, NEW, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
@@ -37,7 +37,8 @@ def parts():
     from .execute import Execution, replay
     from .hypo import HandClear, Hypothetical, Reached, Shared
     from .motion import Motion, warm
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, replay=replay, warm=warm,
+    from .obstruct import Fast, Fields, Planned, Search
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, Fast=Fast, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -60,19 +61,22 @@ class Executor:
     def __init__(self, view, layer, run, seed, more=more_solutions):
         self.layer, self.run, self.seed, self.more = layer, run, int(seed), more
         self.goal = list(view["goal"])
-        self.root, self.edges, self.live, self.ik_rounds = State(run), {}, deque(), {}
+        self.root, self.edges, self.live, self.ik_rounds, self.hint = State(run), {}, deque(), {}, None
         self.counters = {"attempts": 0, "steps_planned": 0, "steps_from_cache": 0, "executions": 0,
                          "executions_failed": 0, "executions_with_contact": 0, "ready_moves": 0,
                          "ik_extensions": 0, "ik_added": 0, "prefixes_redone": 0}
 
-    def attempt(self, sequence):
-        """Take ``sequence`` and then the target as far as possible. -> report; ``solved`` in it."""
+    def attempt(self, sequence, hints=None):
+        """Take ``sequence`` and then the target as far as possible. -> report; ``solved`` in it.
+
+        ``hints`` (M7): per step, [(grasp, branch), ...] to try first. They get the same checks."""
         self.counters["attempts"] += 1
         state = self.root
         steps = [*sequence, [TARGET, self.goal]]
         for depth, (name, cell) in enumerate(steps):
             edge = self.edges.setdefault((state.key, name, tuple(cell)), Edge())
             if edge.child is None:
+                self.hint = hints[depth] if hints else None
                 failure = self._step(state, edge, name, tuple(cell))
                 if failure:
                     if state.edge is not None and edge.attempts % REDO_PREFIX == 0:
@@ -125,7 +129,9 @@ class Executor:
         for _ in range(EXEC_TRIES):
             self.run.load(token)
             self.counters["steps_planned"] += 1
-            plan, failures = self.layer.plan(name, cell, seed=seed, avoid=frozenset(edge.avoid))
+            plan, failures = self._hinted(name, cell, seed, edge) if self.hint else (None, [])
+            if plan is None:
+                plan, failures = self.layer.plan(name, cell, seed=seed, avoid=frozenset(edge.avoid))
             if plan is None:
                 return ran + (failures or [{"stage": "ik", "kind": "no_solution", "objects": [], "capped": False}])
             record = self.run.do(plan)
@@ -143,6 +149,11 @@ class Executor:
                         "kind": "contact" if record["ok"] else record["status"].split(":")[0],
                         "objects": record.get("displaced", [])})
         return ran
+
+    def _hinted(self, name, cell, seed, edge):
+        plan, failures = self.layer.plan(name, cell, self.hint, seed=seed, avoid=frozenset(edge.avoid))
+        self.counters["hints_used" if plan else "hints_failed"] = self.counters.get("hints_used" if plan else "hints_failed", 0) + 1
+        return plan, failures
 
     def _ready(self, state, seed):
         """The state after an inserted free move to ``q_ref``, or None. Nothing to gain at ``q_ref``."""
@@ -200,25 +211,30 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         return True
 
     try:
-        layer = use.Motion(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
+        layer = (use.Planned if method in (*FIELDS, "M6F") else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
-        if method in NEW:
+        if method in NEW or method in FIELDS:
             layer.smoothing, layer.footprint_first = SMOOTHING, True
+        if method in (*FIELDS, "M6F"):
+            layer.fields = use.Fields(view, layer)
         run = use.Execution(layer)
         if run.failed:
             stop = "INVALID_START"
         else:
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
-                kind = "Reached" if method == "M3R" else "Shared" if method in ("M6", "M6C") else \
+                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "Shared" if method in ("M6", "M6C") else \
                     "HandClear" if method in ("M4H", "M3H") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
                                           **({} if kind in ("Hypothetical", "HandClear") else {"layer": layer}))
                 if method == "M6N":
                     hypo.layer.footprint_first = True
-            stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
-                          rank_subsets=rank_subsets, rank_cells=rank_cells)
+            if method in FIELDS:
+                stream = hypo = use.Search(view, layer.fields, seed, max_moves, rank=method != "M7R")
+            else:
+                stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
+                              rank_subsets=rank_subsets, rank_cells=rank_cells)
         empty = after = 0
         while stop is None:
             clock.check()
@@ -231,7 +247,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             empty, (sequence, source) = 0, item
             entry = {"source": source, "sequence": sequence, "start_cpu_s": round(clock.spent(), 3)}
             candidates.append(entry)
-            report = executor.attempt(sequence)
+            report = executor.attempt(sequence, getattr(stream, "hints", None))
             entry.update(report, end_cpu_s=round(clock.spent(), 3))
             stream.tell(source, report)
             if not report["solved"]:
