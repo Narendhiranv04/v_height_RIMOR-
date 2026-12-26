@@ -6,6 +6,10 @@ For every pair (scene, h) the same transfers are asked four times with the guida
 at 0.55 m and at ``h``, with the other objects in place and without them. Transfers: every other object to a few
 fixed cells, and the target to its goal with up to two objects removed. The combination that separates M4 from
 M3-R is "yes in clutter at 0.55 m, yes alone at h, no in clutter at h" and its opposite. Development only.
+
+``--sets`` asks another question: what is the smallest set of removed objects that lets the target through, at
+0.55 m, at ``h``, and at ``h`` if contact between arm and objects is ignored; how high is the arm above the board? It also asks the set in ``pair["set"]``, if
+given (one that a planner used).
 """
 
 import argparse
@@ -45,11 +49,45 @@ def answers(view, h, relaxed):
     return rows
 
 
+LINKS = ("link4", "link5", "link6", "link7")
+
+
+def clearing(view, h, relaxed, given, largest=3):
+    """Per height: sizes and members of the smallest clearing sets, the given set, link heights at the target."""
+    import mujoco
+    import numpy as np
+    from .hypo import HandClear, Hypothetical, placement
+    row, goal = {}, tuple(view["goal"])
+    for level, height, kind in (("nominal", NOMINAL, Hypothetical), ("true", h, Hypothetical), ("hand", h, HandClear)):
+        guide = kind(view, height, ceiling_relaxed=relaxed, allow_untested=True)
+        others = [n for n in guide.names if n != TARGET]
+        ask = lambda gone: guide.ask(placement(guide.names, removed=gone), TARGET, goal)
+        alone, found = ask(others), []
+        for size in range(largest + 1):
+            found = [list(s) for s in combinations(others, size) if ask(s).ok] if alone.ok else []
+            if found:
+                break
+        out = row[level] = {"alone": alone.ok, "least": size if found else None, "sets": found}
+        if given is not None:
+            answer = ask(given)
+            out["given"] = {"ok": answer.ok, "stages": answer.stages, "objects": answer.objects}
+        env, data = guide.layer.env, mujoco.MjData(guide.layer.env.model)
+        heights = []
+        for kept in guide.layer.solutions(TARGET).values():
+            for q in (q for q in kept if q is not None):
+                data.qpos[env.qadr] = q
+                mujoco.mj_kinematics(env.model, data)
+                heights.append([float(data.body(n).xpos[2]) - height for n in LINKS])
+        out["links_above_board"] = np.median(heights, 0).tolist() if heights else None
+    return row
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("roots", "pairs", "out"):
         ap.add_argument("--" + name, required=True)
     ap.add_argument("--arm-ceiling", action="store_true")
+    ap.add_argument("--sets", action="store_true")
     args = ap.parse_args(argv)
     from ..hv.bank import query_view
     from .motion import warm
@@ -59,7 +97,8 @@ def main(argv=None):
         for line in Path(args.pairs).read_text().splitlines():
             pair, began = json.loads(line), time.process_time()
             view = query_view(json.loads((Path(args.roots) / (pair["root"] + ".json")).read_text()))
-            for row in answers(view, pair["h"], not args.arm_ceiling):
+            for row in [clearing(view, pair["h"], not args.arm_ceiling, pair.get("set"))] if args.sets else answers(
+                    view, pair["h"], not args.arm_ceiling):
                 handle.write(json.dumps({**pair, "arm_ceiling": args.arm_ceiling, **row}) + "\n")
             print(pair["h"], f"{time.process_time() - began:.0f} s", flush=True)
 

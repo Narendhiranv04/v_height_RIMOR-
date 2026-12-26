@@ -115,6 +115,21 @@ class HostTests(unittest.TestCase):
         self.assertEqual(*found)
         self.assertTrue({a[0] for a in found[0]} == {True, False})
 
+    def test_hand_clearance_only_ignores_the_arm(self):
+        """M4H says yes wherever M4 does, never asks for arm-object contact, and still sees the hand's room."""
+        from vheight.hp import mounts
+        from vheight.hp.hypo import HandClear, Hypothetical
+        found = []
+        with mounts.use("floor_cabinet"):
+            for kind in (Hypothetical, HandClear):
+                guide = kind(self.view, .4, ceiling_relaxed=True)
+                names = [n for n in guide.names if n != "t0"]
+                found.append([guide.target(removed=s) for s in [(), *((n,) for n in names), names]])
+        for full, hand in zip(*found):
+            self.assertTrue(hand.ok or not full.ok)
+            self.assertFalse(hand.objects and set(hand.stages) <= {"approach", "lift", "carry", "lower", "retreat"})
+        self.assertFalse(found[1][0].ok)                      # this target needs a removal for the hand alone
+
     def test_a_layer_of_another_height_is_refused(self):
         from vheight.hp.hypo import Shared
         with self.assertRaises(RuntimeError):

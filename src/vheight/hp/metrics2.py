@@ -23,7 +23,8 @@ from .metrics import CHECKPOINTS, FREE, FULL, GRID, best, draws, interval, per_s
 LOW, NOMINAL = 0.47, 0.55
 BINS = ((.15, .25), (.25, .35), (.35, .47), (.47, .5499), (.5499, .5501), (.5501, .62), (.62, .6801))
 PAIRS = (("M6", "M4"), ("M6", "M3"), ("M6", "M3R"), ("M6", "M6C"), ("M6", "M6N"), ("M6C", "M4"),
-         ("M4", "M3R"), ("M4", "M3"), ("M3R", "M3"))
+         ("M4", "M3R"), ("M4", "M3"), ("M3R", "M3"),
+         ("M4", "M4H"), ("M4H", "M3R"), ("M4H", "M3"), ("M6", "M4H"))        # post hoc
 
 
 def capped(row, until=FULL):

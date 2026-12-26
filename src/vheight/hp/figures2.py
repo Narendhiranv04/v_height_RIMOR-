@@ -56,7 +56,7 @@ def height_recovery(tables, out, plt, note):
 def budget_curve(tables, out, plt, note):
     rows = [r for r in read(tables / "budget_curve.csv") if r["method"] in STYLE]
     panels = [(s, t) for s, t in (("all", "All valid pairs"), ("W", "Pairs with an offline witness")) if
-              any(r["set"] == s for r in rows)]
+              any(r["set"] == s and int(r["pairs"]) for r in rows)]
     fig, axes = plt.subplots(1, len(panels), figsize=(5 * len(panels), 4.4), sharey=True, squeeze=False)
     fig.subplots_adjust(left=.07, right=.98, top=.76, bottom=.2, wspace=.08)
     for axis, (name, title) in zip(axes[0], panels):

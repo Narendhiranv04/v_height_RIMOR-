@@ -13,8 +13,8 @@ import numpy as np
 from ..hv.bank import SIDE, TARGET, legal
 
 NEW = ("M6", "M6C", "M6N")    # the full method; without repairs; with guidance at the nominal height
-METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", *NEW)
-GUIDED = ("M3", "M4", "M3R", *NEW)
+METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", *NEW)    # M4H: post hoc control, M4 blind to arm-object contact
+GUIDED = ("M3", "M4", "M3R", "M4H", *NEW)
 MAX_MOVES = 3
 UNGUIDED_EVERY = 5            # every fifth sequence of M3 and M4 comes from M5
 CELL_TRIES = 12               # relocation questions per level of one depth-first search

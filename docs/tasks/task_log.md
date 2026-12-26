@@ -69,3 +69,11 @@ User decision 2026-12-24: execute the height-planning assignment end to end on a
 | HP-B | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | hypothetical scene, sequence streams M1–M5, executor loop, one-query CLI, tests | **done** (`eed4736`), 9,080 CPU s; M4 34, M3 33, M2 30, M1 27, M5 18 of 36 development pairs; merged with one lead correction (three passes over shorter sequences) |
 | HP-C | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | pinned runner, metrics, figures, independent recount, replays, cost pilot on development scenes | **done** (`e42b0bf`), 4,161 CPU s; 139.5 CPU s per pair; second development sample M3 23, M4 21, M2 17, M1 15 of 24 |
 | HP-R | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested; the reviewer confirms the model, effort not visible to it | fresh independent review of the report at `62bbed1`: own recount, 8 replays, fairness and leakage check; about 45 CPU s | **ACCEPT AFTER FIXES** (`HP_R_review.md`): counts match, replays exact, no leak; 4 must-fix and 6 should-fix findings, all applied by the lead in one pass |
+
+## Height planning, second study (`rimor-hp-v2`), 2026-12-26
+
+User decision 2026-12-26: continue on `hp-v2-reach-and-repair`; Claude Opus 5.6 only, one High lead, Medium for bounded help; new ceiling of 36 CPU-hours, 4 workers, 12 hours elapsed; local commits only, no push.
+
+| Task | Requested | Actual | Scope | Status |
+|---|---|---|---|---|
+| HP2-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | geometry, M3-R, M6, protocol, evaluation, report; no worker was used | evaluation at `4e3ee47`: 2,076 solves on the main track, 428 on the arm-ceiling track, 0 crashes; one post hoc control (M4H) |

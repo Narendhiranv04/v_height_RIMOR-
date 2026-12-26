@@ -1,6 +1,6 @@
 # Protocol `rimor-hp-v2`: reach, clutter and repair at a supplied shelf height
 
-Status: **frozen 2026-12-26, 04:20 IST**, before any method ran on a new scene. The commit that contains this line is the frozen code (section 9).
+Status: **frozen 2026-12-26, 04:12 IST**, before any method ran on a new scene. The frozen code is commit `4e3ee47` (section 9); an earlier text wrongly gave 04:20.
 It extends `rimor-hp-v1` (`height_planning_v1.md`). Sections 1 to 5 of that protocol (question, height input, grammar, what counts as solved, common executor) still hold, except for the changes named here. The results of v1 are development evidence now.
 
 ## 1. Geometry
@@ -88,3 +88,5 @@ Frozen 2026-12-26 at `4e3ee47`; the evaluation started at 04:12 IST with that co
 
 - 04:13, before any outcome was visible: the constructive witness source got 15 instead of 60 CPU s for `random`, where it only has the direct transfer.
 - 09:05, `main` complete but not opened: the `slab` cap was raised from 3.5 to 5.2 CPU-hours and the witness cap from 3 to 5, because `slab` cost more per pair than estimated and the total budget had room.
+- 09:05, `main` opened. `slab` stayed closed until 10:15. It ended at its cap with 107 of 108 pairs complete.
+- After opening, *post hoc*: (1) the smallest clearing sets at 0.55 m and at `h` on 66 low pairs (`diagnose --sets`); (2) one more control, **M4H**, on all 191 `main` pairs with h < 0.47 m, with 24 M4 solves repeated to check the clock. M4H is M4 whose guidance never compares an arm pose with an object: it knows arm-only reach at `h` and the room of the hand and the carried object, which the source tests in the plane and which is the same at every height. It has no tuned parameter. Its result is descriptive.

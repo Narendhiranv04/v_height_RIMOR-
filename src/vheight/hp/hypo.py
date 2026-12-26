@@ -261,11 +261,27 @@ class Guide(Motion):
         return short_smoothing(S, type(self.env).plan_carry_xy.__globals__)
 
 
+class HandOnly(Guide):
+    """Arm-only reach at the height plus the room of the hand and the carried object, which stays the same at
+    every height because the source tests it in the plane. No arm pose is ever compared with an object."""
+
+    def _in_the_way(self, key, path):
+        return []
+
+    def _touches(self, path, key):
+        return False
+
+    def _free(self, q0, q1, seed, iters=None):
+        return [q0, q1]
+
+
 class Hypothetical:
+    Layer = Guide
+
     def __init__(self, view, h, clock=None, ik_seed=7, ceiling_relaxed=False,
                  carry_iters=CARRY_ITERS, free_iters=FREE_ITERS, allow_untested=False):
         began = time.process_time()
-        self.layer = Guide(view, h, clock, ik_seed, ceiling_relaxed, carry_iters=carry_iters, free_iters=free_iters,
+        self.layer = self.Layer(view, h, clock, ik_seed, ceiling_relaxed, carry_iters=carry_iters, free_iters=free_iters,
                            allow_untested=allow_untested)
         self.env, self.names, self.goal = self.layer.env, self.layer.names, tuple(view["goal"])
         self.arm = self.env.q_now()
@@ -395,6 +411,11 @@ class Hypothetical:
                 blocked += any(carry_overlaps(env, name, table[gid], xy - back * d) for xy in ends for d in (0, .13))
         self.counters["cpu_s"] += time.process_time() - began
         return blocked
+
+
+class HandClear(Hypothetical):
+    """M4H: the guidance of M4 at ``h`` without any knowledge of arm-object contact there."""
+    Layer = HandOnly
 
 
 PROBES = 6              # grasps of one nominal question that may be refused at the real height

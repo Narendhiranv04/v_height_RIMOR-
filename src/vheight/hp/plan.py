@@ -35,9 +35,9 @@ ORDER = ("ik", "approach", "lift", "carry_route", "carry", "lower", "retreat", "
 def parts():
     """The simulation parts, imported late. Tests pass their own."""
     from .execute import Execution, replay
-    from .hypo import Hypothetical, Reached, Shared
+    from .hypo import HandClear, Hypothetical, Reached, Shared
     from .motion import Motion, warm
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, Reached=Reached, Shared=Shared, replay=replay, warm=warm,
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -210,10 +210,11 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         else:
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
-                kind = "Reached" if method == "M3R" else "Shared" if method in ("M6", "M6C") else "Hypothetical"
+                kind = "Reached" if method == "M3R" else "Shared" if method in ("M6", "M6C") else \
+                    "HandClear" if method == "M4H" else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
-                                          **({} if kind == "Hypothetical" else {"layer": layer}))
+                                          **({} if kind in ("Hypothetical", "HandClear") else {"layer": layer}))
                 if method == "M6N":
                     hypo.layer.footprint_first = True
             stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
