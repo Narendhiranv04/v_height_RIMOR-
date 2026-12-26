@@ -163,7 +163,7 @@ class HostTests(unittest.TestCase):
         from vheight.hp import mounts
         from vheight.hp.plan import solve
         with mounts.use("floor_cabinet"):
-            for method in ("M7", "M6F"):
+            for method in ("M7", "M7X", "M6F", "M6G", "M4X", "M3X"):
                 result = solve(self.view, .5, 60, method=method, ceiling_relaxed=True)
                 self.assertTrue(result["solved"])
                 self.assertEqual(result["class"], "VERIFIED_CONTACT_FREE")

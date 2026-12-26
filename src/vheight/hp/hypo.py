@@ -418,6 +418,16 @@ class HandClear(Hypothetical):
     Layer = HandOnly
 
 
+class NoWay(Guide):
+    def _free(self, q0, q1, seed, iters=None):
+        return [q0, q1]
+
+
+class NoWays(Hypothetical):
+    """M4X and M3X: M4 and M3 without the free moves, so that they differ from M4H and M3H in arm-object contact only."""
+    Layer = NoWay
+
+
 PROBES = 6              # grasps of one nominal question that may be refused at the real height
 
 

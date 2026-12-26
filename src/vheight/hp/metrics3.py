@@ -150,7 +150,7 @@ def difficulty(pairs, methods):
     return rows
 
 
-def factorial(pairs, checkpoints=BUDGETS):
+def factorial(pairs, checkpoints=BUDGETS, names=CELLS):
     """Effects on the solve rate, on mean capped time (s) and on "better plan", and the interaction
     (D - C) - (B - A): what the true height adds when contact is predicted, beyond what it adds without."""
     rows = []
@@ -158,7 +158,7 @@ def factorial(pairs, checkpoints=BUDGETS):
         chosen = [p for p in pairs if test(p)]
         if len({p["scene"] for p in chosen}) < 2:
             continue
-        run = lambda p, cell: p["runs"][CELLS[cell]]
+        run = lambda p, cell: p["runs"][names[cell]]
         measures = {f"solved_{c}": (lambda p, x, c=c: float(solved(run(p, x), c))) for c in checkpoints}
         measures["capped_s"] = lambda p, x: capped(run(p, x))
         for name, value in measures.items():
@@ -190,10 +190,12 @@ def main(argv=None):
     ap.add_argument("--rows", type=Path, nargs="+", required=True)
     ap.add_argument("--methods", nargs="+", default=["M6", "M6F", "M7"])
     ap.add_argument("--sources", nargs="+", help="only pairs of these scene sources; ``flow`` still counts all")
+    ap.add_argument("--no-ways", action="store_true", help="factorial: with M3X and M4X, which know contact but no free moves")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     read = lambda p: [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
-    methods = args.methods if args.part == "main" else list(CELLS.values())
+    names = {**CELLS, "C": "M3X", "D": "M4X"} if args.no_ways else CELLS
+    methods = args.methods if args.part == "main" else list(names.values())
     pairs, flow = load(read(args.scenes / "scenes.jsonl"), [r for p in args.rows for r in read(p)], methods)
     if args.sources:
         pairs = [p for p in pairs if p["stratum"] in args.sources]
@@ -207,7 +209,7 @@ def main(argv=None):
         found.update(comparisons=compare(pairs, methods, contrasts, BUDGETS), quality=quality(pairs, contrasts),
                      profile=profile(pairs, methods), difficulty=difficulty(pairs, methods), answers=answers(pairs, contrasts), only_one=moved(pairs, contrasts))
     else:
-        found["factorial"] = factorial(pairs)
+        found["factorial"] = factorial(pairs, names=names)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, rows in found.items():
         if rows:

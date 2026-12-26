@@ -21,7 +21,7 @@ from .streams import ABLATION, FIELDS, GUIDED, MAX_MOVES, NEW, TARGET, make
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
 CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
-AT_NOMINAL = ("M3", "M3R", "M3H", "M6N")                     # guidance at 0.55 m whatever the height
+AT_NOMINAL = ("M3", "M3R", "M3H", "M3X", "M6N")                     # guidance at 0.55 m whatever the height
 SMOOTHING = 40                                      # M6: rounds of free-move smoothing in the executor (docs/reports/HP2_method.md)
 EXEC_TRIES = 4                                      # executions of one step per attempt
 REDO_PREFIX = 3                                     # every third failure also gives up the step before
@@ -35,11 +35,11 @@ ORDER = ("ik", "approach", "lift", "carry_route", "carry", "lower", "retreat", "
 def parts():
     """The simulation parts, imported late. Tests pass their own."""
     from .execute import Execution, replay
-    from .hypo import HandClear, Hypothetical, Reached, Shared
+    from .hypo import HandClear, Hypothetical, NoWays, Reached, Shared
     from .motion import Motion, warm
     from .obstruct import Fast, FastNoWay, Fields, Planned, Search
     from .planar import fewest
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, NoWays=NoWays, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -225,10 +225,10 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
                 kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "FastNoWay" if method == "M6G" else "Shared" if method in ("M6", "M6C", "M4c", "M4r") else \
-                    "HandClear" if method in ("M4H", "M3H") else "Hypothetical"
+                    "HandClear" if method in ("M4H", "M3H") else "NoWays" if method in ("M4X", "M3X") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
-                                          **({} if kind in ("Hypothetical", "HandClear") else {"layer": layer}))
+                                          **({} if kind in ("Hypothetical", "HandClear", "NoWays") else {"layer": layer}))
                 if method in ("M6N", "M4r"):
                     hypo.layer.footprint_first = method == "M6N"
             if method in FIELDS:
