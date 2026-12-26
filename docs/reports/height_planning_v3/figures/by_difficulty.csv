@@ -1,25 +1,21 @@
 panel,by,value,pairs,scenes,method,solved,capped_mean_s
-Up to 3 relocations,fewest_known,0,69,33,M6,69,3.6267
-Up to 3 relocations,fewest_known,0,69,33,M6F,69,2.807
-Up to 3 relocations,fewest_known,0,69,33,M7,69,2.4233
-Up to 3 relocations,fewest_known,1,123,54,M6,123,7.5573
-Up to 3 relocations,fewest_known,1,123,54,M6F,123,5.6683
-Up to 3 relocations,fewest_known,1,123,54,M7,123,4.7798
-Up to 3 relocations,fewest_known,2,90,41,M6,90,14.9296
-Up to 3 relocations,fewest_known,2,90,41,M6F,90,9.4018
-Up to 3 relocations,fewest_known,2,90,41,M7,90,7.7309
-Up to 3 relocations,fewest_known,3,13,8,M6,13,32.1186
-Up to 3 relocations,fewest_known,3,13,8,M6F,13,20.8514
-Up to 3 relocations,fewest_known,3,13,8,M7,13,10.5937
-"Difficult scenes, up to 5",fewest_known,0,5,2,M6F,5,5.9072
-"Difficult scenes, up to 5",fewest_known,0,5,2,M7,5,3.471
-"Difficult scenes, up to 5",fewest_known,1,35,14,M6F,35,7.4028
-"Difficult scenes, up to 5",fewest_known,1,35,14,M7,35,5.2032
-"Difficult scenes, up to 5",fewest_known,2,23,12,M6F,22,18.9257
-"Difficult scenes, up to 5",fewest_known,2,23,12,M7,22,16.0324
-"Difficult scenes, up to 5",fewest_known,3,20,15,M6F,17,42.6512
-"Difficult scenes, up to 5",fewest_known,3,20,15,M7,20,19.8185
-"Difficult scenes, up to 5",fewest_known,4,21,14,M6F,8,74.5668
-"Difficult scenes, up to 5",fewest_known,4,21,14,M7,21,24.0595
-"Difficult scenes, up to 5",fewest_known,5,18,13,M6F,10,63.289
-"Difficult scenes, up to 5",fewest_known,5,18,13,M7,18,21.5184
+Up to 3 relocations,fewest_known,0,68,33,M6G,68,2.4652
+Up to 3 relocations,fewest_known,0,68,33,M7X,68,2.0481
+Up to 3 relocations,fewest_known,1,120,53,M6G,120,4.902
+Up to 3 relocations,fewest_known,1,120,53,M7X,120,3.9212
+Up to 3 relocations,fewest_known,2,86,41,M6G,86,8.0896
+Up to 3 relocations,fewest_known,2,86,41,M7X,86,6.5597
+Up to 3 relocations,fewest_known,3,13,8,M6G,13,13.7165
+Up to 3 relocations,fewest_known,3,13,8,M7X,13,7.9987
+"Difficult scenes, up to 5",fewest_known,0,5,2,M6G,5,5.6032
+"Difficult scenes, up to 5",fewest_known,0,5,2,M7X,5,3.4321
+"Difficult scenes, up to 5",fewest_known,1,33,14,M6G,33,6.67
+"Difficult scenes, up to 5",fewest_known,1,33,14,M7X,33,4.9645
+"Difficult scenes, up to 5",fewest_known,2,21,12,M6G,21,13.7503
+"Difficult scenes, up to 5",fewest_known,2,21,12,M7X,20,13.9652
+"Difficult scenes, up to 5",fewest_known,3,20,15,M6G,20,28.3451
+"Difficult scenes, up to 5",fewest_known,3,20,15,M7X,19,21.1043
+"Difficult scenes, up to 5",fewest_known,4,20,13,M6G,14,51.0211
+"Difficult scenes, up to 5",fewest_known,4,20,13,M7X,20,20.7166
+"Difficult scenes, up to 5",fewest_known,5,19,12,M6G,13,52.1751
+"Difficult scenes, up to 5",fewest_known,5,19,12,M7X,19,27.5952

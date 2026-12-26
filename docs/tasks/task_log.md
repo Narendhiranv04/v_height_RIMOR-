@@ -78,3 +78,14 @@ User decision 2026-12-26: continue on `hp-v2-reach-and-repair`; Claude Opus 5.6 
 |---|---|---|---|---|
 | HP2-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | geometry, M3-R, M6, protocol, evaluation, report; no worker was used | evaluation at `4e3ee47`: 2,076 solves on the main track, 428 on the arm-ceiling track, 0 crashes; two post hoc controls (M4H, M3H) |
 | HP2-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested | fresh read-only review at `ce829c6` | **ACCEPT AFTER FIXES** ([review](../reports/HP2_R_review.md)): numbers and replays hold; one mechanism claim withdrawn and replaced after a further control (M3H); all points applied in one pass |
+
+## Height planning, third study (`rimor-hp-v3`), 2026-12-26
+
+User decision 2026-12-26: continue from `hp-v2-reach-and-repair`; Claude Opus 5.6 only, High as lead, Medium for scoped help, no nested delegation; ceiling 48 CPU-hours, 6 workers, 16 hours elapsed; local commits only, no push.
+
+| Task | Requested | Actual | Scope | Status |
+|---|---|---|---|---|
+| HP3-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | method M7, protocol, evaluation, report | formal tracks at `79927a3`: 2,163 solves, 0 crashes; ablation 300 solves; two logged follow-ups (M7X, M6G) |
+| HP3-L | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | literature check of the candidate method | **done** ([report](../reports/HP3_literature.md)): no single part is new; closest work REAP |
+| HP3-G | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | rig checklist, schematic, mounting variants | **done** ([report](../reports/HP3_mounting.md)), 0.86 CPU-h |
+| HP3-A | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | ablation of M6 | **done** ([report](../reports/HP3_ablation.md)), 2.83 CPU-h; reuse explains 83% of M6's gain |

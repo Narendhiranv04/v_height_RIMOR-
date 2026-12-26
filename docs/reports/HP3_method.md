@@ -68,16 +68,21 @@ where `H(y)` is the set of heights at which posture `y` works (median length 19 
 6. *Execution.* The proposed grasps and postures go to the unchanged executor. It checks every segment with the source functions, executes and replays. Failures return to the search as in M6.
 7. *Stopping.* If the relocation count equals the lower bound for all heights, the plan is proved to have the fewest relocations. If the bound exceeds the grammar, the scene is proved to have no plan in it, at any height.
 
-On old scenes steps 3 (ranking), 4 and 5 changed the time little (protocol, section 4). Step 1 carries the method. The ablations on new scenes decide what stays.
+**What stays.** On new scenes ranking (in 3), lessons (4) and the way in (5) did not help; the way in cost about 7%. The recommended method is **M7X**: steps 1, 2, 3 (with ranking, which is free), 6 and 7. That is the method to describe in a paper.
+
+**Known weakness.** Before a larger set is tried, slow postures near a joint limit are asked for the target only, not for the objects in its way. In three of four regressions that I traced, a move of an object existed only with such a posture. This is the first thing to repair. It was left as it is, because the new scenes were open by then.
 
 **Cost.** `n` objects, `G = 32` grasps, up to `b` IK solutions per grasp, one motion of about 100 poses, about 10 ms.
-- *Sets:* M6 asks one question per subset, up to `Σ_{i≤k} C(n, i)` motion queries. M7 computes at most `G·b` motions for the target whatever `n` and `k` are, and then only compares sets. This is why the advantage should grow with the number of objects and of moves.
+- *Sets:* M6 asks one question per subset, up to `Σ_{i≤k} C(n, i)` questions. M7 computes at most `G·b` straight motions for the target whatever `n` and `k` are, and then only compares sets. This is why the advantage should grow with the number of moves. Subsets that only a detour can free are still asked one by one.
 - *Cells:* M6 asks one query per (object, cell, occupancy). M7 computes a motion once per (object, posture, cell) and reuses it for every occupancy.
+- *It does not mean less IK.* M7X does more IK than the baseline (table `work_counts`) and saves object checks and repeated questions.
 - *Preprocessing and storage:* none. A field is 36 numbers and lives for one solve.
 
 ## 4. Fairness
 
-M6F shares: clearance maps, batched chains, grid routes, the pull-out free move, IK starts (20 random per grasp at first). M7 adds: steps 1 to 5. Step 7 is in M7 only and affects when the search stops, not the time to the first plan. All methods share: executor, margins, physics, replay, clock, grammar.
+**M6G** is the fair opponent of M7X: M6F without free moves in the guidance, the same omission that turns M7 into M7E. It was added after the main tracks were open, when work counts showed that M6F was not the strongest baseline.
+
+M6F and M6G share: clearance maps, batched chains, grid routes, the pull-out free move, IK starts (20 random per grasp at first). M7 adds: steps 1 to 5. Step 7 is in M7 only and affects when the search stops, not the time to the first plan. All methods share: executor, margins, physics, replay, clock, grammar.
 
 ## 5. Limits
 

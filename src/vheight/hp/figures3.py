@@ -1,6 +1,7 @@
 """Figures of `rimor-hp-v3`. Every figure comes from tables or raw study rows and has its numbers beside it as CSV.
 
-    python -m vheight.hp.figures3 results --main DIR --deep DIR --low DIR --ceiling DIR --out DIR    (tables of metrics3)
+    python -m vheight.hp.figures3 results --main DIR --deep DIR --low DIR --ceiling DIR
+                                         --fair-main DIR --fair-deep DIR --out DIR    (tables of metrics3)
     python -m vheight.hp.figures3 mechanism --tracks FILE ... --out DIR                 (private rows of tracks)
 """
 
@@ -14,7 +15,9 @@ from .figures import AXIS, GRID, INK, SOFT, UNKNOWN, finish, legend, pyplot
 from .figures2 import percent, read
 
 STYLE = {"M7": ("M7, search over clearance fields", "#257de0", "o"), "M6F": ("M6F, v2 planner on the same fast geometry", "#e8641c", "s"),
-         "M6": ("M6, v2 planner", "#a13d9e", "D")}
+         "M6": ("M6, v2 planner", "#a13d9e", "D"),
+         # never in one figure with the two above
+         "M7X": ("M7X, bare search over clearance fields", "#257de0", "o"), "M6G": ("M6G, strongest baseline", "#e8641c", "s")}
 BUDGETS = (5.0, 10.0, 15.0, 23.43, 46.86, 93.72)
 GUIDES = {"M4": ("Contact and reach at the true height", "#009e7a", "-", "o"), "M3": ("Contact and reach at 0.55 m", "#009e7a", (0, (4, 2)), "o"),
           "M4H": ("Reach only, at the true height", "#b8860b", "-", "s"), "M3H": ("Reach only, at 0.55 m", "#b8860b", (0, (4, 2)), "s")}
@@ -100,7 +103,7 @@ def by_difficulty(panels, out, plt):
     axes[0].set_ylim(0, max(float(r["capped_mean_s"]) for r in kept) * 1.06)
     axes[0].set_ylabel("Mean CPU time to the first verified plan (s)")
     legend(fig, axes[0])
-    finish(fig, plt, out, "by_difficulty", "The more objects must move, the more the search over clearance fields saves",
+    finish(fig, plt, out, "by_difficulty", "Planning time by the number of objects that must move",
            ["Post hoc and descriptive. Pairs that no compared method solved are left out. A pair that one method misses counts 93.72 s for it. " + UNKNOWN], kept, False)
 
 
@@ -214,7 +217,7 @@ def mechanism(files, out, plt):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("part", choices=("results", "mechanism"))
-    for name in ("main", "deep", "low", "ceiling"):
+    for name in ("main", "deep", "low", "ceiling", "fair-main", "fair-deep"):
         ap.add_argument("--" + name, type=Path)
     ap.add_argument("--tracks", nargs="+")
     ap.add_argument("--out", type=Path, required=True)
@@ -223,10 +226,10 @@ def main(argv=None):
     plt = pyplot()
     if args.part == "mechanism":
         return mechanism(args.tracks, args.out, plt)
-    by_height(args.main, args.out, plt, "by_height_main", "Up to three relocations: recovery and planning time by shelf height", [UNKNOWN])
-    by_height(args.deep, args.out, plt, "by_height_deep", "Difficult scenes, up to five relocations: recovery and planning time by shelf height", [UNKNOWN])
     budgets([(args.main, "Up to 3 relocations"), (args.deep, "Difficult scenes, up to 5"), (args.ceiling, "Arm ceiling on, up to 3")], args.out, plt)
-    by_difficulty([(args.main, "Up to 3 relocations"), (args.deep, "Difficult scenes, up to 5")], args.out, plt)
+    by_height(args.fair_main, args.out, plt, "by_height_main", "Up to three relocations: recovery and planning time by shelf height", [UNKNOWN])
+    by_height(args.fair_deep, args.out, plt, "by_height_deep", "Difficult scenes, up to five relocations: recovery and planning time by shelf height", [UNKNOWN])
+    by_difficulty([(args.fair_main, "Up to 3 relocations"), (args.fair_deep, "Difficult scenes, up to 5")], args.out, plt)
     guidance_study(args.low, args.out, plt)
 
 
