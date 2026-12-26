@@ -6,7 +6,14 @@
                   part of its foot and stays on the floor, 0 to 0.08 m, at every height. Shelf board, back
                   wall, roof, objects and the planner's arm ceiling move with the shelf as before.
 
-At 0.55 m both give the source scene exactly. ``floor_cabinet`` is an engineering assumption (a cabinet
+Three study variants (``VARIANTS``) leave parts of ``floor_cabinet`` out, to separate what each part does.
+They add no dimension of their own and no planner comparison uses them:
+
+``floor_cabinet_no_step``  without the front step
+``wall_board``             shelf board, back wall and roof only, as if held by the wall: no cabinet, no step
+``wall_board_step``        ``wall_board`` with the front step still on the floor
+
+At 0.55 m ``translated`` and ``floor_cabinet`` give the source scene exactly. ``floor_cabinet`` is an engineering assumption (a cabinet
 built, or jacked, to the wanted height). It is not a measurement of a real rig.
 
 The choice is one setting per process, because every environment (planning, execution, replay, film)
@@ -19,6 +26,8 @@ import re
 LEGACY = "translated"
 FLOOR = "floor_cabinet"
 MOUNTS = (LEGACY, FLOOR)
+VARIANTS = {"floor_cabinet_no_step": ("front_step",),          # study variant: parts of ``floor_cabinet`` left out
+            "wall_board": ("base", "front_step"), "wall_board_step": ("base",)}
 BOARD, STEP_TOP = 0.03, 0.08           # m, source scene: thickness of the shelf board, top of the front step
 LOWEST = BOARD + STEP_TOP              # below this the step would be higher than the cabinet it belongs to
 
@@ -30,8 +39,8 @@ def current():
 
 
 def check(name):
-    if name not in MOUNTS:
-        raise ValueError(f"Unknown mount {name!r}, one of {MOUNTS}")
+    if name not in MOUNTS and name not in VARIANTS:
+        raise ValueError(f"Unknown mount {name!r}, one of {(*MOUNTS, *VARIANTS)}")
     return name
 
 
@@ -80,6 +89,12 @@ def on_floor(scene, source, h):
     return {**scene, "statics": parts}
 
 
+def without(scene, names):
+    """``scene`` with the named shelf parts left out."""
+    gone = {_named(scene["statics"], name) for name in names}
+    return {**scene, "statics": [e for k, e in enumerate(scene["statics"]) if k not in gone]}
+
+
 @contextmanager
 def building(h):
     """Environments built inside get the current mount. Only the build reads it."""
@@ -92,7 +107,7 @@ def building(h):
     def scene_at(pose):
         if pose[0]:
             raise ValueError("This mount is defined for u = 0 only")
-        return on_floor(before(pose), adapter.S.scene_confined(), h)
+        return without(on_floor(before(pose), adapter.S.scene_confined(), h), VARIANTS.get(_current, ()))
 
     adapter.scene_at = scene_at
     try:

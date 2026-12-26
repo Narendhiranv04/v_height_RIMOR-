@@ -2,7 +2,7 @@
 
     python -m vheight.hp.views --root ROOT.json --heights 0.2 0.305 0.55 0.68 --out PREFIX
 
-One row per mount, one column per height: PREFIX.png, and PREFIX.json with the vertical extents of every shelf
+One row per mount (``--mounts``, default the two of the studies), one column per height: PREFIX.png, and PREFIX.json with the vertical extents of every shelf
 part as compiled in the simulated model and in the planner's static checker. The arm ceiling is drawn from the
 checker (translucent red); the simulated model does not contain it.
 """
@@ -63,6 +63,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", required=True)
     ap.add_argument("--heights", type=float, nargs="+", default=[0.2, 0.305, 0.55, 0.68])
+    ap.add_argument("--mounts", nargs="+", type=mounts.check, default=list(mounts.MOUNTS))
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     from ..hv.bank import query_view
@@ -70,8 +71,8 @@ def main(argv=None):
     from .motion import Motion
     from PIL import Image, ImageDraw
     view, rows, label = query_view(json.loads(Path(args.root).read_text())), [], 34
-    page = Image.new("RGB", (SIZE[0] * len(args.heights), (SIZE[1] + label) * len(mounts.MOUNTS)), "white")
-    for r, mount in enumerate(mounts.MOUNTS):
+    page = Image.new("RGB", (SIZE[0] * len(args.heights), (SIZE[1] + label) * len(args.mounts)), "white")
+    for r, mount in enumerate(args.mounts):
         with mounts.use(mount):
             for c, h in enumerate(args.heights):
                 layer = Motion(view, h, allow_untested=True)

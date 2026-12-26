@@ -1,0 +1,71 @@
+comparison,h_m,scenes,larger,smaller,other_sets,same,unknown
+"Shelf height, against 0.55 m",0.2,12,1,4,1,6,0
+"Shelf height, against 0.55 m",0.305,12,2,4,1,5,0
+"Shelf height, against 0.55 m",0.4,12,1,1,0,10,0
+"Shelf height, against 0.55 m",0.47,12,0,1,0,11,0
+"Shelf height, against 0.55 m",0.55,12,0,0,0,12,0
+"Shelf height, against 0.55 m",0.62,12,1,1,1,9,0
+"Shelf height, against 0.55 m",0.68,12,3,1,2,6,0
+Arm ceiling added,0.2,12,5,0,1,4,2
+Arm ceiling added,0.305,12,2,0,1,7,2
+Arm ceiling added,0.4,12,4,0,0,5,3
+Arm ceiling added,0.47,12,3,0,2,7,0
+Arm ceiling added,0.55,12,0,0,0,12,0
+Arm ceiling added,0.62,12,0,0,0,12,0
+Arm ceiling added,0.68,12,0,0,0,12,0
+Front step removed,0.2,12,0,0,0,12,0
+Front step removed,0.305,12,0,0,0,12,0
+Front step removed,0.4,12,0,0,0,12,0
+Front step removed,0.47,12,0,0,0,12,0
+Front step removed,0.55,12,0,0,0,12,0
+Front step removed,0.62,12,0,0,0,12,0
+Front step removed,0.68,12,0,0,0,12,0
+"Cabinet removed, step kept",0.2,12,0,0,0,12,0
+"Cabinet removed, step kept",0.305,12,0,0,0,12,0
+"Cabinet removed, step kept",0.4,12,0,0,0,12,0
+"Cabinet removed, step kept",0.47,12,0,0,0,12,0
+"Cabinet removed, step kept",0.55,12,0,0,0,12,0
+"Cabinet removed, step kept",0.62,12,0,0,0,12,0
+"Cabinet removed, step kept",0.68,12,0,0,0,12,0
+Cabinet and step removed,0.2,12,0,0,0,12,0
+Cabinet and step removed,0.305,12,0,0,0,12,0
+Cabinet and step removed,0.4,12,0,0,0,12,0
+Cabinet and step removed,0.47,12,0,0,0,12,0
+Cabinet and step removed,0.55,12,0,0,0,12,0
+Cabinet and step removed,0.62,12,0,0,0,12,0
+Cabinet and step removed,0.68,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.2,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.305,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.4,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.47,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.55,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.62,12,0,0,0,12,0
+"Front step removed, arm ceiling on",0.68,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.2,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.305,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.4,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.47,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.55,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.62,12,0,0,0,12,0
+"Cabinet and step removed, arm ceiling on",0.68,12,0,0,0,12,0
+Joint limits: ranges of the robot file,0.2,12,1,0,0,11,0
+Joint limits: ranges of the robot file,0.305,12,0,1,1,10,0
+Joint limits: ranges of the robot file,0.4,12,0,2,0,10,0
+Joint limits: ranges of the robot file,0.47,12,0,0,1,11,0
+Joint limits: ranges of the robot file,0.55,12,0,0,0,12,0
+Joint limits: ranges of the robot file,0.62,12,0,1,0,11,0
+Joint limits: ranges of the robot file,0.68,12,0,0,0,12,0
+Joint limits: opened to +-2 pi,0.2,12,0,0,0,12,0
+Joint limits: opened to +-2 pi,0.305,12,0,0,0,12,0
+Joint limits: opened to +-2 pi,0.4,12,0,3,1,8,0
+Joint limits: opened to +-2 pi,0.47,12,0,1,1,10,0
+Joint limits: opened to +-2 pi,0.55,12,0,1,0,11,0
+Joint limits: opened to +-2 pi,0.62,12,0,1,0,11,0
+Joint limits: opened to +-2 pi,0.68,12,0,0,0,12,0
+"Control: same geometry, other IK seed",0.2,12,1,0,0,11,0
+"Control: same geometry, other IK seed",0.305,12,0,1,0,11,0
+"Control: same geometry, other IK seed",0.4,12,0,0,0,12,0
+"Control: same geometry, other IK seed",0.47,12,0,0,0,12,0
+"Control: same geometry, other IK seed",0.55,12,0,0,0,12,0
+"Control: same geometry, other IK seed",0.62,12,0,0,1,11,0
+"Control: same geometry, other IK seed",0.68,12,0,0,0,12,0
