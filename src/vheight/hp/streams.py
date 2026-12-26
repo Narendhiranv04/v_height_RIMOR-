@@ -12,9 +12,10 @@ import numpy as np
 
 from ..hv.bank import SIDE, TARGET, legal
 
-MATCHED = ("M6B", "M6H", "M6W")    # M6G with batched carries; also hints to the executor; also wider limits (v4)
+LAZY = ("M6L", "M6V", "M6U")        # M6G with IK only where the hand has room; also wider limits; also hints (v4)
+MATCHED = ("M6B", "M6H", "M6W", *LAZY)    # M6G with batched carries; also hints to the executor; also wider limits
 NEW = ("M6", "M6C", "M6N", "M6F", "M6G", *MATCHED)    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7; that without free moves in the guidance
-FIELDS = ("M7", "M7R", "M7L", "M7E", "M7X", "M7S", "M7O", "M7T")    # search over clearance fields; ablations: cells in random order, no lessons, free moves left to the executor, M7L and M7E together; M7S, M7O (v4): M7X with carries one by one, with cheap orders of sets and cells, on a complete motion table that is not charged
+FIELDS = ("M7", "M7R", "M7L", "M7E", "M7X", "M7S", "M7O", "M7T", "M7P")    # search over clearance fields; ablations: cells in random order, no lessons, free moves left to the executor, M7L and M7E together; M7S, M7O (v4): M7X with carries one by one, with cheap orders of sets and cells, on a complete motion table that is not charged, with slow postures for objects that have no other pick
 ABLATION = ("M4s", "M4r", "M4c")    # M4 with M6's shorter smoothing; also one geometry cache; also hand room first and remembered blockers
 METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *FIELDS, *ABLATION)    # M4X, M3X: contact but no free moves; M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
 GUIDED = ("M3", "M4", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *ABLATION)

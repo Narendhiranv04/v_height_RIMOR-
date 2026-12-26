@@ -17,6 +17,7 @@ the set of realisations and in these numbers.
 plans and checks every step again with the source functions, and a prediction that fails is taken back.
 """
 
+from contextlib import contextmanager
 from itertools import combinations, permutations
 import math
 import time
@@ -195,6 +196,7 @@ class Fields:
         self._hands, self._asked = {}, {}              # hand fields at the pick; grasps whose arm motion was evaluated
         self.counters = {"picks": 0, "moves": 0, "routes": 0}
         self._enter, self._solved = {}, {}
+        self.unhurried = set()                         # M7P: objects whose slow postures are asked as well
         self.scalar = False                            # M7S: carry, lower and retreat one by one with the source's own chain
         self.entry = True                              # reason about the free move that leads to a pick (off: M7E)
 
@@ -289,8 +291,21 @@ class Fields:
         found = self.evaluate(name, free)
         return found if where is None else [p for p in found if not self.obstructed(p.margin, where)]
 
+    @contextmanager
+    def pace(self, name):
+        """Slow chains get a verdict for the objects in ``unhurried``."""
+        before, self.chains.patient = self.chains.patient, self.chains.patient or name in self.unhurried
+        try:
+            yield
+        finally:
+            self.chains.patient = before
+
     def evaluate(self, name, ids):
         """Approach and lift of these grasps, all branches, once. -> everything known about ``name`` so far."""
+        with self.pace(name):
+            return self._evaluate(name, ids)
+
+    def _evaluate(self, name, ids):
         asked, known = self._asked.setdefault(name, set()), self._picks.setdefault(name, [])
         new = [g for g in ids if g not in asked]
         if new:
@@ -326,6 +341,10 @@ class Fields:
 
     def moves(self, pairs, cell):
         """[Move or None, ...] for (pick, route) pairs that end at ``cell``: carry, lower and retreat of the arm alone."""
+        with self.pace(pairs[0][0].name if pairs else None):
+            return self._moves_to(pairs, cell)
+
+    def _moves_to(self, pairs, cell):
         from ..scene_adapter import S
         keys = [(p.name, p.grasp["id"], p.branch, p.lifted.tobytes(), cell, np.asarray(r).tobytes()) for p, r in pairs]
         new = {k: pair for k, pair in zip(keys, pairs) if k not in self._moves}
@@ -603,12 +622,14 @@ class Search(Sweep):
     an object without a move; ``entry=False`` (M7E) leaves the free moves to the executor; M7X is both.
     ``cheap`` (M7O, on top of M7X): the same candidate sets and cells, sets in the order of their names, cells by the
     distance the object travels, instead of by the motions that survive.
+    ``patience`` (M7P, on top of M7X): if an object has no pick once those before it are gone, its slow postures near a
+    joint limit are asked too before the order is refused. M7X asks them for the target only.
     """
 
-    def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True, lessons=True, entry=True, cheap=False):
+    def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True, lessons=True, entry=True, cheap=False, patience=False):
         super().__init__(view, self, seed, max_moves, lazy=True, repairs=REPAIRS)
         self.fields, self.rank, self.hints, self._next, self._family = fields, rank, None, None, []
-        self.cheap = cheap
+        self.cheap, self.patience = cheap, patience
         self.lessons, fields.entry = lessons, entry
         self._learned, self._news, self._tried, self._lines = {}, False, set(), {}
         self.number_of = {c: NUMBER[c] for c in self.cells}
@@ -735,13 +756,23 @@ class Search(Sweep):
         """Orders in which every object can be picked once those before it are gone, the freest first."""
         f, result = self.fields, []
         for order in permutations(subset):
-            free = [len(f.picks(n, {o: c for o, c in f.start.items() if o != n and o not in order[:k]}))
+            free = [len(self._free_picks(n, {o: c for o, c in f.start.items() if o != n and o not in order[:k]}))
                     for k, n in enumerate(order)]
             if all(free):
                 result.append((-min(free, default=0), order))
             else:
                 self.counters["orders_refused"] += 1
         return [order for _, order in sorted(result)]
+
+    def _free_picks(self, name, where):
+        f = self.fields
+        found = f.picks(name, where)
+        if not found and self.patience and name not in f.unhurried and f.chains.slow:
+            f.unhurried.add(name)
+            self.counters["asked_slow"] = self.counters.get("asked_slow", 0) + 1
+            f.again(name)
+            found = f.picks(name, where)
+        return found
 
     def _learn(self, gone, name):
         """``name`` had no move left among the cells chosen for ``gone``. Look at all its moves with ``gone`` out of
@@ -858,13 +889,13 @@ class FastGuide(Guide):
             raise Failure("carry_route", "route", self._route_objects(name, cell, grasp, ""), "no route on the grid")
         return route
 
-    def prefetch(self, name):
-        """Approach and lift of all branches at once, into the shared cache of arm chains."""
+    def prefetch(self, name, wanted=None):
+        """Approach and lift of all branches (of the ``wanted`` grasps) at once, into the shared cache of arm chains."""
         from ..scene_adapter import S
         grasps, rows = self.grasps(name), []
         for g, kept in self.solutions(name).items():
             at, axis = grasps[g]["position"], grasps[g]["approach"]
-            for q in kept:
+            for q in kept if wanted is None or g in wanted else ():
                 rows += [(q, at, [at - axis * S.PRE_DIST], grasps[g]["R"]), (q, at, [at + np.array([0, 0, S.CARRY_LIFT])], grasps[g]["R"])]
         self.fields.chains(rows)
 
@@ -979,22 +1010,49 @@ class AheadGuide(NoWayGuide):
             self.env._check_width = before
 
 
+class LazyGuide(NoWayGuide):
+    """M6G that solves the IK, and the approach and lift, only of grasps whose hand has room at both ends of the
+    move, as M7 does. A grasp's solutions do not depend on the other grasps, so every answer stays the same."""
+
+    def plan(self, name, cell, grasps=None, **options):
+        cell = tuple(int(v) for v in cell)
+        table = self.grasps(name)
+        wanted = {g for g in (table if grasps is None else {g for g, _ in grasps}) if self._no_room(name, cell, table[g]) is None}
+        self.fields.solve(name, wanted)
+        new = {g for g in wanted if (name, g) not in self._ready}
+        self._ready.update((name, g) for g in new)
+        self.prefetch(name, new)
+        return Guide.plan(self, name, cell, grasps, **options)
+
+
+class FastLazy(Fast):
+    """M6L: M6G with lazy IK."""
+    Layer = LazyGuide
+
+    def new_pass(self, number):
+        for name in [n for n in self.layer._solved if isinstance(n, str)]:
+            self.layer.fields.solve(name)                      # the first starts of every grasp come before new ones
+        self.layer._ready.clear()
+        super().new_pass(number)
+
+
 class FastAhead(Fast):
     """M6B: M6G with batched carries."""
     Layer = AheadGuide
 
 
 class Hinting(Sweep):
-    """M6H: the search of M6 that also tells the executor which grasp and posture it found, as M7 does.
-    ``cells`` and ``questions`` (M6W): its limits, which were set for plans of up to three moves."""
+    """M6H, M6U: the search of M6 that also tells the executor which grasp and posture it found, as M7 does.
+    ``cells`` and ``questions`` (M6V, M6U, M6W): its limits, which were set for plans of up to three moves.
+    ``tell_executor=False`` (M6V): wider limits only."""
 
-    def __init__(self, *args, cells=CELL_TRIES, questions=QUESTIONS, **options):
+    def __init__(self, *args, cells=CELL_TRIES, questions=QUESTIONS, tell_executor=True, **options):
         super().__init__(*args, **options)
-        self.hints, self.cell_tries, self.questions = None, cells, questions
+        self.hints, self.cell_tries, self.questions, self.tell_executor = None, cells, questions, tell_executor
 
     def next(self):
         item = super().next()
-        self.hints = self._found(item[0]) if item and item[1] == "sweep" else None
+        self.hints = self._found(item[0]) if item and item[1] == "sweep" and self.tell_executor else None
         return item
 
     def _found(self, sequence):

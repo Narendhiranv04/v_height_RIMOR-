@@ -65,7 +65,7 @@ class HostTests(unittest.TestCase):
         """Every question of a fixed list: same verdict, same grasp and posture first, same failures."""
         yes = no = 0
         for view, h in zip(self.views[:3], (.2, .37, .6)):
-            one, many = self.guide("FastNoWay", view, h), self.guide("FastAhead", view, h)
+            one, many, lazy = (self.guide(kind, view, h) for kind in ("FastNoWay", "FastAhead", "FastLazy"))
             names = [n for n in one.names if n != "t0"]
             taken = {tuple(c) for c in view["initial_cells"].values()} | {tuple(view["goal"])}
             free = [(r, c) for r in range(6) for c in range(6) if (r, c) not in taken]
@@ -74,14 +74,19 @@ class HostTests(unittest.TestCase):
             questions += [("t0", one.goal, {names[0]: c}, tuple(names[1:3])) for c in free[::4]]
             for name, cell, moved, gone in questions:
                 answers = []
-                for hypo in (one, many):
+                for hypo in (one, many, lazy):
                     answers.append(hypo.target(moved, gone) if name == "t0" else hypo.relocation(name, cell, moved))
-                a, b = answers
-                self.assertEqual((a.ok, a.hint, a.unpickable, a.stages, a.objects), (b.ok, b.hint, b.unpickable, b.stages, b.objects))
-                if a.ok:
-                    np.testing.assert_allclose(a.arm, b.arm, atol=1e-6)
+                a = answers[0]
+                for b in answers[1:]:
+                    self.assertEqual((a.ok, a.hint, a.unpickable, a.stages, a.objects), (b.ok, b.hint, b.unpickable, b.stages, b.objects))
+                    if a.ok:
+                        np.testing.assert_allclose(a.arm, b.arm, atol=1e-6)
                 yes, no = yes + a.ok, no + (not a.ok)
             self.assertGreater(many.layer.counters.get("ahead", 0), 0)
+            for hypo in (one, lazy):
+                hypo.new_pass(1)
+            a, b = one.target({}, names[:1], seed=1), lazy.target({}, names[:1], seed=1)
+            self.assertEqual((a.ok, a.hint), (b.ok, b.hint))
         self.assertGreater(yes, 10)
         self.assertGreater(no, 10)
 
@@ -136,10 +141,10 @@ class HostTests(unittest.TestCase):
     def test_methods_run(self):
         from vheight.hp import mounts, plan
         with mounts.use("floor_cabinet"):
-            for method in ("M6B", "M6H", "M6W", "M7S", "M7O"):
+            for method in ("M6B", "M6H", "M6L", "M6V", "M6U", "M7S", "M7O", "M7P", "M7T"):
                 result = plan.solve(self.views[0], .5, 60, 0, method, ceiling_relaxed=True)
                 self.assertTrue(result["solved"], method)
-                if method in ("M6H", "M6W"):
+                if method in ("M6H", "M6U"):
                     self.assertGreater(result["counters"].get("hints_used", 0) + result["counters"]["steps_from_cache"], 0)
 
 
