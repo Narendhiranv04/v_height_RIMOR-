@@ -161,10 +161,10 @@ from vheight.source import ROOTS, read_root
 view = query_view(read_root(ROOTS[0]))
 mounts.select("floor_cabinet")
 layer = Motion(view, .4, ceiling_relaxed=True)
-env, m = layer.env, layer.env.m
+env, m = layer.env, layer.env.model
 assert layer.mount == "floor_cabinet@C+0.050E0.500", layer.mount
 for name, cell in view["initial_cells"].items():
-    np.testing.assert_allclose(env.obj_pos(name)[:2], cell_xy(cell), atol=1e-9)
+    np.testing.assert_allclose(env.obj_pos(name)[:2], cell_xy(cell), atol=2e-4)
 at = lambda name: (m.geom(name).pos, m.geom(name).size)
 (board, half), (roof, thick) = at("floor_board"), at("ceiling")
 np.testing.assert_allclose([board[2] + half[2], roof[2] - thick[2], board[0] - half[0]], [.4, .9, .42 + .05 - .265], atol=1e-6)

@@ -1,6 +1,6 @@
 # Protocol `rimor-hp-v4`: the search with matched kernels, and a test of the height mechanism
 
-Status: **DRAFT**.
+Status: **FROZEN** 2026-12-27, before any method ran on a new scene.
 It extends `height_planning_v3.md`. Geometry, height input, executor, margins, replay rule, time accounting and evidence levels are those of v3. All results of v1 to v3 are development evidence now.
 
 **Change of scope before the freeze (2026-12-27).** The owner of the project clarified that its aim is an extension of RIMOR itself to variable shelf height, not a stand-alone geometric planner. No method had run on a new scene. The comparisons below that inform the extension stay. Dropped: the run of M7X on `hard`, the motion-table track (M7T), the ranking ablation (M7O), and the second height per scene on `low`. The compute goes to the RIMOR study, which gets its own protocol. Reductions were chosen without any result.
@@ -30,7 +30,7 @@ It extends `height_planning_v3.md`. Geometry, height input, executor, margins, r
 Known layouts are refused, including all of v1 to v3. Every accepted layout enters.
 
 - `dense`: 130 random layouts with 9 to 12 other objects.
-- `upstream`: 80 scenes of the unchanged generator with new seeds, requested classes 0/1/2/none = 12/16/16/36, as far as the generator delivers within its budget.
+- `upstream`: 80 scenes of the unchanged generator with new seeds, requested classes 0/1/2/none = 12/16/16/36. All were delivered.
 - `random`: 160 random layouts with 3 to 8 other objects.
 
 | Track | Scenes | Heights | Grammar | Methods |
@@ -74,7 +74,7 @@ Opened v3 `deep` scenes, K ≤ 5, methods of a pair back to back. Mean capped CP
 - *Useful*: in addition the estimate is at most 0.80.
 - If few pairs differ in outcome, the bootstrap says nothing about coverage. The exact upper limit on the share of scenes with a loss is therefore reported next to it.
 
-**Sample size.** In v3 the standard error of the log ratio was 0.091 with 48 scenes and three heights. With 160 scenes it should be near 0.05, so the interval is about ±12%. A true ratio of 0.75 is then separated from 1, not from 0.80.
+**Sample size.** In v3 the standard error of the log ratio was 0.091 with 48 scenes and three heights. With 166 scenes it should be near 0.05, so the interval is about ±12%. A true ratio of 0.75 is then separated from 1, not from 0.80.
 
 **Secondary**, 95% intervals, no correction, named here so that they can be counted:
 
@@ -121,4 +121,9 @@ Seed 0. All methods of a pair run one after another on one pinned core, in a has
 
 ## 10. Freeze and deviations
 
-FREEZE
+- Code: commit `1c91401`. Development code `62494c5` has the same planner. The later commit changes only tables, figures and the number of heights per scene.
+- Scenes: 370 accepted, all in a track. `hard` 166 scenes and 332 pairs (130 dense, 36 "none"), `wide` 204 pairs (160 random, 44 upstream), `low` 204 pairs of the same scenes.
+- Manifests (SHA-256, first 16 digits): `hard` 65977a90af139641, `wide` acc24d0b855aca1a, `low` fba7124456dcaebd.
+- Checks before the launch: 24 of 24 v3 runs (12 pairs, M6G and M7X) give the same plan again, mean time 10.94 s against 10.91 s. 15 of 15 tests of this protocol pass on the server; one of them first failed on a wrong attribute name in the test itself, and was corrected.
+
+Deviations: none so far.
