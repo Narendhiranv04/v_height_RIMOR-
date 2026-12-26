@@ -20,7 +20,7 @@ EDGE = 1e-9
 def region(mount=None, ceiling_relaxed=False):
     """Usable elevations of one geometry; ``mount`` None = the present one."""
     from . import mounts
-    return REGIONS.get((mount or mounts.current(), bool(ceiling_relaxed)), REGION)
+    return REGIONS.get(((mount or mounts.current()).split("@")[0], bool(ceiling_relaxed)), REGION)
 
 
 def check(h, allow_untested=False, ceiling_relaxed=False):

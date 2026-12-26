@@ -360,6 +360,7 @@ class Motion:
                 else:
                     result[gid][slot] = q[k].copy()
         self.counters["ik_objects"] += 1
+        self.counters["ik_rows"] = self.counters.get("ik_rows", 0) + len(owner)
         self.counters["ik_cpu_s"] += time.process_time() - began
         return result
 

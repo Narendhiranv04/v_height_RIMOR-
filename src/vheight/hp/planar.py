@@ -14,7 +14,9 @@ import math
 
 import numpy as np
 
-SIDE, PITCH, X0 = 6, 0.075, 0.42
+from .mounts import SETBACK
+
+SIDE, PITCH, X0 = 6, 0.075, 0.42 + SETBACK
 AZIMUTHS = tuple(22.5 * k for k in range(16))
 GAP = 0.006                              # CARRY_GAP
 CLEARANCE = 0.006                        # FINGER_CLEARANCE, per side

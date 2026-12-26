@@ -1,6 +1,8 @@
 """The matched kernels of rimor-hp-v4: batches change the time, never a verdict or an order."""
 
 import os
+import subprocess
+import sys
 from types import SimpleNamespace
 import unittest
 
@@ -146,6 +148,33 @@ class HostTests(unittest.TestCase):
                 self.assertTrue(result["solved"], method)
                 if method in ("M6H", "M6U"):
                     self.assertGreater(result["counters"].get("hints_used", 0) + result["counters"]["steps_from_cache"], 0)
+
+    def test_other_setback_and_roof(self):
+        """In a process of its own: cells, board, roof and robot stand where the two settings say, and a plan replays."""
+        code = """
+import numpy as np
+from vheight.hp import mounts, plan
+from vheight.hp.motion import Motion
+from vheight.hp.planar import cell_xy
+from vheight.hv.bank import query_view
+from vheight.source import ROOTS, read_root
+view = query_view(read_root(ROOTS[0]))
+mounts.select("floor_cabinet")
+layer = Motion(view, .4, ceiling_relaxed=True)
+env, m = layer.env, layer.env.m
+assert layer.mount == "floor_cabinet@C+0.050E0.500", layer.mount
+for name, cell in view["initial_cells"].items():
+    np.testing.assert_allclose(env.obj_pos(name)[:2], cell_xy(cell), atol=1e-9)
+at = lambda name: (m.geom(name).pos, m.geom(name).size)
+(board, half), (roof, thick) = at("floor_board"), at("ceiling")
+np.testing.assert_allclose([board[2] + half[2], roof[2] - thick[2], board[0] - half[0]], [.4, .9, .42 + .05 - .265], atol=1e-6)
+np.testing.assert_allclose(env.q_ready, env.q_ref)
+r = plan.solve(view, .4, 60, 0, "M7S", ceiling_relaxed=True)
+print("solved", r["solved"])
+"""
+        run = subprocess.run([sys.executable, "-W", "ignore", "-c", code], capture_output=True, text=True,
+                             env={**os.environ, "VHEIGHT_SETBACK": "0.05", "VHEIGHT_ROOF": "0.5"})
+        self.assertIn("solved True", run.stdout, run.stderr[-2000:])
 
 
 if __name__ == "__main__":

@@ -108,7 +108,7 @@ def costs(pairs, methods):
         runs = [p["runs"][m] for p in pairs]
         total = {}
         for r in runs:
-            for part in ("layer", "guidance_layer", "guidance", "stream"):
+            for part in ("layer", "guidance_layer", "guidance", "stream", "work"):
                 for k, v in r["counters"].get(part, {}).items():
                     if isinstance(v, (int, float)) and not isinstance(v, bool):
                         total[f"{part}.{k}"] = total.get(f"{part}.{k}", 0) + v

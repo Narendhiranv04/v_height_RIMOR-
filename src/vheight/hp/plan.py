@@ -281,7 +281,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 "guidance_cpu_s": guidance(), "layer": dict(layer.counters) if layer else {},
                 "guidance": dict(hypo.counters) if hypo else {}, "stream": dict(getattr(stream, "counters", {})),
                 "guidance_layer": dict(hypo.layer.counters) if hypo and hasattr(hypo, "layer") else {},
-                "passes": stream.passes if stream else 0}
+                "passes": stream.passes if stream else 0, "work": work([layer, getattr(hypo, "layer", None)])}
     failure = None
     if not best:
         failure = {**{k: v for k, v in (furthest or {"stage": "start" if stop == "INVALID_START" else "none",
@@ -297,6 +297,18 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             "best_cpu_s": incumbents[-1]["cpu_s"] if incumbents else None, "incumbents": incumbents,
             "cpu_s": clock.spent(), "stop_reason": stop, "failure": failure, "counters": counters,
             "candidates": candidates, "trace": best["trace"] if best else None}
+
+
+def work(layers):
+    """Geometry computed once and kept, in the same words for every method. Read from the caches after the run:
+    straight arm motions with a verdict, those that work, their waypoints, waypoints with a clearance map, IK rows."""
+    layers = [x for x in layers if hasattr(x, "_arm_chains")]
+    chains = {id(x._arm_chains): x._arm_chains for x in layers}.values()
+    works = [path for kept in chains for path in kept.values() if isinstance(path, list)]
+    fields = {id(f): f for x in layers if (f := getattr(x, "fields", None)) is not None}.values()
+    return {"chains": sum(map(len, chains)), "chains_that_work": len(works), "chain_waypoints": sum(map(len, works)),
+            "shadow_waypoints": sum(f.shadow.waypoints for f in fields), "ik_rows": sum(x.counters.get("ik_rows", 0) for x in layers),
+            "transfers_tested": sum(f.counters["moves"] for f in fields)}
 
 
 def shorten(executor, best, confirm):
