@@ -1,6 +1,6 @@
 # Protocol `rimor-hp-v3`: search over clearance fields at a supplied shelf height
 
-Status: **draft**. It is frozen by the commit named in section 9, before any method runs on a new scene.
+Status: **frozen** 2026-12-26, before any method ran on a new scene (section 9).
 It extends `height_planning_v2.md`. Geometry, height input, grammar (at most three relocations, each object once), executor, margins, replay rule and accounting are those of v2. All results of v1 and v2 are development evidence now.
 
 ## 1. Questions
@@ -106,4 +106,15 @@ Seed 0, 93.72 CPU s per solve. All methods of a pair run one after another on on
 
 ## 9. Freeze and deviations
 
-Not frozen yet.
+Frozen on 2026-12-26 with code `79927a3`. All 162 tests of the planner passed on it. No method had run on a new scene.
+
+| Track | Scenes | Pairs | `scenes.jsonl` (SHA-256) |
+|---|---|---|---|
+| `main` | 100 | 321 | `ea23af03e8bebf7d` |
+| `deep` | 48 | 144 | `bd3fb700a441d14d` |
+| `low` | 100 | 178 | `58792c31268d7e30` |
+| `ceiling` | 100 | 100 | `9eff089c66da3cb7` |
+
+All 140 new layouts were accepted by the generator's own rules and entered. About 14 CPU-hours were used before the freeze.
+
+Deviations: none so far.
