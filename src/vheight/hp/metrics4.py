@@ -83,6 +83,14 @@ def splits(pairs, new, old):
     return rows
 
 
+def by_scene(pairs, new, old):
+    """One row per scene without its name, largest saving first: how evenly is the gain spread?"""
+    a, b = ([capped(p["runs"][m]) for p in pairs] for m in (new, old))
+    (x, n), (y, _) = per_scene(pairs, a), per_scene(pairs, b)
+    return [{"new": new, "old": old, "rank": k + 1, "pairs": int(n[i]), "mean_new_s": x[i] / n[i], "mean_old_s": y[i] / n[i], "saving_s": (y[i] - x[i]) / n[i]}
+            for k, i in enumerate(np.argsort((x - y) / n))]
+
+
 def relocations(three, five, methods):
     """What a fourth and fifth relocation add, on the same scenes and heights. "Sufficient": there is a verified plan.
     "Necessary" needs a lower bound: ``proved_none`` of the run with three."""
@@ -199,7 +207,7 @@ def main(argv=None):
     if args.part == "search":
         found.update(tests=[test_of(pairs, *c) for c in contrasts], splits=[r for c in contrasts for r in splits(pairs, *c)],
                      comparisons=compare(pairs, methods, contrasts, BUDGETS), quality=quality(pairs, contrasts), profile=profile(pairs, methods),
-                     only_one=moved(pairs, contrasts))
+                     only_one=moved(pairs, contrasts), scenes=[r for c in contrasts for r in by_scene(pairs, *c)])
     if args.part == "factorial":
         found.update(effects=effects(pairs), factorial=factorial(pairs, names=CELLS))
         if args.excess:

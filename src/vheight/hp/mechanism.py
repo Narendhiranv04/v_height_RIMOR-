@@ -8,6 +8,9 @@
     python -m vheight.hp.mechanism excess --scenes DIR --roots DIR --out FILE [--part K/N]
         per (scene, height): the smallest blocking sets at 0.55 m and at the true height. No solve.
 
+    python -m vheight.hp.mechanism report --rows FILE ... --out DIR
+        tables without names: what became of each plan at the other end, changes against matched windows
+
 A window follows one grasp, one IK branch and one straight carry of the target. Up and down are kept apart, because
 the sets mostly grow on the way up. A plan that fails in its budget is UNKNOWN at that height, not impossible there.
 Outputs are private: they name scenes and objects.
@@ -106,6 +109,50 @@ def probe(view, item):
     return {**item, "own": own, "tried": tried}
 
 
+def report(rows):
+    """(transfer table, matched comparison). "Upward": the end with the larger smallest set is above."""
+    from .metrics import sign_test
+    done, transfer, matched = {}, [], []
+    for r in rows:
+        low, high = r["smallest"]
+        r["group"] = "still" if r["kind"] == "stable" else "more objects above" if high is None or low is not None and high > low else "fewer objects above"
+        done.setdefault(r["match"], {})["still" if r["kind"] == "stable" else "change"] = r
+    def goes(r, source, end):
+        """1, 0, or None if there is no plan to try."""
+        t = r["tried"].get(f"{source} plan at {end}")
+        return None if t is None else int(t["solved"])
+    for group in ("more objects above", "fewer objects above", "still"):
+        part = [r for r in rows if r["group"] == group]
+        if not part:
+            continue
+        for source, end in (("low", "low"), ("low", "high"), ("high", "low"), ("high", "high")):
+            got = [g for r in part if (g := goes(r, source, end)) is not None]
+            stages = {}
+            for r in part:
+                t = r["tried"].get(f"{source} plan at {end}")
+                if t and not t["solved"]:
+                    name = str(t["failure"].get("stage"))
+                    stages[name] = stages.get(name, 0) + 1
+            transfer.append({"windows": group, "plan_from": source, "tried_at": end, "plans": len(got), "works": sum(got),
+                             "fails_at": "; ".join(f"{k} {v}" for k, v in sorted(stages.items(), key=lambda x: -x[1]))})
+        for end in ("low", "high"):
+            own = [r["own"][end] for r in part]
+            sizes = [(r["smallest"][end == "high"], o["first_moves"]) for r, o in zip(part, own) if o["solved"]]
+            transfer.append({"windows": group, "plan_from": "own search", "tried_at": end, "plans": len(own), "works": sum(o["solved"] for o in own),
+                             "first_s": float(np.mean([o["first_s"] if o["solved"] else SOLVE_S for o in own])),
+                             "moves": float(np.mean([m for _, m in sizes])) if sizes else None,
+                             "smallest_set": float(np.mean([s for s, _ in sizes if s is not None])) if sizes else None,
+                             "moves_as_smallest_set": sum(s == m for s, m in sizes)})
+    for group in ("more objects above", "fewer objects above"):
+        for source, end in (("low", "high"), ("high", "low")):
+            both = [(goes(d["change"], source, end), goes(d["still"], source, end)) for d in done.values() if len(d) == 2 and d["change"]["group"] == group]
+            both = [b for b in both if None not in b]
+            worse, better = sum(a < b for a, b in both), sum(a > b for a, b in both)
+            matched.append({"windows": group, "plan_from": source, "tried_at": end, "matched": len(both), "works_across_change": sum(a for a, _ in both),
+                            "works_in_still_window": sum(b for _, b in both), "only_change_fails": worse, "only_still_fails": better, "sign_p": sign_test(worse, better)})
+    return transfer, matched
+
+
 def smallest_sets(view, h):
     """(size, [set, ...]) over the found straight motions of the target, and the minimal sets."""
     from .critical import layer_at
@@ -133,9 +180,10 @@ def excess(view, h):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("part_of", choices=("match", "probe", "excess"), metavar="{match,probe,excess}")
+    ap.add_argument("part_of", choices=("match", "probe", "report", "excess"), metavar="{match,probe,report,excess}")
     ap.add_argument("--tracks", nargs="+")
     ap.add_argument("--pairs")
+    ap.add_argument("--rows", nargs="+")
     ap.add_argument("--scenes")
     ap.add_argument("--roots", nargs="+")
     ap.add_argument("--out", required=True)
@@ -146,6 +194,12 @@ def main(argv=None):
         found, changes = match([s for f in args.tracks for s in read(f)])
         Path(args.out).write_text("".join(json.dumps(w) + "\n" for w in found))
         print(f"{changes} usable changes, {len(found) // 2} of them matched")
+        return
+    if args.part_of == "report":
+        from .metrics2 import write
+        Path(args.out).mkdir(parents=True, exist_ok=True)
+        for name, rows in zip(("transfer", "matched"), report([r for f in args.rows for r in read(f)])):
+            write(Path(args.out) / f"{name}.csv", rows)
         return
     from . import mounts
     from .motion import warm

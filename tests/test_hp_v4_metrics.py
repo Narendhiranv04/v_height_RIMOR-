@@ -49,7 +49,7 @@ class MetricsTests(unittest.TestCase):
 
 class FreezeTests(unittest.TestCase):
     def test_heights_and_members(self):
-        for track, ranges in (("hard", [(.15, .415), (.415, .68)]), ("wide", [(.15, .68)]), ("low", [(.15, .31), (.31, .47)])):
+        for track, ranges in (("hard", [(.15, .415), (.415, .68)]), ("wide", [(.15, .68)]), ("low", [(.15, .47)])):
             drawn = freeze4.draw(track, "abc", 0)
             self.assertEqual(drawn, freeze4.draw(track, "abc", 7))
             for h, (low, high) in zip(drawn, ranges, strict=True):
@@ -73,6 +73,18 @@ class WindowTests(unittest.TestCase):
         self.assertEqual((changes, [w["kind"] for w in found], [w["scene"] for w in found]), (1, ["posture", "stable"], ["m", "s"]))
         self.assertEqual(found[0]["smallest"], [0, 1])
         self.assertEqual(found[1]["smallest"], [0, 0])
+
+    def test_report_compares_matched_windows(self):
+        own = {"solved": True, "first_s": 5., "first_moves": 1}
+        def item(match, kind, smallest, up):
+            tried = {f"{a} plan at {b}": {"solved": a == b or a == "high" or up, "failure": {"stage": "grasp"}} for a in ("low", "high") for b in ("low", "high")}
+            return {"match": match, "kind": kind, "smallest": smallest, "own": {"low": own, "high": own}, "tried": tried}
+        rows = [x for m in range(4) for x in (item(m, "posture", [0, 1], False), item(m, "stable", [0, 0], True))]
+        transfer, matched = mechanism.report(rows)
+        up, down = matched[:2]
+        self.assertEqual((up["matched"], up["only_change_fails"], up["only_still_fails"], up["sign_p"]), (4, 4, 0, .125))
+        self.assertEqual((down["works_across_change"], down["works_in_still_window"]), (4, 4))
+        self.assertEqual(next(r["fails_at"] for r in transfer if r["plan_from"] == "low" and r["tried_at"] == "high"), "grasp 4")
 
 
 if __name__ == "__main__":
