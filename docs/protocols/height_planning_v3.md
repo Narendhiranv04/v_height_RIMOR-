@@ -117,4 +117,8 @@ Frozen on 2026-12-26 with code `79927a3`. All 162 tests of the planner passed on
 
 All 140 new layouts were accepted by the generator's own rules and entered. About 14 CPU-hours were used before the freeze.
 
-Deviations: none so far.
+**Deviations and additions**
+
+1. The witness runs stopped at their cap: 283 of 321 constructive jobs and 87 random-sequence jobs ran. 136 pairs have an offline witness. Jobs ran in hashed order, so the pairs without one are not a selection by outcome.
+2. *Post hoc table* `difficulty`: time by the fewest relocations found, added after `main` and `deep` were opened.
+3. *Follow-up, written down before it runs.* `parts` showed that lessons, cell ranking and free-move reasoning do not help. By the rule in section 6 the bare search **M7X** is the method to recommend. It has no result on the full tracks. M6F and M7X therefore run back to back on all pairs of `main` and `deep`, same frozen code, caps 3.5 CPU-hours each. The scenes are not new any more, but nothing about M7X was changed after they were opened. The two formal tests stay those of M7.
