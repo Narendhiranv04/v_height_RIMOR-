@@ -215,7 +215,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         layer = (use.Planned if method in (*FIELDS, "M6F") else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
         if method in (*NEW, *FIELDS, *ABLATION):
-            layer.smoothing, layer.footprint_first = SMOOTHING, method != "M4s"
+            layer.smoothing, layer.footprint_first = SMOOTHING, method not in ("M4s", "M4r")
         if method in (*FIELDS, "M6F"):
             layer.fields = use.Fields(view, layer)
         run = use.Execution(layer)
@@ -224,13 +224,13 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         else:
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
-                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "Shared" if method in ("M6", "M6C", "M4c") else \
+                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "Shared" if method in ("M6", "M6C", "M4c", "M4r") else \
                     "HandClear" if method in ("M4H", "M3H") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
                                           **({} if kind in ("Hypothetical", "HandClear") else {"layer": layer}))
-                if method == "M6N":
-                    hypo.layer.footprint_first = True
+                if method in ("M6N", "M4r"):
+                    hypo.layer.footprint_first = method == "M6N"
             if method in FIELDS:
                 stream = hypo = use.Search(view, layer.fields, seed, max_moves, rank=method != "M7R")
             else:

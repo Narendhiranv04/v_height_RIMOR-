@@ -24,9 +24,9 @@ from . import runner
 from .metrics import FULL, best, plans, solved
 from .metrics2 import LOW, capped, difference_interval, ratio_interval, write
 
-LADDER = ("M4", "M4s", "M4c", "M6C", "M6")
-STEPS = (("M4s", "M4"), ("M4c", "M4s"), ("M6C", "M4c"), ("M6", "M6C"),
-         ("M4c", "M4"), ("M6C", "M4"), ("M6", "M4"), ("M6", "M4c"))
+LADDER = ("M4", "M4s", "M4r", "M4c", "M6C", "M6")
+STEPS = (("M4s", "M4"), ("M4r", "M4s"), ("M4c", "M4r"), ("M6C", "M4c"), ("M6", "M6C"),
+         ("M4c", "M4s"), ("M4c", "M4"), ("M6C", "M4"), ("M6", "M4"), ("M6", "M4c"))
 CHECKPOINTS = (5., 10., 15., 23.43, 46.86, FULL)
 SEED = 20261226
 

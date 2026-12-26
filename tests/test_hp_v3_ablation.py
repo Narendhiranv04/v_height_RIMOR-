@@ -132,7 +132,7 @@ class HostTests(unittest.TestCase):
         def ask(method):
             with mounts.use("floor_cabinet"):
                 return plan.solve(view, .45, 40., 0, method, ceiling_relaxed=True)
-        for method in ("M4", "M4c"):
+        for method in ("M4", "M4r", "M4c"):
             plain = ask(method)
             with counted() as counts:
                 seen = ask(method)
