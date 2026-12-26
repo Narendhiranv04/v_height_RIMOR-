@@ -21,7 +21,7 @@ from .streams import GUIDED, MAX_MOVES, NEW, TARGET, make
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
 CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
-AT_NOMINAL = ("M3", "M3R", "M6N")                     # guidance at 0.55 m whatever the height
+AT_NOMINAL = ("M3", "M3R", "M3H", "M6N")                     # guidance at 0.55 m whatever the height
 SMOOTHING = 40                                      # M6: rounds of free-move smoothing in the executor (docs/reports/HP2_method.md)
 EXEC_TRIES = 4                                      # executions of one step per attempt
 REDO_PREFIX = 3                                     # every third failure also gives up the step before
@@ -211,7 +211,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
                 kind = "Reached" if method == "M3R" else "Shared" if method in ("M6", "M6C") else \
-                    "HandClear" if method == "M4H" else "Hypothetical"
+                    "HandClear" if method in ("M4H", "M3H") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
                                           **({} if kind in ("Hypothetical", "HandClear") else {"layer": layer}))

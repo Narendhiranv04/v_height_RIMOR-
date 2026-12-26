@@ -414,7 +414,7 @@ class Hypothetical:
 
 
 class HandClear(Hypothetical):
-    """M4H: the guidance of M4 at ``h`` without any knowledge of arm-object contact there."""
+    """M4H and M3H: the guidance of M4 at ``h`` and of M3 at 0.55 m without any knowledge of arm-object contact."""
     Layer = HandOnly
 
 

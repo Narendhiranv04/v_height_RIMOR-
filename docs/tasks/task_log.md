@@ -76,4 +76,5 @@ User decision 2026-12-26: continue on `hp-v2-reach-and-repair`; Claude Opus 5.6 
 
 | Task | Requested | Actual | Scope | Status |
 |---|---|---|---|---|
-| HP2-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | geometry, M3-R, M6, protocol, evaluation, report; no worker was used | evaluation at `4e3ee47`: 2,076 solves on the main track, 428 on the arm-ceiling track, 0 crashes; one post hoc control (M4H) |
+| HP2-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | geometry, M3-R, M6, protocol, evaluation, report; no worker was used | evaluation at `4e3ee47`: 2,076 solves on the main track, 428 on the arm-ceiling track, 0 crashes; two post hoc controls (M4H, M3H) |
+| HP2-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested | fresh read-only review at `ce829c6` | **ACCEPT AFTER FIXES** ([review](../reports/HP2_R_review.md)): numbers and replays hold; one mechanism claim withdrawn and replaced after a further control (M3H); all points applied in one pass |

@@ -8,7 +8,7 @@ fixed cells, and the target to its goal with up to two objects removed. The comb
 M3-R is "yes in clutter at 0.55 m, yes alone at h, no in clutter at h" and its opposite. Development only.
 
 ``--sets`` asks another question: what is the smallest set of removed objects that lets the target through, at
-0.55 m, at ``h``, and at ``h`` if contact between arm and objects is ignored; how high is the arm above the board? It also asks the set in ``pair["set"]``, if
+0.55 m and at ``h``, with and without regard to contact between arm and objects; how high is the arm above the board? It also asks the set in ``pair["set"]``, if
 given (one that a planner used).
 """
 
@@ -58,7 +58,8 @@ def clearing(view, h, relaxed, given, largest=3):
     import numpy as np
     from .hypo import HandClear, Hypothetical, placement
     row, goal = {}, tuple(view["goal"])
-    for level, height, kind in (("nominal", NOMINAL, Hypothetical), ("true", h, Hypothetical), ("hand", h, HandClear)):
+    for level, height, kind in (("nominal", NOMINAL, Hypothetical), ("true", h, Hypothetical), ("hand", h, HandClear),
+                                ("hand_nominal", NOMINAL, HandClear)):
         guide = kind(view, height, ceiling_relaxed=relaxed, allow_untested=True)
         others = [n for n in guide.names if n != TARGET]
         ask = lambda gone: guide.ask(placement(guide.names, removed=gone), TARGET, goal)
