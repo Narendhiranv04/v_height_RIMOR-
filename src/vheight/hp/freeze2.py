@@ -37,14 +37,13 @@ def draw(track, scene, position):
     return drawn + [heights.NOMINAL] * (position % CONTROL_EVERY == 0 and heights.NOMINAL not in drawn)
 
 
-def freeze(build, frozen, salt=SALT, tracks=TRACKS, draw=draw, keep=lambda entries: entries):
-    """``salt``, ``tracks``, ``draw`` and ``keep`` (which entries of the hash order enter): changed by ``freeze3``."""
+def freeze(build, frozen, salt=SALT, tracks=TRACKS, draw=draw, member=lambda track, scene: True):
+    """``salt``, ``tracks``, ``draw`` and ``member`` (does a scene belong to a track?): changed by ``freeze3``."""
     build, frozen = Path(build), Path(frozen)
     accepted = [e for e in ledger_rows(build) if e["accepted"]]
     if len({e["cell_key"] for e in accepted}) != len(accepted):
         raise ValueError("Two scenes share a layout")
     accepted.sort(key=lambda e: sha256(f"{salt}|order|{e['scene_hash']}".encode()).hexdigest())
-    accepted = keep(accepted)
     (frozen / "roots").mkdir(parents=True)                       # fails if it exists
     texts = {}
     for e in accepted:
@@ -56,6 +55,7 @@ def freeze(build, frozen, salt=SALT, tracks=TRACKS, draw=draw, keep=lambda entri
                    "stratum": e["stratum"], "requested_class": json.loads(texts[e["root_id"]])["requested_class"],
                    "n_objects": e["n_objects"], "root_sha256": sha256(texts[e["root_id"]].encode()).hexdigest(),
                    "heights": draw(track, e["scene_hash"], k)} for k, e in enumerate(accepted)]
+        scenes = [s for s in scenes if member(track, s)]
         bank = [{"root_id": s["root_id"], "plans": [{"slot": 0, "sequence": []}]} for s in scenes]
         folder = frozen / track
         folder.mkdir()

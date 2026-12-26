@@ -69,7 +69,8 @@ def file_sha(path):
 
 def job_key(job):
     return json.dumps([job["role"], job["root_id"], float(job["h"]), job["what"], int(job["seed"]),
-                       float(job["budget_s"]), bool(job["ceiling_relaxed"])], separators=(",", ":"))
+                       float(job["budget_s"]), bool(job["ceiling_relaxed"]),
+                       *([job["max_moves"]] if "max_moves" in job else [])], separators=(",", ":"))
 
 
 # --------------------------------------------------------------------------------- frozen input
@@ -124,8 +125,10 @@ def job(pair, role, what, budget_s, seed, ceiling_relaxed=False):
             "ceiling_relaxed": bool(ceiling_relaxed)}
 
 
-def method_units(scenes, methods, budget_s, seed, ceiling_relaxed=False):
-    return [[job(p, "method", m, budget_s, seed, ceiling_relaxed) for m in rotated(list(methods), p)]
+def method_units(scenes, methods, budget_s, seed, ceiling_relaxed=False, max_moves=None):
+    """``max_moves``: only if it is not the three of the primary grammar."""
+    more = {} if max_moves in (None, 3) else {"max_moves": int(max_moves)}
+    return [[{**job(p, "method", m, budget_s, seed, ceiling_relaxed), **more} for m in rotated(list(methods), p)]
             for p in balanced(pairs_of(scenes))]
 
 
@@ -203,7 +206,8 @@ def work(item, ctx):
     for folder in ctx["denied"]:
         witness.deny(folder)
     result = solve(asked["view"], asked["h"], asked["budget_s"], asked["seed"], item["what"], record=record,
-                   ceiling_relaxed=item["ceiling_relaxed"], allow_untested=ctx["allow_untested"])
+                   ceiling_relaxed=item["ceiling_relaxed"], allow_untested=ctx["allow_untested"],
+                   **({"max_moves": item["max_moves"]} if "max_moves" in item else {}))
     return result, result.pop("trace")
 
 
@@ -471,6 +475,7 @@ def parser():
     a.add_argument("--limit", type=int, help="only the first N pairs of the launch order")
     a.add_argument("--blind", action="store_true")
     a.add_argument("--ceiling-relaxed", action="store_true", help="sensitivity track")
+    a.add_argument("--max-moves", type=int, help="relocations of the grammar, if not three")
     a.add_argument("--allow-untested", action="store_true", help="development: heights outside the region")
     a.add_argument("--mount", choices=MOUNTS, default=LEGACY)
     for name, value in (("ram-floor-gb", 8.), ("disk-floor-gb", 20.), ("out-cap-gb", 6.), ("wall-extra-s", 60.),
@@ -528,7 +533,7 @@ def main(argv=None):
     if len(set(args.cores)) != len(args.cores) or not 1 <= len(args.cores) <= 6:
         raise SystemExit("One to six different cores")
     units = [[j] for j in read_jsonl(args.jobs)] if args.jobs else method_units(
-        scenes, args.methods, args.budget, args.seed, args.ceiling_relaxed)
+        scenes, args.methods, args.budget, args.seed, args.ceiling_relaxed, args.max_moves)
     units = [[{**j, "key": job_key(j)} for j in unit] for unit in units]
     keys = [j["key"] for unit in units for j in unit]
     if len(set(keys)) != len(keys):

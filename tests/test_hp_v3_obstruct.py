@@ -1,5 +1,6 @@
 """Clearance fields, routes on the grid and the search of M7. The host part needs the pinned models."""
 
+from importlib.util import find_spec
 import os
 from types import SimpleNamespace
 import unittest
@@ -7,7 +8,7 @@ import unittest
 import numpy as np
 
 from vheight.hp.obstruct import PLACED, Fields, Search, shortest
-from vheight.hp.planar import AZIMUTHS, SLACK, Planar, Routes, cell_xy
+from vheight.hp.planar import AZIMUTHS, SLACK, Planar, Routes, cell_xy, fewest
 from vheight.hp.shadow import CELLS, CENTRES, NUMBER
 
 SNAPSHOT = os.environ.get("RIMOR_TEACHER_SNAPSHOT")
@@ -51,6 +52,7 @@ class PlaneTests(unittest.TestCase):
                 expected = f.planar.blocks("t0", azimuth, CENTRES - at, other)
                 np.testing.assert_array_equal(field < f.radius[other], expected)
 
+    @unittest.skipUnless(find_spec("scipy"), "needs scipy")
     def test_routes_pass_the_footprint_rule(self):
         f, found, around = plane(self.view), 0, 0
         where = {o: c for o, c in f.start.items() if o != "t0"}
@@ -144,6 +146,18 @@ class HostTests(unittest.TestCase):
                     self.assertFalse([x for x in failures if x["stage"] != "free_move"])
                     held += 1
         self.assertGreater(held, 3)
+
+    def test_hand_alone_bounds_the_whole_motion(self):
+        """What stops the hand at the pick stops the pick, and a small question finds the small sets of a large one."""
+        for h in (.2, .45, .65):
+            f, g = self.fields(h), self.fields(h)
+            others = {o: c for o, c in f.start.items() if o != "t0"}
+            small, large = Search(self.view, f, 0).family(1), Search(self.view, g, 0).family(3)
+            for pick in g.picks("t0"):
+                self.assertLessEqual(g.blockers(g.at_pick("t0", pick.grasp["azimuth_deg"]), others), g.blockers(pick.margin, others))
+            self.assertEqual({b for _, b in small if len(b) <= 1}, {b for _, b in large if len(b) <= 1})
+            self.assertLessEqual(f.counters["moves"], g.counters["moves"])
+            self.assertLessEqual(fewest(self.view), min(len(b) for _, b in large))
 
     def test_solves_and_replays(self):
         from vheight.hp import mounts

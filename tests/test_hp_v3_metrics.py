@@ -3,7 +3,7 @@
 import unittest
 
 from test_hp_v2_metrics import SCENES, row
-from vheight.hp import freeze2, freeze3
+from vheight.hp import freeze2, freeze3, runner
 from vheight.hp import metrics3 as M
 from vheight.hp.metrics2 import compare, load
 
@@ -51,6 +51,9 @@ class MetricTests(unittest.TestCase):
         self.assertEqual(M.decided(pairs[-1]["runs"]["M7"]), 2.)
         self.assertEqual(M.capped(pairs[-1]["runs"]["M7"]), 93.72)
         self.assertEqual(M.answers(pairs, [("M7", "M6F")])[0]["proved_none_new"], 1)
+        first = M.primary(pairs)
+        self.assertAlmostEqual(first["ratio"], (4 + 4 + 4 + 93.72) / (8 + 93.72 + 8 + 8))
+        self.assertFalse(first["faster"])
         self.assertEqual({r["pairs"] for r in M.moved(pairs, [("M7", "M6F")])}, {1})
 
 
@@ -62,8 +65,19 @@ class FreezeTests(unittest.TestCase):
             self.assertGreaterEqual(len(low), 1)
             self.assertTrue(.305 <= other[0] <= .68)
             self.assertNotEqual(main[:3], freeze2.draw("main", f"s{k}", k)[:3])
-        entries = [{"stratum": "dense", "n": k} for k in range(40)] + [{"stratum": "random", "n": 0}]
-        self.assertEqual([len(freeze3.keep(entries)), freeze3.keep(entries)[-1]["stratum"]], [29, "random"])
+            self.assertEqual(freeze3.draw("deep", f"s{k}", k), main[:3])
+        scene = lambda stratum, kind=None: {"stratum": stratum, "requested_class": kind}
+        inside = lambda s: [t for t in freeze3.TRACKS if freeze3.member(t, s)]
+        self.assertEqual(inside(scene("dense")), ["deep"])
+        self.assertEqual(inside(scene("random")), ["main", "low", "ceiling"])
+        self.assertEqual(inside(scene("upstream", "NONE")), ["main", "low", "ceiling", "deep"])
+
+    def test_the_deeper_grammar_has_its_own_jobs(self):
+        scenes = [{"root_id": "a", "stratum": "dense", "heights": [.2]}]
+        three, also, five = (runner.method_units(scenes, ["M7"], 60, 0, True, k)[0][0] for k in (None, 3, 5))
+        self.assertEqual(runner.job_key(three), runner.job_key(also))
+        self.assertNotEqual(runner.job_key(three), runner.job_key(five))
+        self.assertEqual(five["max_moves"], 5)
 
 
 if __name__ == "__main__":

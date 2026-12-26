@@ -13,10 +13,11 @@ It extends `height_planning_v2.md`. Geometry, height input, grammar (at most thr
 | ID | What | Role |
 |---|---|---|
 | M6 | the v2 planner, unchanged | link to v2 |
-| **M6F** | M6's questions and search on M7's fast primitives: clearance maps, chains of all branches at once, grid routes, pull-out free moves, 20 IK starts | **strongest baseline** (section 4) |
-| **M7** | search over clearance fields (`docs/reports/HP3_method.md`) | proposed |
+| **M6F** | M6's questions and search on M7's fast geometry: clearance maps, chains of all branches at once, grid routes, cheap free moves before random search, 20 IK starts | **strongest baseline** (section 4) |
+| **M7** | lazy best-first search over clearance fields ([method](../reports/HP3_method.md)) | proposed |
+| M7R, M7L, M7E, M7X | M7 with cells in random order; without lessons; with the free moves left to the executor; without both lessons and free-move reasoning | ablations |
 
-What M7 gains over M6F is due to the search and not to faster code.
+M6F and M7 share all geometry and the executor. What M7 gains over M6F is due to its search and not to faster code.
 
 2 × 2 study of the guidance, on the v2 code path of M4, everything else equal:
 
@@ -29,48 +30,71 @@ What M7 gains over M6F is due to the search and not to faster code.
 
 Known layouts are refused, including those of v1 and v2. Every accepted layout enters.
 
-- `upstream`: the unchanged generator with new seeds, requested classes 0/1/2/none = 8/12/12/8.
-- `random`: 45 uniformly random layouts with 3 to 8 other objects, no feasibility filter apart from a valid start at 0.55 m.
-- `dense`: the same with 9 to 12 other objects, 28 layouts. Difficult by construction; no filter. New in v3.
+- `upstream`: 40 scenes of the unchanged generator with new seeds, requested classes 0/1/2/none = 8/12/12/8.
+- `random`: 60 uniformly random layouts with 3 to 8 other objects. No filter apart from a valid start at 0.55 m.
+- `dense`: 40 random layouts with 9 to 12 other objects. Same rule. New in v3, difficult by construction.
 
-The three sources are reported apart.
+| Track | Scenes | Heights | Grammar | Methods |
+|---|---|---|---|---|
+| `main` | upstream, random (the v2 recipe) | one real height in each third of 0.15 to 0.68 m; 0.55 m for every fifth scene | up to 3 relocations | M6, M6F, M7 |
+| `deep` | dense, upstream "none" | one in each third | up to 5 | M6F, M7 |
+| `low` | as `main` | those of `main` below 0.47 m | up to 3 | M3H, M4H, M3, M4 |
+| `ceiling` | as `main`, with the planner's arm ceiling | one in 0.305 to 0.68 m | up to 3 | M6F, M7 |
+| `parts` | the first 60 pairs of `deep` in launch order | as `deep` | up to 5 | M7, M7R, M7L, M7E, M7X |
 
-Tracks:
-
-- `main` (arm ceiling off): one uniform real height in each third of 0.15 to 0.68 m, and 0.55 m for every fifth scene. Methods M6, M6F, M7.
-- `low`: the heights of `main` below 0.47 m. The 2 × 2 study.
-- `ceiling` (arm ceiling on, the only part of the mounting that was seen to change which objects must move): one uniform height in 0.305 to 0.68 m per scene. Methods M6F and M7. It asks whether a gain survives a change of the geometry.
-
-Offline witnesses for `main`, independent of all methods: the generator's construction plan (60 CPU s; 15 for layouts without one, where only the direct transfer can be tried), then random legal sequences (60 CPU s) where that found nothing.
+- `deep` exists because three moves are not enough for many scenes (section 4). It is a different task from `main`. Its results are never mixed with those of `main`, and a plan with four or five moves is never counted as an improvement over a three-move method.
+- `ceiling` varies the only part of the mounting that was seen to change which objects must move.
+- Offline witnesses for `main`, independent of all methods: the generator's construction plan (60 CPU s; 15 for layouts without one, where only the direct transfer can be tried), then random legal sequences (60 CPU s) where that found nothing.
 
 ## 4. Development evidence
 
-DEVELOPMENT_TABLE
+Old v2 scenes. Not a test. CPU seconds to the first verified plan, methods of a pair back to back on one core.
+
+| | pairs | M6 | M6F | M7 |
+|---|---|---|---|---|
+| Up to 3 relocations, pairs that M6 had solved: mean s | 90 | 8.1 | 5.3 | 4.1 |
+| of this, choosing (guidance) | 90 | 3.6 | 1.8 | 1.3 |
+| relocations of the first plan | 90 | 0.98 | 0.94 | 0.92 |
+| Up to 5 relocations, pairs that M7 had not solved with 3: solved | 34 | – | 21 | 29 (final version: 29 of the 30 rerun) |
+| mean capped s | 34 | – | 55.9 | 30.0 (earlier version; final 17.9 on 30 of them) |
+
+- Parts of M7, mean s: on two draws of 90 three-move pairs M7 4.2 and 3.7, M7E 4.3 and 4.0, M7L 4.2, M7R 4.3, M7X 4.1 (second draw only); same relocations. On 30 five-move pairs M7 17.9, M7E 16.4, M7L 18.4, M7R 21.3; all solve the same 29. The variants of five-move pairs did not run back to back.
+- On all 346 old pairs an earlier M7 solved 311 with three relocations, M6 had solved 307. In 24 of the 29 unproved misses no set of three objects that frees the target was ever found. Six more misses are proved to have none.
+- M6F is faster than M6 on the same pairs, so **M6F is the baseline**.
+- M4c, the old planner with all of its computational reuse, needs 1.14 times the time of M6 ([ablation](../reports/HP3_ablation.md)).
 
 ## 5. Contrasts
 
-**Primary, the only formal test.** Ratio of mean capped time to the first verified plan, M7 / M6F, over all valid `upstream` and `random` pairs of `main`: the same recipe and denominator as in v2. A pair without a plan counts 93.72 s. Guidance and the final replay are charged.
+**Two formal tests, 97.5% intervals each** (5% shared). Ratio of mean capped time to the first verified plan, M7 / M6F, over all valid pairs of
 
-- *Faster*: upper 95% limit below 1. *Practically useful*: in addition the estimate is at most 0.80.
-- *Coverage condition* for any speed claim: the lower 95% limit of the M7 − M6F solve rate at 93.72 s is above −3 percentage points.
+1. `main` (same recipe, budget and denominator as v2),
+2. `deep`.
 
-**Secondary.**
+A pair without a plan counts 93.72 s. Guidance and the final replay are charged.
 
-- The same ratio on `dense`, and on all three sources together.
-- *Time to an answer*: a verified plan, or a proof that no plan with three relocations exists. Capped in the same way.
-- Interaction (D − C) − (B − A) on `low`: solve rate at each budget, mean capped time. And D − B: what contact prediction at the true height adds to reach at the true height.
-- M7 − M6F: coverage at 5, 10, 15, 23.43, 46.86 and 93.72 s; relocations and motion time where both solve; the performance profile; the same on `ceiling`, by source, by height band, and on pairs with a witness.
-- M7 / M6 and M6F / M6.
+- *Faster*: the upper limit is below 1. *Practically useful*: in addition the estimate is at most 0.80.
+- *Coverage condition* for any speed claim: the lower limit of the M7 − M6F solve rate at 93.72 s is above −3 percentage points.
 
-**Costs**: IK rows, chains, contact queries, path searches, executions, replay, peak memory, per solve. There is no preprocessing: everything is computed online and charged.
+**Secondary**, 95% intervals.
 
-Intervals: 95% bootstrap over scenes, 10,000 resamples. Sign tests over scenes. A tie or a wide interval is unresolved, not equivalence. Everything else is descriptive.
+- On `low`: the interaction (D − C) − (B − A) in solve rate at each budget and in mean capped time. And D − B: what contact prediction at the true height adds to reach at the true height.
+- M7 against M6F on `main` and `deep`: coverage at 5, 10, 15, 23.43, 46.86 and 93.72 s; relocations and motion time where both solve; performance profile; by source, by height band, on pairs with a witness. On `ceiling`: the same ratio.
+- *Time to an answer*: a verified plan, or a proof that the grammar has none.
+- M7 / M6 and M6F / M6 on `main`; M7 against its ablations on `parts`.
 
-**Evidence levels.** A pair without a plan is UNKNOWN. The only exception is a run that ends with `proved_none`: the height-free planar bound exceeds three relocations. Such a pair stays in the denominator of all contrasts.
+**Costs** per solve: IK, chains, contact queries, path searches, executions, replay, peak memory. There is no preprocessing: everything is computed online and charged.
+
+Bootstrap over scenes, 10,000 resamples. Sign tests over scenes. A tie or a wide interval is unresolved, not equivalence. Everything else is descriptive.
+
+**Evidence levels.** A pair without a plan is UNKNOWN. The only exception is a run that ends with `proved_none`: the height-free planar bound exceeds the relocations of the grammar. Such a pair stays in the denominator.
 
 ## 6. Expectations written down before the run
 
-EXPECTATIONS
+- `main`: ratio near 0.9, because the 10 to 15% of pairs that need more than three relocations count 93.72 s for both. Below 1, but the 0.80 mark is probably missed. On pairs that both solve about 0.8. Equal coverage within two pairs or so.
+- `deep`: ratio about 0.6 to 0.7, more pairs solved by M7.
+- `low`: D has the best coverage and the best short-budget coverage. The interaction is positive but its interval may include zero.
+- `ceiling`: a gain of similar relative size.
+- `parts`: small differences. On old scenes no single part of M7 beyond its best-first search over obstruction sets changed the time by more than about 15%, and some differences changed sign between runs. If that repeats, the bare search M7X is the method to recommend.
 
 ## 7. Launch
 
@@ -78,7 +102,7 @@ Seed 0, 93.72 CPU s per solve. All methods of a pair run one after another on on
 
 ## 8. Limits
 
-48 CPU-hours for the whole extension, six single-thread workers, 16 hours elapsed, 8 GB of free RAM, 20 GB of free disk. Caps: CAPS
+48 CPU-hours for the whole extension, six single-thread workers, 16 hours elapsed, 8 GB of free RAM, 20 GB of free disk. Caps in CPU-hours: `main` 8, `deep` 7, `low` 7.5, `ceiling` 2, `parts` 4, witnesses 2.5. Order: `main`, `deep`, `low`, `ceiling`, witnesses, `parts`.
 
 ## 9. Freeze and deviations
 

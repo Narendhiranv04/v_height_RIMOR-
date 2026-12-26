@@ -39,7 +39,9 @@ PLACED = 0.003                    # m, allowance for where a moved object really
 SEEDS = 3                         # enterable branches used as IK starts per other grasp
 STARTS = 20                       # random IK starts per grasp in the first pass; later passes use N_RANDOM
 HINTS = 6                         # realisations handed to the executor per step
-QUERIES = 60                      # actions evaluated per set of objects in the first pass; grows with the pass
+WAYS_ONLY = 1                     # iteration cap that means: no random search at all
+PER_ORDER = 40                    # of these at most so many for one order
+QUERIES = 200                     # actions evaluated per set of objects in the first pass; grows with the pass
 
 
 class Planned(Motion):
@@ -48,6 +50,21 @@ class Planned(Motion):
     the source searches as before."""
 
     fields = None
+
+    def plan(self, name, cell, grasps=None, seed=0, first=True, avoid=()):
+        """First with cheap free moves only, for all branches; the random searches if none of them has one."""
+        if grasps is None and self.fields is not None:
+            self.fields.solve(name)                    # the search may have asked for some directions only
+        if first and self.free_iters > WAYS_ONLY:
+            caps = self.carry_iters, self.free_iters
+            self.carry_iters, self.free_iters = 0, WAYS_ONLY
+            try:
+                plan, failures = super().plan(name, cell, grasps, seed, first, avoid)
+            finally:
+                self.carry_iters, self.free_iters = caps
+            if plan or not any(f["capped"] for f in failures):
+                return plan, failures
+        return super().plan(name, cell, grasps, seed, first, avoid)
 
     def _route(self, name, cell, grasp, seed, iters):
         if self.fields is not None:
@@ -70,7 +87,8 @@ class Planned(Motion):
     def _free(self, q0, q1, seed, iters=None):
         """The source's free move, with one kind of path tried before its random search: pull the hand straight back
         out of the shelf, cross in front of it, go straight in. Same checks, same smoothing."""
-        if not (self.free_iters if iters is None else iters):
+        iters = self.free_iters if iters is None else iters
+        if not iters:
             return super()._free(q0, q1, seed, iters)
         from ..scene_adapter import S
         before = S.RRTConnect
@@ -78,7 +96,8 @@ class Planned(Motion):
         def planner(*args, **options):
             made = before(*args, **options)
             search = made.plan
-            made.plan = lambda a, b: self._ways(made, search, a, b) or search(a, b)
+            made.plan = (lambda a, b: self._ways(made, None, a, b)) if iters == WAYS_ONLY else \
+                (lambda a, b: self._ways(made, search, a, b) or search(a, b))
             return made
 
         S.RRTConnect = planner
@@ -105,6 +124,8 @@ class Planned(Motion):
             if all(made.is_free(q) for q in middle) and all(made.edge_free(p, q) for p, q in zip(line, line[1:])):
                 self.counters["ways_found"] = self.counters.get("ways_found", 0) + 1
                 return [*one, *middle, *two[::-1]]
+        if search is None:
+            return None
         home = self.env.q_ready                 # random search only for the part that is left: usually the way in
         by_home = made.is_free(home) and made.edge_free(one[-1], home)
         if not by_home and len(one) + len(two) == 2:
@@ -171,8 +192,10 @@ class Fields:
         self.radius, self.goal = self.planar.radius, tuple(view["goal"])
         self.start = {n: NUMBER[tuple(c)] for n, c in view["initial_cells"].items()}
         self._maps, self._picks, self._grasps, self._moves, self._routes, self._templates = {}, {}, {}, {}, {}, {}
+        self._hands, self._asked = {}, {}              # hand fields at the pick; grasps whose arm motion was evaluated
         self.counters = {"picks": 0, "moves": 0, "routes": 0}
-        self._enter = {}
+        self._enter, self._solved = {}, {}
+        self.entry = True                              # reason about the free move that leads to a pick (off: M7E)
 
     # -- numbers
 
@@ -227,31 +250,59 @@ class Fields:
             self._grasps[name] = self.layer.grasps(name)
         return self._grasps[name]
 
-    def restrict(self, name, most):
-        """Leave out the grasp directions that need more than ``most`` neighbours gone: the hand overlaps them at
-        every height. Saves their IK. Must come before the first question about ``name``."""
-        grasps, there = self.grasps(name), {o: c for o, c in self.start.items() if o != name}
-        at = CENTRES[self.start[name]]
-        self._grasps[name] = {g: v for g, v in grasps.items()
-                              if len(self.blockers(self.hand(name, v["azimuth_deg"], at), there)) <= most}
+    def at_pick(self, name, azimuth):
+        """Field of the hand alone where it closes. A lower bound: whatever stops the hand stops the motion, at every
+        shelf height and for every arm posture behind it."""
+        if (name, azimuth) not in self._hands:
+            self._hands[name, azimuth] = self.hand(name, azimuth, self._grasp_xy(name))
+        return self._hands[name, azimuth]
 
-    def solve(self, name):
-        """IK of the kept grasps only, stored where ``Motion.solutions`` looks for it."""
-        layer = self.layer
+    def restrict(self, name, most):
+        """Leave out the grasp directions that need more than ``most`` neighbours gone. Must come before the first
+        question about ``name``."""
+        there = {o: c for o, c in self.start.items() if o != name}
+        self._grasps[name] = {g: v for g, v in self.grasps(name).items()
+                              if len(self.blockers(self.at_pick(name, v["azimuth_deg"]), there)) <= most}
+
+    def solve(self, name, wanted=None):
+        """IK of the ``wanted`` grasps (default: all kept ones), stored where ``Motion.solutions`` looks for it."""
+        layer, kept = self.layer, self.grasps(name)
         if name not in layer._solved:
-            kept = self.grasps(name)
-            found = layer._solve(kept) if kept else {}
-            layer._solved[name] = layer.initial[name][:2].copy(), {g: found.get(g, []) for g in layer.grasps(name)}
+            layer._solved[name] = layer.initial[name][:2].copy(), {g: [] for g in layer.grasps(name)}
+            self._solved[name] = set()
+        done = self._solved.setdefault(name, set(kept))
+        new = {g: v for g, v in kept.items() if g not in done and (wanted is None or g in wanted)}
+        done.update(new)
+        new = {g: v for g, v in new.items() if not layer._solved[name][1][g]}     # else the executor asked already
+        if new:
+            layer._solved[name][1].update(layer._solve(new))
         return layer._solved[name][1]
 
-    def picks(self, name):
-        """Every grasp and branch of ``name`` whose approach and lift work for the arm alone, with its field."""
-        if name not in self._picks:
-            grasps, solved = self.grasps(name), self.solve(name)
-            found = self._pick([(grasps[g], k, q) for g, kept in solved.items() if g in grasps
-                                for k, q in enumerate(kept) if q is not None], name)
-            self._picks[name] = found + self._pick(self.spread(name, found), name)
-        return self._picks[name]
+    def picks(self, name, where=None):
+        """The grasps and branches of ``name`` whose approach and lift work for the arm alone, with their fields.
+        ``where``: those that nothing there stops. Only directions with room for the hand are evaluated then."""
+        free = [g for g, v in self.grasps(name).items()
+                if where is None or not self.obstructed(self.at_pick(name, v["azimuth_deg"]), where)]
+        found = self.evaluate(name, free)
+        return found if where is None else [p for p in found if not self.obstructed(p.margin, where)]
+
+    def evaluate(self, name, ids):
+        """Approach and lift of these grasps, all branches, once. -> everything known about ``name`` so far."""
+        asked, known = self._asked.setdefault(name, set()), self._picks.setdefault(name, [])
+        new = [g for g in ids if g not in asked]
+        if new:
+            asked.update(new)
+            grasps, solved = self.grasps(name), self.solve(name, set(new))
+            known += self._pick([(grasps[g], k, q) for g in new for k, q in enumerate(solved[g]) if q is not None], name)
+            known += self._pick(self.spread(name, known, new), name)
+        return known
+
+    def again(self, name):
+        """Forget what failed for ``name``, so that the next question evaluates the slow chains too. Everything that
+        worked, and every chain with a verdict, is still in the caches."""
+        self._asked.pop(name, None)
+        self._picks.pop(name, None)
+        self._moves = {k: m for k, m in self._moves.items() if m or k[0] != name}
 
     def _pick(self, todo, name):
         from ..scene_adapter import S
@@ -266,7 +317,7 @@ class Fields:
             if l:
                 a = g["azimuth_deg"]
                 if a not in hands:
-                    hands[a] = self.hand(name, a, g["position"][:2])
+                    hands[a] = self.at_pick(name, a)
                 found.append(Pick(name, g, k, q, [*b[0][::-1], *l[0][1:]], l[0][-1], np.minimum(np.minimum(b[1], l[1]), hands[a])))
         return found
 
@@ -373,14 +424,13 @@ class Fields:
         move from ``arm``. An empty list is a miss of the sampled grasps, branches and routes, not a proof."""
         where = {o: c for o, c in where.items() if o != name}
         arm = self.env.q_ready if arm is None else arm
-        end, rest, room = cell_xy(cell), [], {}
-        for p in self.picks(name):
-            a = p.grasp["azimuth_deg"]
-            if not self.obstructed(p.margin, where):
-                if a not in room:
-                    room[a] = not self.obstructed(self.hand(name, a, end), where)
-                if room[a]:
-                    rest.append(p)
+        end, room = cell_xy(cell), {}
+        for g in self.grasps(name).values():
+            a = g["azimuth_deg"]
+            if a not in room:                              # the hand alone first, where it closes and where it opens
+                room[a] = not self.obstructed(self.at_pick(name, a), where) and not self.obstructed(self.hand(name, a, end), where)
+        self.evaluate(name, [g for g, v in self.grasps(name).items() if room[v["azimuth_deg"]]])
+        rest = [p for p in self._picks[name] if room[p.grasp["azimuth_deg"]] and not self.obstructed(p.margin, where)]
         rest.sort(key=lambda p: (not self.enterable(p.hover), np.abs(p.hover - arm).max()))
         for simple in (True, False):               # the free move first: it is cheap and does not depend on ``cell``
             for chunk in self._chunks(name, cell, where, (p for p in rest if self.simple(p, where, arm) == simple)):
@@ -407,7 +457,7 @@ class Fields:
 
     def simple(self, pick, where, arm):
         """Does a simple free move lead from ``arm`` to this pick?"""
-        return self.transit(arm, pick.hover, pick.grasp["open_width"], {**where, pick.name: self.start[pick.name]})
+        return not self.entry or self.transit(arm, pick.hover, pick.grasp["open_width"], {**where, pick.name: self.start[pick.name]})
 
     # -- free moves
 
@@ -430,6 +480,8 @@ class Fields:
     def enterable(self, hover):
         """Can the arm get from the ready pose to this hover pose and back along a straight joint motion, with
         nothing but the shelf there?"""
+        if not self.entry:
+            return True
         key = hover.tobytes()
         if key not in self._enter:
             home, hits = self.env.q_ready, self.env._static_hits
@@ -437,13 +489,15 @@ class Fields:
             self._enter[key] = not any(hits(home + (hover - home) * k / n) for k in range(n, 0, -1))
         return self._enter[key]
 
-    def spread(self, name, found):
-        """More branches from the enterable ones: each serves as IK start for the other grasps of the object, the
+    def spread(self, name, found, ids):
+        """More branches from the enterable ones: each serves as IK start for the grasps ``ids`` that have none, the
         nearest directions first. A pose near an enterable one usually is enterable too."""
         good = [p for p in found if self.enterable(p.hover)]
         have = {p.grasp["id"] for p in good}
+        if not self.entry:
+            return []
         turn = lambda a, b: abs((a["azimuth_deg"] - b["azimuth_deg"] + 180) % 360 - 180)
-        rows = [(g, p) for g in self.grasps(name).values() if g["id"] not in have
+        rows = [(g, p) for g in (self.grasps(name)[i] for i in ids) if g["id"] not in have
                 for p in sorted(good, key=lambda p: (turn(p.grasp, g), p.grasp["grasp_level"] != g["grasp_level"]))[:SEEDS]]
         if not rows:
             return []
@@ -496,6 +550,7 @@ class Fields:
         finally:
             del self.layer.grasps
         self._picks.clear()
+        self._asked.clear()
 
 
 def shortest(free, start, goal):
@@ -537,13 +592,17 @@ class Search(Sweep):
     combination. Orders: an object can only move after the blockers of one of its picks. Cells: a cell is scored by
     the share of target realisations, and of picks of the objects still to move, that survive an object there.
     A first round asks for a simple free move at every step and for cells that leave a known target realisation
-    alive; the second drops the first demand, the third both. ``rank=False`` takes the cells in random order.
+    alive; the second drops the first demand, the third both.
+
+    For ablations: ``rank=False`` (M7R) takes the cells in random order; ``lessons=False`` (M7L) learns nothing from
+    an object without a move; ``entry=False`` (M7E) leaves the free moves to the executor; M7X is both.
     """
 
-    def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True):
+    def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True, lessons=True, entry=True):
         super().__init__(view, self, seed, max_moves, lazy=True, repairs=REPAIRS)
-        self.fields, self.rank, self.hints, self._next, self._family = fields, rank, None, None, None
-        self._learned, self._news = {}, False
+        self.fields, self.rank, self.hints, self._next, self._family = fields, rank, None, None, []
+        self.lessons, fields.entry = lessons, entry
+        self._learned, self._news, self._tried, self._lines = {}, False, set(), {}
         self.number_of = {c: NUMBER[c] for c in self.cells}
         self.counters.update(cpu_s=0.0, actions=0, sets_from_fields=0, sets_with_detour=0, orders_refused=0)
         for name in self.objects:
@@ -563,38 +622,72 @@ class Search(Sweep):
         """More IK starts; from the second new pass on slow branches too."""
         fields = self.fields
         fields.chains.patient, fields.layer.n_random = number > 1, N_RANDOM
-        names = [TARGET, *(n for n in self.objects if n in fields._picks)]
+        names = [TARGET, *(n for n in self.objects if fields._picks.get(n))]
         fields.new_starts(names, fields.layer.ik_seed + 1000 * number)
-        self._family, self._learned = None, {}
+        self._family, self._tried, self._learned = [], set(), {}
 
     # -- which objects
 
-    def family(self):
-        """[(realisation, objects at their start that stop it), ...] for the target on a straight carry."""
-        if self._family is None:
-            f, pairs, lines = self.fields, [], {}
-            others = {o: c for o, c in f.start.items() if o != TARGET}
-            for p in f.picks(TARGET):
-                a = p.grasp["azimuth_deg"]
-                if a not in lines:
-                    line = [p.grasp["position"][:2].copy(), cell_xy(f.goal)]
-                    lines[a] = line, f.along(TARGET, a, line)
-                if len(f.blockers(np.minimum(p.margin, lines[a][1]), others)) <= self.limit:
-                    pairs.append((p, lines[a][0]))
-            self._family = [(m, f.blockers(m.margin, others)) for m in f.moves(pairs, f.goal) if m]
+    def family(self, size):
+        """[(realisation, objects at their start that stop it), ...] for the target on a straight carry: complete for
+        sets of at most ``size`` objects.
+
+        Best first: what stops the hand is known for nothing, what stops the approach comes next, and the rest of the
+        motion last. Each is a lower bound on the set of the whole motion, so a realisation is evaluated further only
+        while its bound does not exceed ``size``."""
+        f, others = self.fields, self._others()
+        line = [f._grasp_xy(TARGET), cell_xy(f.goal)]
+        lines = {g["azimuth_deg"]: None for g in f.grasps(TARGET).values()}
+        for a in lines:
+            lines[a] = np.minimum(f.at_pick(TARGET, a), self._along(a, line))
+        near = {a: len(f.blockers(field, others)) for a, field in lines.items()}
+        known = f.evaluate(TARGET, [g for g, v in f.grasps(TARGET).items() if near[v["azimuth_deg"]] <= size])
+        new = [p for p in known if id(p) not in self._tried and near[p.grasp["azimuth_deg"]] <= size
+               and len(f.blockers(np.minimum(p.margin, lines[p.grasp["azimuth_deg"]]), others)) <= size]
+        self._tried.update(map(id, new))
+        self._family += [(m, f.blockers(m.margin, others)) for m in f.moves([(p, line) for p in new], f.goal) if m]
         return self._family
+
+    def _along(self, azimuth, line):
+        if azimuth not in self._lines:
+            self._lines[azimuth] = self.fields.along(TARGET, azimuth, line)
+        return self._lines[azimuth]
 
     def _others(self, gone=()):
         return {o: c for o, c in self.fields.start.items() if o != TARGET and o not in gone}
 
     def _as_found(self, size, number):
-        subsets = [frozenset(s) for s in combinations(self.objects, size)]
-        count = {s: sum(b <= s for _, b in self.family()) for s in subsets}
-        direct = sorted((s for s in subsets if count[s]), key=lambda s: -count[s])
+        """The sets of one size. Before a larger size is tried, the slow postures of the target are asked as well."""
+        known = set()
+        for subset in self._sets(size, number):
+            known.add(subset)
+            yield subset
+        chains = self.fields.chains
+        if size > self.limit or chains.patient or not chains.slow:
+            return
+        chains.patient = True
+        try:
+            self.fields.again(TARGET)
+            self._family, self._tried = [], set()
+            more = [s for s in self._sets(size, number) if s not in known]
+        finally:
+            chains.patient = False
+        self.counters["sets_from_slow"] = self.counters.get("sets_from_slow", 0) + len(more)
+        yield from more
+
+    def _sets(self, size, number):
         f = self.fields
-        hands = {a: f.blockers(f.hand(TARGET, a, cell_xy(f.goal)), self._others())
-                 for a in {p.grasp["azimuth_deg"] for p in f.picks(TARGET)}}
-        need = {f.blockers(p.margin, self._others()) | hands[p.grasp["azimuth_deg"]] for p in f.picks(TARGET)}
+        if not size:                                     # stops at the first motion that works
+            self.counters["subsets_asked"] += 1
+            if f.act(TARGET, f.goal, self._others()):
+                yield ()
+            return
+        subsets = [frozenset(s) for s in combinations(self.objects, size)]
+        family = self.family(size)
+        count = {s: sum(b <= s for _, b in family) for s in subsets}
+        direct = sorted((s for s in subsets if count[s]), key=lambda s: -count[s])
+        need = {f.blockers(f.at_pick(TARGET, a), self._others()) | f.blockers(f.hand(TARGET, a, cell_xy(f.goal)), self._others())
+                for a in {g["azimuth_deg"] for g in f.grasps(TARGET).values()}}
         for subset in direct:
             if size > self.limit:
                 return
@@ -617,8 +710,8 @@ class Search(Sweep):
         """Orders in which every object can be picked once those before it are gone, the freest first."""
         f, result = self.fields, []
         for order in permutations(subset):
-            free = [sum(not f.obstructed(p.margin, {o: c for o, c in f.start.items() if o != n and o not in order[:k]})
-                        for p in f.picks(n)) for k, n in enumerate(order)]
+            free = [len(f.picks(n, {o: c for o, c in f.start.items() if o != n and o not in order[:k]}))
+                    for k, n in enumerate(order)]
             if all(free):
                 result.append((-min(free, default=0), order))
             else:
@@ -637,9 +730,9 @@ class Search(Sweep):
 
     def _place(self, subset, number, dead=()):
         f, rng = self.fields, self._rng(number, *(self.objects.index(n) for n in subset))
-        targets = [m for m, b in self.family() if b <= set(subset)] or f.act(TARGET, f.goal, self._others(subset))
+        targets = subset and [m for m, b in self.family(len(subset)) if b <= set(subset)] or f.act(TARGET, f.goal, self._others(subset))
 
-        def search(order, moved, alive, arm, before, strict, easy):
+        def search(order, moved, alive, arm, before, strict, easy, left):
             where = {**f.start, **moved}
             if not order:
                 if (before, TARGET) in dead:
@@ -659,8 +752,8 @@ class Search(Sweep):
                 first = frozenset(gone | set(later[:k]))
                 present = {o: c for o, c in where.items() if o != other and (o not in first or o in moved)}
                 known = self._learned.get((first, other)) if strict else None
-                group = f.picks(other) if known is None else [m for c, m in known if c not in moved.values()]
-                groups.append([x.margin for x in group if not f.obstructed(x.margin, present)])
+                groups.append([p.margin for p in f.picks(other, present)] if known is None else
+                              [m.margin for c, m in known if c not in moved.values() and not f.obstructed(m.margin, present)])
             for k, group in enumerate(groups):
                 share = (np.array(group) >= r + PLACED).mean(0) if group else np.zeros(len(CENTRES))
                 score += share
@@ -687,23 +780,26 @@ class Search(Sweep):
                 if not moves:
                     continue
                 stuck = False
-                rest = search(later, {**moved, name: k}, left_alive, moves[0].end, (*before, (name, cell)), strict, easy)
+                rest = search(later, {**moved, name: k}, left_alive, moves[0].end, (*before, (name, cell)), strict, easy, left)
                 if rest is not None:
                     return [(name, cell, moves), *rest]
                 if self._news:
                     return None
-            if stuck and before and not easy and (frozenset(moved), name) not in self._learned:
+            if self.lessons and stuck and before and not easy and (frozenset(moved), name) not in self._learned:
                 self._learn(frozenset(moved), name)
             return None
 
         orders = self.orders(subset)
-        for strict, easy in ((True, True), (True, False), (False, False)):
-            left = [QUERIES * (number + 1)]
+        for strict, easy in ((True, True), (True, False), (False, False))[not f.entry:]:
+            total = [QUERIES * (number + 1)]
             for order in orders:
+                left = [min(total[0], PER_ORDER * (number + 1))]
+                spare = total[0] - left[0]
                 self._news, found = True, None
                 while self._news and found is None:                    # again after each lesson
                     self._news = False
-                    found = search(order, {}, targets, None, (), strict, easy)
+                    found = search(order, {}, targets, None, (), strict, easy, left)
+                total[0] = spare + left[0]
                 if found is not None:
                     self._next = [[m.hint for m in moves] for *_, moves in found]
                     return as_sequence([(n, c) for n, c, _ in found[:-1]])

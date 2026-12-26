@@ -15,17 +15,37 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from .metrics import FULL, best, per_scene, plans, sign_test, solved
+import numpy as np
+
+from .metrics import FULL, best, draws, per_scene, plans, sign_test, solved
 from .metrics2 import (capped, compare, curve, difference_interval, groups, heights_table, load, order,
                        ratio_interval, spent, summary, write)
 
 BUDGETS = (5.0, 10.0, 15.0, 23.43, 46.86, 93.72)
-CONTRASTS = (("M7", "M6F"), ("M7", "M6"), ("M6F", "M6"))
+CONTRASTS = (("M7", "M6F"), ("M7", "M6"), ("M6F", "M6"), ("M7", "M7R"), ("M7", "M7L"), ("M7", "M7E"), ("M7", "M7X"))
 # guidance: {arm-object contact predicted?: {at the true height?: method}}
 CELLS = {"A": "M3H", "B": "M4H", "C": "M3", "D": "M4"}
 FACTORS = (("height, no contact (B - A)", "B", "A"), ("height, with contact (D - C)", "D", "C"),
            ("contact at 0.55 m (C - A)", "C", "A"), ("contact at the true height (D - B)", "D", "B"),
            ("both (D - A)", "D", "A"))
+
+
+def primary(pairs, new="M7", old="M6F"):
+    """The two formal tests share 5%: 97.5% intervals for each. One row."""
+    chosen = [p for p in pairs if {new, old} <= set(p["runs"])]
+    a, b = ([capped(p["runs"][m]) for p in chosen] for m in (new, old))
+    gain = [solved(p["runs"][new], FULL) - solved(p["runs"][old], FULL) for p in chosen]
+    (x, count), (y, _), (g, _) = per_scene(chosen, a), per_scene(chosen, b), per_scene(chosen, gain)
+    pick = draws(len(x))
+    wide = lambda v: tuple(map(float, np.percentile(v, (1.25, 98.75))))
+    low, high = wide(x[pick].sum(1) / y[pick].sum(1))
+    worst, best_ = wide(g[pick].sum(1) / count[pick].sum(1))
+    ratio = mean(a) / mean(b)
+    return {"new": new, "old": old, "pairs": len(chosen), "scenes": len(x), "mean_new_s": mean(a), "mean_old_s": mean(b),
+            "ratio": ratio, "low97.5": low, "high97.5": high, "solved_new": sum(solved(p["runs"][new], FULL) for p in chosen),
+            "solved_old": sum(solved(p["runs"][old], FULL) for p in chosen), "coverage_diff": mean(gain),
+            "coverage_low97.5": worst, "coverage_high97.5": best_, "coverage_condition": worst > -.03,
+            "faster": high < 1 and worst > -.03, "useful": high < 1 and worst > -.03 and ratio <= .8}
 
 
 def quality(pairs, contrasts):
@@ -167,6 +187,8 @@ def main(argv=None):
     found = {"flow": [flow], "summary": summary(pairs, methods, BUDGETS), "heights": heights_table(pairs, methods),
              "budget_curve": curve(pairs, methods), "costs": costs(pairs, methods), "endings": endings(pairs, methods),
              "time_use": spent(pairs, methods)}
+    if args.part == "main" and {"M7", "M6F"} <= set(methods):
+        found["primary"] = [primary(pairs)]
     if args.part == "main":
         found.update(comparisons=compare(pairs, methods, contrasts, BUDGETS), quality=quality(pairs, contrasts),
                      profile=profile(pairs, methods), answers=answers(pairs, contrasts), only_one=moved(pairs, contrasts))

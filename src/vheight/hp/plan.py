@@ -232,7 +232,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 if method in ("M6N", "M4r"):
                     hypo.layer.footprint_first = method == "M6N"
             if method in FIELDS:
-                stream = hypo = use.Search(view, layer.fields, seed, max_moves, rank=method != "M7R")
+                stream = hypo = use.Search(view, layer.fields, seed, max_moves, rank=method != "M7R", lessons=method not in ("M7L", "M7X"), entry=method not in ("M7E", "M7X"))
             else:
                 stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
                               rank_subsets=rank_subsets, rank_cells=rank_cells)
