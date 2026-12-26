@@ -98,6 +98,7 @@ class Answer:
         self.ok = plan is not None
         self.sure = self.ok and sure
         self.arm = np.asarray(plan["segments"][-1]["q"][-1], float) if self.ok else None
+        self.hint = (plan["grasp_id"], plan["branch"]) if self.ok else None
         self.stages = {} if self.ok else count_stages(failures)
         self.objects = [] if self.ok else sorted({o for f in failures for o in f["objects"]})
         # every branch fails before the object has left its place: no destination can help here

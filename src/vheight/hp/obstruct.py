@@ -27,7 +27,7 @@ from .hypo import REMOVED, Guide, Shared, more_solutions
 from .motion import DISTINCT, N_RANDOM, RETREATS, Failure, Motion, solve_ik
 from .planar import BANDS, GAP, PITCH, SIDE, X0, Planar, cell_xy, half_widths
 from .shadow import CENTRES, NUMBER, Chains, Shadow
-from .streams import MAX_MOVES, REPAIRS, TARGET, Sweep, as_sequence
+from .streams import CELL_TRIES, MAX_MOVES, QUESTIONS, REPAIRS, TARGET, Sweep, as_sequence
 
 ARM = 0.005                       # OBJECT_MARGIN of the source
 CHUNK = 8                         # realisations evaluated together
@@ -195,6 +195,7 @@ class Fields:
         self._hands, self._asked = {}, {}              # hand fields at the pick; grasps whose arm motion was evaluated
         self.counters = {"picks": 0, "moves": 0, "routes": 0}
         self._enter, self._solved = {}, {}
+        self.scalar = False                            # M7S: carry, lower and retreat one by one with the source's own chain
         self.entry = True                              # reason about the free move that leads to a pick (off: M7E)
 
     # -- numbers
@@ -234,7 +235,9 @@ class Fields:
 
     def _arm(self, rows, widths, skip=1):
         """[(path, field of the arm) or None, ...] for chains ``rows``. The first pose belongs to the chain before."""
-        paths = self.chains(rows)
+        return self._fields_of(rows, self.chains(rows), widths, skip)
+
+    def _fields_of(self, rows, paths, widths, skip=1):
         keys = [(self.chains.key(*row), w) for row, w in zip(rows, widths)]
         new = {k: p for k, p in zip(keys, paths) if p is not None and k not in self._maps}
         if new:
@@ -337,7 +340,9 @@ class Fields:
             rows, live = [], list(state)
             for p, route, _, path, origin, points in state.values():
                 rows.append((path[-1], origin, points, p.grasp["R"]))
-            done = self._arm(rows, [state[k][0].grasp["open_width"] for k in live]) if rows else []
+            widths = [state[k][0].grasp["open_width"] for k in live]
+            done = [self._fields_of([r], [self.chains.one(r)], [w])[0] for r, w in zip(rows, widths)] if self.scalar else \
+                self._arm(rows, widths) if rows else []
             for key, result in zip(live, done):
                 p, route, margin, path, origin, points = state.pop(key)
                 if result is None:
@@ -596,11 +601,14 @@ class Search(Sweep):
 
     For ablations: ``rank=False`` (M7R) takes the cells in random order; ``lessons=False`` (M7L) learns nothing from
     an object without a move; ``entry=False`` (M7E) leaves the free moves to the executor; M7X is both.
+    ``cheap`` (M7O, on top of M7X): the same candidate sets and cells, sets in the order of their names, cells by the
+    distance the object travels, instead of by the motions that survive.
     """
 
-    def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True, lessons=True, entry=True):
+    def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True, lessons=True, entry=True, cheap=False):
         super().__init__(view, self, seed, max_moves, lazy=True, repairs=REPAIRS)
         self.fields, self.rank, self.hints, self._next, self._family = fields, rank, None, None, []
+        self.cheap = cheap
         self.lessons, fields.entry = lessons, entry
         self._learned, self._news, self._tried, self._lines = {}, False, set(), {}
         self.number_of = {c: NUMBER[c] for c in self.cells}
@@ -608,6 +616,23 @@ class Search(Sweep):
         for name in self.objects:
             fields.restrict(name, max_moves - 1)          # what is moved before it, at most
         fields.restrict(TARGET, max_moves)
+
+    def tabulate(self):
+        """M7T: every straight motion of every object to every free cell, before the search. The time is credited to
+        the clock and reported (``table_cpu_s``), so the run shows the most that any stored library of motions could
+        save. A planner that builds its table for the given height pays it on top."""
+        f, clock = self.fields, self.fields.layer.clock
+        began, budget, clock.budget_s = clock.spent(), clock.budget_s, math.inf
+        f.chains.patient = True
+        for name in [TARGET, *self.objects]:
+            picks, start = f.evaluate(name, list(f.grasps(name))), f._grasp_xy(name) if f.grasps(name) else None
+            for cell in ([f.goal] if name == TARGET else self.cells):
+                for k in range(0, len(picks), 64):
+                    f.moves([(p, [start, cell_xy(cell)]) for p in picks[k:k + 64]], cell)
+        f.chains.patient = False
+        took = clock.spent() - began
+        clock.start, clock.budget_s = clock.start + took, budget
+        self.counters.update(table_cpu_s=took, table_moves=f.counters["moves"])
 
     def next(self):
         began = time.process_time()
@@ -685,7 +710,7 @@ class Search(Sweep):
         subsets = [frozenset(s) for s in combinations(self.objects, size)]
         family = self.family(size)
         count = {s: sum(b <= s for _, b in family) for s in subsets}
-        direct = sorted((s for s in subsets if count[s]), key=lambda s: -count[s])
+        direct = sorted((s for s in subsets if count[s]), key=lambda s: 0 if self.cheap else -count[s])      # stable
         need = {f.blockers(f.at_pick(TARGET, a), self._others()) | f.blockers(f.hand(TARGET, a, cell_xy(f.goal)), self._others())
                 for a in {g["azimuth_deg"] for g in f.grasps(TARGET).values()}}
         for subset in direct:
@@ -762,7 +787,7 @@ class Search(Sweep):
             cells = [c for c in cells if NUMBER[c] not in moved.values() and usable[NUMBER[c]]]
             if self.rank:
                 home = CENTRES[f.start[name]]
-                cells.sort(key=lambda c: (-round(10 * score[NUMBER[c]] / len(groups)), np.linalg.norm(cell_xy(c) - home)))
+                cells.sort(key=lambda c: (0 if self.cheap else -round(10 * score[NUMBER[c]] / len(groups)), np.linalg.norm(cell_xy(c) - home)))
             stuck = True
             for cell in cells:
                 if (before, name, cell) in dead:
@@ -814,7 +839,7 @@ class FastGuide(Guide):
 
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
-        self._seen, self._ready = {}, set()
+        self._seen, self._ready, self._line, self._context = {}, set(), [], None
 
     def _touches(self, path, key):
         *head, name, at = key
@@ -871,3 +896,113 @@ class NoWayGuide(FastGuide):
 class FastNoWay(Fast):
     """M6G: M6F that leaves the free moves to the executor, as M7X does."""
     Layer = NoWayGuide
+
+
+class AheadGuide(NoWayGuide):
+    """M6G with the arm motions of carry, lowering and retreat in batches of ``CHUNK``, like ``Fields.moves``.
+
+    ``plan`` tries the branches in its usual order and stops at the first that works. The first is done alone. When it reaches
+    a later branch that is not computed yet, this layer computes the next ``CHUNK`` that can still be carried, stage by stage, and leaves
+    out what an object already stopped. Only caches are filled. The verdicts, and which branch comes first, are those
+    of ``NoWayGuide``. A chain that creeps along a joint limit is left to its own turn."""
+
+    def _upcoming(self, name, cell, table, found, order, seed):
+        self._line, self._context, self._first = list(order), (name, cell, table, found, seed), True
+
+    def _branch(self, name, cell, grasp, branch, *rest):
+        if self._first:                      # it often works: then nothing was computed for nothing
+            self._first = False
+        elif (grasp["id"], branch) in self._line:
+            self._compute(self._line.index((grasp["id"], branch)))
+        return super()._branch(name, cell, grasp, branch, *rest)
+
+    def _compute(self, at):
+        from ..scene_adapter import S
+        name, cell, table, found, seed = self._context
+        line, self._line, live, lift = self._line[at:], [], [], np.array([0, 0, S.CARRY_LIFT])
+        both = lambda g, q: [(q, g["position"], [g["position"] - g["approach"] * S.PRE_DIST], g["R"]), (q, g["position"], [g["position"] + lift], g["R"])]
+        self._maps([(row, table[g]["open_width"]) for g, k in line for row in both(table[g], found[g][k])])
+        for n, (g, k) in enumerate(line):
+            grasp = table[g]
+            paths = [self._open(row, grasp["open_width"]) for row in both(grasp, found[g][k])]
+            if any(p is None for p in paths):
+                continue
+            try:
+                route = self._route(name, cell, grasp, seed, 0)
+            except Failure:
+                continue
+            live.append((grasp, route, paths[1][-1]))
+            if len(live) == CHUNK:
+                self._line = line[n + 1:]
+                break
+        self.counters["ahead"] = self.counters.get("ahead", 0) + len(live)
+        put = lambda g, route: np.array([*route[-1], g["position"][2]])
+        carry = [(g, r, (q, g["position"] + lift, [np.array([x, y, g["position"][2] + lift[2]]) for x, y in r[1:]], g["R"])) for g, r, q in live]
+        lower = [(g, r, (p[-1], np.array([*r[-1], g["position"][2] + lift[2]]), [put(g, r)], g["R"])) for g, r, p in self._stage(carry)]
+        left = self._stage(lower)
+        for distance in RETREATS:
+            rows = [(g, r, (p[-1], put(g, r), [put(g, r) - g["approach"] * (distance or S.PRE_DIST)], g["R"]), p) for g, r, p in left]
+            self._stage([row[:3] for row in rows])
+            left = [(g, r, p) for g, r, row, p in rows if self._open(row, g["open_width"]) is None]
+
+    def _stage(self, rows):
+        """[(grasp, route, path), ...] of those whose chain works and meets no object."""
+        self.fields.chains([row for *_, row in rows])
+        self._maps([(row, g["open_width"]) for g, _, row in rows])
+        done = [(g, r, self._open(row, g["open_width"])) for g, r, row in rows]
+        return [item for item in done if item[2] is not None]
+
+    def _maps(self, rows):
+        """Clearance maps of the finished chains among ``rows`` that have none yet, all at once."""
+        focus, new = self.env.objects[self.env._focus_i]["name"], {}
+        for row, width in rows:
+            key = Chains.key(*row)
+            path = self._arm_chains.get(key)
+            if isinstance(path, list) and len(path) > 1 and (key, focus, width) not in self._seen:
+                new[key, focus, width] = path[1:]
+        if new:
+            lengths = [len(p) for p in new.values()]
+            field = self.fields.shadow([q for p in new.values() for q in p], np.repeat([h[2] for h in new], lengths))
+            for head, part in zip(new, np.split(field, np.cumsum(lengths)[:-1])):
+                self._seen[head] = part.min(0) - ARM
+
+    def _open(self, row, width):
+        """The path of a finished chain that no object stops in the present placement, else None."""
+        key = Chains.key(*row)
+        path = self._arm_chains.get(key)
+        if not isinstance(path, list):
+            return None
+        before, self.env._check_width = self.env._check_width, width
+        try:
+            return None if self._in_the_way(key, path) else path
+        finally:
+            self.env._check_width = before
+
+
+class FastAhead(Fast):
+    """M6B: M6G with batched carries."""
+    Layer = AheadGuide
+
+
+class Hinting(Sweep):
+    """M6H: the search of M6 that also tells the executor which grasp and posture it found, as M7 does.
+    ``cells`` and ``questions`` (M6W): its limits, which were set for plans of up to three moves."""
+
+    def __init__(self, *args, cells=CELL_TRIES, questions=QUESTIONS, **options):
+        super().__init__(*args, **options)
+        self.hints, self.cell_tries, self.questions = None, cells, questions
+
+    def next(self):
+        item = super().next()
+        self.hints = self._found(item[0]) if item and item[1] == "sweep" else None
+        return item
+
+    def _found(self, sequence):
+        """The answers that led to ``sequence``, once more from memory."""
+        moved, arm, hints, ask = {}, None, [], self.hypo
+        for name, cell in sequence:
+            answer = ask.relocation(name, tuple(cell), moved, arm, seed=self.passes)
+            hints.append([answer.hint] if answer.ok else [])
+            moved, arm = {**moved, name: tuple(cell)}, answer.arm
+        answer = ask.target(moved, seed=self.passes)
+        return [*hints, [answer.hint] if answer.ok else []]

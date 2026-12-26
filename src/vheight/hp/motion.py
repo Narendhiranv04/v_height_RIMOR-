@@ -413,8 +413,9 @@ class Motion:
                     waiting.append((0, gid, k))
         searches = (self.carry_iters, self.free_iters)
         for iters in ([(0, 0), searches] if first else [searches]):
-            tried, waiting = waiting, []
-            for _, gid, k in sorted(tried, key=lambda item: item[0]):          # stable
+            tried, waiting = sorted(waiting, key=lambda item: item[0]), []          # stable
+            self._upcoming(name, cell, table, found, [(g, k) for _, g, k in tried], seed)
+            for _, gid, k in tried:
                 self.clock.check()
                 self.counters["branches"] += 1
                 env._check_width = table[gid]["open_width"]
@@ -435,6 +436,9 @@ class Motion:
             return None, failures
         plans.sort(key=self.duration)
         return {**plans[0], "alternatives": plans[1:]}, failures
+
+    def _upcoming(self, name, cell, table, found, order, seed):
+        """The branches that ``plan`` is about to try, in this order. For a layer that computes ahead."""
 
     def _no_room(self, name, cell, grasp):
         """The failure of a carry route whose hand or object has no room where it starts or ends, else None.

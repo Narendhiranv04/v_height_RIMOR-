@@ -93,6 +93,10 @@ class Shadow:
         return out if by_link else out.min(1)
 
 
+class Creeping(Exception):
+    """A chain that needs more than ``SLOW`` IK iterations at one point."""
+
+
 class Chains:
     """The source's ``chain`` without its object check, many rows at once. Results go into the layer's own cache
     of arm chains, under the key and in the form ``Motion.arm_chain`` uses.
@@ -101,7 +105,7 @@ class Chains:
     a row is put aside (``slow``, no verdict) until ``patient`` is set."""
 
     def __init__(self, layer):
-        self.layer, self.rows, self.steps = layer, 0, 0
+        self.layer, self.rows, self.steps, self.ones = layer, 0, 0, 0
         self.patient, self.slow, self.partial = False, set(), {}
 
     @staticmethod
@@ -115,6 +119,30 @@ class Chains:
         if new:
             self._run(new)
         return [None if isinstance(cache.get(k, ()), tuple) else cache[k] for k in keys]
+
+    def one(self, row):
+        """The same verdict for a single row, from the source's own ``chain``: what a planner without batches does."""
+        cache, key, env = self.layer._arm_chains, self.key(*row), self.layer.env
+        if key not in cache and (self.patient or key not in self.slow):
+            ik, checks = env.ik, env.object_check
+
+            def capped(p, R, q, iters=60, tol=2e-4):
+                q = ik(p, R, q, iters=iters if self.patient else SLOW, tol=tol)
+                if not self.patient and max(env.pose_error(q, p, R)) > tol:
+                    raise Creeping
+                return q
+
+            env.ik, env.object_check = capped, False
+            try:
+                cache[key] = env.chain(*row)
+            except Creeping:
+                self.slow.add(key)
+            except RuntimeError as error:
+                cache[key] = classify_chain(str(error)), str(error)
+            finally:
+                env.ik, env.object_check = ik, checks
+            self.ones += 1
+        return None if isinstance(cache.get(key, ()), tuple) else cache[key]
 
     def reach(self, rows):
         """The part of each chain before its first problem."""

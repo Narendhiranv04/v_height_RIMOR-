@@ -12,8 +12,9 @@ import numpy as np
 
 from ..hv.bank import SIDE, TARGET, legal
 
-NEW = ("M6", "M6C", "M6N", "M6F", "M6G")    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7; that without free moves in the guidance
-FIELDS = ("M7", "M7R", "M7L", "M7E", "M7X")    # search over clearance fields; ablations: cells in random order, no lessons, free moves left to the executor, M7L and M7E together
+MATCHED = ("M6B", "M6H", "M6W")    # M6G with batched carries; also hints to the executor; also wider limits (v4)
+NEW = ("M6", "M6C", "M6N", "M6F", "M6G", *MATCHED)    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7; that without free moves in the guidance
+FIELDS = ("M7", "M7R", "M7L", "M7E", "M7X", "M7S", "M7O", "M7T")    # search over clearance fields; ablations: cells in random order, no lessons, free moves left to the executor, M7L and M7E together; M7S, M7O (v4): M7X with carries one by one, with cheap orders of sets and cells, on a complete motion table that is not charged
 ABLATION = ("M4s", "M4r", "M4c")    # M4 with M6's shorter smoothing; also one geometry cache; also hand room first and remembered blockers
 METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *FIELDS, *ABLATION)    # M4X, M3X: contact but no free moves; M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
 GUIDED = ("M3", "M4", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *ABLATION)
@@ -122,6 +123,7 @@ class Sweep(Stream):
     ``stuck(name, moved)`` and ``new_pass(number)``.
     One pass proposes at most one sequence per kept subset, smaller subsets first.
     """
+    cell_tries, questions = CELL_TRIES, QUESTIONS
 
     def __init__(self, view, hypo, seed, max_moves=MAX_MOVES, rank_subsets=False, rank_cells=False, lazy=False, repairs=0):
         self.objects, self.cells = movable(view), free_cells(view)
@@ -246,7 +248,7 @@ class Sweep(Stream):
         ``_with_repairs``."""
         rng = self._rng(number, *(self.objects.index(n) for n in subset))
         orders = list(permutations(subset))
-        left = [QUESTIONS]
+        left = [self.questions]
 
         def search(order, moved, arm, before=()):
             if not order:
@@ -257,7 +259,7 @@ class Sweep(Stream):
                 cells.sort(key=lambda c: self._blocked(name, c, subset))
             if (before, name) in dead:
                 return None
-            for cell in cells[:CELL_TRIES]:
+            for cell in cells[:self.cell_tries]:
                 if (before, name, cell) in dead:
                     continue
                 if left[0] <= 0 or self.hypo.stuck(name, moved):
@@ -315,4 +317,4 @@ def make(method, view, seed, *, hypo=None, record=None, max_moves=MAX_MOVES, ran
     if method == "M5":
         return Random(view, seed, max_moves)
     return Sweep(view, hypo, seed, max_moves, rank_subsets, rank_cells, lazy=method in NEW,
-                 repairs=REPAIRS if method in ("M6", "M6N", "M6F", "M6G") else 0)
+                 repairs=REPAIRS if method in ("M6", "M6N", "M6F", "M6G", *MATCHED) else 0)

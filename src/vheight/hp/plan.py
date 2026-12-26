@@ -16,12 +16,14 @@ from types import SimpleNamespace
 from . import heights
 from .clock import Clock, Deadline
 from .hypo import more_solutions, quick_ik
-from .streams import ABLATION, FIELDS, GUIDED, MAX_MOVES, NEW, TARGET, make
+from .streams import ABLATION, FIELDS, GUIDED, MATCHED, MAX_MOVES, NEW, REPAIRS, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
 CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
 AT_NOMINAL = ("M3", "M3R", "M3H", "M3X", "M6N")                     # guidance at 0.55 m whatever the height
+GRID = (*FIELDS, "M6F", "M6G", *MATCHED)           # on the clearance maps, with grid routes in the executor
+WIDE = {"cells": 36, "questions": 200}             # M6W: every cell; as many questions as M7's QUERIES
 SMOOTHING = 40                                      # M6: rounds of free-move smoothing in the executor (docs/reports/HP2_method.md)
 EXEC_TRIES = 4                                      # executions of one step per attempt
 REDO_PREFIX = 3                                     # every third failure also gives up the step before
@@ -37,9 +39,9 @@ def parts():
     from .execute import Execution, replay
     from .hypo import HandClear, Hypothetical, NoWays, Reached, Shared
     from .motion import Motion, warm
-    from .obstruct import Fast, FastNoWay, Fields, Planned, Search
+    from .obstruct import Fast, FastAhead, FastNoWay, Fields, Hinting, Planned, Search
     from .planar import fewest
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, NoWays=NoWays, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, NoWays=NoWays, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, FastAhead=FastAhead, Hinting=Hinting, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -212,11 +214,11 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         return True
 
     try:
-        layer = (use.Planned if method in (*FIELDS, "M6F", "M6G") else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
+        layer = (use.Planned if method in GRID else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
         if method in (*NEW, *FIELDS, *ABLATION):
             layer.smoothing, layer.footprint_first = SMOOTHING, method not in ("M4s", "M4r")
-        if method in (*FIELDS, "M6F", "M6G"):
+        if method in GRID:
             layer.fields = use.Fields(view, layer)
         run = use.Execution(layer)
         if run.failed:
@@ -224,7 +226,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         else:
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
-                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "FastNoWay" if method == "M6G" else "Shared" if method in ("M6", "M6C", "M4c", "M4r") else \
+                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "FastNoWay" if method == "M6G" else "FastAhead" if method in MATCHED else "Shared" if method in ("M6", "M6C", "M4c", "M4r") else \
                     "HandClear" if method in ("M4H", "M3H") else "NoWays" if method in ("M4X", "M3X") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
@@ -232,7 +234,12 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 if method in ("M6N", "M4r"):
                     hypo.layer.footprint_first = method == "M6N"
             if method in FIELDS:
-                stream = hypo = use.Search(view, layer.fields, seed, max_moves, rank=method != "M7R", lessons=method not in ("M7L", "M7X"), entry=method not in ("M7E", "M7X"))
+                stream = hypo = use.Search(view, layer.fields, seed, max_moves, rank=method != "M7R", lessons=method in ("M7", "M7R", "M7E"), entry=method in ("M7", "M7R", "M7L"), cheap=method == "M7O")
+                layer.fields.scalar = method == "M7S"
+                if method == "M7T":
+                    stream.tabulate()
+            elif method in ("M6H", "M6W"):
+                stream = use.Hinting(view, hypo, seed, max_moves, lazy=True, repairs=REPAIRS, **(WIDE if method == "M6W" else {}))
             else:
                 stream = make(method, view, seed, hypo=hypo, record=record, max_moves=max_moves,
                               rank_subsets=rank_subsets, rank_cells=rank_cells)

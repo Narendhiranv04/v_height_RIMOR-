@@ -11,6 +11,8 @@ This file applies to all work in this repository. Read [plan.md](plan.md) and [i
 
 ## Routing and ownership
 
+*The user names the models of each assignment. That choice replaces the defaults below (since 2026-12-22: Claude Opus 5.6 only, High for the lead, Medium for subagents).*
+
 - Lead is **Opus 5.5 High**: research design, reasoning, code review, interpretation and integration.
 - **Sol 6.2 Medium**: scoped implementation, tests, independent engineering review, bounded experiments and visualization.
 - **Gemini 4 Hydrogen High**: short targeted read-only inspection, bibliography/evidence extraction and spot checks.
@@ -29,6 +31,8 @@ This file applies to all work in this repository. Read [plan.md](plan.md) and [i
 
 ## Git and publication
 
-- User-authorized planning package only is public initially. This is a public GitHub repository. Keep raw data, credentials, private code/manuscripts, absolute paths, model weights, unreviewed outputs and private provenance out of commits (ignore local run data). Do not publish any subsequent experimental result or new code that exposes unpublished material without the user's approval of the actual diff.
+- User-authorized planning package only is public initially. This is a public GitHub repository. Keep raw data, credentials, private code/manuscripts, absolute paths, model weights, unreviewed outputs and private provenance out of commits (ignore local run data). Results and code of an assignment are published on its task branch under the rule below; anything that would expose unpublished private material still needs the user's approval of the actual diff.
+- **Push at the end of every assignment** (user decision, 2026-12-26; it replaces earlier "local commits only" handoffs). Before the final report: commit the reviewed, public-safe work, review the whole outgoing history (every intermediate commit, messages, author and committer, file names, figures), push **only the current task branch** to `origin`, and check with `git ls-remote` that the remote SHA equals the local `HEAD`. A local tracking ref is not proof. Give the user the verified SHA and links. If the push fails, report the exact blocker and the unsynced local SHA. Never push `main` or another branch, never merge, never open a pull request without a request.
+- Use the public author identity of the repository owner for commits, not a machine address. Prompts, attachments, private scene IDs, paths, server names, raw runs and traces stay out of Git.
 - Never force push, delete unrelated files, overwrite user changes, auto-merge or modify upstream. Pin source and task branches. Use clear commits, local report/manifest and handoff with exact command/validation status.
 - At each gate: report completed work, observed evidence, unresolved limitations, deviations and proposed next stage. P2 is the hard stop for review. A rigorous STOP decision is a valid outcome.
