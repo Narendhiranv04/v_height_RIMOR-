@@ -136,6 +136,19 @@ def moved(pairs, contrasts, until=FULL):
     return rows
 
 
+def difficulty(pairs, methods):
+    """By the fewest relocations any compared method found, and by the number of other objects. Added after the main
+    results were seen: descriptive. The first grouping depends on what the methods found."""
+    rows, known = [], lambda p: min((best(p["runs"][m])["relocations"] for m in methods if solved(p["runs"][m], FULL)), default=None)
+    for name, key in (("fewest_known", known), ("other_objects", lambda p: p["runs"][methods[0]].get("n_objects"))):
+        for value in sorted({key(p) for p in pairs} - {None}) + [None]:
+            chosen = [p for p in pairs if key(p) == value]
+            for m in methods if chosen else ():
+                rows.append({"by": name, "value": "none" if value is None else value, "pairs": len(chosen), "scenes": len({p["scene"] for p in chosen}),
+                             "method": m, "solved": sum(solved(p["runs"][m], FULL) for p in chosen), "capped_mean_s": mean(capped(p["runs"][m]) for p in chosen)})
+    return rows
+
+
 def factorial(pairs, checkpoints=BUDGETS):
     """Effects on the solve rate, on mean capped time (s) and on "better plan", and the interaction
     (D - C) - (B - A): what the true height adds when contact is predicted, beyond what it adds without."""
@@ -191,7 +204,7 @@ def main(argv=None):
         found["primary"] = [primary(pairs)]
     if args.part == "main":
         found.update(comparisons=compare(pairs, methods, contrasts, BUDGETS), quality=quality(pairs, contrasts),
-                     profile=profile(pairs, methods), answers=answers(pairs, contrasts), only_one=moved(pairs, contrasts))
+                     profile=profile(pairs, methods), difficulty=difficulty(pairs, methods), answers=answers(pairs, contrasts), only_one=moved(pairs, contrasts))
     else:
         found["factorial"] = factorial(pairs)
     args.out.mkdir(parents=True, exist_ok=True)

@@ -79,6 +79,31 @@ def budgets(panels, out, plt):
            ["A pair counts from the time a replay from scratch confirmed its first contact-free plan. " + UNKNOWN], kept, False)
 
 
+def by_difficulty(panels, out, plt):
+    """Mean capped time by the fewest relocations that any of the compared methods found."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(10, 4.6), sharey=True)
+    fig.subplots_adjust(left=.07, right=.98, top=.76, bottom=.24, wspace=.08)
+    kept = []
+    for axis, (folder, title) in zip(axes, panels):
+        rows = [r for r in read(folder / "difficulty.csv") if r["method"] in STYLE and r["by"] == "fewest_known" and r["value"] != "none"]
+        kept += [{"panel": title, **r} for r in rows]
+        for m, (label, colour, marker) in STYLE.items():
+            part = [r for r in rows if r["method"] == m]
+            if part:
+                axis.plot([int(r["value"]) for r in part], [float(r["capped_mean_s"]) for r in part], color=colour, marker=marker, ms=7,
+                          mec="white", mew=1.2, lw=2, label=label)
+        count = {int(r["value"]): r["pairs"] for r in rows}
+        axis.set_xticks(list(count), [f"{k}\nn = {n}" for k, n in count.items()])
+        axis.set_xlabel("Fewest relocations found by any compared method, number of pairs")
+        axis.set_title(title)
+        axis.grid(axis="y", color=GRID, lw=.8)
+    axes[0].set_ylim(0, max(float(r["capped_mean_s"]) for r in kept) * 1.06)
+    axes[0].set_ylabel("Mean CPU time to the first verified plan (s)")
+    legend(fig, axes[0])
+    finish(fig, plt, out, "by_difficulty", "The more objects must move, the more the search over clearance fields saves",
+           ["Post hoc and descriptive. Pairs that no compared method solved are left out. A pair that one method misses counts 93.72 s for it. " + UNKNOWN], kept, False)
+
+
 def guidance_study(tables, out, plt):
     """The 2 x 2 study: solve rate by budget, and the effects at each budget."""
     solved = {(r["method"]): r for r in read(tables / "summary.csv") if r["set"] == "all" and r["group"] == "all"}
@@ -201,6 +226,7 @@ def main(argv=None):
     by_height(args.main, args.out, plt, "by_height_main", "Up to three relocations: recovery and planning time by shelf height", [UNKNOWN])
     by_height(args.deep, args.out, plt, "by_height_deep", "Difficult scenes, up to five relocations: recovery and planning time by shelf height", [UNKNOWN])
     budgets([(args.main, "Up to 3 relocations"), (args.deep, "Difficult scenes, up to 5"), (args.ceiling, "Arm ceiling on, up to 3")], args.out, plt)
+    by_difficulty([(args.main, "Up to 3 relocations"), (args.deep, "Difficult scenes, up to 5")], args.out, plt)
     guidance_study(args.low, args.out, plt)
 
 

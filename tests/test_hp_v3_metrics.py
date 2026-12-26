@@ -54,6 +54,12 @@ class MetricTests(unittest.TestCase):
         first = M.primary(pairs)
         self.assertAlmostEqual(first["ratio"], (4 + 4 + 4 + 93.72) / (8 + 93.72 + 8 + 8))
         self.assertFalse(first["faster"])
+        for p in pairs:
+            for x in p["runs"].values():
+                x["n_objects"] = 3
+        hard = {(r["by"], r["value"], r["method"]): (r["pairs"], r["solved"]) for r in M.difficulty(pairs, ["M7", "M6F"])}
+        self.assertEqual((hard["fewest_known", 1, "M6F"], hard["fewest_known", 2, "M7"]), ((3, 2), (1, 0)))
+        self.assertEqual(hard["other_objects", 3, "M7"], (4, 3))
         self.assertEqual({r["pairs"] for r in M.moved(pairs, [("M7", "M6F")])}, {1})
 
 
