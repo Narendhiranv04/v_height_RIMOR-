@@ -37,8 +37,6 @@ WIDE = 0.002                      # m, extra room asked from a searched route be
 SPACING = 0.08                    # rad between tested poses of a free move (the source's own check uses 0.02)
 PLACED = 0.003                    # m, allowance for where a moved object really stands
 SEEDS = 3                         # enterable branches used as IK starts per other grasp
-EASY = 2                          # realisations with a simple free move that are enough
-PATIENT = 3 * CHUNK               # so many without one are enough to go on without
 STARTS = 20                       # random IK starts per grasp in the first pass; later passes use N_RANDOM
 HINTS = 6                         # realisations handed to the executor per step
 QUERIES = 60                      # actions evaluated per set of objects in the first pass; grows with the pass
@@ -368,48 +366,48 @@ class Fields:
 
     # -- questions
 
-    def act(self, name, cell, where, arm=None, easy_only=False, most=HINTS):
+    def act(self, name, cell, where, arm=None, easy_only=False):
         """Realisations of ``name`` -> ``cell`` that nothing in ``where`` stops, the closest to ``arm`` first.
 
         Evaluates in chunks and stops at the first chunk with a hit. ``easy_only``: only those with a simple free
         move from ``arm``. An empty list is a miss of the sampled grasps, branches and routes, not a proof."""
         where = {o: c for o, c in where.items() if o != name}
         arm = self.env.q_ready if arm is None else arm
-        end, todo, seen = cell_xy(cell), [], {}
+        end, rest, room = cell_xy(cell), [], {}
         for p in self.picks(name):
             a = p.grasp["azimuth_deg"]
-            if self.obstructed(p.margin, where):
-                continue
-            if a not in seen:
-                seen[a] = not self.obstructed(self.hand(name, a, end), where)
-            if seen[a]:
-                todo.append(p)
-        todo.sort(key=lambda p: (not self.enterable(p.hover), np.abs(p.hover - arm).max()))
+            if not self.obstructed(p.margin, where):
+                if a not in room:
+                    room[a] = not self.obstructed(self.hand(name, a, end), where)
+                if room[a]:
+                    rest.append(p)
+        rest.sort(key=lambda p: (not self.enterable(p.hover), np.abs(p.hover - arm).max()))
+        for simple in (True, False):               # the free move first: it is cheap and does not depend on ``cell``
+            for chunk in self._chunks(name, cell, where, (p for p in rest if self.simple(p, where, arm) == simple)):
+                found = [m for m in self.moves(chunk, cell) if m and not self.obstructed(m.margin, where)]
+                if found:
+                    return found[:HINTS]
+            if easy_only:
+                break
+        return []
+
+    def _chunks(self, name, cell, where, picks):
+        """(pick, route) pairs in groups: straight carries as they come, then those that go around something."""
         straight, around = [], []
-        for p in todo:
+        for p in picks:
             line = self.route(name, p.grasp["azimuth_deg"], cell, where)
             if line is not None:
                 (straight if len(line) == 2 else around).append((p, line))
-        found = []
+            if len(straight) == CHUNK:
+                yield straight
+                straight = []
         for group in (straight, around):
             for k in range(0, len(group), CHUNK):
-                new = [m for m in self.moves(group[k:k + CHUNK], cell) if m and not self.obstructed(m.margin, where)]
-                easy = self.easy(new, where, arm)
-                if easy:
-                    return easy
-                found += new
-                if len(found) >= PATIENT and not easy_only:
-                    break
-        return [] if easy_only else found[:most]
+                yield group[k:k + CHUNK]
 
-    def easy(self, moves, where, arm):
-        """Up to ``EASY`` of ``moves`` that a simple free move reaches from ``arm``."""
-        result = []
-        for m in moves:
-            if len(result) < EASY and self.transit(arm, m.pick.hover, m.pick.grasp["open_width"],
-                                                   {**where, m.pick.name: self.start[m.pick.name]}):
-                result.append(m)
-        return result
+    def simple(self, pick, where, arm):
+        """Does a simple free move lead from ``arm`` to this pick?"""
+        return self.transit(arm, pick.hover, pick.grasp["open_width"], {**where, pick.name: self.start[pick.name]})
 
     # -- free moves
 
@@ -545,6 +543,7 @@ class Search(Sweep):
     def __init__(self, view, fields, seed, max_moves=MAX_MOVES, rank=True):
         super().__init__(view, self, seed, max_moves, lazy=True, repairs=REPAIRS)
         self.fields, self.rank, self.hints, self._next, self._family = fields, rank, None, None, None
+        self._learned, self._news = {}, False
         self.number_of = {c: NUMBER[c] for c in self.cells}
         self.counters.update(cpu_s=0.0, actions=0, sets_from_fields=0, sets_with_detour=0, orders_refused=0)
         for name in self.objects:
@@ -561,12 +560,12 @@ class Search(Sweep):
             self.counters["cpu_s"] += time.process_time() - began
 
     def new_pass(self, number):
-        """More IK starts, slow branches included."""
+        """More IK starts; from the second new pass on slow branches too."""
         fields = self.fields
-        fields.chains.patient, fields.layer.n_random = True, N_RANDOM
+        fields.chains.patient, fields.layer.n_random = number > 1, N_RANDOM
         names = [TARGET, *(n for n in self.objects if n in fields._picks)]
         fields.new_starts(names, fields.layer.ik_seed + 1000 * number)
-        self._family = None
+        self._family, self._learned = None, {}
 
     # -- which objects
 
@@ -626,9 +625,19 @@ class Search(Sweep):
                 self.counters["orders_refused"] += 1
         return [order for _, order in sorted(result)]
 
+    def _learn(self, gone, name):
+        """``name`` had no move left among the cells chosen for ``gone``. Look at all its moves with ``gone`` out of
+        the shelf. From now on the cells for ``gone`` are chosen so that one of these survives; if there is none, no
+        choice of cells can help and the order is given up."""
+        f = self.fields
+        rest = {o: c for o, c in f.start.items() if o not in gone and o != name}
+        self._learned[gone, name] = [(NUMBER[c], m) for c in self.cells for m in f.act(name, c, rest)]
+        self._news = True
+        self.counters["lessons"] = self.counters.get("lessons", 0) + 1
+
     def _place(self, subset, number, dead=()):
         f, rng = self.fields, self._rng(number, *(self.objects.index(n) for n in subset))
-        targets = [m for m, b in self.family() if b <= set(subset)] or f.act(TARGET, f.goal, self._others(subset), most=99)
+        targets = [m for m, b in self.family() if b <= set(subset)] or f.act(TARGET, f.goal, self._others(subset))
 
         def search(order, moved, alive, arm, before, strict, easy):
             where = {**f.start, **moved}
@@ -638,19 +647,22 @@ class Search(Sweep):
                 there, pose = {o: c for o, c in where.items() if o != TARGET}, f.env.q_ready if arm is None else arm
                 last = sorted((m for m in alive if not f.obstructed(m.margin, there)),
                               key=lambda m: (not f.enterable(m.pick.hover), np.abs(m.pick.hover - pose).max()))
-                last = f.easy(last, there, pose) or f.act(TARGET, f.goal, there, pose, True) or (
+                last = [m for m in last if f.simple(m.pick, there, pose)] or f.act(TARGET, f.goal, there, pose, True) or (
                     [] if easy else last or f.act(TARGET, f.goal, there, pose))
                 return [(TARGET, f.goal, last[:HINTS])] if last else None
             name, later = order[0], order[1:]
             if (before, name) in dead:
                 return None
             r, score, usable = f.radius[name], np.zeros(len(CENTRES)), np.ones(len(CENTRES), bool)
-            groups = [[m.margin for m in alive]]
+            groups, gone = [[m.margin for m in alive]], {n for n, _ in before} | {name}
             for k, other in enumerate(later):
-                present = {o: c for o, c in where.items() if o not in (name, other) and o not in later[:k]}
-                groups.append([p.margin for p in f.picks(other) if not f.obstructed(p.margin, present)])
+                first = frozenset(gone | set(later[:k]))
+                present = {o: c for o, c in where.items() if o != other and (o not in first or o in moved)}
+                known = self._learned.get((first, other)) if strict else None
+                group = f.picks(other) if known is None else [m for c, m in known if c not in moved.values()]
+                groups.append([x.margin for x in group if not f.obstructed(x.margin, present)])
             for k, group in enumerate(groups):
-                share = (np.array(group) >= r).mean(0) if group else np.zeros(len(CENTRES))
+                share = (np.array(group) >= r + PLACED).mean(0) if group else np.zeros(len(CENTRES))
                 score += share
                 usable &= (share > 0) if k or strict else True
             cells = [self.cells[k] for k in rng.permutation(len(self.cells))]
@@ -658,9 +670,14 @@ class Search(Sweep):
             if self.rank:
                 home = CENTRES[f.start[name]]
                 cells.sort(key=lambda c: (-round(10 * score[NUMBER[c]] / len(groups)), np.linalg.norm(cell_xy(c) - home)))
+            stuck = True
             for cell in cells:
                 if (before, name, cell) in dead:
                     continue
+                k = NUMBER[cell]
+                left_alive = [m for m in alive if m.margin[k] >= r + PLACED]
+                if not left_alive and not f.act(TARGET, f.goal, {o: c for o, c in {**where, name: k}.items() if o not in later}):
+                    continue                              # no way for the target around this cell either
                 if left[0] <= 0:
                     return None
                 left[0] -= 1
@@ -669,18 +686,24 @@ class Search(Sweep):
                 moves = f.act(name, cell, where, arm, easy)
                 if not moves:
                     continue
-                k = NUMBER[cell]
-                rest = search(later, {**moved, name: k}, [m for m in alive if m.margin[k] >= r], moves[0].end,
-                              (*before, (name, cell)), strict, easy)
+                stuck = False
+                rest = search(later, {**moved, name: k}, left_alive, moves[0].end, (*before, (name, cell)), strict, easy)
                 if rest is not None:
                     return [(name, cell, moves), *rest]
+                if self._news:
+                    return None
+            if stuck and before and not easy and (frozenset(moved), name) not in self._learned:
+                self._learn(frozenset(moved), name)
             return None
 
         orders = self.orders(subset)
         for strict, easy in ((True, True), (True, False), (False, False)):
             left = [QUERIES * (number + 1)]
             for order in orders:
-                found = search(order, {}, targets, None, (), strict, easy)
+                self._news, found = True, None
+                while self._news and found is None:                    # again after each lesson
+                    self._news = False
+                    found = search(order, {}, targets, None, (), strict, easy)
                 if found is not None:
                     self._next = [[m.hint for m in moves] for *_, moves in found]
                     return as_sequence([(n, c) for n, c, _ in found[:-1]])

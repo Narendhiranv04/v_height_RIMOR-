@@ -38,7 +38,8 @@ def parts():
     from .hypo import HandClear, Hypothetical, Reached, Shared
     from .motion import Motion, warm
     from .obstruct import Fast, Fields, Planned, Search
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, Fast=Fast, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
+    from .planar import fewest
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, Fast=Fast, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -243,6 +244,8 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 empty, after = empty + 1, after + bool(best)
                 stop = ("shorter_passes_over" if after >= PASSES_AFTER else None) if best else \
                     "stream_empty" if empty >= EMPTY_PASSES else None
+                if method in FIELDS and not best and not stop and stream.passes == 1 and use.fewest(view, max_moves) > max_moves:
+                    stop = "proved_none"
                 continue
             empty, (sequence, source) = 0, item
             entry = {"source": source, "sequence": sequence, "start_cpu_s": round(clock.spent(), 3)}
@@ -259,6 +262,8 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             else:
                 stream.limit, after = best["summary"]["relocations"] - 1, 0
                 stop = "direct_solution" if stream.limit < 0 else None
+                if method in FIELDS and not stop and best["summary"]["relocations"] <= use.fewest(view, max_moves):
+                    stop = "proved_fewest"             # nothing shorter exists at any height (planar.fewest)
         if polish and best:
             shorten(executor, best, confirm)
     except Deadline:
@@ -273,6 +278,9 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     if not best:
         failure = {**{k: v for k, v in (furthest or {"stage": "start" if stop == "INVALID_START" else "none",
                                                      "objects": []}).items() if k != "solved"}, "evidence": "UNKNOWN"}
+        if stop == "proved_none":
+            failure["evidence"] = f"CERTIFIED_INFEASIBLE: no plan with at most {max_moves} relocations, each object once, " \
+                "level hand in the source's directions, objects as columns, at any height (planar.fewest)"
     return {"method": method, "h": h, "seed": int(seed), "budget_s": float(budget_s), "max_moves": max_moves,
             "ranking": {"subsets": rank_subsets, "cells": rank_cells}, "ceiling_relaxed": ceiling_relaxed,
             "solved": best is not None, "class": summary.get("class"), "sequence": summary.get("sequence"),

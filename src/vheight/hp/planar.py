@@ -118,3 +118,21 @@ class Routes:
                         name, goal, azimuth, {o: c for o, c in where.items() if o not in gone}):
                     found.append(frozenset(gone))
         return found
+
+
+STANDING = 5e-4                          # m: how far a settled start may lie from its cell centre in a proof
+
+
+def fewest(view, largest=3):
+    """Lower bound on the relocations of any plan of the grammar for this scene, at every shelf height and for every
+    arm that holds the level hand: the target moves once, from its start to its goal, in one of the finite hand
+    directions, and what does not leave its start still stands there. ``largest + 1`` means: more than ``largest``."""
+    exact, loose = Planar(view, STANDING), Planar(view, SLACK + STANDING)
+    routes, best = Routes(loose), largest + 1
+    where = {n: c for n, c in exact.start.items() if n != TARGET}
+    for azimuth in AZIMUTHS:
+        least = len(exact.end_blockers(TARGET, exact.goal, azimuth, exact.start))
+        if least < best:
+            sets = routes.clearing_sets(TARGET, exact.goal, azimuth, where, best - 1)
+            best = min(best, max(least, min(map(len, sets), default=best)))
+    return best
