@@ -84,9 +84,12 @@ def index(xy):
 
 
 class Routes:
-    """Connectivity of the carry in the plane. The source checks a route every 3 mm. Consecutive checked points lie
-    in the same or in neighbouring grid squares, and each has a grid point within ``SLACK``. So with ``tol`` of at
-    least ``SLACK`` plus the placement error, "not connected" on the 8-neighbour grid proves that no route exists."""
+    """Connectivity of the carry in the plane. The source checks a route about every 3 mm, on short legs up to 4.5 mm
+    (it rounds the count down). Each checked point has a grid point within ``SLACK``. Two consecutive points mostly lie
+    in the same or in neighbouring grid squares. If they skip a square, they have a common neighbour within 3.0 mm of
+    one of them. A grid point blocked with ``tol`` stands for a blocked disc of radius ``tol`` less the placement error.
+    So with ``tol`` = ``SLACK`` + 0.5 mm, "not connected" on the 8-neighbour grid proves that no route exists, as long
+    as the standing objects are within 0.3 mm of their cell centres."""
 
     def __init__(self, planar):
         self.planar, self._masks = planar, {}

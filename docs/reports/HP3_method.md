@@ -35,7 +35,7 @@ So a better model is a **switch**, not a smooth field:
 
 where `H(y)` is the set of heights at which posture `y` works (median length 19 cm). The smallest set can only change at an end of some `H(y)`, apart from the rare crossings. This is an empirical statement about found postures of this robot and shelf, not a theorem.
 
-**Lower bound for all heights.** Keep only the hand part, over all 16 directions. It is a relaxation of every `X_h(a)`. The fewest objects whose removal leaves the target a hand route (`planar.fewest`) is therefore a lower bound on the relocations of every plan of this grammar, at every height. "Blocked" is tested with 0.5 mm for the settled start and 2.8 mm for the grid, so that it is a proof for the source's own 3 mm sampling.
+**Lower bound for all heights.** Keep only the hand part, over all 16 directions. It is a relaxation of every `X_h(a)`. The fewest objects whose removal leaves the target a hand route (`planar.fewest`) is therefore a lower bound on the relocations of every plan of this grammar, at every height. "Blocked" is tested with 0.5 mm for the settled start and 2.8 mm for the grid. The source samples a route every 3 to 4.5 mm, and the bound covers this as long as the objects stand within 0.3 mm of their cell centres. **Conditions of the proof:** this grammar (the target moves once), a level hand in 16 directions, objects as columns.
 
 **Evidence levels.** *Proved*: only the lower bound. *Not found*: everything else that fails (sampled IK, finite routes, limited search). *Verified*: executed without contact and replayed.
 
@@ -52,7 +52,7 @@ where `H(y)` is the set of heights at which posture `y` works (median length 19 
 | Simplest rival | M6 with the same fast primitives | a larger IK cache | M6 repair |
 | Cheapest test that kills it | search on fields not better than M6 on the same primitives | IK is a small share of the time | count failures that a nogood would have avoided |
 
-**Challenge.** B addresses a small share of the time and needs a new library whenever object heights change. C alone attacks failures that M6 rarely has: most lost time is spent asking, not failing. A is exposed to the objection "this is only faster collision checking". The answer must be an experiment: **M6F**, which is M6 on exactly the primitives of A (clearance maps, chains in batches, grid routes, the same free moves and IK starts). What A gains over M6F is due to the search.
+**Challenge.** B addresses a small share of the time and needs a new library whenever object heights change. C alone attacks failures that M6 rarely has: most lost time is spent asking, not failing. A is exposed to the objection "this is only faster collision checking". The answer must be an experiment: **M6F**, which is M6 on exactly the primitives of A (clearance maps, chains in batches, grid routes, the same free moves and IK starts). *Corrected after the review: not exactly the same, see section 4.*
 
 **Selected: A**, with the useful core of C inside it (section 3, step 4).
 
@@ -82,7 +82,15 @@ where `H(y)` is the set of heights at which posture `y` works (median length 19 
 
 **M6G** is the fair opponent of M7X: M6F without free moves in the guidance, the same omission that turns M7 into M7E. It was added after the main tracks were open, when work counts showed that M6F was not the strongest baseline.
 
-M6F and M6G share: clearance maps, batched chains, grid routes, the pull-out free move, IK starts (20 random per grasp at first). M7 adds: steps 1 to 5. Step 7 is in M7 only and affects when the search stops, not the time to the first plan. All methods share: executor, margins, physics, replay, clock, grammar.
+M6F and M6G share: clearance maps, batched chains for approach and lift, grid routes, the pull-out free move, IK starts (20 random per grasp at first).
+
+**Not shared**, found by the [review](HP3_R_review.md):
+- Carry, lower and retreat run in batches in M7 and one by one in M6F and M6G. In the reviewer's sample, one-by-one chains were 27% of M6G's guidance time, at most about 40% of the gap in guidance. **So a part of the gain is software.**
+- M7 postpones slow chains. Given to M6G, this made it slower (7 pairs: 236 against 156 s).
+- M7 hands its grasp and posture to the executor.
+- M6's limits of 12 cells and 60 questions were set for three moves and not tuned again for five.
+
+M7 adds: steps 1 to 5. Step 7 is in M7 only and affects when the search stops, not the time to the first plan. All methods share: executor, margins, physics, replay, clock, grammar.
 
 ## 5. Limits
 

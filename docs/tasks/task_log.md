@@ -85,7 +85,8 @@ User decision 2026-12-26: continue from `hp-v2-reach-and-repair`; Claude Opus 5.
 
 | Task | Requested | Actual | Scope | Status |
 |---|---|---|---|---|
-| HP3-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | method M7, protocol, evaluation, report | formal tracks at `79927a3`: 2,163 solves, 0 crashes; ablation 300 solves; two logged follow-ups (M7X, M6G) |
+| HP3-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | method M7, protocol, evaluation, report | formal tracks at `79927a3`: 2,163 solves, 0 crashes; ablation 300 solves; three logged follow-ups (M7X, M6G and the clean 2 × 2 study with M3X/M4X); 47.4 of 48 CPU-h in all |
 | HP3-L | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | literature check of the candidate method | **done** ([report](../reports/HP3_literature.md)): no single part is new; closest work REAP |
 | HP3-G | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | rig checklist, schematic, mounting variants | **done** ([report](../reports/HP3_mounting.md)), 0.86 CPU-h |
 | HP3-A | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | ablation of M6 | **done** ([report](../reports/HP3_ablation.md)), 2.83 CPU-h; reuse explains 83% of M6's gain |
+| HP3-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | independent review of `1d1f744` | **ACCEPT AFTER FIXES** ([report](../reports/HP3_R_review.md)): numbers agree, several explanations too strong. Text corrected in one pass by the lead, clean 2 × 2 study added; the corrections were not reviewed again |

@@ -1,7 +1,7 @@
 """Figures of `rimor-hp-v3`. Every figure comes from tables or raw study rows and has its numbers beside it as CSV.
 
     python -m vheight.hp.figures3 results --main DIR --deep DIR --low DIR --ceiling DIR
-                                         --fair-main DIR --fair-deep DIR --out DIR    (tables of metrics3)
+                                         --fair-main DIR --fair-deep DIR --clean-low DIR --out DIR    (tables of metrics3)
     python -m vheight.hp.figures3 mechanism --tracks FILE ... --out DIR                 (private rows of tracks)
 """
 
@@ -20,6 +20,8 @@ STYLE = {"M7": ("M7, search over clearance fields", "#257de0", "o"), "M6F": ("M6
          "M7X": ("M7X, bare search over clearance fields", "#257de0", "o"), "M6G": ("M6G, strongest baseline", "#e8641c", "s")}
 BUDGETS = (5.0, 10.0, 15.0, 23.43, 46.86, 93.72)
 GUIDES = {"M4": ("Contact and reach at the true height", "#009e7a", "-", "o"), "M3": ("Contact and reach at 0.55 m", "#009e7a", (0, (4, 2)), "o"),
+          # the same without the free-move check
+          "M4X": ("Contact and reach at the true height", "#009e7a", "-", "o"), "M3X": ("Contact and reach at 0.55 m", "#009e7a", (0, (4, 2)), "o"),
           "M4H": ("Reach only, at the true height", "#b8860b", "-", "s"), "M3H": ("Reach only, at 0.55 m", "#b8860b", (0, (4, 2)), "s")}
 
 
@@ -55,7 +57,7 @@ def by_height(tables, out, plt, name, title, notes):
     finish(fig, plt, out, name, title, notes + ["A pair without a plan counts 93.72 s in the right panel. Thin lines: 95%, scenes resampled."], rows, False)
 
 
-def budgets(panels, out, plt):
+def budgets(panels, out, plt, name, heading):
     """``panels``: [(tables folder, title)], solved share against CPU time on a logarithmic axis."""
     fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 4.6), sharey=True, squeeze=False)
     fig.subplots_adjust(left=.07, right=.98, top=.76, bottom=.2, wspace=.08)
@@ -78,7 +80,7 @@ def budgets(panels, out, plt):
     percent(axes[0][0])
     axes[0][0].set_ylabel("Pairs solved")
     legend(fig, axes[0][0])
-    finish(fig, plt, out, "solved_against_cpu", "Pairs solved against CPU time",
+    finish(fig, plt, out, name, heading,
            ["A pair counts from the time a replay from scratch confirmed its first contact-free plan. " + UNKNOWN], kept, False)
 
 
@@ -107,19 +109,21 @@ def by_difficulty(panels, out, plt):
            ["Post hoc and descriptive. Pairs that no compared method solved are left out. A pair that one method misses counts 93.72 s for it. " + UNKNOWN], kept, False)
 
 
-def guidance_study(tables, out, plt):
+def guidance_study(tables, out, plt, name="guidance_study", note=""):
     """The 2 x 2 study: solve rate by budget, and the effects at each budget."""
     solved = {(r["method"]): r for r in read(tables / "summary.csv") if r["set"] == "all" and r["group"] == "all"}
     rows = [r for r in read(tables / "factorial.csv") if r["group"] == "all" and r["measure"].startswith("solved_")]
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 5))
     fig.subplots_adjust(left=.07, right=.98, top=.72, bottom=.18, wspace=.2)
     at = range(len(BUDGETS))
-    for k, (m, (label, colour, style, marker)) in enumerate(GUIDES.items()):
+    shown = [m for m in GUIDES if m in solved]
+    for k, m in enumerate(shown):
+        label, colour, style, marker = GUIDES[m]
         r = solved[m]
         axes[0].plot([x + .05 * (k - 1.5) for x in at], [int(r[f"solved_{b}"]) / int(r["pairs"]) for b in BUDGETS], color=colour, ls=style,
                      marker=marker, ms=6.5, mec="white", mew=1, lw=2, label=label)
     percent(axes[0])
-    axes[0].set_title(f"Pairs solved, n = {solved['M4']['pairs']}")
+    axes[0].set_title(f"Pairs solved, n = {solved[shown[0]]['pairs']}")
     shown = (("height, with contact (D - C)", "True height, with contact", "#009e7a", "o"), ("height, no contact (B - A)", "True height, reach only", "#b8860b", "s"),
              ("interaction (D - C) - (B - A)", "Interaction: the difference", INK, "D"))
     for k, (effect, label, colour, marker) in enumerate(shown):
@@ -136,8 +140,8 @@ def guidance_study(tables, out, plt):
     handles = [a.get_legend_handles_labels() for a in axes]
     fig.legend(*handles[0], loc="upper left", bbox_to_anchor=(.005, .925), ncol=2, frameon=False, fontsize=8.5)
     fig.legend(*handles[1], loc="upper left", bbox_to_anchor=(.545, .925), ncol=2, frameon=False, fontsize=8.5)
-    finish(fig, plt, out, "guidance_study", "Low shelves: does contact with objects at the true height matter beyond reach?",
-           ["Shelves below 0.47 m. The same planner, grasps, executor and budget; only what the guidance knows differs. Bars: 95%, scenes resampled. " + UNKNOWN],
+    finish(fig, plt, out, name, "Low shelves: does contact with objects at the true height matter beyond reach?",
+           ["Shelves below 0.47 m. The same planner, grasps, executor and budget; only what the guidance knows differs. " + note, "Bars: 95%, scenes resampled. " + UNKNOWN],
            rows, False)
 
 
@@ -188,7 +192,7 @@ def mechanism(files, out, plt):
         axis.set_yticks([0, 50, 100], ["0%", "50%", "100%"])
         axis.set_xlim(levels[0] - step / 2, levels[-1] + step / 2)
     changes = Counter((c["cause"], "more" if c["to"] is None or c["from"] is not None and c["to"] > c["from"] else "fewer") for s in scenes for c in s["changes"])
-    labels = {"posture": "a posture begins or\nstops to work", "crossing": "a posture comes nearer\nto an object"}
+    labels = {"posture": "a posture\nbegins or\nstops to work", "crossing": "a posture\ncomes nearer\nto an object"}
     for y, cause in enumerate(labels):
         left = 0
         for way, colour in (("more", "#2467b8"), ("fewer", "#7fb0ec")):
@@ -217,7 +221,7 @@ def mechanism(files, out, plt):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("part", choices=("results", "mechanism"))
-    for name in ("main", "deep", "low", "ceiling", "fair-main", "fair-deep"):
+    for name in ("main", "deep", "low", "ceiling", "fair-main", "fair-deep", "clean-low"):
         ap.add_argument("--" + name, type=Path)
     ap.add_argument("--tracks", nargs="+")
     ap.add_argument("--out", type=Path, required=True)
@@ -226,11 +230,15 @@ def main(argv=None):
     plt = pyplot()
     if args.part == "mechanism":
         return mechanism(args.tracks, args.out, plt)
-    budgets([(args.main, "Up to 3 relocations"), (args.deep, "Difficult scenes, up to 5"), (args.ceiling, "Arm ceiling on, up to 3")], args.out, plt)
+    budgets([(args.main, "Up to 3 relocations"), (args.deep, "Difficult scenes, up to 5"), (args.ceiling, "Arm ceiling on, up to 3")], args.out, plt,
+            "solved_planned", "Planned tests: pairs solved against CPU time")
+    budgets([(args.fair_main, "Up to 3 relocations"), (args.fair_deep, "Difficult scenes, up to 5")], args.out, plt, "solved_against_cpu",
+            "Pairs solved against CPU time, against the strongest baseline")
     by_height(args.fair_main, args.out, plt, "by_height_main", "Up to three relocations: recovery and planning time by shelf height", [UNKNOWN])
     by_height(args.fair_deep, args.out, plt, "by_height_deep", "Difficult scenes, up to five relocations: recovery and planning time by shelf height", [UNKNOWN])
     by_difficulty([(args.fair_main, "Up to 3 relocations"), (args.fair_deep, "Difficult scenes, up to 5")], args.out, plt)
-    guidance_study(args.low, args.out, plt)
+    guidance_study(args.low, args.out, plt, "guidance_planned", "The guides with contact also check free moves. ")
+    guidance_study(args.clean_low, args.out, plt, note="No guide checks free moves. ")
 
 
 if __name__ == "__main__":

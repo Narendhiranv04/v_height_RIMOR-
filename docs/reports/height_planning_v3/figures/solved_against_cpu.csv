@@ -1,988 +1,565 @@
 panel,set,method,cpu_s,pairs,solved
-Up to 3 relocations,all,M6,1.0,321,0
-Up to 3 relocations,all,M6,1.25,321,0
-Up to 3 relocations,all,M6,1.5,321,6
-Up to 3 relocations,all,M6,1.75,321,9
-Up to 3 relocations,all,M6,2.0,321,15
-Up to 3 relocations,all,M6,2.25,321,19
-Up to 3 relocations,all,M6,2.5,321,26
-Up to 3 relocations,all,M6,2.75,321,31
-Up to 3 relocations,all,M6,3.0,321,41
-Up to 3 relocations,all,M6,3.25,321,49
-Up to 3 relocations,all,M6,3.5,321,55
-Up to 3 relocations,all,M6,3.75,321,65
-Up to 3 relocations,all,M6,4.0,321,75
-Up to 3 relocations,all,M6,4.25,321,86
-Up to 3 relocations,all,M6,4.5,321,96
-Up to 3 relocations,all,M6,4.75,321,102
-Up to 3 relocations,all,M6,5.0,321,112
-Up to 3 relocations,all,M6,5.25,321,117
-Up to 3 relocations,all,M6,5.5,321,124
-Up to 3 relocations,all,M6,5.75,321,132
-Up to 3 relocations,all,M6,6.0,321,136
-Up to 3 relocations,all,M6,6.25,321,146
-Up to 3 relocations,all,M6,6.5,321,151
-Up to 3 relocations,all,M6,6.75,321,155
-Up to 3 relocations,all,M6,7.0,321,162
-Up to 3 relocations,all,M6,7.25,321,165
-Up to 3 relocations,all,M6,7.5,321,167
-Up to 3 relocations,all,M6,7.75,321,171
-Up to 3 relocations,all,M6,8.0,321,173
-Up to 3 relocations,all,M6,8.25,321,178
-Up to 3 relocations,all,M6,8.5,321,184
-Up to 3 relocations,all,M6,8.75,321,187
-Up to 3 relocations,all,M6,9.0,321,187
-Up to 3 relocations,all,M6,9.25,321,191
-Up to 3 relocations,all,M6,9.5,321,191
-Up to 3 relocations,all,M6,9.75,321,195
-Up to 3 relocations,all,M6,10.0,321,198
-Up to 3 relocations,all,M6,10.5,321,204
-Up to 3 relocations,all,M6,11.0,321,211
-Up to 3 relocations,all,M6,11.5,321,222
-Up to 3 relocations,all,M6,12.0,321,227
-Up to 3 relocations,all,M6,12.5,321,230
-Up to 3 relocations,all,M6,13.0,321,237
-Up to 3 relocations,all,M6,13.5,321,239
-Up to 3 relocations,all,M6,14.0,321,242
-Up to 3 relocations,all,M6,14.5,321,245
-Up to 3 relocations,all,M6,15.0,321,247
-Up to 3 relocations,all,M6,15.5,321,249
-Up to 3 relocations,all,M6,16.0,321,251
-Up to 3 relocations,all,M6,16.5,321,253
-Up to 3 relocations,all,M6,17.0,321,255
-Up to 3 relocations,all,M6,17.5,321,255
-Up to 3 relocations,all,M6,18.0,321,258
-Up to 3 relocations,all,M6,18.5,321,259
-Up to 3 relocations,all,M6,19.0,321,262
-Up to 3 relocations,all,M6,19.5,321,264
-Up to 3 relocations,all,M6,20.0,321,265
-Up to 3 relocations,all,M6,20.5,321,266
-Up to 3 relocations,all,M6,21.0,321,267
-Up to 3 relocations,all,M6,21.5,321,269
-Up to 3 relocations,all,M6,22.0,321,270
-Up to 3 relocations,all,M6,22.5,321,270
-Up to 3 relocations,all,M6,23.0,321,272
-Up to 3 relocations,all,M6,23.5,321,273
-Up to 3 relocations,all,M6,24.0,321,273
-Up to 3 relocations,all,M6,24.5,321,273
-Up to 3 relocations,all,M6,25.0,321,273
-Up to 3 relocations,all,M6,25.5,321,273
-Up to 3 relocations,all,M6,26.0,321,273
-Up to 3 relocations,all,M6,26.5,321,273
-Up to 3 relocations,all,M6,27.0,321,274
-Up to 3 relocations,all,M6,27.5,321,274
-Up to 3 relocations,all,M6,28.0,321,276
-Up to 3 relocations,all,M6,28.5,321,277
-Up to 3 relocations,all,M6,29.0,321,277
-Up to 3 relocations,all,M6,29.5,321,277
-Up to 3 relocations,all,M6,30,321,278
-Up to 3 relocations,all,M6,31,321,279
-Up to 3 relocations,all,M6,32,321,281
-Up to 3 relocations,all,M6,33,321,281
-Up to 3 relocations,all,M6,34,321,281
-Up to 3 relocations,all,M6,35,321,282
-Up to 3 relocations,all,M6,36,321,283
-Up to 3 relocations,all,M6,37,321,284
-Up to 3 relocations,all,M6,38,321,284
-Up to 3 relocations,all,M6,39,321,285
-Up to 3 relocations,all,M6,40,321,285
-Up to 3 relocations,all,M6,41,321,285
-Up to 3 relocations,all,M6,42,321,286
-Up to 3 relocations,all,M6,43,321,288
-Up to 3 relocations,all,M6,44,321,288
-Up to 3 relocations,all,M6,45,321,288
-Up to 3 relocations,all,M6,46,321,289
-Up to 3 relocations,all,M6,47,321,289
-Up to 3 relocations,all,M6,48,321,289
-Up to 3 relocations,all,M6,49,321,289
-Up to 3 relocations,all,M6,50,321,290
-Up to 3 relocations,all,M6,51,321,290
-Up to 3 relocations,all,M6,52,321,290
-Up to 3 relocations,all,M6,53,321,290
-Up to 3 relocations,all,M6,54,321,291
-Up to 3 relocations,all,M6,55,321,293
-Up to 3 relocations,all,M6,56,321,293
-Up to 3 relocations,all,M6,57,321,293
-Up to 3 relocations,all,M6,58,321,293
-Up to 3 relocations,all,M6,59,321,293
-Up to 3 relocations,all,M6,60,321,293
-Up to 3 relocations,all,M6,61,321,293
-Up to 3 relocations,all,M6,62,321,293
-Up to 3 relocations,all,M6,63,321,294
-Up to 3 relocations,all,M6,64,321,295
-Up to 3 relocations,all,M6,65,321,295
-Up to 3 relocations,all,M6,66,321,295
-Up to 3 relocations,all,M6,67,321,295
-Up to 3 relocations,all,M6,68,321,295
-Up to 3 relocations,all,M6,69,321,295
-Up to 3 relocations,all,M6,70,321,295
-Up to 3 relocations,all,M6,71,321,295
-Up to 3 relocations,all,M6,72,321,295
-Up to 3 relocations,all,M6,73,321,295
-Up to 3 relocations,all,M6,74,321,295
-Up to 3 relocations,all,M6,75,321,295
-Up to 3 relocations,all,M6,76,321,295
-Up to 3 relocations,all,M6,77,321,295
-Up to 3 relocations,all,M6,78,321,295
-Up to 3 relocations,all,M6,79,321,295
-Up to 3 relocations,all,M6,80,321,295
-Up to 3 relocations,all,M6,81,321,295
-Up to 3 relocations,all,M6,82,321,295
-Up to 3 relocations,all,M6,83,321,295
-Up to 3 relocations,all,M6,84,321,295
-Up to 3 relocations,all,M6,85,321,295
-Up to 3 relocations,all,M6,86,321,295
-Up to 3 relocations,all,M6,87,321,295
-Up to 3 relocations,all,M6,88,321,295
-Up to 3 relocations,all,M6,89,321,295
-Up to 3 relocations,all,M6,90,321,295
-Up to 3 relocations,all,M6,91,321,295
-Up to 3 relocations,all,M6,92,321,295
-Up to 3 relocations,all,M6,93,321,295
-Up to 3 relocations,all,M6,93.72,321,295
-Up to 3 relocations,all,M6F,1.0,321,0
-Up to 3 relocations,all,M6F,1.25,321,3
-Up to 3 relocations,all,M6F,1.5,321,8
-Up to 3 relocations,all,M6F,1.75,321,15
-Up to 3 relocations,all,M6F,2.0,321,22
-Up to 3 relocations,all,M6F,2.25,321,27
-Up to 3 relocations,all,M6F,2.5,321,34
-Up to 3 relocations,all,M6F,2.75,321,48
-Up to 3 relocations,all,M6F,3.0,321,61
-Up to 3 relocations,all,M6F,3.25,321,73
-Up to 3 relocations,all,M6F,3.5,321,87
-Up to 3 relocations,all,M6F,3.75,321,98
-Up to 3 relocations,all,M6F,4.0,321,111
-Up to 3 relocations,all,M6F,4.25,321,124
-Up to 3 relocations,all,M6F,4.5,321,134
-Up to 3 relocations,all,M6F,4.75,321,141
-Up to 3 relocations,all,M6F,5.0,321,151
-Up to 3 relocations,all,M6F,5.25,321,161
-Up to 3 relocations,all,M6F,5.5,321,168
-Up to 3 relocations,all,M6F,5.75,321,170
-Up to 3 relocations,all,M6F,6.0,321,174
-Up to 3 relocations,all,M6F,6.25,321,177
-Up to 3 relocations,all,M6F,6.5,321,181
-Up to 3 relocations,all,M6F,6.75,321,190
-Up to 3 relocations,all,M6F,7.0,321,193
-Up to 3 relocations,all,M6F,7.25,321,197
-Up to 3 relocations,all,M6F,7.5,321,201
-Up to 3 relocations,all,M6F,7.75,321,205
-Up to 3 relocations,all,M6F,8.0,321,209
-Up to 3 relocations,all,M6F,8.25,321,212
-Up to 3 relocations,all,M6F,8.5,321,215
-Up to 3 relocations,all,M6F,8.75,321,222
-Up to 3 relocations,all,M6F,9.0,321,224
-Up to 3 relocations,all,M6F,9.25,321,231
-Up to 3 relocations,all,M6F,9.5,321,236
-Up to 3 relocations,all,M6F,9.75,321,240
-Up to 3 relocations,all,M6F,10.0,321,245
-Up to 3 relocations,all,M6F,10.5,321,250
-Up to 3 relocations,all,M6F,11.0,321,254
-Up to 3 relocations,all,M6F,11.5,321,258
-Up to 3 relocations,all,M6F,12.0,321,260
-Up to 3 relocations,all,M6F,12.5,321,264
-Up to 3 relocations,all,M6F,13.0,321,265
-Up to 3 relocations,all,M6F,13.5,321,267
-Up to 3 relocations,all,M6F,14.0,321,269
-Up to 3 relocations,all,M6F,14.5,321,269
-Up to 3 relocations,all,M6F,15.0,321,271
-Up to 3 relocations,all,M6F,15.5,321,272
-Up to 3 relocations,all,M6F,16.0,321,274
-Up to 3 relocations,all,M6F,16.5,321,275
-Up to 3 relocations,all,M6F,17.0,321,278
-Up to 3 relocations,all,M6F,17.5,321,278
-Up to 3 relocations,all,M6F,18.0,321,280
-Up to 3 relocations,all,M6F,18.5,321,280
-Up to 3 relocations,all,M6F,19.0,321,281
-Up to 3 relocations,all,M6F,19.5,321,283
-Up to 3 relocations,all,M6F,20.0,321,284
-Up to 3 relocations,all,M6F,20.5,321,286
-Up to 3 relocations,all,M6F,21.0,321,287
-Up to 3 relocations,all,M6F,21.5,321,288
-Up to 3 relocations,all,M6F,22.0,321,288
-Up to 3 relocations,all,M6F,22.5,321,289
-Up to 3 relocations,all,M6F,23.0,321,290
-Up to 3 relocations,all,M6F,23.5,321,290
-Up to 3 relocations,all,M6F,24.0,321,291
-Up to 3 relocations,all,M6F,24.5,321,291
-Up to 3 relocations,all,M6F,25.0,321,291
-Up to 3 relocations,all,M6F,25.5,321,291
-Up to 3 relocations,all,M6F,26.0,321,291
-Up to 3 relocations,all,M6F,26.5,321,291
-Up to 3 relocations,all,M6F,27.0,321,291
-Up to 3 relocations,all,M6F,27.5,321,291
-Up to 3 relocations,all,M6F,28.0,321,291
-Up to 3 relocations,all,M6F,28.5,321,291
-Up to 3 relocations,all,M6F,29.0,321,291
-Up to 3 relocations,all,M6F,29.5,321,292
-Up to 3 relocations,all,M6F,30,321,292
-Up to 3 relocations,all,M6F,31,321,292
-Up to 3 relocations,all,M6F,32,321,293
-Up to 3 relocations,all,M6F,33,321,293
-Up to 3 relocations,all,M6F,34,321,294
-Up to 3 relocations,all,M6F,35,321,294
-Up to 3 relocations,all,M6F,36,321,294
-Up to 3 relocations,all,M6F,37,321,294
-Up to 3 relocations,all,M6F,38,321,294
-Up to 3 relocations,all,M6F,39,321,294
-Up to 3 relocations,all,M6F,40,321,294
-Up to 3 relocations,all,M6F,41,321,294
-Up to 3 relocations,all,M6F,42,321,294
-Up to 3 relocations,all,M6F,43,321,294
-Up to 3 relocations,all,M6F,44,321,294
-Up to 3 relocations,all,M6F,45,321,294
-Up to 3 relocations,all,M6F,46,321,295
-Up to 3 relocations,all,M6F,47,321,295
-Up to 3 relocations,all,M6F,48,321,295
-Up to 3 relocations,all,M6F,49,321,295
-Up to 3 relocations,all,M6F,50,321,295
-Up to 3 relocations,all,M6F,51,321,295
-Up to 3 relocations,all,M6F,52,321,295
-Up to 3 relocations,all,M6F,53,321,295
-Up to 3 relocations,all,M6F,54,321,295
-Up to 3 relocations,all,M6F,55,321,295
-Up to 3 relocations,all,M6F,56,321,295
-Up to 3 relocations,all,M6F,57,321,295
-Up to 3 relocations,all,M6F,58,321,295
-Up to 3 relocations,all,M6F,59,321,295
-Up to 3 relocations,all,M6F,60,321,295
-Up to 3 relocations,all,M6F,61,321,295
-Up to 3 relocations,all,M6F,62,321,295
-Up to 3 relocations,all,M6F,63,321,295
-Up to 3 relocations,all,M6F,64,321,295
-Up to 3 relocations,all,M6F,65,321,295
-Up to 3 relocations,all,M6F,66,321,295
-Up to 3 relocations,all,M6F,67,321,295
-Up to 3 relocations,all,M6F,68,321,295
-Up to 3 relocations,all,M6F,69,321,295
-Up to 3 relocations,all,M6F,70,321,295
-Up to 3 relocations,all,M6F,71,321,295
-Up to 3 relocations,all,M6F,72,321,295
-Up to 3 relocations,all,M6F,73,321,295
-Up to 3 relocations,all,M6F,74,321,295
-Up to 3 relocations,all,M6F,75,321,295
-Up to 3 relocations,all,M6F,76,321,295
-Up to 3 relocations,all,M6F,77,321,295
-Up to 3 relocations,all,M6F,78,321,295
-Up to 3 relocations,all,M6F,79,321,295
-Up to 3 relocations,all,M6F,80,321,295
-Up to 3 relocations,all,M6F,81,321,295
-Up to 3 relocations,all,M6F,82,321,295
-Up to 3 relocations,all,M6F,83,321,295
-Up to 3 relocations,all,M6F,84,321,295
-Up to 3 relocations,all,M6F,85,321,295
-Up to 3 relocations,all,M6F,86,321,295
-Up to 3 relocations,all,M6F,87,321,295
-Up to 3 relocations,all,M6F,88,321,295
-Up to 3 relocations,all,M6F,89,321,295
-Up to 3 relocations,all,M6F,90,321,295
-Up to 3 relocations,all,M6F,91,321,295
-Up to 3 relocations,all,M6F,92,321,295
-Up to 3 relocations,all,M6F,93,321,295
-Up to 3 relocations,all,M6F,93.72,321,295
-Up to 3 relocations,all,M7,1.0,321,1
-Up to 3 relocations,all,M7,1.25,321,4
-Up to 3 relocations,all,M7,1.5,321,11
-Up to 3 relocations,all,M7,1.75,321,22
-Up to 3 relocations,all,M7,2.0,321,32
-Up to 3 relocations,all,M7,2.25,321,42
-Up to 3 relocations,all,M7,2.5,321,57
-Up to 3 relocations,all,M7,2.75,321,74
-Up to 3 relocations,all,M7,3.0,321,88
-Up to 3 relocations,all,M7,3.25,321,104
-Up to 3 relocations,all,M7,3.5,321,117
-Up to 3 relocations,all,M7,3.75,321,127
-Up to 3 relocations,all,M7,4.0,321,148
-Up to 3 relocations,all,M7,4.25,321,161
-Up to 3 relocations,all,M7,4.5,321,171
-Up to 3 relocations,all,M7,4.75,321,183
-Up to 3 relocations,all,M7,5.0,321,187
-Up to 3 relocations,all,M7,5.25,321,195
-Up to 3 relocations,all,M7,5.5,321,201
-Up to 3 relocations,all,M7,5.75,321,209
-Up to 3 relocations,all,M7,6.0,321,216
-Up to 3 relocations,all,M7,6.25,321,219
-Up to 3 relocations,all,M7,6.5,321,226
-Up to 3 relocations,all,M7,6.75,321,233
-Up to 3 relocations,all,M7,7.0,321,238
-Up to 3 relocations,all,M7,7.25,321,241
-Up to 3 relocations,all,M7,7.5,321,247
-Up to 3 relocations,all,M7,7.75,321,252
-Up to 3 relocations,all,M7,8.0,321,252
-Up to 3 relocations,all,M7,8.25,321,255
-Up to 3 relocations,all,M7,8.5,321,257
-Up to 3 relocations,all,M7,8.75,321,260
-Up to 3 relocations,all,M7,9.0,321,262
-Up to 3 relocations,all,M7,9.25,321,263
-Up to 3 relocations,all,M7,9.5,321,266
-Up to 3 relocations,all,M7,9.75,321,270
-Up to 3 relocations,all,M7,10.0,321,273
-Up to 3 relocations,all,M7,10.5,321,275
-Up to 3 relocations,all,M7,11.0,321,278
-Up to 3 relocations,all,M7,11.5,321,279
-Up to 3 relocations,all,M7,12.0,321,280
-Up to 3 relocations,all,M7,12.5,321,280
-Up to 3 relocations,all,M7,13.0,321,280
-Up to 3 relocations,all,M7,13.5,321,281
-Up to 3 relocations,all,M7,14.0,321,281
-Up to 3 relocations,all,M7,14.5,321,282
-Up to 3 relocations,all,M7,15.0,321,282
-Up to 3 relocations,all,M7,15.5,321,282
-Up to 3 relocations,all,M7,16.0,321,284
-Up to 3 relocations,all,M7,16.5,321,284
-Up to 3 relocations,all,M7,17.0,321,285
-Up to 3 relocations,all,M7,17.5,321,285
-Up to 3 relocations,all,M7,18.0,321,285
-Up to 3 relocations,all,M7,18.5,321,285
-Up to 3 relocations,all,M7,19.0,321,285
-Up to 3 relocations,all,M7,19.5,321,285
-Up to 3 relocations,all,M7,20.0,321,285
-Up to 3 relocations,all,M7,20.5,321,285
-Up to 3 relocations,all,M7,21.0,321,287
-Up to 3 relocations,all,M7,21.5,321,287
-Up to 3 relocations,all,M7,22.0,321,287
-Up to 3 relocations,all,M7,22.5,321,288
-Up to 3 relocations,all,M7,23.0,321,288
-Up to 3 relocations,all,M7,23.5,321,288
-Up to 3 relocations,all,M7,24.0,321,288
-Up to 3 relocations,all,M7,24.5,321,288
-Up to 3 relocations,all,M7,25.0,321,288
-Up to 3 relocations,all,M7,25.5,321,288
-Up to 3 relocations,all,M7,26.0,321,288
-Up to 3 relocations,all,M7,26.5,321,288
-Up to 3 relocations,all,M7,27.0,321,288
-Up to 3 relocations,all,M7,27.5,321,289
-Up to 3 relocations,all,M7,28.0,321,291
-Up to 3 relocations,all,M7,28.5,321,292
-Up to 3 relocations,all,M7,29.0,321,294
-Up to 3 relocations,all,M7,29.5,321,294
-Up to 3 relocations,all,M7,30,321,294
-Up to 3 relocations,all,M7,31,321,294
-Up to 3 relocations,all,M7,32,321,294
-Up to 3 relocations,all,M7,33,321,295
-Up to 3 relocations,all,M7,34,321,295
-Up to 3 relocations,all,M7,35,321,295
-Up to 3 relocations,all,M7,36,321,295
-Up to 3 relocations,all,M7,37,321,295
-Up to 3 relocations,all,M7,38,321,295
-Up to 3 relocations,all,M7,39,321,295
-Up to 3 relocations,all,M7,40,321,295
-Up to 3 relocations,all,M7,41,321,295
-Up to 3 relocations,all,M7,42,321,295
-Up to 3 relocations,all,M7,43,321,295
-Up to 3 relocations,all,M7,44,321,295
-Up to 3 relocations,all,M7,45,321,295
-Up to 3 relocations,all,M7,46,321,295
-Up to 3 relocations,all,M7,47,321,295
-Up to 3 relocations,all,M7,48,321,295
-Up to 3 relocations,all,M7,49,321,295
-Up to 3 relocations,all,M7,50,321,295
-Up to 3 relocations,all,M7,51,321,295
-Up to 3 relocations,all,M7,52,321,295
-Up to 3 relocations,all,M7,53,321,295
-Up to 3 relocations,all,M7,54,321,295
-Up to 3 relocations,all,M7,55,321,295
-Up to 3 relocations,all,M7,56,321,295
-Up to 3 relocations,all,M7,57,321,295
-Up to 3 relocations,all,M7,58,321,295
-Up to 3 relocations,all,M7,59,321,295
-Up to 3 relocations,all,M7,60,321,295
-Up to 3 relocations,all,M7,61,321,295
-Up to 3 relocations,all,M7,62,321,295
-Up to 3 relocations,all,M7,63,321,295
-Up to 3 relocations,all,M7,64,321,295
-Up to 3 relocations,all,M7,65,321,295
-Up to 3 relocations,all,M7,66,321,295
-Up to 3 relocations,all,M7,67,321,295
-Up to 3 relocations,all,M7,68,321,295
-Up to 3 relocations,all,M7,69,321,295
-Up to 3 relocations,all,M7,70,321,295
-Up to 3 relocations,all,M7,71,321,295
-Up to 3 relocations,all,M7,72,321,295
-Up to 3 relocations,all,M7,73,321,295
-Up to 3 relocations,all,M7,74,321,295
-Up to 3 relocations,all,M7,75,321,295
-Up to 3 relocations,all,M7,76,321,295
-Up to 3 relocations,all,M7,77,321,295
-Up to 3 relocations,all,M7,78,321,295
-Up to 3 relocations,all,M7,79,321,295
-Up to 3 relocations,all,M7,80,321,295
-Up to 3 relocations,all,M7,81,321,295
-Up to 3 relocations,all,M7,82,321,295
-Up to 3 relocations,all,M7,83,321,295
-Up to 3 relocations,all,M7,84,321,295
-Up to 3 relocations,all,M7,85,321,295
-Up to 3 relocations,all,M7,86,321,295
-Up to 3 relocations,all,M7,87,321,295
-Up to 3 relocations,all,M7,88,321,295
-Up to 3 relocations,all,M7,89,321,295
-Up to 3 relocations,all,M7,90,321,295
-Up to 3 relocations,all,M7,91,321,295
-Up to 3 relocations,all,M7,92,321,295
-Up to 3 relocations,all,M7,93,321,295
-Up to 3 relocations,all,M7,93.72,321,295
-"Difficult scenes, up to 5",all,M6F,1.0,144,0
-"Difficult scenes, up to 5",all,M6F,1.25,144,0
-"Difficult scenes, up to 5",all,M6F,1.5,144,0
-"Difficult scenes, up to 5",all,M6F,1.75,144,0
-"Difficult scenes, up to 5",all,M6F,2.0,144,0
-"Difficult scenes, up to 5",all,M6F,2.25,144,0
-"Difficult scenes, up to 5",all,M6F,2.5,144,0
-"Difficult scenes, up to 5",all,M6F,2.75,144,1
-"Difficult scenes, up to 5",all,M6F,3.0,144,3
-"Difficult scenes, up to 5",all,M6F,3.25,144,4
-"Difficult scenes, up to 5",all,M6F,3.5,144,4
-"Difficult scenes, up to 5",all,M6F,3.75,144,5
-"Difficult scenes, up to 5",all,M6F,4.0,144,5
-"Difficult scenes, up to 5",all,M6F,4.25,144,6
-"Difficult scenes, up to 5",all,M6F,4.5,144,7
-"Difficult scenes, up to 5",all,M6F,4.75,144,11
-"Difficult scenes, up to 5",all,M6F,5.0,144,12
-"Difficult scenes, up to 5",all,M6F,5.25,144,15
-"Difficult scenes, up to 5",all,M6F,5.5,144,18
-"Difficult scenes, up to 5",all,M6F,5.75,144,18
-"Difficult scenes, up to 5",all,M6F,6.0,144,21
-"Difficult scenes, up to 5",all,M6F,6.25,144,21
-"Difficult scenes, up to 5",all,M6F,6.5,144,21
-"Difficult scenes, up to 5",all,M6F,6.75,144,24
-"Difficult scenes, up to 5",all,M6F,7.0,144,27
-"Difficult scenes, up to 5",all,M6F,7.25,144,30
-"Difficult scenes, up to 5",all,M6F,7.5,144,31
-"Difficult scenes, up to 5",all,M6F,7.75,144,31
-"Difficult scenes, up to 5",all,M6F,8.0,144,31
-"Difficult scenes, up to 5",all,M6F,8.25,144,32
-"Difficult scenes, up to 5",all,M6F,8.5,144,33
-"Difficult scenes, up to 5",all,M6F,8.75,144,34
-"Difficult scenes, up to 5",all,M6F,9.0,144,34
-"Difficult scenes, up to 5",all,M6F,9.25,144,35
-"Difficult scenes, up to 5",all,M6F,9.5,144,36
-"Difficult scenes, up to 5",all,M6F,9.75,144,37
-"Difficult scenes, up to 5",all,M6F,10.0,144,39
-"Difficult scenes, up to 5",all,M6F,10.5,144,42
-"Difficult scenes, up to 5",all,M6F,11.0,144,44
-"Difficult scenes, up to 5",all,M6F,11.5,144,45
-"Difficult scenes, up to 5",all,M6F,12.0,144,47
-"Difficult scenes, up to 5",all,M6F,12.5,144,49
-"Difficult scenes, up to 5",all,M6F,13.0,144,50
-"Difficult scenes, up to 5",all,M6F,13.5,144,52
-"Difficult scenes, up to 5",all,M6F,14.0,144,52
-"Difficult scenes, up to 5",all,M6F,14.5,144,53
-"Difficult scenes, up to 5",all,M6F,15.0,144,56
-"Difficult scenes, up to 5",all,M6F,15.5,144,57
-"Difficult scenes, up to 5",all,M6F,16.0,144,59
-"Difficult scenes, up to 5",all,M6F,16.5,144,60
-"Difficult scenes, up to 5",all,M6F,17.0,144,61
-"Difficult scenes, up to 5",all,M6F,17.5,144,61
-"Difficult scenes, up to 5",all,M6F,18.0,144,64
-"Difficult scenes, up to 5",all,M6F,18.5,144,65
-"Difficult scenes, up to 5",all,M6F,19.0,144,65
-"Difficult scenes, up to 5",all,M6F,19.5,144,65
-"Difficult scenes, up to 5",all,M6F,20.0,144,65
-"Difficult scenes, up to 5",all,M6F,20.5,144,65
-"Difficult scenes, up to 5",all,M6F,21.0,144,67
-"Difficult scenes, up to 5",all,M6F,21.5,144,69
-"Difficult scenes, up to 5",all,M6F,22.0,144,69
-"Difficult scenes, up to 5",all,M6F,22.5,144,69
-"Difficult scenes, up to 5",all,M6F,23.0,144,70
-"Difficult scenes, up to 5",all,M6F,23.5,144,72
-"Difficult scenes, up to 5",all,M6F,24.0,144,72
-"Difficult scenes, up to 5",all,M6F,24.5,144,73
-"Difficult scenes, up to 5",all,M6F,25.0,144,73
-"Difficult scenes, up to 5",all,M6F,25.5,144,74
-"Difficult scenes, up to 5",all,M6F,26.0,144,74
-"Difficult scenes, up to 5",all,M6F,26.5,144,74
-"Difficult scenes, up to 5",all,M6F,27.0,144,75
-"Difficult scenes, up to 5",all,M6F,27.5,144,75
-"Difficult scenes, up to 5",all,M6F,28.0,144,77
-"Difficult scenes, up to 5",all,M6F,28.5,144,77
-"Difficult scenes, up to 5",all,M6F,29.0,144,77
-"Difficult scenes, up to 5",all,M6F,29.5,144,77
-"Difficult scenes, up to 5",all,M6F,30,144,78
-"Difficult scenes, up to 5",all,M6F,31,144,79
-"Difficult scenes, up to 5",all,M6F,32,144,80
-"Difficult scenes, up to 5",all,M6F,33,144,81
-"Difficult scenes, up to 5",all,M6F,34,144,82
-"Difficult scenes, up to 5",all,M6F,35,144,83
-"Difficult scenes, up to 5",all,M6F,36,144,83
-"Difficult scenes, up to 5",all,M6F,37,144,84
-"Difficult scenes, up to 5",all,M6F,38,144,84
-"Difficult scenes, up to 5",all,M6F,39,144,84
-"Difficult scenes, up to 5",all,M6F,40,144,85
-"Difficult scenes, up to 5",all,M6F,41,144,85
-"Difficult scenes, up to 5",all,M6F,42,144,87
-"Difficult scenes, up to 5",all,M6F,43,144,87
-"Difficult scenes, up to 5",all,M6F,44,144,87
-"Difficult scenes, up to 5",all,M6F,45,144,87
-"Difficult scenes, up to 5",all,M6F,46,144,87
-"Difficult scenes, up to 5",all,M6F,47,144,87
-"Difficult scenes, up to 5",all,M6F,48,144,88
-"Difficult scenes, up to 5",all,M6F,49,144,88
-"Difficult scenes, up to 5",all,M6F,50,144,88
-"Difficult scenes, up to 5",all,M6F,51,144,88
-"Difficult scenes, up to 5",all,M6F,52,144,89
-"Difficult scenes, up to 5",all,M6F,53,144,89
-"Difficult scenes, up to 5",all,M6F,54,144,89
-"Difficult scenes, up to 5",all,M6F,55,144,89
-"Difficult scenes, up to 5",all,M6F,56,144,89
-"Difficult scenes, up to 5",all,M6F,57,144,89
-"Difficult scenes, up to 5",all,M6F,58,144,89
-"Difficult scenes, up to 5",all,M6F,59,144,89
-"Difficult scenes, up to 5",all,M6F,60,144,89
-"Difficult scenes, up to 5",all,M6F,61,144,89
-"Difficult scenes, up to 5",all,M6F,62,144,90
-"Difficult scenes, up to 5",all,M6F,63,144,91
-"Difficult scenes, up to 5",all,M6F,64,144,91
-"Difficult scenes, up to 5",all,M6F,65,144,92
-"Difficult scenes, up to 5",all,M6F,66,144,92
-"Difficult scenes, up to 5",all,M6F,67,144,92
-"Difficult scenes, up to 5",all,M6F,68,144,92
-"Difficult scenes, up to 5",all,M6F,69,144,92
-"Difficult scenes, up to 5",all,M6F,70,144,93
-"Difficult scenes, up to 5",all,M6F,71,144,93
-"Difficult scenes, up to 5",all,M6F,72,144,93
-"Difficult scenes, up to 5",all,M6F,73,144,93
-"Difficult scenes, up to 5",all,M6F,74,144,93
-"Difficult scenes, up to 5",all,M6F,75,144,93
-"Difficult scenes, up to 5",all,M6F,76,144,93
-"Difficult scenes, up to 5",all,M6F,77,144,93
-"Difficult scenes, up to 5",all,M6F,78,144,93
-"Difficult scenes, up to 5",all,M6F,79,144,93
-"Difficult scenes, up to 5",all,M6F,80,144,93
-"Difficult scenes, up to 5",all,M6F,81,144,94
-"Difficult scenes, up to 5",all,M6F,82,144,94
-"Difficult scenes, up to 5",all,M6F,83,144,94
-"Difficult scenes, up to 5",all,M6F,84,144,95
-"Difficult scenes, up to 5",all,M6F,85,144,95
-"Difficult scenes, up to 5",all,M6F,86,144,95
-"Difficult scenes, up to 5",all,M6F,87,144,95
-"Difficult scenes, up to 5",all,M6F,88,144,95
-"Difficult scenes, up to 5",all,M6F,89,144,96
-"Difficult scenes, up to 5",all,M6F,90,144,96
-"Difficult scenes, up to 5",all,M6F,91,144,96
-"Difficult scenes, up to 5",all,M6F,92,144,96
-"Difficult scenes, up to 5",all,M6F,93,144,97
-"Difficult scenes, up to 5",all,M6F,93.72,144,97
-"Difficult scenes, up to 5",all,M7,1.0,144,0
-"Difficult scenes, up to 5",all,M7,1.25,144,0
-"Difficult scenes, up to 5",all,M7,1.5,144,0
-"Difficult scenes, up to 5",all,M7,1.75,144,0
-"Difficult scenes, up to 5",all,M7,2.0,144,0
-"Difficult scenes, up to 5",all,M7,2.25,144,1
-"Difficult scenes, up to 5",all,M7,2.5,144,3
-"Difficult scenes, up to 5",all,M7,2.75,144,4
-"Difficult scenes, up to 5",all,M7,3.0,144,4
-"Difficult scenes, up to 5",all,M7,3.25,144,5
-"Difficult scenes, up to 5",all,M7,3.5,144,8
-"Difficult scenes, up to 5",all,M7,3.75,144,11
-"Difficult scenes, up to 5",all,M7,4.0,144,16
-"Difficult scenes, up to 5",all,M7,4.25,144,16
-"Difficult scenes, up to 5",all,M7,4.5,144,20
-"Difficult scenes, up to 5",all,M7,4.75,144,21
-"Difficult scenes, up to 5",all,M7,5.0,144,25
-"Difficult scenes, up to 5",all,M7,5.25,144,27
-"Difficult scenes, up to 5",all,M7,5.5,144,30
-"Difficult scenes, up to 5",all,M7,5.75,144,34
-"Difficult scenes, up to 5",all,M7,6.0,144,37
-"Difficult scenes, up to 5",all,M7,6.25,144,37
-"Difficult scenes, up to 5",all,M7,6.5,144,37
-"Difficult scenes, up to 5",all,M7,6.75,144,37
-"Difficult scenes, up to 5",all,M7,7.0,144,40
-"Difficult scenes, up to 5",all,M7,7.25,144,42
-"Difficult scenes, up to 5",all,M7,7.5,144,44
-"Difficult scenes, up to 5",all,M7,7.75,144,46
-"Difficult scenes, up to 5",all,M7,8.0,144,50
-"Difficult scenes, up to 5",all,M7,8.25,144,50
-"Difficult scenes, up to 5",all,M7,8.5,144,53
-"Difficult scenes, up to 5",all,M7,8.75,144,55
-"Difficult scenes, up to 5",all,M7,9.0,144,55
-"Difficult scenes, up to 5",all,M7,9.25,144,55
-"Difficult scenes, up to 5",all,M7,9.5,144,56
-"Difficult scenes, up to 5",all,M7,9.75,144,56
-"Difficult scenes, up to 5",all,M7,10.0,144,56
-"Difficult scenes, up to 5",all,M7,10.5,144,58
-"Difficult scenes, up to 5",all,M7,11.0,144,66
-"Difficult scenes, up to 5",all,M7,11.5,144,66
-"Difficult scenes, up to 5",all,M7,12.0,144,72
-"Difficult scenes, up to 5",all,M7,12.5,144,74
-"Difficult scenes, up to 5",all,M7,13.0,144,76
-"Difficult scenes, up to 5",all,M7,13.5,144,79
-"Difficult scenes, up to 5",all,M7,14.0,144,84
-"Difficult scenes, up to 5",all,M7,14.5,144,86
-"Difficult scenes, up to 5",all,M7,15.0,144,88
-"Difficult scenes, up to 5",all,M7,15.5,144,89
-"Difficult scenes, up to 5",all,M7,16.0,144,90
-"Difficult scenes, up to 5",all,M7,16.5,144,90
-"Difficult scenes, up to 5",all,M7,17.0,144,90
-"Difficult scenes, up to 5",all,M7,17.5,144,91
-"Difficult scenes, up to 5",all,M7,18.0,144,93
-"Difficult scenes, up to 5",all,M7,18.5,144,95
-"Difficult scenes, up to 5",all,M7,19.0,144,96
-"Difficult scenes, up to 5",all,M7,19.5,144,97
-"Difficult scenes, up to 5",all,M7,20.0,144,97
-"Difficult scenes, up to 5",all,M7,20.5,144,99
-"Difficult scenes, up to 5",all,M7,21.0,144,100
-"Difficult scenes, up to 5",all,M7,21.5,144,101
-"Difficult scenes, up to 5",all,M7,22.0,144,103
-"Difficult scenes, up to 5",all,M7,22.5,144,103
-"Difficult scenes, up to 5",all,M7,23.0,144,103
-"Difficult scenes, up to 5",all,M7,23.5,144,103
-"Difficult scenes, up to 5",all,M7,24.0,144,104
-"Difficult scenes, up to 5",all,M7,24.5,144,104
-"Difficult scenes, up to 5",all,M7,25.0,144,104
-"Difficult scenes, up to 5",all,M7,25.5,144,104
-"Difficult scenes, up to 5",all,M7,26.0,144,105
-"Difficult scenes, up to 5",all,M7,26.5,144,106
-"Difficult scenes, up to 5",all,M7,27.0,144,106
-"Difficult scenes, up to 5",all,M7,27.5,144,106
-"Difficult scenes, up to 5",all,M7,28.0,144,106
-"Difficult scenes, up to 5",all,M7,28.5,144,106
-"Difficult scenes, up to 5",all,M7,29.0,144,106
-"Difficult scenes, up to 5",all,M7,29.5,144,106
-"Difficult scenes, up to 5",all,M7,30,144,106
-"Difficult scenes, up to 5",all,M7,31,144,110
-"Difficult scenes, up to 5",all,M7,32,144,110
-"Difficult scenes, up to 5",all,M7,33,144,111
-"Difficult scenes, up to 5",all,M7,34,144,111
-"Difficult scenes, up to 5",all,M7,35,144,112
-"Difficult scenes, up to 5",all,M7,36,144,112
-"Difficult scenes, up to 5",all,M7,37,144,114
-"Difficult scenes, up to 5",all,M7,38,144,114
-"Difficult scenes, up to 5",all,M7,39,144,114
-"Difficult scenes, up to 5",all,M7,40,144,114
-"Difficult scenes, up to 5",all,M7,41,144,114
-"Difficult scenes, up to 5",all,M7,42,144,114
-"Difficult scenes, up to 5",all,M7,43,144,114
-"Difficult scenes, up to 5",all,M7,44,144,114
-"Difficult scenes, up to 5",all,M7,45,144,115
-"Difficult scenes, up to 5",all,M7,46,144,115
-"Difficult scenes, up to 5",all,M7,47,144,115
-"Difficult scenes, up to 5",all,M7,48,144,115
-"Difficult scenes, up to 5",all,M7,49,144,115
-"Difficult scenes, up to 5",all,M7,50,144,115
-"Difficult scenes, up to 5",all,M7,51,144,115
-"Difficult scenes, up to 5",all,M7,52,144,115
-"Difficult scenes, up to 5",all,M7,53,144,116
-"Difficult scenes, up to 5",all,M7,54,144,116
-"Difficult scenes, up to 5",all,M7,55,144,116
-"Difficult scenes, up to 5",all,M7,56,144,116
-"Difficult scenes, up to 5",all,M7,57,144,117
-"Difficult scenes, up to 5",all,M7,58,144,117
-"Difficult scenes, up to 5",all,M7,59,144,117
-"Difficult scenes, up to 5",all,M7,60,144,117
-"Difficult scenes, up to 5",all,M7,61,144,117
-"Difficult scenes, up to 5",all,M7,62,144,117
-"Difficult scenes, up to 5",all,M7,63,144,118
-"Difficult scenes, up to 5",all,M7,64,144,118
-"Difficult scenes, up to 5",all,M7,65,144,118
-"Difficult scenes, up to 5",all,M7,66,144,118
-"Difficult scenes, up to 5",all,M7,67,144,118
-"Difficult scenes, up to 5",all,M7,68,144,118
-"Difficult scenes, up to 5",all,M7,69,144,118
-"Difficult scenes, up to 5",all,M7,70,144,118
-"Difficult scenes, up to 5",all,M7,71,144,119
-"Difficult scenes, up to 5",all,M7,72,144,119
-"Difficult scenes, up to 5",all,M7,73,144,120
-"Difficult scenes, up to 5",all,M7,74,144,120
-"Difficult scenes, up to 5",all,M7,75,144,120
-"Difficult scenes, up to 5",all,M7,76,144,120
-"Difficult scenes, up to 5",all,M7,77,144,120
-"Difficult scenes, up to 5",all,M7,78,144,120
-"Difficult scenes, up to 5",all,M7,79,144,120
-"Difficult scenes, up to 5",all,M7,80,144,120
-"Difficult scenes, up to 5",all,M7,81,144,121
-"Difficult scenes, up to 5",all,M7,82,144,121
-"Difficult scenes, up to 5",all,M7,83,144,121
-"Difficult scenes, up to 5",all,M7,84,144,121
-"Difficult scenes, up to 5",all,M7,85,144,121
-"Difficult scenes, up to 5",all,M7,86,144,121
-"Difficult scenes, up to 5",all,M7,87,144,121
-"Difficult scenes, up to 5",all,M7,88,144,121
-"Difficult scenes, up to 5",all,M7,89,144,121
-"Difficult scenes, up to 5",all,M7,90,144,121
-"Difficult scenes, up to 5",all,M7,91,144,121
-"Difficult scenes, up to 5",all,M7,92,144,121
-"Difficult scenes, up to 5",all,M7,93,144,121
-"Difficult scenes, up to 5",all,M7,93.72,144,121
-"Arm ceiling on, up to 3",all,M6F,1.0,100,0
-"Arm ceiling on, up to 3",all,M6F,1.25,100,0
-"Arm ceiling on, up to 3",all,M6F,1.5,100,0
-"Arm ceiling on, up to 3",all,M6F,1.75,100,2
-"Arm ceiling on, up to 3",all,M6F,2.0,100,3
-"Arm ceiling on, up to 3",all,M6F,2.25,100,5
-"Arm ceiling on, up to 3",all,M6F,2.5,100,6
-"Arm ceiling on, up to 3",all,M6F,2.75,100,7
-"Arm ceiling on, up to 3",all,M6F,3.0,100,10
-"Arm ceiling on, up to 3",all,M6F,3.25,100,11
-"Arm ceiling on, up to 3",all,M6F,3.5,100,15
-"Arm ceiling on, up to 3",all,M6F,3.75,100,20
-"Arm ceiling on, up to 3",all,M6F,4.0,100,22
-"Arm ceiling on, up to 3",all,M6F,4.25,100,24
-"Arm ceiling on, up to 3",all,M6F,4.5,100,25
-"Arm ceiling on, up to 3",all,M6F,4.75,100,28
-"Arm ceiling on, up to 3",all,M6F,5.0,100,32
-"Arm ceiling on, up to 3",all,M6F,5.25,100,32
-"Arm ceiling on, up to 3",all,M6F,5.5,100,36
-"Arm ceiling on, up to 3",all,M6F,5.75,100,38
-"Arm ceiling on, up to 3",all,M6F,6.0,100,39
-"Arm ceiling on, up to 3",all,M6F,6.25,100,41
-"Arm ceiling on, up to 3",all,M6F,6.5,100,42
-"Arm ceiling on, up to 3",all,M6F,6.75,100,43
-"Arm ceiling on, up to 3",all,M6F,7.0,100,46
-"Arm ceiling on, up to 3",all,M6F,7.25,100,46
-"Arm ceiling on, up to 3",all,M6F,7.5,100,47
-"Arm ceiling on, up to 3",all,M6F,7.75,100,49
-"Arm ceiling on, up to 3",all,M6F,8.0,100,51
-"Arm ceiling on, up to 3",all,M6F,8.25,100,52
-"Arm ceiling on, up to 3",all,M6F,8.5,100,55
-"Arm ceiling on, up to 3",all,M6F,8.75,100,56
-"Arm ceiling on, up to 3",all,M6F,9.0,100,58
-"Arm ceiling on, up to 3",all,M6F,9.25,100,58
-"Arm ceiling on, up to 3",all,M6F,9.5,100,60
-"Arm ceiling on, up to 3",all,M6F,9.75,100,61
-"Arm ceiling on, up to 3",all,M6F,10.0,100,61
-"Arm ceiling on, up to 3",all,M6F,10.5,100,63
-"Arm ceiling on, up to 3",all,M6F,11.0,100,64
-"Arm ceiling on, up to 3",all,M6F,11.5,100,65
-"Arm ceiling on, up to 3",all,M6F,12.0,100,65
-"Arm ceiling on, up to 3",all,M6F,12.5,100,65
-"Arm ceiling on, up to 3",all,M6F,13.0,100,66
-"Arm ceiling on, up to 3",all,M6F,13.5,100,67
-"Arm ceiling on, up to 3",all,M6F,14.0,100,68
-"Arm ceiling on, up to 3",all,M6F,14.5,100,69
-"Arm ceiling on, up to 3",all,M6F,15.0,100,70
-"Arm ceiling on, up to 3",all,M6F,15.5,100,70
-"Arm ceiling on, up to 3",all,M6F,16.0,100,70
-"Arm ceiling on, up to 3",all,M6F,16.5,100,70
-"Arm ceiling on, up to 3",all,M6F,17.0,100,73
-"Arm ceiling on, up to 3",all,M6F,17.5,100,74
-"Arm ceiling on, up to 3",all,M6F,18.0,100,75
-"Arm ceiling on, up to 3",all,M6F,18.5,100,75
-"Arm ceiling on, up to 3",all,M6F,19.0,100,76
-"Arm ceiling on, up to 3",all,M6F,19.5,100,76
-"Arm ceiling on, up to 3",all,M6F,20.0,100,76
-"Arm ceiling on, up to 3",all,M6F,20.5,100,76
-"Arm ceiling on, up to 3",all,M6F,21.0,100,77
-"Arm ceiling on, up to 3",all,M6F,21.5,100,78
-"Arm ceiling on, up to 3",all,M6F,22.0,100,79
-"Arm ceiling on, up to 3",all,M6F,22.5,100,79
-"Arm ceiling on, up to 3",all,M6F,23.0,100,79
-"Arm ceiling on, up to 3",all,M6F,23.5,100,79
-"Arm ceiling on, up to 3",all,M6F,24.0,100,80
-"Arm ceiling on, up to 3",all,M6F,24.5,100,80
-"Arm ceiling on, up to 3",all,M6F,25.0,100,80
-"Arm ceiling on, up to 3",all,M6F,25.5,100,81
-"Arm ceiling on, up to 3",all,M6F,26.0,100,81
-"Arm ceiling on, up to 3",all,M6F,26.5,100,81
-"Arm ceiling on, up to 3",all,M6F,27.0,100,82
-"Arm ceiling on, up to 3",all,M6F,27.5,100,82
-"Arm ceiling on, up to 3",all,M6F,28.0,100,82
-"Arm ceiling on, up to 3",all,M6F,28.5,100,82
-"Arm ceiling on, up to 3",all,M6F,29.0,100,82
-"Arm ceiling on, up to 3",all,M6F,29.5,100,82
-"Arm ceiling on, up to 3",all,M6F,30,100,82
-"Arm ceiling on, up to 3",all,M6F,31,100,82
-"Arm ceiling on, up to 3",all,M6F,32,100,82
-"Arm ceiling on, up to 3",all,M6F,33,100,82
-"Arm ceiling on, up to 3",all,M6F,34,100,82
-"Arm ceiling on, up to 3",all,M6F,35,100,82
-"Arm ceiling on, up to 3",all,M6F,36,100,82
-"Arm ceiling on, up to 3",all,M6F,37,100,82
-"Arm ceiling on, up to 3",all,M6F,38,100,82
-"Arm ceiling on, up to 3",all,M6F,39,100,82
-"Arm ceiling on, up to 3",all,M6F,40,100,82
-"Arm ceiling on, up to 3",all,M6F,41,100,83
-"Arm ceiling on, up to 3",all,M6F,42,100,83
-"Arm ceiling on, up to 3",all,M6F,43,100,83
-"Arm ceiling on, up to 3",all,M6F,44,100,84
-"Arm ceiling on, up to 3",all,M6F,45,100,84
-"Arm ceiling on, up to 3",all,M6F,46,100,84
-"Arm ceiling on, up to 3",all,M6F,47,100,84
-"Arm ceiling on, up to 3",all,M6F,48,100,84
-"Arm ceiling on, up to 3",all,M6F,49,100,84
-"Arm ceiling on, up to 3",all,M6F,50,100,84
-"Arm ceiling on, up to 3",all,M6F,51,100,84
-"Arm ceiling on, up to 3",all,M6F,52,100,84
-"Arm ceiling on, up to 3",all,M6F,53,100,84
-"Arm ceiling on, up to 3",all,M6F,54,100,84
-"Arm ceiling on, up to 3",all,M6F,55,100,84
-"Arm ceiling on, up to 3",all,M6F,56,100,84
-"Arm ceiling on, up to 3",all,M6F,57,100,84
-"Arm ceiling on, up to 3",all,M6F,58,100,85
-"Arm ceiling on, up to 3",all,M6F,59,100,85
-"Arm ceiling on, up to 3",all,M6F,60,100,85
-"Arm ceiling on, up to 3",all,M6F,61,100,85
-"Arm ceiling on, up to 3",all,M6F,62,100,85
-"Arm ceiling on, up to 3",all,M6F,63,100,85
-"Arm ceiling on, up to 3",all,M6F,64,100,85
-"Arm ceiling on, up to 3",all,M6F,65,100,85
-"Arm ceiling on, up to 3",all,M6F,66,100,85
-"Arm ceiling on, up to 3",all,M6F,67,100,85
-"Arm ceiling on, up to 3",all,M6F,68,100,85
-"Arm ceiling on, up to 3",all,M6F,69,100,85
-"Arm ceiling on, up to 3",all,M6F,70,100,85
-"Arm ceiling on, up to 3",all,M6F,71,100,85
-"Arm ceiling on, up to 3",all,M6F,72,100,85
-"Arm ceiling on, up to 3",all,M6F,73,100,85
-"Arm ceiling on, up to 3",all,M6F,74,100,85
-"Arm ceiling on, up to 3",all,M6F,75,100,85
-"Arm ceiling on, up to 3",all,M6F,76,100,85
-"Arm ceiling on, up to 3",all,M6F,77,100,85
-"Arm ceiling on, up to 3",all,M6F,78,100,85
-"Arm ceiling on, up to 3",all,M6F,79,100,85
-"Arm ceiling on, up to 3",all,M6F,80,100,85
-"Arm ceiling on, up to 3",all,M6F,81,100,85
-"Arm ceiling on, up to 3",all,M6F,82,100,85
-"Arm ceiling on, up to 3",all,M6F,83,100,85
-"Arm ceiling on, up to 3",all,M6F,84,100,85
-"Arm ceiling on, up to 3",all,M6F,85,100,85
-"Arm ceiling on, up to 3",all,M6F,86,100,85
-"Arm ceiling on, up to 3",all,M6F,87,100,86
-"Arm ceiling on, up to 3",all,M6F,88,100,86
-"Arm ceiling on, up to 3",all,M6F,89,100,86
-"Arm ceiling on, up to 3",all,M6F,90,100,86
-"Arm ceiling on, up to 3",all,M6F,91,100,86
-"Arm ceiling on, up to 3",all,M6F,92,100,86
-"Arm ceiling on, up to 3",all,M6F,93,100,86
-"Arm ceiling on, up to 3",all,M6F,93.72,100,86
-"Arm ceiling on, up to 3",all,M7,1.0,100,0
-"Arm ceiling on, up to 3",all,M7,1.25,100,2
-"Arm ceiling on, up to 3",all,M7,1.5,100,2
-"Arm ceiling on, up to 3",all,M7,1.75,100,4
-"Arm ceiling on, up to 3",all,M7,2.0,100,5
-"Arm ceiling on, up to 3",all,M7,2.25,100,8
-"Arm ceiling on, up to 3",all,M7,2.5,100,12
-"Arm ceiling on, up to 3",all,M7,2.75,100,15
-"Arm ceiling on, up to 3",all,M7,3.0,100,18
-"Arm ceiling on, up to 3",all,M7,3.25,100,21
-"Arm ceiling on, up to 3",all,M7,3.5,100,26
-"Arm ceiling on, up to 3",all,M7,3.75,100,29
-"Arm ceiling on, up to 3",all,M7,4.0,100,32
-"Arm ceiling on, up to 3",all,M7,4.25,100,33
-"Arm ceiling on, up to 3",all,M7,4.5,100,35
-"Arm ceiling on, up to 3",all,M7,4.75,100,38
-"Arm ceiling on, up to 3",all,M7,5.0,100,42
-"Arm ceiling on, up to 3",all,M7,5.25,100,43
-"Arm ceiling on, up to 3",all,M7,5.5,100,47
-"Arm ceiling on, up to 3",all,M7,5.75,100,48
-"Arm ceiling on, up to 3",all,M7,6.0,100,50
-"Arm ceiling on, up to 3",all,M7,6.25,100,52
-"Arm ceiling on, up to 3",all,M7,6.5,100,55
-"Arm ceiling on, up to 3",all,M7,6.75,100,56
-"Arm ceiling on, up to 3",all,M7,7.0,100,56
-"Arm ceiling on, up to 3",all,M7,7.25,100,57
-"Arm ceiling on, up to 3",all,M7,7.5,100,58
-"Arm ceiling on, up to 3",all,M7,7.75,100,62
-"Arm ceiling on, up to 3",all,M7,8.0,100,63
-"Arm ceiling on, up to 3",all,M7,8.25,100,64
-"Arm ceiling on, up to 3",all,M7,8.5,100,64
-"Arm ceiling on, up to 3",all,M7,8.75,100,64
-"Arm ceiling on, up to 3",all,M7,9.0,100,64
-"Arm ceiling on, up to 3",all,M7,9.25,100,67
-"Arm ceiling on, up to 3",all,M7,9.5,100,68
-"Arm ceiling on, up to 3",all,M7,9.75,100,68
-"Arm ceiling on, up to 3",all,M7,10.0,100,69
-"Arm ceiling on, up to 3",all,M7,10.5,100,70
-"Arm ceiling on, up to 3",all,M7,11.0,100,73
-"Arm ceiling on, up to 3",all,M7,11.5,100,74
-"Arm ceiling on, up to 3",all,M7,12.0,100,75
-"Arm ceiling on, up to 3",all,M7,12.5,100,75
-"Arm ceiling on, up to 3",all,M7,13.0,100,76
-"Arm ceiling on, up to 3",all,M7,13.5,100,76
-"Arm ceiling on, up to 3",all,M7,14.0,100,78
-"Arm ceiling on, up to 3",all,M7,14.5,100,78
-"Arm ceiling on, up to 3",all,M7,15.0,100,78
-"Arm ceiling on, up to 3",all,M7,15.5,100,78
-"Arm ceiling on, up to 3",all,M7,16.0,100,80
-"Arm ceiling on, up to 3",all,M7,16.5,100,80
-"Arm ceiling on, up to 3",all,M7,17.0,100,80
-"Arm ceiling on, up to 3",all,M7,17.5,100,81
-"Arm ceiling on, up to 3",all,M7,18.0,100,81
-"Arm ceiling on, up to 3",all,M7,18.5,100,81
-"Arm ceiling on, up to 3",all,M7,19.0,100,81
-"Arm ceiling on, up to 3",all,M7,19.5,100,81
-"Arm ceiling on, up to 3",all,M7,20.0,100,81
-"Arm ceiling on, up to 3",all,M7,20.5,100,81
-"Arm ceiling on, up to 3",all,M7,21.0,100,81
-"Arm ceiling on, up to 3",all,M7,21.5,100,81
-"Arm ceiling on, up to 3",all,M7,22.0,100,81
-"Arm ceiling on, up to 3",all,M7,22.5,100,81
-"Arm ceiling on, up to 3",all,M7,23.0,100,82
-"Arm ceiling on, up to 3",all,M7,23.5,100,83
-"Arm ceiling on, up to 3",all,M7,24.0,100,83
-"Arm ceiling on, up to 3",all,M7,24.5,100,83
-"Arm ceiling on, up to 3",all,M7,25.0,100,83
-"Arm ceiling on, up to 3",all,M7,25.5,100,83
-"Arm ceiling on, up to 3",all,M7,26.0,100,83
-"Arm ceiling on, up to 3",all,M7,26.5,100,83
-"Arm ceiling on, up to 3",all,M7,27.0,100,83
-"Arm ceiling on, up to 3",all,M7,27.5,100,83
-"Arm ceiling on, up to 3",all,M7,28.0,100,83
-"Arm ceiling on, up to 3",all,M7,28.5,100,83
-"Arm ceiling on, up to 3",all,M7,29.0,100,83
-"Arm ceiling on, up to 3",all,M7,29.5,100,83
-"Arm ceiling on, up to 3",all,M7,30,100,83
-"Arm ceiling on, up to 3",all,M7,31,100,83
-"Arm ceiling on, up to 3",all,M7,32,100,83
-"Arm ceiling on, up to 3",all,M7,33,100,83
-"Arm ceiling on, up to 3",all,M7,34,100,84
-"Arm ceiling on, up to 3",all,M7,35,100,84
-"Arm ceiling on, up to 3",all,M7,36,100,84
-"Arm ceiling on, up to 3",all,M7,37,100,84
-"Arm ceiling on, up to 3",all,M7,38,100,84
-"Arm ceiling on, up to 3",all,M7,39,100,84
-"Arm ceiling on, up to 3",all,M7,40,100,84
-"Arm ceiling on, up to 3",all,M7,41,100,84
-"Arm ceiling on, up to 3",all,M7,42,100,84
-"Arm ceiling on, up to 3",all,M7,43,100,84
-"Arm ceiling on, up to 3",all,M7,44,100,84
-"Arm ceiling on, up to 3",all,M7,45,100,84
-"Arm ceiling on, up to 3",all,M7,46,100,84
-"Arm ceiling on, up to 3",all,M7,47,100,84
-"Arm ceiling on, up to 3",all,M7,48,100,86
-"Arm ceiling on, up to 3",all,M7,49,100,86
-"Arm ceiling on, up to 3",all,M7,50,100,86
-"Arm ceiling on, up to 3",all,M7,51,100,86
-"Arm ceiling on, up to 3",all,M7,52,100,86
-"Arm ceiling on, up to 3",all,M7,53,100,86
-"Arm ceiling on, up to 3",all,M7,54,100,86
-"Arm ceiling on, up to 3",all,M7,55,100,86
-"Arm ceiling on, up to 3",all,M7,56,100,86
-"Arm ceiling on, up to 3",all,M7,57,100,86
-"Arm ceiling on, up to 3",all,M7,58,100,86
-"Arm ceiling on, up to 3",all,M7,59,100,86
-"Arm ceiling on, up to 3",all,M7,60,100,86
-"Arm ceiling on, up to 3",all,M7,61,100,86
-"Arm ceiling on, up to 3",all,M7,62,100,86
-"Arm ceiling on, up to 3",all,M7,63,100,86
-"Arm ceiling on, up to 3",all,M7,64,100,86
-"Arm ceiling on, up to 3",all,M7,65,100,86
-"Arm ceiling on, up to 3",all,M7,66,100,86
-"Arm ceiling on, up to 3",all,M7,67,100,86
-"Arm ceiling on, up to 3",all,M7,68,100,86
-"Arm ceiling on, up to 3",all,M7,69,100,86
-"Arm ceiling on, up to 3",all,M7,70,100,86
-"Arm ceiling on, up to 3",all,M7,71,100,86
-"Arm ceiling on, up to 3",all,M7,72,100,86
-"Arm ceiling on, up to 3",all,M7,73,100,86
-"Arm ceiling on, up to 3",all,M7,74,100,86
-"Arm ceiling on, up to 3",all,M7,75,100,86
-"Arm ceiling on, up to 3",all,M7,76,100,86
-"Arm ceiling on, up to 3",all,M7,77,100,86
-"Arm ceiling on, up to 3",all,M7,78,100,86
-"Arm ceiling on, up to 3",all,M7,79,100,86
-"Arm ceiling on, up to 3",all,M7,80,100,86
-"Arm ceiling on, up to 3",all,M7,81,100,86
-"Arm ceiling on, up to 3",all,M7,82,100,86
-"Arm ceiling on, up to 3",all,M7,83,100,86
-"Arm ceiling on, up to 3",all,M7,84,100,86
-"Arm ceiling on, up to 3",all,M7,85,100,86
-"Arm ceiling on, up to 3",all,M7,86,100,86
-"Arm ceiling on, up to 3",all,M7,87,100,86
-"Arm ceiling on, up to 3",all,M7,88,100,86
-"Arm ceiling on, up to 3",all,M7,89,100,86
-"Arm ceiling on, up to 3",all,M7,90,100,86
-"Arm ceiling on, up to 3",all,M7,91,100,86
-"Arm ceiling on, up to 3",all,M7,92,100,86
-"Arm ceiling on, up to 3",all,M7,93,100,86
-"Arm ceiling on, up to 3",all,M7,93.72,100,86
+Up to 3 relocations,all,M6G,1.0,311,0
+Up to 3 relocations,all,M6G,1.25,311,3
+Up to 3 relocations,all,M6G,1.5,311,8
+Up to 3 relocations,all,M6G,1.75,311,18
+Up to 3 relocations,all,M6G,2.0,311,29
+Up to 3 relocations,all,M6G,2.25,311,34
+Up to 3 relocations,all,M6G,2.5,311,53
+Up to 3 relocations,all,M6G,2.75,311,64
+Up to 3 relocations,all,M6G,3.0,311,82
+Up to 3 relocations,all,M6G,3.25,311,94
+Up to 3 relocations,all,M6G,3.5,311,109
+Up to 3 relocations,all,M6G,3.75,311,118
+Up to 3 relocations,all,M6G,4.0,311,127
+Up to 3 relocations,all,M6G,4.25,311,136
+Up to 3 relocations,all,M6G,4.5,311,144
+Up to 3 relocations,all,M6G,4.75,311,153
+Up to 3 relocations,all,M6G,5.0,311,162
+Up to 3 relocations,all,M6G,5.25,311,166
+Up to 3 relocations,all,M6G,5.5,311,173
+Up to 3 relocations,all,M6G,5.75,311,179
+Up to 3 relocations,all,M6G,6.0,311,191
+Up to 3 relocations,all,M6G,6.25,311,196
+Up to 3 relocations,all,M6G,6.5,311,203
+Up to 3 relocations,all,M6G,6.75,311,210
+Up to 3 relocations,all,M6G,7.0,311,215
+Up to 3 relocations,all,M6G,7.25,311,218
+Up to 3 relocations,all,M6G,7.5,311,223
+Up to 3 relocations,all,M6G,7.75,311,227
+Up to 3 relocations,all,M6G,8.0,311,231
+Up to 3 relocations,all,M6G,8.25,311,234
+Up to 3 relocations,all,M6G,8.5,311,236
+Up to 3 relocations,all,M6G,8.75,311,237
+Up to 3 relocations,all,M6G,9.0,311,245
+Up to 3 relocations,all,M6G,9.25,311,248
+Up to 3 relocations,all,M6G,9.5,311,250
+Up to 3 relocations,all,M6G,9.75,311,253
+Up to 3 relocations,all,M6G,10.0,311,254
+Up to 3 relocations,all,M6G,10.5,311,258
+Up to 3 relocations,all,M6G,11.0,311,261
+Up to 3 relocations,all,M6G,11.5,311,264
+Up to 3 relocations,all,M6G,12.0,311,266
+Up to 3 relocations,all,M6G,12.5,311,266
+Up to 3 relocations,all,M6G,13.0,311,270
+Up to 3 relocations,all,M6G,13.5,311,272
+Up to 3 relocations,all,M6G,14.0,311,273
+Up to 3 relocations,all,M6G,14.5,311,276
+Up to 3 relocations,all,M6G,15.0,311,276
+Up to 3 relocations,all,M6G,15.5,311,277
+Up to 3 relocations,all,M6G,16.0,311,278
+Up to 3 relocations,all,M6G,16.5,311,278
+Up to 3 relocations,all,M6G,17.0,311,278
+Up to 3 relocations,all,M6G,17.5,311,280
+Up to 3 relocations,all,M6G,18.0,311,281
+Up to 3 relocations,all,M6G,18.5,311,281
+Up to 3 relocations,all,M6G,19.0,311,281
+Up to 3 relocations,all,M6G,19.5,311,281
+Up to 3 relocations,all,M6G,20.0,311,282
+Up to 3 relocations,all,M6G,20.5,311,283
+Up to 3 relocations,all,M6G,21.0,311,283
+Up to 3 relocations,all,M6G,21.5,311,283
+Up to 3 relocations,all,M6G,22.0,311,283
+Up to 3 relocations,all,M6G,22.5,311,284
+Up to 3 relocations,all,M6G,23.0,311,284
+Up to 3 relocations,all,M6G,23.5,311,284
+Up to 3 relocations,all,M6G,24.0,311,284
+Up to 3 relocations,all,M6G,24.5,311,284
+Up to 3 relocations,all,M6G,25.0,311,285
+Up to 3 relocations,all,M6G,25.5,311,285
+Up to 3 relocations,all,M6G,26.0,311,285
+Up to 3 relocations,all,M6G,26.5,311,285
+Up to 3 relocations,all,M6G,27.0,311,285
+Up to 3 relocations,all,M6G,27.5,311,286
+Up to 3 relocations,all,M6G,28.0,311,287
+Up to 3 relocations,all,M6G,28.5,311,287
+Up to 3 relocations,all,M6G,29.0,311,287
+Up to 3 relocations,all,M6G,29.5,311,287
+Up to 3 relocations,all,M6G,30,311,287
+Up to 3 relocations,all,M6G,31,311,287
+Up to 3 relocations,all,M6G,32,311,287
+Up to 3 relocations,all,M6G,33,311,287
+Up to 3 relocations,all,M6G,34,311,287
+Up to 3 relocations,all,M6G,35,311,287
+Up to 3 relocations,all,M6G,36,311,287
+Up to 3 relocations,all,M6G,37,311,287
+Up to 3 relocations,all,M6G,38,311,287
+Up to 3 relocations,all,M6G,39,311,287
+Up to 3 relocations,all,M6G,40,311,287
+Up to 3 relocations,all,M6G,41,311,287
+Up to 3 relocations,all,M6G,42,311,287
+Up to 3 relocations,all,M6G,43,311,287
+Up to 3 relocations,all,M6G,44,311,287
+Up to 3 relocations,all,M6G,45,311,287
+Up to 3 relocations,all,M6G,46,311,287
+Up to 3 relocations,all,M6G,47,311,287
+Up to 3 relocations,all,M6G,48,311,287
+Up to 3 relocations,all,M6G,49,311,287
+Up to 3 relocations,all,M6G,50,311,287
+Up to 3 relocations,all,M6G,51,311,287
+Up to 3 relocations,all,M6G,52,311,287
+Up to 3 relocations,all,M6G,53,311,287
+Up to 3 relocations,all,M6G,54,311,287
+Up to 3 relocations,all,M6G,55,311,287
+Up to 3 relocations,all,M6G,56,311,287
+Up to 3 relocations,all,M6G,57,311,287
+Up to 3 relocations,all,M6G,58,311,287
+Up to 3 relocations,all,M6G,59,311,287
+Up to 3 relocations,all,M6G,60,311,287
+Up to 3 relocations,all,M6G,61,311,287
+Up to 3 relocations,all,M6G,62,311,287
+Up to 3 relocations,all,M6G,63,311,287
+Up to 3 relocations,all,M6G,64,311,287
+Up to 3 relocations,all,M6G,65,311,287
+Up to 3 relocations,all,M6G,66,311,287
+Up to 3 relocations,all,M6G,67,311,287
+Up to 3 relocations,all,M6G,68,311,287
+Up to 3 relocations,all,M6G,69,311,287
+Up to 3 relocations,all,M6G,70,311,287
+Up to 3 relocations,all,M6G,71,311,287
+Up to 3 relocations,all,M6G,72,311,287
+Up to 3 relocations,all,M6G,73,311,287
+Up to 3 relocations,all,M6G,74,311,287
+Up to 3 relocations,all,M6G,75,311,287
+Up to 3 relocations,all,M6G,76,311,287
+Up to 3 relocations,all,M6G,77,311,287
+Up to 3 relocations,all,M6G,78,311,287
+Up to 3 relocations,all,M6G,79,311,287
+Up to 3 relocations,all,M6G,80,311,287
+Up to 3 relocations,all,M6G,81,311,287
+Up to 3 relocations,all,M6G,82,311,287
+Up to 3 relocations,all,M6G,83,311,287
+Up to 3 relocations,all,M6G,84,311,287
+Up to 3 relocations,all,M6G,85,311,287
+Up to 3 relocations,all,M6G,86,311,287
+Up to 3 relocations,all,M6G,87,311,287
+Up to 3 relocations,all,M6G,88,311,287
+Up to 3 relocations,all,M6G,89,311,287
+Up to 3 relocations,all,M6G,90,311,287
+Up to 3 relocations,all,M6G,91,311,287
+Up to 3 relocations,all,M6G,92,311,287
+Up to 3 relocations,all,M6G,93,311,287
+Up to 3 relocations,all,M6G,93.72,311,287
+Up to 3 relocations,all,M7X,1.0,311,3
+Up to 3 relocations,all,M7X,1.25,311,10
+Up to 3 relocations,all,M7X,1.5,311,22
+Up to 3 relocations,all,M7X,1.75,311,37
+Up to 3 relocations,all,M7X,2.0,311,57
+Up to 3 relocations,all,M7X,2.25,311,73
+Up to 3 relocations,all,M7X,2.5,311,87
+Up to 3 relocations,all,M7X,2.75,311,105
+Up to 3 relocations,all,M7X,3.0,311,121
+Up to 3 relocations,all,M7X,3.25,311,129
+Up to 3 relocations,all,M7X,3.5,311,142
+Up to 3 relocations,all,M7X,3.75,311,156
+Up to 3 relocations,all,M7X,4.0,311,168
+Up to 3 relocations,all,M7X,4.25,311,183
+Up to 3 relocations,all,M7X,4.5,311,191
+Up to 3 relocations,all,M7X,4.75,311,201
+Up to 3 relocations,all,M7X,5.0,311,207
+Up to 3 relocations,all,M7X,5.25,311,216
+Up to 3 relocations,all,M7X,5.5,311,222
+Up to 3 relocations,all,M7X,5.75,311,227
+Up to 3 relocations,all,M7X,6.0,311,232
+Up to 3 relocations,all,M7X,6.25,311,237
+Up to 3 relocations,all,M7X,6.5,311,240
+Up to 3 relocations,all,M7X,6.75,311,243
+Up to 3 relocations,all,M7X,7.0,311,249
+Up to 3 relocations,all,M7X,7.25,311,254
+Up to 3 relocations,all,M7X,7.5,311,257
+Up to 3 relocations,all,M7X,7.75,311,260
+Up to 3 relocations,all,M7X,8.0,311,261
+Up to 3 relocations,all,M7X,8.25,311,263
+Up to 3 relocations,all,M7X,8.5,311,265
+Up to 3 relocations,all,M7X,8.75,311,266
+Up to 3 relocations,all,M7X,9.0,311,266
+Up to 3 relocations,all,M7X,9.25,311,269
+Up to 3 relocations,all,M7X,9.5,311,269
+Up to 3 relocations,all,M7X,9.75,311,272
+Up to 3 relocations,all,M7X,10.0,311,273
+Up to 3 relocations,all,M7X,10.5,311,276
+Up to 3 relocations,all,M7X,11.0,311,277
+Up to 3 relocations,all,M7X,11.5,311,277
+Up to 3 relocations,all,M7X,12.0,311,278
+Up to 3 relocations,all,M7X,12.5,311,279
+Up to 3 relocations,all,M7X,13.0,311,279
+Up to 3 relocations,all,M7X,13.5,311,279
+Up to 3 relocations,all,M7X,14.0,311,279
+Up to 3 relocations,all,M7X,14.5,311,279
+Up to 3 relocations,all,M7X,15.0,311,280
+Up to 3 relocations,all,M7X,15.5,311,280
+Up to 3 relocations,all,M7X,16.0,311,280
+Up to 3 relocations,all,M7X,16.5,311,280
+Up to 3 relocations,all,M7X,17.0,311,281
+Up to 3 relocations,all,M7X,17.5,311,281
+Up to 3 relocations,all,M7X,18.0,311,281
+Up to 3 relocations,all,M7X,18.5,311,281
+Up to 3 relocations,all,M7X,19.0,311,281
+Up to 3 relocations,all,M7X,19.5,311,282
+Up to 3 relocations,all,M7X,20.0,311,282
+Up to 3 relocations,all,M7X,20.5,311,283
+Up to 3 relocations,all,M7X,21.0,311,283
+Up to 3 relocations,all,M7X,21.5,311,283
+Up to 3 relocations,all,M7X,22.0,311,284
+Up to 3 relocations,all,M7X,22.5,311,284
+Up to 3 relocations,all,M7X,23.0,311,285
+Up to 3 relocations,all,M7X,23.5,311,285
+Up to 3 relocations,all,M7X,24.0,311,285
+Up to 3 relocations,all,M7X,24.5,311,285
+Up to 3 relocations,all,M7X,25.0,311,285
+Up to 3 relocations,all,M7X,25.5,311,285
+Up to 3 relocations,all,M7X,26.0,311,285
+Up to 3 relocations,all,M7X,26.5,311,285
+Up to 3 relocations,all,M7X,27.0,311,285
+Up to 3 relocations,all,M7X,27.5,311,285
+Up to 3 relocations,all,M7X,28.0,311,285
+Up to 3 relocations,all,M7X,28.5,311,286
+Up to 3 relocations,all,M7X,29.0,311,286
+Up to 3 relocations,all,M7X,29.5,311,286
+Up to 3 relocations,all,M7X,30,311,286
+Up to 3 relocations,all,M7X,31,311,286
+Up to 3 relocations,all,M7X,32,311,286
+Up to 3 relocations,all,M7X,33,311,286
+Up to 3 relocations,all,M7X,34,311,286
+Up to 3 relocations,all,M7X,35,311,286
+Up to 3 relocations,all,M7X,36,311,286
+Up to 3 relocations,all,M7X,37,311,287
+Up to 3 relocations,all,M7X,38,311,287
+Up to 3 relocations,all,M7X,39,311,287
+Up to 3 relocations,all,M7X,40,311,287
+Up to 3 relocations,all,M7X,41,311,287
+Up to 3 relocations,all,M7X,42,311,287
+Up to 3 relocations,all,M7X,43,311,287
+Up to 3 relocations,all,M7X,44,311,287
+Up to 3 relocations,all,M7X,45,311,287
+Up to 3 relocations,all,M7X,46,311,287
+Up to 3 relocations,all,M7X,47,311,287
+Up to 3 relocations,all,M7X,48,311,287
+Up to 3 relocations,all,M7X,49,311,287
+Up to 3 relocations,all,M7X,50,311,287
+Up to 3 relocations,all,M7X,51,311,287
+Up to 3 relocations,all,M7X,52,311,287
+Up to 3 relocations,all,M7X,53,311,287
+Up to 3 relocations,all,M7X,54,311,287
+Up to 3 relocations,all,M7X,55,311,287
+Up to 3 relocations,all,M7X,56,311,287
+Up to 3 relocations,all,M7X,57,311,287
+Up to 3 relocations,all,M7X,58,311,287
+Up to 3 relocations,all,M7X,59,311,287
+Up to 3 relocations,all,M7X,60,311,287
+Up to 3 relocations,all,M7X,61,311,287
+Up to 3 relocations,all,M7X,62,311,287
+Up to 3 relocations,all,M7X,63,311,287
+Up to 3 relocations,all,M7X,64,311,287
+Up to 3 relocations,all,M7X,65,311,287
+Up to 3 relocations,all,M7X,66,311,287
+Up to 3 relocations,all,M7X,67,311,287
+Up to 3 relocations,all,M7X,68,311,287
+Up to 3 relocations,all,M7X,69,311,287
+Up to 3 relocations,all,M7X,70,311,287
+Up to 3 relocations,all,M7X,71,311,287
+Up to 3 relocations,all,M7X,72,311,287
+Up to 3 relocations,all,M7X,73,311,287
+Up to 3 relocations,all,M7X,74,311,287
+Up to 3 relocations,all,M7X,75,311,287
+Up to 3 relocations,all,M7X,76,311,287
+Up to 3 relocations,all,M7X,77,311,287
+Up to 3 relocations,all,M7X,78,311,287
+Up to 3 relocations,all,M7X,79,311,287
+Up to 3 relocations,all,M7X,80,311,287
+Up to 3 relocations,all,M7X,81,311,287
+Up to 3 relocations,all,M7X,82,311,287
+Up to 3 relocations,all,M7X,83,311,287
+Up to 3 relocations,all,M7X,84,311,287
+Up to 3 relocations,all,M7X,85,311,287
+Up to 3 relocations,all,M7X,86,311,287
+Up to 3 relocations,all,M7X,87,311,287
+Up to 3 relocations,all,M7X,88,311,287
+Up to 3 relocations,all,M7X,89,311,287
+Up to 3 relocations,all,M7X,90,311,287
+Up to 3 relocations,all,M7X,91,311,287
+Up to 3 relocations,all,M7X,92,311,287
+Up to 3 relocations,all,M7X,93,311,287
+Up to 3 relocations,all,M7X,93.72,311,287
+"Difficult scenes, up to 5",all,M6G,1.0,138,0
+"Difficult scenes, up to 5",all,M6G,1.25,138,0
+"Difficult scenes, up to 5",all,M6G,1.5,138,0
+"Difficult scenes, up to 5",all,M6G,1.75,138,0
+"Difficult scenes, up to 5",all,M6G,2.0,138,0
+"Difficult scenes, up to 5",all,M6G,2.25,138,1
+"Difficult scenes, up to 5",all,M6G,2.5,138,2
+"Difficult scenes, up to 5",all,M6G,2.75,138,2
+"Difficult scenes, up to 5",all,M6G,3.0,138,3
+"Difficult scenes, up to 5",all,M6G,3.25,138,4
+"Difficult scenes, up to 5",all,M6G,3.5,138,5
+"Difficult scenes, up to 5",all,M6G,3.75,138,5
+"Difficult scenes, up to 5",all,M6G,4.0,138,7
+"Difficult scenes, up to 5",all,M6G,4.25,138,9
+"Difficult scenes, up to 5",all,M6G,4.5,138,12
+"Difficult scenes, up to 5",all,M6G,4.75,138,15
+"Difficult scenes, up to 5",all,M6G,5.0,138,16
+"Difficult scenes, up to 5",all,M6G,5.25,138,17
+"Difficult scenes, up to 5",all,M6G,5.5,138,18
+"Difficult scenes, up to 5",all,M6G,5.75,138,19
+"Difficult scenes, up to 5",all,M6G,6.0,138,21
+"Difficult scenes, up to 5",all,M6G,6.25,138,24
+"Difficult scenes, up to 5",all,M6G,6.5,138,25
+"Difficult scenes, up to 5",all,M6G,6.75,138,29
+"Difficult scenes, up to 5",all,M6G,7.0,138,31
+"Difficult scenes, up to 5",all,M6G,7.25,138,31
+"Difficult scenes, up to 5",all,M6G,7.5,138,34
+"Difficult scenes, up to 5",all,M6G,7.75,138,37
+"Difficult scenes, up to 5",all,M6G,8.0,138,40
+"Difficult scenes, up to 5",all,M6G,8.25,138,40
+"Difficult scenes, up to 5",all,M6G,8.5,138,40
+"Difficult scenes, up to 5",all,M6G,8.75,138,41
+"Difficult scenes, up to 5",all,M6G,9.0,138,41
+"Difficult scenes, up to 5",all,M6G,9.25,138,42
+"Difficult scenes, up to 5",all,M6G,9.5,138,44
+"Difficult scenes, up to 5",all,M6G,9.75,138,44
+"Difficult scenes, up to 5",all,M6G,10.0,138,45
+"Difficult scenes, up to 5",all,M6G,10.5,138,47
+"Difficult scenes, up to 5",all,M6G,11.0,138,48
+"Difficult scenes, up to 5",all,M6G,11.5,138,48
+"Difficult scenes, up to 5",all,M6G,12.0,138,49
+"Difficult scenes, up to 5",all,M6G,12.5,138,53
+"Difficult scenes, up to 5",all,M6G,13.0,138,55
+"Difficult scenes, up to 5",all,M6G,13.5,138,59
+"Difficult scenes, up to 5",all,M6G,14.0,138,61
+"Difficult scenes, up to 5",all,M6G,14.5,138,64
+"Difficult scenes, up to 5",all,M6G,15.0,138,65
+"Difficult scenes, up to 5",all,M6G,15.5,138,67
+"Difficult scenes, up to 5",all,M6G,16.0,138,68
+"Difficult scenes, up to 5",all,M6G,16.5,138,69
+"Difficult scenes, up to 5",all,M6G,17.0,138,70
+"Difficult scenes, up to 5",all,M6G,17.5,138,71
+"Difficult scenes, up to 5",all,M6G,18.0,138,74
+"Difficult scenes, up to 5",all,M6G,18.5,138,75
+"Difficult scenes, up to 5",all,M6G,19.0,138,75
+"Difficult scenes, up to 5",all,M6G,19.5,138,75
+"Difficult scenes, up to 5",all,M6G,20.0,138,78
+"Difficult scenes, up to 5",all,M6G,20.5,138,79
+"Difficult scenes, up to 5",all,M6G,21.0,138,79
+"Difficult scenes, up to 5",all,M6G,21.5,138,80
+"Difficult scenes, up to 5",all,M6G,22.0,138,81
+"Difficult scenes, up to 5",all,M6G,22.5,138,83
+"Difficult scenes, up to 5",all,M6G,23.0,138,83
+"Difficult scenes, up to 5",all,M6G,23.5,138,83
+"Difficult scenes, up to 5",all,M6G,24.0,138,83
+"Difficult scenes, up to 5",all,M6G,24.5,138,83
+"Difficult scenes, up to 5",all,M6G,25.0,138,83
+"Difficult scenes, up to 5",all,M6G,25.5,138,83
+"Difficult scenes, up to 5",all,M6G,26.0,138,83
+"Difficult scenes, up to 5",all,M6G,26.5,138,83
+"Difficult scenes, up to 5",all,M6G,27.0,138,84
+"Difficult scenes, up to 5",all,M6G,27.5,138,84
+"Difficult scenes, up to 5",all,M6G,28.0,138,84
+"Difficult scenes, up to 5",all,M6G,28.5,138,84
+"Difficult scenes, up to 5",all,M6G,29.0,138,84
+"Difficult scenes, up to 5",all,M6G,29.5,138,87
+"Difficult scenes, up to 5",all,M6G,30,138,87
+"Difficult scenes, up to 5",all,M6G,31,138,87
+"Difficult scenes, up to 5",all,M6G,32,138,88
+"Difficult scenes, up to 5",all,M6G,33,138,88
+"Difficult scenes, up to 5",all,M6G,34,138,88
+"Difficult scenes, up to 5",all,M6G,35,138,90
+"Difficult scenes, up to 5",all,M6G,36,138,90
+"Difficult scenes, up to 5",all,M6G,37,138,90
+"Difficult scenes, up to 5",all,M6G,38,138,91
+"Difficult scenes, up to 5",all,M6G,39,138,91
+"Difficult scenes, up to 5",all,M6G,40,138,92
+"Difficult scenes, up to 5",all,M6G,41,138,92
+"Difficult scenes, up to 5",all,M6G,42,138,92
+"Difficult scenes, up to 5",all,M6G,43,138,92
+"Difficult scenes, up to 5",all,M6G,44,138,92
+"Difficult scenes, up to 5",all,M6G,45,138,93
+"Difficult scenes, up to 5",all,M6G,46,138,93
+"Difficult scenes, up to 5",all,M6G,47,138,94
+"Difficult scenes, up to 5",all,M6G,48,138,96
+"Difficult scenes, up to 5",all,M6G,49,138,97
+"Difficult scenes, up to 5",all,M6G,50,138,97
+"Difficult scenes, up to 5",all,M6G,51,138,97
+"Difficult scenes, up to 5",all,M6G,52,138,97
+"Difficult scenes, up to 5",all,M6G,53,138,98
+"Difficult scenes, up to 5",all,M6G,54,138,98
+"Difficult scenes, up to 5",all,M6G,55,138,98
+"Difficult scenes, up to 5",all,M6G,56,138,98
+"Difficult scenes, up to 5",all,M6G,57,138,100
+"Difficult scenes, up to 5",all,M6G,58,138,100
+"Difficult scenes, up to 5",all,M6G,59,138,100
+"Difficult scenes, up to 5",all,M6G,60,138,100
+"Difficult scenes, up to 5",all,M6G,61,138,100
+"Difficult scenes, up to 5",all,M6G,62,138,100
+"Difficult scenes, up to 5",all,M6G,63,138,100
+"Difficult scenes, up to 5",all,M6G,64,138,100
+"Difficult scenes, up to 5",all,M6G,65,138,100
+"Difficult scenes, up to 5",all,M6G,66,138,100
+"Difficult scenes, up to 5",all,M6G,67,138,101
+"Difficult scenes, up to 5",all,M6G,68,138,102
+"Difficult scenes, up to 5",all,M6G,69,138,102
+"Difficult scenes, up to 5",all,M6G,70,138,102
+"Difficult scenes, up to 5",all,M6G,71,138,104
+"Difficult scenes, up to 5",all,M6G,72,138,104
+"Difficult scenes, up to 5",all,M6G,73,138,104
+"Difficult scenes, up to 5",all,M6G,74,138,104
+"Difficult scenes, up to 5",all,M6G,75,138,104
+"Difficult scenes, up to 5",all,M6G,76,138,104
+"Difficult scenes, up to 5",all,M6G,77,138,105
+"Difficult scenes, up to 5",all,M6G,78,138,105
+"Difficult scenes, up to 5",all,M6G,79,138,105
+"Difficult scenes, up to 5",all,M6G,80,138,105
+"Difficult scenes, up to 5",all,M6G,81,138,105
+"Difficult scenes, up to 5",all,M6G,82,138,105
+"Difficult scenes, up to 5",all,M6G,83,138,105
+"Difficult scenes, up to 5",all,M6G,84,138,105
+"Difficult scenes, up to 5",all,M6G,85,138,105
+"Difficult scenes, up to 5",all,M6G,86,138,105
+"Difficult scenes, up to 5",all,M6G,87,138,105
+"Difficult scenes, up to 5",all,M6G,88,138,106
+"Difficult scenes, up to 5",all,M6G,89,138,106
+"Difficult scenes, up to 5",all,M6G,90,138,106
+"Difficult scenes, up to 5",all,M6G,91,138,106
+"Difficult scenes, up to 5",all,M6G,92,138,106
+"Difficult scenes, up to 5",all,M6G,93,138,106
+"Difficult scenes, up to 5",all,M6G,93.72,138,106
+"Difficult scenes, up to 5",all,M7X,1.0,138,0
+"Difficult scenes, up to 5",all,M7X,1.25,138,0
+"Difficult scenes, up to 5",all,M7X,1.5,138,0
+"Difficult scenes, up to 5",all,M7X,1.75,138,0
+"Difficult scenes, up to 5",all,M7X,2.0,138,1
+"Difficult scenes, up to 5",all,M7X,2.25,138,1
+"Difficult scenes, up to 5",all,M7X,2.5,138,2
+"Difficult scenes, up to 5",all,M7X,2.75,138,3
+"Difficult scenes, up to 5",all,M7X,3.0,138,6
+"Difficult scenes, up to 5",all,M7X,3.25,138,8
+"Difficult scenes, up to 5",all,M7X,3.5,138,14
+"Difficult scenes, up to 5",all,M7X,3.75,138,17
+"Difficult scenes, up to 5",all,M7X,4.0,138,18
+"Difficult scenes, up to 5",all,M7X,4.25,138,18
+"Difficult scenes, up to 5",all,M7X,4.5,138,20
+"Difficult scenes, up to 5",all,M7X,4.75,138,21
+"Difficult scenes, up to 5",all,M7X,5.0,138,26
+"Difficult scenes, up to 5",all,M7X,5.25,138,29
+"Difficult scenes, up to 5",all,M7X,5.5,138,31
+"Difficult scenes, up to 5",all,M7X,5.75,138,33
+"Difficult scenes, up to 5",all,M7X,6.0,138,35
+"Difficult scenes, up to 5",all,M7X,6.25,138,37
+"Difficult scenes, up to 5",all,M7X,6.5,138,38
+"Difficult scenes, up to 5",all,M7X,6.75,138,41
+"Difficult scenes, up to 5",all,M7X,7.0,138,43
+"Difficult scenes, up to 5",all,M7X,7.25,138,47
+"Difficult scenes, up to 5",all,M7X,7.5,138,48
+"Difficult scenes, up to 5",all,M7X,7.75,138,49
+"Difficult scenes, up to 5",all,M7X,8.0,138,52
+"Difficult scenes, up to 5",all,M7X,8.25,138,54
+"Difficult scenes, up to 5",all,M7X,8.5,138,55
+"Difficult scenes, up to 5",all,M7X,8.75,138,57
+"Difficult scenes, up to 5",all,M7X,9.0,138,59
+"Difficult scenes, up to 5",all,M7X,9.25,138,64
+"Difficult scenes, up to 5",all,M7X,9.5,138,66
+"Difficult scenes, up to 5",all,M7X,9.75,138,67
+"Difficult scenes, up to 5",all,M7X,10.0,138,68
+"Difficult scenes, up to 5",all,M7X,10.5,138,70
+"Difficult scenes, up to 5",all,M7X,11.0,138,73
+"Difficult scenes, up to 5",all,M7X,11.5,138,75
+"Difficult scenes, up to 5",all,M7X,12.0,138,76
+"Difficult scenes, up to 5",all,M7X,12.5,138,76
+"Difficult scenes, up to 5",all,M7X,13.0,138,77
+"Difficult scenes, up to 5",all,M7X,13.5,138,78
+"Difficult scenes, up to 5",all,M7X,14.0,138,79
+"Difficult scenes, up to 5",all,M7X,14.5,138,79
+"Difficult scenes, up to 5",all,M7X,15.0,138,84
+"Difficult scenes, up to 5",all,M7X,15.5,138,85
+"Difficult scenes, up to 5",all,M7X,16.0,138,88
+"Difficult scenes, up to 5",all,M7X,16.5,138,90
+"Difficult scenes, up to 5",all,M7X,17.0,138,91
+"Difficult scenes, up to 5",all,M7X,17.5,138,92
+"Difficult scenes, up to 5",all,M7X,18.0,138,94
+"Difficult scenes, up to 5",all,M7X,18.5,138,95
+"Difficult scenes, up to 5",all,M7X,19.0,138,97
+"Difficult scenes, up to 5",all,M7X,19.5,138,99
+"Difficult scenes, up to 5",all,M7X,20.0,138,100
+"Difficult scenes, up to 5",all,M7X,20.5,138,100
+"Difficult scenes, up to 5",all,M7X,21.0,138,100
+"Difficult scenes, up to 5",all,M7X,21.5,138,100
+"Difficult scenes, up to 5",all,M7X,22.0,138,101
+"Difficult scenes, up to 5",all,M7X,22.5,138,101
+"Difficult scenes, up to 5",all,M7X,23.0,138,101
+"Difficult scenes, up to 5",all,M7X,23.5,138,102
+"Difficult scenes, up to 5",all,M7X,24.0,138,102
+"Difficult scenes, up to 5",all,M7X,24.5,138,103
+"Difficult scenes, up to 5",all,M7X,25.0,138,103
+"Difficult scenes, up to 5",all,M7X,25.5,138,103
+"Difficult scenes, up to 5",all,M7X,26.0,138,103
+"Difficult scenes, up to 5",all,M7X,26.5,138,104
+"Difficult scenes, up to 5",all,M7X,27.0,138,104
+"Difficult scenes, up to 5",all,M7X,27.5,138,104
+"Difficult scenes, up to 5",all,M7X,28.0,138,104
+"Difficult scenes, up to 5",all,M7X,28.5,138,104
+"Difficult scenes, up to 5",all,M7X,29.0,138,105
+"Difficult scenes, up to 5",all,M7X,29.5,138,105
+"Difficult scenes, up to 5",all,M7X,30,138,105
+"Difficult scenes, up to 5",all,M7X,31,138,106
+"Difficult scenes, up to 5",all,M7X,32,138,106
+"Difficult scenes, up to 5",all,M7X,33,138,108
+"Difficult scenes, up to 5",all,M7X,34,138,108
+"Difficult scenes, up to 5",all,M7X,35,138,108
+"Difficult scenes, up to 5",all,M7X,36,138,108
+"Difficult scenes, up to 5",all,M7X,37,138,108
+"Difficult scenes, up to 5",all,M7X,38,138,108
+"Difficult scenes, up to 5",all,M7X,39,138,108
+"Difficult scenes, up to 5",all,M7X,40,138,108
+"Difficult scenes, up to 5",all,M7X,41,138,108
+"Difficult scenes, up to 5",all,M7X,42,138,108
+"Difficult scenes, up to 5",all,M7X,43,138,108
+"Difficult scenes, up to 5",all,M7X,44,138,108
+"Difficult scenes, up to 5",all,M7X,45,138,108
+"Difficult scenes, up to 5",all,M7X,46,138,108
+"Difficult scenes, up to 5",all,M7X,47,138,108
+"Difficult scenes, up to 5",all,M7X,48,138,108
+"Difficult scenes, up to 5",all,M7X,49,138,108
+"Difficult scenes, up to 5",all,M7X,50,138,108
+"Difficult scenes, up to 5",all,M7X,51,138,109
+"Difficult scenes, up to 5",all,M7X,52,138,109
+"Difficult scenes, up to 5",all,M7X,53,138,109
+"Difficult scenes, up to 5",all,M7X,54,138,109
+"Difficult scenes, up to 5",all,M7X,55,138,109
+"Difficult scenes, up to 5",all,M7X,56,138,109
+"Difficult scenes, up to 5",all,M7X,57,138,109
+"Difficult scenes, up to 5",all,M7X,58,138,110
+"Difficult scenes, up to 5",all,M7X,59,138,110
+"Difficult scenes, up to 5",all,M7X,60,138,111
+"Difficult scenes, up to 5",all,M7X,61,138,111
+"Difficult scenes, up to 5",all,M7X,62,138,111
+"Difficult scenes, up to 5",all,M7X,63,138,111
+"Difficult scenes, up to 5",all,M7X,64,138,111
+"Difficult scenes, up to 5",all,M7X,65,138,111
+"Difficult scenes, up to 5",all,M7X,66,138,111
+"Difficult scenes, up to 5",all,M7X,67,138,111
+"Difficult scenes, up to 5",all,M7X,68,138,112
+"Difficult scenes, up to 5",all,M7X,69,138,112
+"Difficult scenes, up to 5",all,M7X,70,138,113
+"Difficult scenes, up to 5",all,M7X,71,138,113
+"Difficult scenes, up to 5",all,M7X,72,138,113
+"Difficult scenes, up to 5",all,M7X,73,138,113
+"Difficult scenes, up to 5",all,M7X,74,138,114
+"Difficult scenes, up to 5",all,M7X,75,138,114
+"Difficult scenes, up to 5",all,M7X,76,138,114
+"Difficult scenes, up to 5",all,M7X,77,138,115
+"Difficult scenes, up to 5",all,M7X,78,138,115
+"Difficult scenes, up to 5",all,M7X,79,138,115
+"Difficult scenes, up to 5",all,M7X,80,138,115
+"Difficult scenes, up to 5",all,M7X,81,138,115
+"Difficult scenes, up to 5",all,M7X,82,138,115
+"Difficult scenes, up to 5",all,M7X,83,138,115
+"Difficult scenes, up to 5",all,M7X,84,138,115
+"Difficult scenes, up to 5",all,M7X,85,138,115
+"Difficult scenes, up to 5",all,M7X,86,138,116
+"Difficult scenes, up to 5",all,M7X,87,138,116
+"Difficult scenes, up to 5",all,M7X,88,138,116
+"Difficult scenes, up to 5",all,M7X,89,138,116
+"Difficult scenes, up to 5",all,M7X,90,138,116
+"Difficult scenes, up to 5",all,M7X,91,138,116
+"Difficult scenes, up to 5",all,M7X,92,138,116
+"Difficult scenes, up to 5",all,M7X,93,138,116
+"Difficult scenes, up to 5",all,M7X,93.72,138,116
