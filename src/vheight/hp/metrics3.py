@@ -21,8 +21,9 @@ from .metrics import FULL, best, draws, per_scene, plans, sign_test, solved
 from .metrics2 import (capped, compare, curve, difference_interval, groups, heights_table, load, order,
                        ratio_interval, spent, summary, write)
 
+FINE = (*(k / 4 for k in range(4, 40)), *(k / 2 for k in range(20, 60)), *range(30, 94), 93.72)
 BUDGETS = (5.0, 10.0, 15.0, 23.43, 46.86, 93.72)
-CONTRASTS = (("M7", "M6F"), ("M7", "M6"), ("M6F", "M6"), ("M7", "M7R"), ("M7", "M7L"), ("M7", "M7E"), ("M7", "M7X"))
+CONTRASTS = (("M7", "M6F"), ("M7", "M6"), ("M6F", "M6"), ("M7", "M7R"), ("M7", "M7L"), ("M7", "M7E"), ("M7", "M7X"), ("M7X", "M6F"), ("M7X", "M6G"), ("M6G", "M6F"))
 # guidance: {arm-object contact predicted?: {at the true height?: method}}
 CELLS = {"A": "M3H", "B": "M4H", "C": "M3", "D": "M4"}
 FACTORS = (("height, no contact (B - A)", "B", "A"), ("height, with contact (D - C)", "D", "C"),
@@ -198,10 +199,10 @@ def main(argv=None):
         pairs = [p for p in pairs if p["stratum"] in args.sources]
     contrasts = [c for c in CONTRASTS if set(c) <= set(methods)]
     found = {"flow": [flow], "summary": summary(pairs, methods, BUDGETS), "heights": heights_table(pairs, methods),
-             "budget_curve": curve(pairs, methods), "costs": costs(pairs, methods), "endings": endings(pairs, methods),
+             "budget_curve": curve(pairs, methods, FINE), "costs": costs(pairs, methods), "endings": endings(pairs, methods),
              "time_use": spent(pairs, methods)}
-    if args.part == "main" and {"M7", "M6F"} <= set(methods):
-        found["primary"] = [primary(pairs)]
+    if args.part == "main":
+        found["primary"] = [primary(pairs, new, old) for new in ("M7", "M7X") for old in ("M6F", "M6G") if {new, old} <= set(methods)]
     if args.part == "main":
         found.update(comparisons=compare(pairs, methods, contrasts, BUDGETS), quality=quality(pairs, contrasts),
                      profile=profile(pairs, methods), difficulty=difficulty(pairs, methods), answers=answers(pairs, contrasts), only_one=moved(pairs, contrasts))

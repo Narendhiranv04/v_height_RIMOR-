@@ -2,8 +2,8 @@
 
     python -m vheight.hp.shadowview --root ROOT.json --heights 0.2 0.4 0.6 --out PREFIX
 
-Upper row: at each height the motion with the smallest set of stopping objects (straight carry). Lower row: the grasp
-and posture of the first height, followed to the other heights. Grey: everything the arm sweeps, seen from above, from
+At each height the motion with the smallest set of stopping objects (straight carry). The line below says what the
+posture of the first height would do there. Grey: everything the arm sweeps, seen from above, from
 the approach to the retreat. Dark: the swept hand and carried object, which are the same at every height. An object whose
 centre lies nearer to the shadow than its radius plus the margin stops the motion.
 Drawn from the compiled model; the figure names no scene. PNG, SVG and a CSV of the counts.
@@ -75,7 +75,7 @@ def draw(axis, view, fields, move, title):
     x, y = turn(cell_xy(fields.goal))
     axis.add_patch(Circle((x, y), fields.radius[TARGET], fc="none", ec=GOAL, lw=1.6, ls=(0, (2, 1.5)), zorder=5))
     axis.plot([0], [0], marker="o", ms=5, color=INK, zorder=5)
-    axis.set_xlim(-.42, .42), axis.set_ylim(-.12, .72)
+    axis.set_xlim(-.46, .62), axis.set_ylim(-.24, .72)
     axis.set_aspect("equal"), axis.axis("off")
     axis.set_title(title + (f"\n{len(stops)} object{'s' * (len(stops) != 1)} in the way" if stops else "\nnothing in the way"),
                    fontsize=9.5)
@@ -94,8 +94,8 @@ def main(argv=None):
     mounts.select(mounts.FLOOR)
     warm()
     view, plt = query_view(json.loads(Path(args.root).read_text())), pyplot()
-    fig, axes = plt.subplots(2, len(args.heights), figsize=(3.3 * len(args.heights), 7.4), squeeze=False)
-    fig.subplots_adjust(left=.02, right=.98, top=.8, bottom=.09, wspace=.05, hspace=.22)
+    fig, axes = plt.subplots(1, len(args.heights), figsize=(3.7 * len(args.heights), 5), squeeze=False)
+    fig.subplots_adjust(left=.02, right=.98, top=.7, bottom=.2, wspace=.05)
     rows, first = [], None
     low, high = min(args.heights), max(args.heights)
     s = Scene(view, np.unique(np.round([*np.arange(low, high + .005, .01), *args.heights], 4)))
@@ -120,23 +120,25 @@ def main(argv=None):
             first = i if first is None else first
         else:
             axes[0][j].axis("off")
+        if j == 0 or first is None:
+            continue
         if first in sets:
-            stops = draw(axes[1][j], view, f, move_of(first), f"h = {h:g} m, posture of h = {args.heights[0]:g} m")
-            rows.append({"row": "posture of the first height", "h": h, "objects_in_the_way": len(stops)})
+            rows.append({"row": "posture of the first height", "h": h, "objects_in_the_way": len(sets[first])})
+            note = f"The posture of {args.heights[0]:g} m still works here:\n{len(sets[first])} objects in the way."
         else:
-            axes[1][j].axis("off")
-            why = s.tracks[first]["reason"].get(k, ("grasp", "no IK solution")) if first is not None else ("", "")
-            axes[1][j].text(.5, .5, f"h = {h:g} m\nthis posture no longer works\n({why[0]}: {why[1].replace('_', ' ')})", ha="center",
-                            va="center", transform=axes[1][j].transAxes, color=SOFT, fontsize=9.5)
+            stage, body = s.tracks[first]["reason"].get(k, ("grasp", "no IK solution"))
             rows.append({"row": "posture of the first height", "h": h, "objects_in_the_way": None})
+            note = f"The posture of {args.heights[0]:g} m fails here ({stage}):\n" + \
+                {"floor board": "the arm meets the shelf board."}.get(body.replace("_", " "), body.replace("_", " ") + ".")
+        axes[0][j].text(.5, -.02, note, ha="center", va="top", transform=axes[0][j].transAxes, color=SOFT, fontsize=9)
     fig.text(.02, .975, "What the target's transfer sweeps, seen from above", fontsize=12, weight="bold", va="top")
-    fig.legend(handles=[Patch(fc=ARM, label="arm, whole motion"), Patch(fc=HAND, label="hand and carried object (same at all heights)"),
+    fig.legend(handles=[Patch(fc=ARM, label="arm, whole motion"), Patch(fc=HAND, label="hand and carried object (for one grasp the same at all heights)"),
                         Line2D([], [], marker="o", ls="", mfc=GOAL, mec=INK, ms=8, label="target"),
                         Line2D([], [], marker="o", ls="", mfc="none", mec=GOAL, mew=1.6, ms=8, label="its goal"),
                         Line2D([], [], marker="X", ls="", mfc=STOPS, mec=INK, ms=8, label="stops the motion"),
                         Line2D([], [], marker="o", ls="", mfc=FREE_, mec=INK, ms=8, label="does not"),
                         Line2D([], [], marker="o", ls="", color=INK, ms=5, label="robot axis")],
-               loc="upper left", bbox_to_anchor=(.012, .945), ncol=4, frameon=False, fontsize=8.5)
+               loc="upper left", bbox_to_anchor=(.012, .92), ncol=4, frameon=False, fontsize=8.5)
     fig.text(.02, .02, "Straight carries. The best motion is the best of the sampled grasps and postures. A posture that stops working is not a proof\n"
              "that the task is impossible at that height.", fontsize=7.5, color=SOFT)
     for suffix in ("png", "svg"):

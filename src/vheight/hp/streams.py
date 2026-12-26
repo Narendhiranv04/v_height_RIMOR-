@@ -12,7 +12,7 @@ import numpy as np
 
 from ..hv.bank import SIDE, TARGET, legal
 
-NEW = ("M6", "M6C", "M6N", "M6F")    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7
+NEW = ("M6", "M6C", "M6N", "M6F", "M6G")    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7; that without free moves in the guidance
 FIELDS = ("M7", "M7R", "M7L", "M7E", "M7X")    # search over clearance fields; ablations: cells in random order, no lessons, free moves left to the executor, M7L and M7E together
 ABLATION = ("M4s", "M4r", "M4c")    # M4 with M6's shorter smoothing; also one geometry cache; also hand room first and remembered blockers
 METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", *NEW, *FIELDS, *ABLATION)    # M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
@@ -315,4 +315,4 @@ def make(method, view, seed, *, hypo=None, record=None, max_moves=MAX_MOVES, ran
     if method == "M5":
         return Random(view, seed, max_moves)
     return Sweep(view, hypo, seed, max_moves, rank_subsets, rank_cells, lazy=method in NEW,
-                 repairs=REPAIRS if method in ("M6", "M6N", "M6F") else 0)
+                 repairs=REPAIRS if method in ("M6", "M6N", "M6F", "M6G") else 0)

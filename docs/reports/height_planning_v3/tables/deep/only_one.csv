@@ -1,0 +1,7 @@
+solved_by,missed_by,stratum,relocations,pairs
+M7,M6F,dense,2,1
+M7,M6F,dense,3,3
+M7,M6F,dense,4,12
+M7,M6F,dense,5,8
+M7,M6F,upstream,4,1
+M6F,M7,dense,2,1

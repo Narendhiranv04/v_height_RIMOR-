@@ -861,3 +861,13 @@ class Fast(Shared):
     def new_pass(self, number):
         self.layer.n_random = N_RANDOM
         super().new_pass(number)
+
+
+class NoWayGuide(FastGuide):
+    def _free(self, q0, q1, seed, iters=None):
+        return [q0, q1]
+
+
+class FastNoWay(Fast):
+    """M6G: M6F that leaves the free moves to the executor, as M7X does."""
+    Layer = NoWayGuide

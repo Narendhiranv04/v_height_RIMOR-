@@ -1,0 +1,2 @@
+new,old,pairs,scenes,mean_new_s,mean_old_s,ratio,low97.5,high97.5,solved_new,solved_old,coverage_diff,coverage_low97.5,coverage_high97.5,coverage_condition,faster,useful
+M7,M6F,144,48,27.2153,44.0548,0.6178,0.4829,0.7511,121,97,0.1667,0.0833,0.2569,True,True,True

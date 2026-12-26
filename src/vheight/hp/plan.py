@@ -37,9 +37,9 @@ def parts():
     from .execute import Execution, replay
     from .hypo import HandClear, Hypothetical, Reached, Shared
     from .motion import Motion, warm
-    from .obstruct import Fast, Fields, Planned, Search
+    from .obstruct import Fast, FastNoWay, Fields, Planned, Search
     from .planar import fewest
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, Fast=Fast, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -212,11 +212,11 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         return True
 
     try:
-        layer = (use.Planned if method in (*FIELDS, "M6F") else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
+        layer = (use.Planned if method in (*FIELDS, "M6F", "M6G") else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
         if method in (*NEW, *FIELDS, *ABLATION):
             layer.smoothing, layer.footprint_first = SMOOTHING, method not in ("M4s", "M4r")
-        if method in (*FIELDS, "M6F"):
+        if method in (*FIELDS, "M6F", "M6G"):
             layer.fields = use.Fields(view, layer)
         run = use.Execution(layer)
         if run.failed:
@@ -224,7 +224,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         else:
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
-                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "Shared" if method in ("M6", "M6C", "M4c", "M4r") else \
+                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "FastNoWay" if method == "M6G" else "Shared" if method in ("M6", "M6C", "M4c", "M4r") else \
                     "HandClear" if method in ("M4H", "M3H") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,

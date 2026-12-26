@@ -1,0 +1,6 @@
+group,pairs,new,old,mean_new_s,mean_old_s,ratio,low95,high95,proved_none_new,proved_none_old,proved_fewest_new,proved_fewest_old
+all,144,M7,M6F,27.2153,44.0548,0.6178,0.4997,0.7356,0,0,23,0
+low,89,M7,M6F,27.9767,43.6952,0.6403,0.5097,0.7769,0,0,14,0
+high,55,M7,M6F,25.9833,44.6367,0.5821,0.4439,0.7243,0,0,9,0
+source:dense,120,M7,M6F,26.4611,44.2605,0.5978,0.4641,0.7333,0,0,23,0
+source:upstream,24,M7,M6F,30.9864,43.0266,0.7202,0.4913,0.9244,0,0,0,0

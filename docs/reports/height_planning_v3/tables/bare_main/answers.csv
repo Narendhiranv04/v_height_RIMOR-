@@ -1,0 +1,7 @@
+group,pairs,new,old,mean_new_s,mean_old_s,ratio,low95,high95,proved_none_new,proved_none_old,proved_fewest_new,proved_fewest_old
+all,321,M7X,M6F,11.8886,13.7705,0.8633,0.7847,0.9157,0,0,44,0
+low,178,M7X,M6F,11.6277,13.4067,0.8673,0.7775,0.9281,0,0,22,0
+high,143,M7X,M6F,12.2134,14.2233,0.8587,0.7696,0.914,0,0,22,0
+nominal,21,M7X,M6F,12.7805,13.8544,0.9225,0.7354,0.9815,0,0,6,0
+source:random,194,M7X,M6F,8.4421,11.0087,0.7669,0.6363,0.8609,0,0,38,0
+source:upstream,127,M7X,M6F,17.1534,17.9892,0.9535,0.8856,0.9882,0,0,6,0

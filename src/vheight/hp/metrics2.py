@@ -167,9 +167,9 @@ def heights_table(pairs, methods):
     return rows
 
 
-def curve(pairs, methods):
+def curve(pairs, methods, times=None):
     return [{"set": name, "method": m, "cpu_s": t, "pairs": len(chosen), "solved": sum(solved(p["runs"][m], t) for p in chosen)}
-            for name in ("all", "W") for chosen in [[p for p in pairs if p[name]]] for m in methods for t in (2, 4, 6, *GRID[4:])]
+            for name in ("all", "W") for chosen in [[p for p in pairs if p[name]]] for m in methods for t in times or (2, 4, 6, *GRID[4:])]
 
 
 def spent(pairs, methods):
