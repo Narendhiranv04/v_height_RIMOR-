@@ -81,3 +81,10 @@ Seed 0, 93.72 CPU s per solve. All methods of a pair run one after another on th
 ## 8. Limits
 
 36 CPU-hours for everything in this extension, four single-thread workers, 12 hours elapsed, 8 GB of free RAM, 20 GB of free disk. Caps: `main` 17 CPU-hours, `slab` 3.5, witnesses 3.
+
+## 9. Freeze and deviations
+
+Frozen 2026-12-26 at `4e3ee47`; the evaluation started at 04:12 IST with that code. `main`: 108 scenes, 346 pairs, scene list SHA-256 `7473018d…`. `slab`: 108 pairs, `5f17b951…`.
+
+- 04:13, before any outcome was visible: the constructive witness source got 15 instead of 60 CPU s for `random`, where it only has the direct transfer.
+- 09:05, `main` complete but not opened: the `slab` cap was raised from 3.5 to 5.2 CPU-hours and the witness cap from 3 to 5, because `slab` cost more per pair than estimated and the total budget had room.
