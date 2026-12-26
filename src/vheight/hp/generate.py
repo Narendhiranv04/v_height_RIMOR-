@@ -245,8 +245,10 @@ def make(plan, name, manifest, known, out, budget_s, max_tries=6):
                               "construction_seed": ids["construction_seed"], **entry}, record, manifest)
 
 
-def random_layout(seed, A):
-    """Objects, cells and goal without any look at feasibility. Ranges of the upstream generator."""
+def random_layout(seed, A, others=(3, 8)):
+    """Objects, cells and goal without any look at feasibility. Ranges of the upstream generator.
+
+    ``others``: smallest and largest number of objects besides the target, both included."""
     rng = np.random.default_rng(seed)
     rows, columns = A.GRID["R"], A.GRID["C"]
     source, length = (str(rng.choice(["near", "mid", "far"])), str(rng.choice(["short", "medium", "long"])))
@@ -259,7 +261,7 @@ def random_layout(seed, A):
     goal = goals[int(rng.integers(len(goals)))]
     objects = [{"id": "t0", "shape": "cylinder", "size": float(rng.uniform(0.016, 0.020)),
                 "height": float(rng.uniform(0.12, 0.16)), "color": "green"}]
-    for j in range(int(rng.integers(3, 9))):
+    for j in range(int(rng.integers(others[0], others[1] + 1))):
         round_ = bool(rng.integers(2))
         objects.append({"id": f"o{j:02d}", "shape": "cylinder" if round_ else "box",
                         "size": float(rng.uniform(0.013, 0.018) if round_ else rng.uniform(0.012, 0.016)),
@@ -270,8 +272,9 @@ def random_layout(seed, A):
     return objects, cells, list(goal), {"source": source, "displacement": length}
 
 
-def make_random(count, name, manifest, out):
-    """Stratum ``random``. Rejects only repeated layouts and invalid starts at the nominal height."""
+def make_random(count, name, manifest, out, others=(3, 8), stratum="random"):
+    """Stratum ``random``, or ``dense`` with more objects. Rejects only repeated layouts and invalid starts at
+    the nominal height."""
     from ..hv.bank import query_view
     from .motion import Motion
     _, D, A, _ = modules()
@@ -282,17 +285,17 @@ def make_random(count, name, manifest, out):
             return
         began, slot = time.process_time(), len(mine)
         seed = int(salted("random", name, slot)[:8], 16)
-        objects, cells, goal, spec = random_layout(seed, A)
+        objects, cells, goal, spec = random_layout(seed, A, others)
         root_id = f"hp-{name}-s{slot:03d}"
         record = {"ids": {"root_id": root_id, "construction_seed": seed, "config_hash": G["config_hash"],
                           "robot_protocol": G["protocol"], "generator_version": SALT + "-random-1"},
                   "domain": D.DOMAIN, "spec": spec, "objects": objects, "initial_cells": cells,
                   "target_src": cells["t0"], "goal": goal, "geometry": G["geometry"],
-                  "source_files": G["source_files"], "requested_class": None, "stratum": "random"}
+                  "source_files": G["source_files"], "requested_class": None, "stratum": stratum}
         record = json.loads(json.dumps(record))
         start = Motion(query_view(record), 0.55).start
         valid = start["outcome"] == "VERIFIED"
-        store(out, name, {"name": name, "stratum": "random", "kind": "random", "slot": slot, "spec": spec,
+        store(out, name, {"name": name, "stratum": stratum, "kind": stratum, "slot": slot, "spec": spec,
                           "root_id": root_id, "construction_seed": seed, "accepted": valid,
                           "reason": None if valid else "INVALID_START",
                           "cpu_s": time.process_time() - began}, record if valid else None, manifest)
@@ -458,6 +461,8 @@ def main(argv=None):
     ap.add_argument("--per-class", type=int, default=1)
     ap.add_argument("--count", type=int)
     ap.add_argument("--budget-s", type=float, default=3600)
+    ap.add_argument("--others", type=int, nargs=2, default=(3, 8), help="random: fewest and most objects besides "
+                    "the target; the stratum is called ``dense`` from 9 on")
     args = ap.parse_args(argv)
     known = [e for path in args.known or () for e in read_jsonl(path)]
     rows = read_jsonl(args.manifest) if args.manifest else []
@@ -470,7 +475,7 @@ def main(argv=None):
         plan = [(k, int(n)) for k, n in (item.split(":") for item in args.plan.split(","))]
         make(plan, args.name, manifest, known, args.out, args.budget_s)
     elif args.part == "random":
-        make_random(args.count, args.name, manifest, args.out)
+        make_random(args.count, args.name, manifest, args.out, args.others, "dense" if args.others[0] > 8 else "random")
     elif args.part == "heldout":
         chosen, eligible = pick_heldout(read_jsonl(args.scenes), read_jsonl(args.panel), rows, args.count)
         print("eligible", eligible)

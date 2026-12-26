@@ -79,7 +79,7 @@ def groups(pairs):
     return found
 
 
-def summary(pairs, methods):
+def summary(pairs, methods, checkpoints=CHECKPOINTS):
     rows = []
     for name in ("all", "W"):
         for label, test in groups(pairs):
@@ -89,7 +89,7 @@ def summary(pairs, methods):
                 times = [capped(r) for r in runs]
                 done = [best(r) for r in runs if solved(r, FULL)]
                 rows.append({"set": name, "group": label, "method": m, "pairs": len(chosen),
-                             **{f"solved_{c}": sum(solved(r, c) for r in runs) for c in CHECKPOINTS},
+                             **{f"solved_{c}": sum(solved(r, c) for r in runs) for c in checkpoints},
                              "capped_mean_s": mean(times), "capped_median_s": median(times),
                              **{f"within_{k}_moves": sum(b["relocations"] <= k for b in done) for k in range(4)},
                              "mean_moves": mean([b["relocations"] for b in done]) if done else None,
@@ -115,18 +115,18 @@ def difference_interval(pairs, values):
     return interval(total[pick].sum(1) / count[pick].sum(1))
 
 
-def compare(pairs, methods):
+def compare(pairs, methods, contrasts=PAIRS, checkpoints=CHECKPOINTS):
     """Paired comparisons: coverage at every checkpoint, capped time, moves and duration where both solve."""
     rows = []
     for name in ("all", "W"):
         for label, test in groups(pairs):
             chosen = [p for p in pairs if p[name] and test(p)]
-            for new, old in PAIRS if chosen else ():
+            for new, old in contrasts if chosen else ():
                 if not {new, old} <= set(methods):
                     continue
                 row = {"set": name, "group": label, "new": new, "old": old, "pairs": len(chosen),
                        "scenes": len({p["scene"] for p in chosen})}
-                for c in CHECKPOINTS:
+                for c in checkpoints:
                     diff = [solved(p["runs"][new], c) - solved(p["runs"][old], c) for p in chosen]
                     total, _ = per_scene(chosen, diff)
                     low, high = difference_interval(chosen, diff)

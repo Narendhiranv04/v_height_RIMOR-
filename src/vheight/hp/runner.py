@@ -525,8 +525,8 @@ def main(argv=None):
         raise SystemExit("Evaluation scenes run only with --blind")
     if args.allow_untested and any(s["stratum"] != DEVELOPMENT for s in scenes):
         raise SystemExit("--allow-untested is for development scenes")
-    if len(set(args.cores)) != len(args.cores) or not 1 <= len(args.cores) <= 4:
-        raise SystemExit("One to four different cores")
+    if len(set(args.cores)) != len(args.cores) or not 1 <= len(args.cores) <= 6:
+        raise SystemExit("One to six different cores")
     units = [[j] for j in read_jsonl(args.jobs)] if args.jobs else method_units(
         scenes, args.methods, args.budget, args.seed, args.ceiling_relaxed)
     units = [[{**j, "key": job_key(j)} for j in unit] for unit in units]

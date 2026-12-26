@@ -37,19 +37,21 @@ def draw(track, scene, position):
     return drawn + [heights.NOMINAL] * (position % CONTROL_EVERY == 0 and heights.NOMINAL not in drawn)
 
 
-def freeze(build, frozen):
+def freeze(build, frozen, salt=SALT, tracks=TRACKS, draw=draw, keep=lambda entries: entries):
+    """``salt``, ``tracks``, ``draw`` and ``keep`` (which entries of the hash order enter): changed by ``freeze3``."""
     build, frozen = Path(build), Path(frozen)
     accepted = [e for e in ledger_rows(build) if e["accepted"]]
     if len({e["cell_key"] for e in accepted}) != len(accepted):
         raise ValueError("Two scenes share a layout")
-    accepted.sort(key=lambda e: sha256(f"{SALT}|order|{e['scene_hash']}".encode()).hexdigest())
+    accepted.sort(key=lambda e: sha256(f"{salt}|order|{e['scene_hash']}".encode()).hexdigest())
+    accepted = keep(accepted)
     (frozen / "roots").mkdir(parents=True)                       # fails if it exists
     texts = {}
     for e in accepted:
         texts[e["root_id"]] = (build / "roots" / (e["root_id"] + ".json")).read_text()
         (frozen / "roots" / (e["root_id"] + ".json")).write_text(texts[e["root_id"]])
     manifests = {}
-    for track, relaxed in TRACKS.items():
+    for track, relaxed in tracks.items():
         scenes = [{"root_id": e["root_id"], "scene_hash": e["scene_hash"], "cell_key": e["cell_key"],
                    "stratum": e["stratum"], "requested_class": json.loads(texts[e["root_id"]])["requested_class"],
                    "n_objects": e["n_objects"], "root_sha256": sha256(texts[e["root_id"]].encode()).hexdigest(),
@@ -60,7 +62,7 @@ def freeze(build, frozen):
         for name, rows in (("scenes.jsonl", scenes), ("bank.jsonl", bank)):
             (folder / name).write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
         manifests[track] = {
-            "protocol": SALT, "track": track, "mount": mounts.FLOOR, "ceiling_relaxed": relaxed,
+            "protocol": salt, "track": track, "mount": mounts.FLOOR, "ceiling_relaxed": relaxed,
             "region_m": list(heights.region(mounts.FLOOR, relaxed)), "scenes": len(scenes),
             "pairs": sum(len(s["heights"]) for s in scenes), "strata": dict(Counter(s["stratum"] for s in scenes)),
             "classes": dict(Counter(str(s["requested_class"]) for s in scenes)),
