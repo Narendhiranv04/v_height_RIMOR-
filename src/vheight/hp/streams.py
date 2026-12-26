@@ -14,8 +14,9 @@ from ..hv.bank import SIDE, TARGET, legal
 
 NEW = ("M6", "M6C", "M6N", "M6F")    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7
 FIELDS = ("M7", "M7R")         # search over clearance fields; with cells in random order
-METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", *NEW, *FIELDS)    # M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
-GUIDED = ("M3", "M4", "M3R", "M4H", "M3H", *NEW)
+ABLATION = ("M4s", "M4c")    # M4 with the shorter smoothing of M6; M4 with all its computational reuse as well
+METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", *NEW, *FIELDS, *ABLATION)    # M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
+GUIDED = ("M3", "M4", "M3R", "M4H", "M3H", *NEW, *ABLATION)
 MAX_MOVES = 3
 UNGUIDED_EVERY = 5            # every fifth sequence of M3 and M4 comes from M5
 CELL_TRIES = 12               # relocation questions per level of one depth-first search

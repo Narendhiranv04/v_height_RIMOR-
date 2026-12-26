@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from . import heights
 from .clock import Clock, Deadline
 from .hypo import more_solutions, quick_ik
-from .streams import FIELDS, GUIDED, MAX_MOVES, NEW, TARGET, make
+from .streams import ABLATION, FIELDS, GUIDED, MAX_MOVES, NEW, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
@@ -214,8 +214,8 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     try:
         layer = (use.Planned if method in (*FIELDS, "M6F") else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
-        if method in NEW or method in FIELDS:
-            layer.smoothing, layer.footprint_first = SMOOTHING, True
+        if method in (*NEW, *FIELDS, *ABLATION):
+            layer.smoothing, layer.footprint_first = SMOOTHING, method != "M4s"
         if method in (*FIELDS, "M6F"):
             layer.fields = use.Fields(view, layer)
         run = use.Execution(layer)
@@ -224,7 +224,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         else:
             executor = Executor(view, layer, run, seed, use.more)
             if method in GUIDED:
-                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "Shared" if method in ("M6", "M6C") else \
+                kind = "Reached" if method == "M3R" else "Fast" if method == "M6F" else "Shared" if method in ("M6", "M6C", "M4c") else \
                     "HandClear" if method in ("M4H", "M3H") else "Hypothetical"
                 hypo = getattr(use, kind)(view, heights.NOMINAL if method in AT_NOMINAL else h, clock,
                                           IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested,
