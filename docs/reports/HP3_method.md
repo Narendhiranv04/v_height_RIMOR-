@@ -1,6 +1,6 @@
 # HP-v3 method: search over clearance fields (M7)
 
-Status: development, 2026-12-26. Numbers here come from old scenes and are not a test.
+Status: 2026-12-26, code `79927a3`. Numbers here come from old scenes and are not a test. The test is in the v3 report.
 
 ## 1. Formulation
 
@@ -16,12 +16,24 @@ Status: development, 2026-12-26. Numbers here come from old scenes and are not a
 
 An object `o` standing at `c` stops `x` exactly when `M_x(c) < r_o` (5 and 6 mm are the source margins).
 
-**Obstruction set.** `O_h(x) = {(o, c) : M_x(c) < r_o}`. An action `a` is possible in a placement `P` iff some `x ∈ X_h(a)` has `O_h(x) ∩ P = ∅`. The family `F_h(a)`, the minimal sets among `{O_h(x) ∩ P₀}` for the start placement `P₀`, says which objects must leave.
+**Obstruction set.** `O_h(x) = {(o, c) : M_x(c) < r_o}`. An action `a` is possible in a placement `P` iff some `x ∈ X_h(a)` has `O_h(x) ∩ P = ∅`. The family `F_h(a)`, the inclusion-minimal sets among `{O_h(x) ∩ P₀}` for the start placement `P₀`, says which objects must leave.
 
 **What height does.**
-- *Along one IK branch* `M_x(c; h)` changes continuously. An object becomes or stops being a blocker of that branch where `M_x(c; h) = r_o`.
-- *Branches* appear and disappear at joint limits and shelf contacts.
-- The hand part of `M_x` has no `h` in it. **The height acts on blocking only through the arm behind the hand, and through which realisations exist.**
+- *Along one arm posture* (a grasp with an IK solution followed continuously in `h`) `M_x(c; h)` changes continuously. An object becomes or stops being a blocker where `M_x(c; h) = r_o`.
+- *Postures* begin and cease to work where the arm meets the shelf board, itself, the cabinet or a joint limit.
+- The hand part of `M_x` has no `h` in it. The height can act on blocking only through the arm behind the hand and through which postures exist.
+
+**Which of the two matters: the second.** I first expected smooth margins with critical heights and planned to store `M_x(c; h)` over `h`. The measurement (24 old scenes, one height per cm, 0.15 to 0.68 m, straight transfer of the target) says otherwise:
+
+- Along one posture, the margin of an object changes by a median of 0.004 mm per cm of height (90%: below 0.41 mm, 99%: below 3.0 mm).
+- Of 20 changes of the smallest set size, 19 come from a posture that begins or ceases to work. One comes from a margin that crosses a radius.
+- 15 of the 18 increases (going up) are due to the shelf board. In 22 of 24 scenes the smallest size never falls as the shelf goes up.
+
+So a better model is a **switch**, not a smooth field:
+
+    F_h(a) = minimal sets of { O(y) : y a posture of a, h ∈ H(y) },     O(y) almost independent of h,
+
+where `H(y)` is the set of heights at which posture `y` works (median length 19 cm). The smallest set can only change at an end of some `H(y)`, apart from the rare crossings. This is an empirical statement about found postures of this robot and shelf, not a theorem.
 
 **Lower bound for all heights.** Keep only the hand part, over all 16 directions. It is a relaxation of every `X_h(a)`. The fewest objects whose removal leaves the target a hand route (`planar.fewest`) is therefore a lower bound on the relocations of every plan of this grammar, at every height. "Blocked" is tested with 0.5 mm for the settled start and 2.8 mm for the grid, so that it is a proof for the source's own 3 mm sampling.
 
@@ -46,17 +58,26 @@ An object `o` standing at `c` stops `x` exactly when `M_x(c) < r_o` (5 and 6 mm 
 
 ## 3. Method
 
-1. *Hand first.* Grasp directions that would need more removed neighbours than the grammar allows are dropped by the planar test, before any IK.
-2. *Sets of objects.* The fields of all target realisations give `F_h(t, g)` directly. Sets are tried by size, inside a size by the number of realisations they free. Orders in which an object would be picked before its last blocker is gone are dropped.
-3. *Cells.* A cell is scored by the share of target realisations, and of picks of the objects still to move, that survive an object standing there (keep options open).
-4. *Lessons.* If an object has no possible move left after the cells chosen for the earlier ones, look at all its moves without those objects in the shelf. If there is none, the order is given up: no choice of cells can help. Otherwise the earlier cells are chosen again so that one of these moves survives.
-5. *Way in.* A realisation is preferred if a simple free move leads to it (straight in joint space, or out of the shelf, across, and in). On low shelves about three of four IK branches cannot be reached from the ready pose in this way, because the arm would cross the roof edge. Branches that can be reached serve as IK starts for the other directions.
-6. *Execution.* The proposed grasps and branches go to the unchanged executor, which checks every segment with the source functions, executes and replays. Failures return to the search as in M6.
-7. *Stopping.* If the relocation count equals the lower bound, the plan is proved to have the fewest relocations. If the bound exceeds three, the scene is proved to have no plan in the grammar, at any height.
+**One idea: a free lower bound for each motion, so that few motions are computed.** The hand part of the shadow needs no IK and has no height in it. For a realisation `x` it gives a set `B(x) ⊆ O_h(x)`. Therefore `|B(x)| ≤ |O_h(x)|`.
+
+1. *Sets of objects, best first.* For `k = 0, 1, 2, …`: IK and the arm chain are computed only for realisations with `|B(x)| ≤ k`. First the approach, then the whole motion, each time only while the bound stays at most `k`. When size `k` is done, every sampled straight carry with `|O_h(x)| ≤ k` has been found. Sets of `k` objects that contain some `O_h(x)` are then tried, in the order of how many realisations they free. Slow IK branches (near a joint limit) are asked before going to `k + 1`.
+2. *Orders.* An order in which an object would be picked before its last blocker is gone is dropped.
+3. *Cells.* A cell is scored by the share of target realisations, and of picks of the objects still to move, that survive an object there. One margin array of 36 numbers per motion answers all cells.
+4. *Lessons.* If an object has no move left after the cells chosen for earlier ones, look at all its moves without those objects. If there is none, the order is given up: no choice of cells can help. Otherwise the earlier cells are chosen again so that one of these moves survives.
+5. *Way in.* A realisation is preferred if a simple free move leads to it.
+6. *Execution.* The proposed grasps and postures go to the unchanged executor. It checks every segment with the source functions, executes and replays. Failures return to the search as in M6.
+7. *Stopping.* If the relocation count equals the lower bound for all heights, the plan is proved to have the fewest relocations. If the bound exceeds the grammar, the scene is proved to have no plan in it, at any height.
+
+On old scenes steps 3 (ranking), 4 and 5 changed the time little (protocol, section 4). Step 1 carries the method. The ablations on new scenes decide what stays.
+
+**Cost.** `n` objects, `G = 32` grasps, up to `b` IK solutions per grasp, one motion of about 100 poses, about 10 ms.
+- *Sets:* M6 asks one question per subset, up to `Σ_{i≤k} C(n, i)` motion queries. M7 computes at most `G·b` motions for the target whatever `n` and `k` are, and then only compares sets. This is why the advantage should grow with the number of objects and of moves.
+- *Cells:* M6 asks one query per (object, cell, occupancy). M7 computes a motion once per (object, posture, cell) and reuses it for every occupancy.
+- *Preprocessing and storage:* none. A field is 36 numbers and lives for one solve.
 
 ## 4. Fairness
 
-M6F shares: clearance maps, batched chains, grid routes, the pull-out free move, IK starts (20 random per grasp at first). M7 adds: steps 1 to 5 and 7. All methods share: executor, margins, physics, replay, clock, grammar.
+M6F shares: clearance maps, batched chains, grid routes, the pull-out free move, IK starts (20 random per grasp at first). M7 adds: steps 1 to 5. Step 7 is in M7 only and affects when the search stops, not the time to the first plan. All methods share: executor, margins, physics, replay, clock, grammar.
 
 ## 5. Limits
 
