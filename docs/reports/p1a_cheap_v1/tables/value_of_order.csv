@@ -1,0 +1,6 @@
+track,method,pairs,solved,first_works,a_later_one_works,median_position_if_later,none_works,between_tries_s,failed_s,worked_s,replay_s,capped_mean_s,capped_mean_perfect_order_s,capped_mean_perfect_and_free_s
+wide,M7X,204,198,182,16,3,6,0.94,0.77,1.72,1.03,7.09,6.34,5.43
+wide,R4,204,198,180,18,3,6,1.13,0.47,2.2,1.16,7.56,7.11,6.01
+wide,R0,204,177,104,73,6,27,0.34,4.46,2.17,1.24,19.53,15.66,15.37
+hard,M7X,120,102,68,34,3,18,3.42,1.16,5.13,2.72,24.62,23.64,20.73
+hard,R4,120,103,70,33,3,17,4.21,1.22,5.04,2.8,24.67,23.62,20.01
