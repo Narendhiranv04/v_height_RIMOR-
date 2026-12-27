@@ -1,0 +1,15 @@
+group,pairs,variant,clock,solved,open_at_the_end,capped_mean_s
+failed,52,S,charged,1,0,92.23
+failed,52,X,charged,1,0,92.23
+failed,52,X,table,3,0,92.12
+failed,52,X,kernels,3,49,90.68
+failed,52,P,charged,2,0,90.57
+failed,52,P,table,2,0,90.49
+failed,52,P,kernels,2,50,90.47
+matched,52,S,charged,52,0,11.39
+matched,52,X,charged,52,0,11.12
+matched,52,X,table,52,0,9.35
+matched,52,X,kernels,52,0,7.91
+matched,52,P,charged,52,0,10.49
+matched,52,P,table,52,0,7.74
+matched,52,P,kernels,52,0,6.94

@@ -1,0 +1,40 @@
+group,variant,why,sets,share
+failed,S,no order can begin,5309,0.796
+failed,S,no route in the plane,1043,0.156
+failed,S,the arm cannot follow any route,146,0.022
+failed,S,objects stop the arm on every route,137,0.021
+failed,S,the limit of tries for this order is used up,23,0.003
+failed,S,the open cells are taken,11,0.002
+failed,S,the executor refused the target's step,1,0.0
+failed,X,no order can begin,5340,0.792
+failed,X,no route in the plane,1073,0.159
+failed,X,the arm cannot follow any route,147,0.022
+failed,X,objects stop the arm on every route,145,0.022
+failed,X,the limit of tries for this order is used up,23,0.003
+failed,X,the open cells are taken,10,0.001
+failed,X,the executor refused the target's step,1,0.0
+failed,P,no order can begin,4700,0.772
+failed,P,no route in the plane,1029,0.169
+failed,P,the arm cannot follow any route,174,0.029
+failed,P,objects stop the arm on every route,155,0.025
+failed,P,the limit of tries for this order is used up,18,0.003
+failed,P,the open cells are taken,9,0.001
+failed,P,the executor refused the target's step,1,0.0
+matched,S,no order can begin,699,0.782
+matched,S,no route in the plane,172,0.192
+matched,S,the arm cannot follow any route,10,0.011
+matched,S,objects stop the arm on every route,7,0.008
+matched,S,the limit of tries for this order is used up,5,0.006
+matched,S,the executor refused the target's step,1,0.001
+matched,X,no order can begin,699,0.782
+matched,X,no route in the plane,172,0.192
+matched,X,the arm cannot follow any route,10,0.011
+matched,X,objects stop the arm on every route,7,0.008
+matched,X,the limit of tries for this order is used up,5,0.006
+matched,X,the executor refused the target's step,1,0.001
+matched,P,no order can begin,315,0.787
+matched,P,no route in the plane,60,0.15
+matched,P,the arm cannot follow any route,21,0.052
+matched,P,objects stop the arm on every route,2,0.005
+matched,P,the limit of tries for this order is used up,1,0.003
+matched,P,the executor refused the target's step,1,0.003

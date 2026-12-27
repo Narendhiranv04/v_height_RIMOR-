@@ -1,0 +1,12 @@
+{
+ "failed_pairs": 52,
+ "matched_pairs": 52,
+ "gain_over_new_seed": 1,
+ "needed": 13,
+ "gain_if_all_open_runs_were_solved": 1,
+ "matched_not_solved": 0,
+ "allowed": 2,
+ "decision": "stop",
+ "library_of_same_postures": 2,
+ "slow_postures_paid": 1
+}

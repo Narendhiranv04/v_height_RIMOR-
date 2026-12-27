@@ -1,0 +1,8 @@
+effect,new,old,failed_won,failed_lost,failed_p,failed_both,failed_cpu_ratio_both,matched_won,matched_lost,matched_p,matched_both,matched_cpu_ratio_both
+fresh table against M7S,P/table,S/charged,1,0,1.0,1,0.913,0,0,1.0,52,0.68
+batching,X/charged,S/charged,0,0,1.0,1,0.992,0,0,1.0,52,0.977
+precomputation alone,X/table,X/charged,2,0,0.5,1,0.918,0,0,1.0,52,0.84
+"slow postures, paid",P/charged,X/charged,1,0,1.0,1,1.052,0,0,1.0,52,0.943
+"slow postures, free",P/table,X/table,1,2,1.0,1,1.003,0,0,1.0,52,0.828
+"any library, same postures",X/kernels,S/charged,2,0,0.5,1,0.89,0,0,1.0,52,0.695
+"any library, slow postures",P/kernels,S/charged,1,0,1.0,1,0.893,0,0,1.0,52,0.609
