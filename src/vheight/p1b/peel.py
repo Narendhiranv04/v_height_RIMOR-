@@ -1,6 +1,7 @@
 """Why does a crowded pair stay without a plan: what to move, or where to put it? Exploratory, after `p1b-table-v1`.
 
-    python -m vheight.p1b.peel --scenes SET --roots DIR --out FILE [--part K/N]       private output
+    python -m vheight.p1b.peel look --scenes SET --roots DIR --out FILE [--part K/N]       private output
+    python -m vheight.p1b.peel table --rows FILE ... --out FILE.csv                       aggregated
 
 Every object may be taken *out of the shelf* here, so no place has to be found for it. An object can leave if one of its
 sampled picks (approach and lift, slow postures and two more rounds of IK starts included) is free of everything that still
@@ -80,13 +81,31 @@ def look(view, h):
             "target_carries": len(carries), "straight": straight, "any": any_, "not_all_asked": cut, "kind": kind(any_), "cpu_s": round(time.process_time() - began, 1)}
 
 
+def table(rows):
+    out = []
+    for group in ("failed", "matched"):
+        some = [r for r in rows if r["group"] == group]
+        for family, size in (("any carry", lambda r: r["any"]), ("straight carry", lambda r: r["straight"])):
+            kinds = [kind(size(r)) for r in some]
+            out.append({"group": group, "carries": family, "pairs": len(some), **{k: kinds.count(k) for k in ("few", "many", "none")},
+                        **{f"needs_{n}": sum(size(r) == n for r in some) for n in range(9)}, "objects_mean": round(sum(r["objects"] for r in some) / len(some), 2),
+                        "free_to_leave_at_once_mean": round(sum(r["first_can_leave"] for r in some) / len(some), 2), "stopped_asking": sum(r["not_all_asked"] for r in some)})
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=("look", "table"))
+    ap.add_argument("--rows", type=Path, nargs="+")
     for name in ("scenes", "roots", "out"):
-        ap.add_argument("--" + name, type=Path, required=True)
+        ap.add_argument("--" + name, type=Path, required=name == "out")
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--mount", default="floor_cabinet")
     a = ap.parse_args(argv)
+    if a.cmd == "table":
+        from .table import write
+        write(a.out, table([json.loads(line) for f in a.rows for line in f.open()]))
+        return
     from ..hp import mounts
     from ..hp.motion import warm
     from ..hv.bank import query_view

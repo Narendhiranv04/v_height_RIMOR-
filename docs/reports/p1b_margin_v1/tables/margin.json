@@ -1,0 +1,57 @@
+{
+ "trajectory": {
+  "pairs": 60,
+  "ordinary_fail_within_8mm": 26,
+  "with_check_fail_within_8mm": 7,
+  "p": 0.0,
+  "problem_exists": true,
+  "half_repaired": true,
+  "check_refused": 30,
+  "ended": {
+   "limit of time": 3,
+   "no other motion found": 5,
+   "tolerant": 22,
+   "tolerant as it was": 30
+  },
+  "check_cpu_s_if_refused_mean": 37.6,
+  "check_cpu_s_if_tolerant_mean": 5.0,
+  "tolerant_found_but_fails_between": 1,
+  "decision": "go on"
+ },
+ "sequence": {
+  "pairs": 35,
+  "with_one_candidate": 3,
+  "wide": {
+   "chose_another_plan": 5,
+   "difference": 0.014,
+   "low": 0.0,
+   "high": 0.043,
+   "decision": "drop",
+   "first_works_there": 0.8,
+   "chosen_works_there": 0.9,
+   "at_h_first": 5,
+   "at_h_chosen": 5
+  },
+  "wider": {
+   "chose_another_plan": 10,
+   "difference": 0.079,
+   "low": 0.021,
+   "high": 0.143,
+   "decision": "drop",
+   "first_works_there": 0.65,
+   "chosen_works_there": 0.925,
+   "at_h_first": 9,
+   "at_h_chosen": 10
+  },
+  "first_margin_cm": {
+   "0.0": 15,
+   "2.0": 3,
+   "4.0": 17
+  },
+  "best_margin_cm_same_size": {
+   "0.0": 11,
+   "2.0": 2,
+   "4.0": 22
+  }
+ }
+}

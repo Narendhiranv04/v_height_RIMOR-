@@ -1,0 +1,7 @@
+side,why,grasp_level,pairs
+shelf higher,contact: robot_shelf,top,13
+shelf higher,contact: robot_shelf,middle,11
+shelf lower,contact: robot_shelf,middle,6
+shelf lower,contact: robot_shelf,top,5
+shelf lower,EXECUTION_NOT_VERIFIED,,3
+shelf higher,GRASP_FAILED,,1
