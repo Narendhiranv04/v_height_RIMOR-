@@ -1,6 +1,15 @@
-# Living research log: planning at a given shelf height
+# Research log up to the split into two projects
 
-State after `rimor-hp-v3`, 2026-12-26. Local branch `hp-v3-obstruction`, not pushed. Full results: [v3 report](reports/height_planning_v3_report.md).
+**Since 2026-12-27 there are two independent projects, each with its own document and log: [1A, height-conditioned RIMOR](projects/1A_height_conditioned_rimor.md) and [1B, analytical planning](projects/1B_analytical_height_planning.md). This file ends here.**
+
+What the last common assignment changed in the picture below ([v4 report](reports/height_planning_v4_report.md), [RIMOR study](reports/rimor_height_v1_report.md)):
+
+- *Confirmed:* the search is faster with matched motion code (0.65 of the time [0.57, 0.73] on crowded scenes with up to five relocations; no gain there with up to three). Contact at the true height also solves more pairs on low shelves (+4.9 points [2.0, 8.3]), which was open below.
+- *Repeated on other scenes and corrected:* postures switch with the height (32 of 34 changes). When the number of blocking objects changes, the posture mostly ends by contact of the arm with the shelf, not for lack of an IK solution.
+- *Refuted by the frozen rule:* that these switches explain the saved time. The estimate has the predicted sign.
+- *Not shown:* that networks which see the height give better first plans, and that RIMOR's learned order saves time over geometry.
+
+The rest is the state after `rimor-hp-v3`, 2026-12-26: [v3 report](reports/height_planning_v3_report.md).
 
 ## Scientific question
 

@@ -2,6 +2,10 @@
 
 Research planning for **pose-conditioned rearrangement planning in confined shelves**. Explore the effect of lateral robot placement and the relative vertical position of the entire shelf, with a stationary arm during each task and unchanged object dimensions.
 
+## Current state
+
+Since 2026-12-27 there are **two independent projects**: [1A, height-conditioned RIMOR](docs/projects/1A_height_conditioned_rimor.md) and [1B, analytical planning without learning](docs/projects/1B_analytical_height_planning.md). How they relate: [docs/projects](docs/projects/README.md). Latest results: [RIMOR study](docs/reports/rimor_height_v1_report.md), [fourth planning study](docs/reports/height_planning_v4_report.md). The rest of this page describes the start of the project.
+
 ## Start here
 
 | File | Purpose |

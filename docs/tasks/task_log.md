@@ -90,3 +90,15 @@ User decision 2026-12-26: continue from `hp-v2-reach-and-repair`; Claude Opus 5.
 | HP3-G | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | rig checklist, schematic, mounting variants | **done** ([report](../reports/HP3_mounting.md)), 0.86 CPU-h |
 | HP3-A | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | ablation of M6 | **done** ([report](../reports/HP3_ablation.md)), 2.83 CPU-h; reuse explains 83% of M6's gain |
 | HP3-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium | independent review of `1d1f744` | **ACCEPT AFTER FIXES** ([report](../reports/HP3_R_review.md)): numbers agree, several explanations too strong. Text corrected in one pass by the lead, clean 2 × 2 study added; the corrections were not reviewed again |
+
+## Height planning, fourth study (`rimor-hp-v4`) and first RIMOR study (`rimor-hr-v1`), 2026-12-26 to 27
+
+Branch `hp-v4-matched-search`, from `hp-v3-obstruction`. 72 CPU-hours granted.
+
+| Task | Requested | Actual | Scope | Status |
+|---|---|---|---|---|
+| HP4-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | matched kernels, protocol, evaluation, mechanism, report. Project 1B | code `1c91401`, protocol `6c19190`; five tracks, 0 crashes |
+| HR-0 | Opus 5.6 High | same thread | RIMOR at a changing height: methods, retraining, controls, report. Project 1A | protocol, amendment and learned code private; public version of the protocol; 2,808 runs, 0 crashes |
+| HP4-S | – | same thread | split into Projects 1A and 1B on the owner's decision of 2026-12-27 | documents in `docs/projects` |
+| HP4-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of the whole, read-only | ACCEPT AFTER FIXES; 20 findings, all handled: [review](../reports/HP4_R_review.md) |
+
