@@ -79,7 +79,7 @@ def budgets(panels, out, plt, name, heading):
         axis.set_title(f"{title}, n = {rows[0]['pairs']}")
     percent(axes[0][0])
     axes[0][0].set_ylabel("Pairs solved")
-    legend(fig, axes[0][0])
+    legend(fig, max(axes[0], key=lambda axis: len(axis.get_lines())))
     finish(fig, plt, out, name, heading,
            ["A pair counts from the time a replay from scratch confirmed its first contact-free plan. " + UNKNOWN], kept, False)
 

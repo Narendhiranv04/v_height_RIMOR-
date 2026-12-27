@@ -672,6 +672,13 @@ class Search(Sweep):
         fields.new_starts(names, fields.layer.ik_seed + 1000 * number)
         self._family, self._tried, self._learned = [], set(), {}
 
+    def _set_key(self, subset, count):
+        return 0 if self.cheap else -count
+
+    def _cell_key(self, name, cell, share, home):
+        """``share``: mean share of the motions still needed that survive ``name`` at ``cell``."""
+        return 0 if self.cheap else -round(10 * share), np.linalg.norm(cell_xy(cell) - home)
+
     # -- which objects
 
     def family(self, size):
@@ -731,7 +738,7 @@ class Search(Sweep):
         subsets = [frozenset(s) for s in combinations(self.objects, size)]
         family = self.family(size)
         count = {s: sum(b <= s for _, b in family) for s in subsets}
-        direct = sorted((s for s in subsets if count[s]), key=lambda s: 0 if self.cheap else -count[s])      # stable
+        direct = sorted((s for s in subsets if count[s]), key=lambda s: self._set_key(s, count[s]))      # stable
         need = {f.blockers(f.at_pick(TARGET, a), self._others()) | f.blockers(f.hand(TARGET, a, cell_xy(f.goal)), self._others())
                 for a in {g["azimuth_deg"] for g in f.grasps(TARGET).values()}}
         for subset in direct:
@@ -818,7 +825,7 @@ class Search(Sweep):
             cells = [c for c in cells if NUMBER[c] not in moved.values() and usable[NUMBER[c]]]
             if self.rank:
                 home = CENTRES[f.start[name]]
-                cells.sort(key=lambda c: (0 if self.cheap else -round(10 * score[NUMBER[c]] / len(groups)), np.linalg.norm(cell_xy(c) - home)))
+                cells.sort(key=lambda c: self._cell_key(name, c, score[NUMBER[c]] / len(groups), home))
             stuck = True
             for cell in cells:
                 if (before, name, cell) in dead:

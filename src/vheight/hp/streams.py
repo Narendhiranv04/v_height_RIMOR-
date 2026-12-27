@@ -3,21 +3,22 @@
 A stream proposes discrete sequences ``[[object, [row, col]], ...]`` and knows nothing about
 execution. ``next()`` returns ``(sequence, source)`` or None at the end of a pass over the sequences
 that ``limit`` still allows. ``limit`` is the largest length; the executor lowers it after an
-incumbent. Every sequence is legal under ``hv.bank.legal``.
+incumbent. Every sequence is legal under ``hv.bank.violations``, whose limit of three moves is replaced by the query's own.
 """
 
 from itertools import combinations, permutations
 
 import numpy as np
 
-from ..hv.bank import SIDE, TARGET, legal
+from ..hv.bank import SIDE, TARGET, violations
 
 LAZY = ("M6L", "M6V", "M6U")        # M6G with IK only where the hand has room; also wider limits; also hints (v4)
 MATCHED = ("M6B", "M6H", "M6W", *LAZY)    # M6G with batched carries; also hints to the executor; also wider limits
 NEW = ("M6", "M6C", "M6N", "M6F", "M6G", *MATCHED)    # the v2 method; without repairs; with guidance at the nominal height; on the primitives of M7; that without free moves in the guidance
 FIELDS = ("M7", "M7R", "M7L", "M7E", "M7X", "M7S", "M7O", "M7T", "M7P")    # search over clearance fields; ablations: cells in random order, no lessons, free moves left to the executor, M7L and M7E together; M7S, M7O (v4): M7X with carries one by one, with cheap orders of sets and cells, on a complete motion table that is not charged, with slow postures for objects that have no other pick
 ABLATION = ("M4s", "M4r", "M4c")    # M4 with M6's shorter smoothing; also one geometry cache; also hand room first and remembered blockers
-METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *FIELDS, *ABLATION)    # M4X, M3X: contact but no free moves; M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
+LEARNED = ("R0", "R1", "R2", "R1t", "R2t", "R2m", "R3", "R3l", "R3p", "R3c", "R4", "R0b", "R0s", "R0h", "R2ts", "R2th", "R3lh", "R4s", "R4h", "R4u", "R4n")    # RIMOR's networks (rimor.py, protocol rimor-hr-v1)
+METHODS = ("M1", "M2", "M3", "M4", "M5", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *FIELDS, *ABLATION, *LEARNED)    # M4X, M3X: contact but no free moves; M4H, M3H: post hoc controls, M4 and M3 blind to arm-object contact
 GUIDED = ("M3", "M4", "M3R", "M4H", "M3H", "M4X", "M3X", *NEW, *ABLATION)
 MAX_MOVES = 3
 UNGUIDED_EVERY = 5            # every fifth sequence of M3 and M4 comes from M5
@@ -61,7 +62,7 @@ class Fixed(Stream):
 
     def __init__(self, view, sequences, source, max_moves=MAX_MOVES):
         self.sequences = [as_sequence(s) for s in sequences]
-        if not self.sequences or not all(legal(view, s) for s in self.sequences):
+        if not self.sequences or any(len(s) > max(max_moves, MAX_MOVES) or set(violations(view, s)) - {"length"} for s in self.sequences):
             raise ValueError("The recorded sequence is not legal in this scene")
         self.source, self.limit, self.passes, self.at = source, max_moves, 0, 0
 

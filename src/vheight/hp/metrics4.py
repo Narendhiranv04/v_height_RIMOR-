@@ -26,7 +26,10 @@ from .metrics2 import LOW, capped, compare, curve, difference_interval, heights_
 from .metrics3 import BUDGETS, FINE, costs, endings, factorial, moved, primary, profile, quality
 
 NEW, OLD = "M7S", "M6G"
-CONTRASTS = (("M7S", "M6G"), ("M7S", "M6V"), ("M7X", "M6G"), ("M7X", "M7S"), ("M7P", "M7S"), ("M7P", "M6G"), ("M6V", "M6G"), ("M7O", "M7X"), ("M7T", "M7S"))
+CONTRASTS = (("M7S", "M6G"), ("M7S", "M6V"), ("M7X", "M6G"), ("M7X", "M7S"), ("M7P", "M7S"), ("M7P", "M6G"), ("M6V", "M6G"), ("M7O", "M7X"), ("M7T", "M7S"),
+             # rimor-hr-v1
+             ("R4", "M7X"), ("R4", "R0"), ("R2t", "R0"), ("R2t", "M7X"), ("R4", "R2t"), ("R1t", "R0"), ("R2t", "R1t"), ("R3l", "M7X"), ("R0h", "R0"),
+             ("R0b", "R0"), ("R0s", "R0b"), ("R0h", "R0b"), ("R4h", "R4"), ("R4", "R3l"), ("R4u", "R4n"), ("R4n", "R0"), ("R4u", "R0"))
 CELLS = {"A": "M3H", "B": "M4H", "C": "M3X", "D": "M4X"}
 
 
@@ -60,6 +63,56 @@ def test_of(pairs, new, old):
             "geometric_scene_ratio": float(np.exp(logs.mean())), "both_solved": len(both),
             "ratio_both_solved": sum(a[k] for k in both) / sum(b[k] for k in both),
             "saving_from_top3_scenes": float(order[:3].sum() / order.sum()) if order.sum() > 0 else None}
+
+
+def firsts(pairs, methods):
+    """The first candidate alone, as if nothing could be tried afterwards: does it give a verified plan? Then what the
+    whole query needed. A query that ends without any candidate counts as a failure."""
+    tried = lambda r: sum(c["start_cpu_s"] < (r.get("first_solution_cpu_s") or np.inf) for c in r.get("candidates") or [])
+    rows = []
+    for m in methods:
+        x = [p["runs"][m] for p in pairs]
+        ok = [bool(first_works(r)) for r in x]
+        low, high = difference_interval(pairs, [float(v) for v in ok])
+        done = [r for r in x if solved(r, FULL)]
+        guide = lambda r: (r.get("counters") or {}).get("guidance") or {}
+        rows.append({"method": m, "pairs": len(pairs), "first_works": sum(ok), "share": mean(ok), "low95": low, "high95": high, "solved": len(done),
+                     "candidates_per_query": mean(map(tried, x)), "relocations_first_plan": mean(plans(r)[0]["relocations"] for r in done) if done else None,
+                     "networks_cpu_s": mean(guide(r).get("learned_cpu_s", 0.) for r in x)})
+    return rows
+
+
+def firsts_against(pairs, contrasts):
+    out = []
+    for new, old in contrasts:
+        a, b = ([first_works(p["runs"][m]) for p in pairs] for m in (new, old))
+        d = [x - y for x, y in zip(a, b)]
+        low, high = difference_interval(pairs, d)
+        out.append({"new": new, "old": old, "difference": mean(d), "low95": low, "high95": high, "only_new": d.count(1.), "only_old": d.count(-1.)})
+    return out
+
+
+def first_works(r):
+    return float(bool(r.get("candidates") and r["candidates"][0].get("solved") and r["candidates"][0].get("replayed", True)))
+
+
+def named(pairs, level=100 * (1 - .05 / 3)):
+    """The three primary comparisons of ``rimor-hr-v1``, each with a ``level`` % interval over scenes."""
+    tail, rows = (100 - level) / 2, []
+    ends = lambda x: [float(v) for v in np.percentile(x, (tail, 100 - tail))]
+    for label, new, old, value in (("coverage", "R4", "R0", lambda r: float(solved(r, FULL))), ("first candidate", "R0h", "R0b", first_works)):
+        if {new, old} <= set(pairs[0]["runs"]):
+            d = [value(p["runs"][new]) - value(p["runs"][old]) for p in pairs]
+            total, count = per_scene(pairs, d)
+            pick = draws(len(total))
+            low, high = ends(total[pick].sum(1) / count[pick].sum(1))
+            rows.append({"test": label, "new": new, "old": old, "kind": "difference", "value": mean(d), "low": low, "high": high, "level": level})
+    if {"R4", "M7X"} <= set(pairs[0]["runs"]):
+        a, b = (per_scene(pairs, [capped(p["runs"][m]) for p in pairs])[0] for m in ("R4", "M7X"))
+        pick = draws(len(a))
+        low, high = ends(a[pick].sum(1) / b[pick].sum(1))
+        rows.append({"test": "time", "new": "R4", "old": "M7X", "kind": "ratio", "value": a.sum() / b.sum(), "low": low, "high": high, "level": level})
+    return rows
 
 
 def splits(pairs, new, old):
@@ -207,6 +260,7 @@ def main(argv=None):
     if args.part == "search":
         found.update(tests=[test_of(pairs, *c) for c in contrasts], splits=[r for c in contrasts for r in splits(pairs, *c)],
                      comparisons=compare(pairs, methods, contrasts, BUDGETS), quality=quality(pairs, contrasts), profile=profile(pairs, methods),
+                     first_candidate=firsts(pairs, methods), first_candidate_tests=firsts_against(pairs, contrasts), named=named(pairs),
                      only_one=moved(pairs, contrasts), scenes=[r for c in contrasts for r in by_scene(pairs, *c)])
     if args.part == "factorial":
         found.update(effects=effects(pairs), factorial=factorial(pairs, names=CELLS))

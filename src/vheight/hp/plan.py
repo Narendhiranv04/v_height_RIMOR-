@@ -16,13 +16,14 @@ from types import SimpleNamespace
 from . import heights
 from .clock import Clock, Deadline
 from .hypo import more_solutions, quick_ik
-from .streams import ABLATION, FIELDS, GUIDED, LAZY, MATCHED, MAX_MOVES, NEW, REPAIRS, TARGET, make
+from .streams import ABLATION, FIELDS, GUIDED, LAZY, LEARNED, MATCHED, MAX_MOVES, NEW, REPAIRS, TARGET, make
 
 FREE = "VERIFIED_CONTACT_FREE"
 IK_SEED = 7                                         # seed 0 keeps the IK starts of the source
 CAPS = ((400, 300), (1000, 1000), (5000, 5000))       # (carry, free) search iterations by attempt
-AT_NOMINAL = ("M3", "M3R", "M3H", "M3X", "M6N")                     # guidance at 0.55 m whatever the height
-GRID = (*FIELDS, "M6F", "M6G", *MATCHED)           # on the clearance maps, with grid routes in the executor
+AT_NOMINAL = ("M3", "M3R", "M3H", "M3X", "M6N", "R4n")                     # guidance at 0.55 m whatever the height
+APART = ("R4u", "R4n")                                              # R4 with its geometry in a layer of its own and no hints: at the true height, at 0.55 m
+GRID = (*FIELDS, *LEARNED, "M6F", "M6G", *MATCHED)           # on the clearance maps, with grid routes in the executor
 WIDE = {"cells": 36, "questions": 200}             # M6V, M6U, M6W: every cell; as many questions as M7's QUERIES
 SMOOTHING = 40                                      # M6: rounds of free-move smoothing in the executor (docs/reports/HP2_method.md)
 EXEC_TRIES = 4                                      # executions of one step per attempt
@@ -34,6 +35,18 @@ PASSES_AFTER = 3                                    # passes over the shorter se
 ORDER = ("ik", "approach", "lift", "carry_route", "carry", "lower", "retreat", "free_move", "execute", "contact")
 
 
+def learned(name):
+    """A function of ``rimor``, imported at its first call: the geometric methods never load the learned part. That module
+    belongs to Project 1A and is not in the public repository."""
+    def call(*args):
+        try:
+            from . import rimor
+        except ImportError as error:
+            raise ImportError("The methods R0 to R4 need the private module vheight.hp.rimor") from error
+        return getattr(rimor, name)(*args)
+    return call
+
+
 def parts():
     """The simulation parts, imported late. Tests pass their own."""
     from .execute import Execution, replay
@@ -41,7 +54,7 @@ def parts():
     from .motion import Motion, warm
     from .obstruct import Fast, FastAhead, FastLazy, FastNoWay, Fields, Hinting, Planned, Search
     from .planar import fewest
-    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, NoWays=NoWays, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, FastAhead=FastAhead, FastLazy=FastLazy, Hinting=Hinting, fewest=fewest, Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
+    return SimpleNamespace(Motion=Motion, Execution=Execution, Hypothetical=Hypothetical, HandClear=HandClear, NoWays=NoWays, Reached=Reached, Shared=Shared, Fast=Fast, FastNoWay=FastNoWay, FastAhead=FastAhead, FastLazy=FastLazy, Hinting=Hinting, fewest=fewest, rimor=learned("make"), weights=learned("load_weights"), Fields=Fields, Planned=Planned, Search=Search, replay=replay, warm=warm,
                            more=more_solutions, tune=quick_ik)
 
 
@@ -179,16 +192,19 @@ def progress(report):
 
 
 def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_moves=MAX_MOVES, rank_subsets=False,
-          rank_cells=False, ceiling_relaxed=False, polish=False, allow_untested=False, use=None):
+          rank_cells=False, ceiling_relaxed=False, polish=False, allow_untested=False, first_only=False, use=None):
     """Best plan found for ``view`` at shelf height ``h`` (metres) within ``budget_s`` CPU seconds.
 
     ``record`` is the frozen decision (M1) or bank (M2) and is refused for the other methods.
     The replay that confirms a plan is charged. A plan found before the deadline is confirmed even if
-    that runs past it (``replay_cpu_s`` and ``cpu_s`` show by how much).
+    that runs past it (``replay_cpu_s`` and ``cpu_s`` show by how much). ``first_only`` ends with the first
+    confirmed plan instead of looking for a shorter one.
     """
     use = use or parts()
     h = heights.check(h, allow_untested, ceiling_relaxed)
     use.warm()
+    if method in LEARNED:
+        use.weights(method)                                      # loading the weights is not part of a query
     clock = Clock(budget_s)
     best, incumbents, candidates, furthest = None, [], [], None
     executor = stream = hypo = layer = None
@@ -216,7 +232,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     try:
         layer = (use.Planned if method in GRID else use.Motion)(view, h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested)
         use.tune(layer.env)
-        if method in (*NEW, *FIELDS, *ABLATION):
+        if method in (*NEW, *FIELDS, *ABLATION, *LEARNED):
             layer.smoothing, layer.footprint_first = SMOOTHING, method not in ("M4s", "M4r")
         if method in GRID:
             layer.fields = use.Fields(view, layer)
@@ -238,6 +254,14 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 layer.fields.scalar = method == "M7S"
                 if method == "M7T":
                     stream.tabulate()
+            elif method in LEARNED:
+                own, name = layer, method
+                if method in APART:
+                    own, name = use.Planned(view, heights.NOMINAL if method in AT_NOMINAL else h, clock, IK_SEED + int(seed), ceiling_relaxed, allow_untested=allow_untested), method[:-1]
+                    use.tune(own.env)
+                    own.smoothing, own.footprint_first = layer.smoothing, layer.footprint_first
+                    own.fields = use.Fields(view, own)
+                stream = hypo = use.rimor(name, view, h, own, seed, max_moves)
             elif method in ("M6H", "M6W", "M6V", "M6U"):
                 stream = use.Hinting(view, hypo, seed, max_moves, lazy=True, repairs=REPAIRS, tell_executor=method != "M6V",
                                       **({} if method == "M6H" else WIDE))
@@ -252,13 +276,13 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 empty, after = empty + 1, after + bool(best)
                 stop = ("shorter_passes_over" if after >= PASSES_AFTER else None) if best else \
                     "stream_empty" if empty >= EMPTY_PASSES else None
-                if method in FIELDS and not best and not stop and stream.passes == 1 and use.fewest(view, max_moves) > max_moves:
+                if method in (*FIELDS, *LEARNED) and not best and not stop and stream.passes == 1 and use.fewest(view, max_moves) > max_moves:
                     stop = "proved_none"
                 continue
             empty, (sequence, source) = 0, item
             entry = {"source": source, "sequence": sequence, "start_cpu_s": round(clock.spent(), 3)}
             candidates.append(entry)
-            report = executor.attempt(sequence, getattr(stream, "hints", None))
+            report = executor.attempt(sequence, None if method in APART else getattr(stream, "hints", None))
             entry.update(report, end_cpu_s=round(clock.spent(), 3))
             stream.tell(source, report)
             if not report["solved"]:
@@ -269,8 +293,8 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 executor.reject_last()
             else:
                 stream.limit, after = best["summary"]["relocations"] - 1, 0
-                stop = "direct_solution" if stream.limit < 0 else None
-                if method in FIELDS and not stop and best["summary"]["relocations"] <= use.fewest(view, max_moves):
+                stop = "direct_solution" if stream.limit < 0 else "first_plan" if first_only else None
+                if method in (*FIELDS, *LEARNED) and not stop and best["summary"]["relocations"] <= use.fewest(view, max_moves):
                     stop = "proved_fewest"             # nothing shorter exists at any height (planar.fewest)
         if polish and best:
             shorten(executor, best, confirm)

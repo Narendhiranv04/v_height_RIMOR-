@@ -16,3 +16,8 @@ venv/
 local/
 MUJOCO_LOG.TXT
 *.jsonl
+
+# Project 1A: the learned part is private, present only in working copies.
+src/vheight/hp/rimor.py
+src/vheight/hp/teach.py
+tests/test_hp_rimor.py

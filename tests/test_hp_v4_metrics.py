@@ -87,5 +87,18 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(next(r["fails_at"] for r in transfer if r["plan_from"] == "low" and r["tried_at"] == "high"), "grasp 4")
 
 
+class NamedTests(unittest.TestCase):
+    def test_first_candidate_and_the_three_primaries(self):
+        run = lambda ok, first, t: {"solved": ok, "class": "VERIFIED_CONTACT_FREE" if ok else None, "candidates": [{"solved": first, "start_cpu_s": 0.}], "first_solution_cpu_s": t if ok else None,
+                                    "incumbents": [{"cpu_s": t, "confirmed_cpu_s": t, "guidance_cpu_s": 0., "relocations": 1, "duration_s": 1.}] if ok else [], "stop_reason": "first_plan" if ok else "budget"}
+        pairs = [{"scene": str(k), "h": .3, "runs": {"R4": run(True, True, 2.), "R0": run(k % 2 == 0, False, 9.), "M7X": run(True, True, 4.),
+                                                     "R0h": run(True, k % 4 == 0, 3.), "R0b": run(True, False, 3.)}} for k in range(40)]
+        rows = {r["test"]: r for r in metrics4.named(pairs)}
+        self.assertAlmostEqual(rows["coverage"]["value"], .5)
+        self.assertAlmostEqual(rows["first candidate"]["value"], .25)
+        self.assertAlmostEqual(rows["time"]["value"], .5)
+        self.assertTrue(rows["coverage"]["low"] < .5 < rows["coverage"]["high"] and abs(rows["time"]["high"] - .5) < 1e-9)
+
+
 if __name__ == "__main__":
     unittest.main()

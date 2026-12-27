@@ -187,6 +187,12 @@ class Lazy(unittest.TestCase):
         sweep = streams.make("M6", view, 0, hypo=hypo)
         self.assertEqual(list(sweep._as_found(1, 0)), [("o01",), ("o02",), ("o00",)])
 
+    def test_a_recorded_plan_may_be_as_long_as_the_query_allows(self):
+        view = toy.view(5)
+        plan = [[f"o0{i}", list(c)] for i, c in enumerate(streams.free_cells(view)[:4])]
+        self.assertEqual(streams.make("M1", view, 0, record={"sequence": plan}, max_moves=5).next()[0], plan)
+        self.assertRaises(ValueError, streams.make, "M1", view, 0, record={"sequence": plan}, max_moves=3)
+
 
 if __name__ == "__main__":
     unittest.main()
