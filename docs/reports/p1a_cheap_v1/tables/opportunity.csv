@@ -1,0 +1,7 @@
+scenes,pairs,usable,many,no places,places,carry,usable_or_carry,something_must_move,usable_and_something_must_move,many_but_verified_plan_with_three,many_and_places_closed_with_five
+"ordinary, own height",204,157,18,0,6,23,180,159,112,12,3
+"ordinary, training height",204,,19,0,8,,177,161,,,3
+"ordinary, own generator, own height",44,42,0,0,1,1,43,35,33,0,0
+"ordinary, random layouts, own height",160,115,18,0,5,22,137,124,79,12,3
+"crowded, own height",120,18,69,0,1,32,50,118,16,14,9
+"crowded, training height",120,,72,0,2,,46,117,,,9

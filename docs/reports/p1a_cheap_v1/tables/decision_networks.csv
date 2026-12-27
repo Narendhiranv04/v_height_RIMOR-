@@ -1,0 +1,8 @@
+network,training_seed,pairs,first_works_old,first_works_new,first_works_perfect_decision
+R0,0,204,104,104,121
+R0b,0,204,110,121,133
+R0b,1,204,115,123,135
+R0b,2,204,102,112,126
+R0h,0,204,106,130,135
+R0h,1,204,103,122,130
+R0h,2,204,108,119,125

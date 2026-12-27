@@ -1,6 +1,6 @@
 # Project 1A: height-conditioned RIMOR
 
-How can RIMOR, a learned system for rearrangement on one shelf height, work at any height the arm can use? State: 2026-12-27. Evidence: [first study](../reports/rimor_height_v1_report.md), protocol [`rimor-hr-v1`](../protocols/rimor_height_v1.md).
+How can RIMOR, a learned system for rearrangement on one shelf height, work at any height the arm can use? State: 2026-12-27, after the first assignment on this branch. Evidence: [two repairs and a diagnosis](../reports/p1a_cheap_v1_report.md), [design of the learning experiment](../p1a/LEARNING_EXPERIMENT.md), [first study](../reports/rimor_height_v1_report.md), protocol [`rimor-hr-v1`](../protocols/rimor_height_v1.md).
 
 RIMOR proposes relocations with learned networks and judges them by two estimates (X: the moves can be executed; Y: the target can then be moved). It was trained at 0.55 m. **It does not see the shelf height.** Its code and networks are private; this page keeps to what the results need.
 
@@ -11,7 +11,9 @@ RIMOR proposes relocations with learned networks and judges them by two estimate
 3. **On low shelves the right height is worth something by itself**: +13 points in first plans [8, 19] for R4 over the same geometry at 0.55 m. Not shown on RIMOR's own generator, and not for the networks.
 4. **RIMOR has two gaps, and height is only one.** Its first plan works in 77% of scenes from its own generator and in 44% of random layouts, over all heights.
 5. **Its weak part is X, not Y.** 72 of its 100 failed first plans fail while moving an obstacle.
-6. **Learned guidance has little to save on ordinary scenes.** Choosing objects and cells takes geometry 0.7 of 4.5 s.
+6. **Learned guidance has little to save.** A perfect order of candidates would save M7X 11% of its time on ordinary and 4% on crowded scenes.
+7. **On crowded scenes RIMOR's destinations are rarely the first obstacle** (1 of 120 pairs, 10 if five objects could move). In 69 more than three objects stand in every *straight* carry of the target, in 32 the objects cannot be carried. At least 14 of the 69 can be solved with three relocations by going around.
+8. **Retraining helps the networks alone by about 7 points, once the threshold for "nothing has to move" is set again.** The gain comes from the new labels. A gain from the height input is not shown (+2.5 [−1.6, 6.5]).
 
 ## 2. What exists
 
@@ -32,6 +34,8 @@ RIMOR proposes relocations with learned networks and judges them by two estimate
 | Which objects, which order | through X and Y | blocking sets as a second stage | +6.9 points solved [3.4, 10.3] |
 | Execution | no change needed | plan again after a failure | – |
 | Retrained networks in the planner | – | R0h against R0b; R4h against R4 | no gain; 1.25 of the time [1.14, 1.43] |
+| "Nothing has to move" | geometry answers it exactly | new thresholds for the retrained networks | +5 to +9 points for the networks alone, still far below geometry |
+| Order of equally short plans | – | RIMOR's choice against geometry's (R4k) | other plans, same time and success |
 
 The four steps R0, R1t, R2t, R4 were compared one after another. Their gains are not independent contributions.
 
@@ -56,9 +60,9 @@ RIMOR's proposals (frozen): destinations     ──► keep those that leave the
 
 1. **Give the height to geometry, not to the networks.** A network has to learn from thousands of labels what an exact test gives in milliseconds to seconds.
 2. **Replace Y. Keep X as a ranking.** Y asks a question that geometry answers well: on training scenes the executor confirmed 98% of the plans that geometry accepted. Part of that is built in, because both use the same model of the arm.
-3. **Fewest relocations first, RIMOR's score second.** Not tested on new scenes. It should remove the +0.35 relocations of R4.
+3. ~~Fewest relocations first, RIMOR's score second.~~ **Tested and dropped**: 0.26 relocations more than M7X remain, because RIMOR's list often does not contain the short plan. Taking the number from M7X repairs the length, and then RIMOR's choice shows no gain in time or first plans.
 4. **Do not retrain the proposals for height.** Retrain them, if at all, for crowded and random layouts.
-5. **If networks get the height, tune the decision "nothing has to move" again afterwards.** Wrong decisions of this kind doubled after retraining.
+5. **If networks get the height, tune the decision "nothing has to move" again afterwards.** Wrong decisions of this kind doubled after retraining, and a new threshold removes nearly all of them.
 6. **Keep M7X beside it in every table.**
 
 **Which of the three directions?** Geometry without retraining (1) gives most of the gain in first plans. The hybrid (3) is needed for coverage. Retraining with height (2) is not supported by this study, with the restriction in section 6.
@@ -75,11 +79,11 @@ RIMOR's proposals (frozen): destinations     ──► keep those that leave the
 
 | | Hypothesis | State |
 |---|---|---|
-| A1 | Networks can use the height if the decision whether anything has to move is tuned again | open. The failures moved from X to "nothing has to move" |
-| A2 | Learned choice of objects and cells helps in crowded scenes, if trained there | open. Today RIMOR's proposals are absent there in 85% of queries |
-| A3 | The proposals should be conditioned on blocking sets instead of the scene alone | open |
+| A1 | Networks can use the height if the decision whether anything has to move is tuned again | **answered for this recipe**: the threshold helps, the height input does not measurably (+2.5 [−1.6, 6.5]; −0.7 with a perfect decision) |
+| A2 | Learned choice of objects and cells helps in crowded scenes, if trained there | **unlikely**. Only an order of executable alternatives is left as a candidate, under a condition that is tested without training |
+| A3 | The proposals should be conditioned on blocking sets instead of the scene alone | not a goal of its own: geometry computes the sets anyway, and destinations are hardly ever the obstacle |
 | A4 | Learning helps where geometry is uncertain: noisy poses, unknown shapes, hidden objects | open, outside the present simulation |
-| A5 | Learned guidance of the *motion planning* saves more than guidance of the choice | open. Most time is spent there |
+| A5 | Learned guidance of the *motion planning* saves more than guidance of the choice | open. Most time is spent there. Project 1B found that a free table of all first-pass motions solves only one more failed crowded pair than a new seed. With all motions free in all passes, none of five hard pairs was solved. So the gain would be time, not solutions |
 
 ## 7. Closest work and novelty
 
@@ -98,30 +102,22 @@ Searched on 2026-12-27; abstracts and parts of the papers. PIGINet, Xu and Dries
 
 ## 8. Next decisive experiment
 
-**Does learning help where geometry runs out of time?** Crowded scenes, 9 to 12 objects, up to 5 relocations: M7X spends its budget there and still fails on about one pair in seven.
+The training of 30 to 40 CPU-hours that stood here is **withdrawn**. The [new design](../p1a/LEARNING_EXPERIMENT.md) starts with a test that needs no training:
 
-1. *Labels*: M7X plans on 1,500 to 2,000 new crowded training scenes at random heights, with a longer budget. About 20 to 30 CPU-hours.
-2. *Model*: RIMOR's networks trained on them, asked for **which objects and which cells**, as an order for the search of M7X. Fewest relocations first.
-3. *Controls*: M7X; the same network with shuffled scores; the same network without height.
-4. *Test* on about 170 new crowded scenes with two heights each: capped time and solve rate against M7X. About 10 CPU-hours.
-5. *Size.* With 166 such scenes the 97.5% interval of a time ratio near 0.65 was ±13% in v4. Two searches with the same geometry should differ less from pair to pair, so a true ratio of 0.85 should be separable from 1. This is to be checked on opened scenes before the freeze.
+**The oracle.** Take crowded pairs that M7X fails in 94 s and solves in a longer run. Give M7X the right objects, then also the right order, then also the right cells, for free. No network can do better than that.
 
-- *Go on* if it beats both M7X and the shuffled order (upper limit of each ratio below 1), **and** the estimate against M7X is at most 0.90 or it solves at least 5 points more. Less is not worth a trained system.
-- *Otherwise* the honest result of 1A is the study in section 7: geometry carries the height, and learning adds nothing measurable in this setting.
+- *Design the training in detail only* if the oracle solves at least 10 points more pairs, or needs at most 0.80 of the time.
+- *Otherwise* learning the choices is closed for this problem, and 1A is written up as the study in section 9.
 
-**First, almost free** (2 to 3 CPU-hours, opened scenes), two separate questions:
-
-- R4 with fewest relocations first. Drop it if its plans are still longer than those of M7X by more than 0.1 relocations.
-- R0h with a new threshold for "nothing has to move". Drop it if its first plans are not better than those of R0b treated in the same way.
-
-Hours are estimates from the solve times of this study.
+6 to 10 CPU-hours. **It can go either way**: on solved pairs a pass is out of reach (about 2 points), on time the estimate is 0.77 to 0.80. In two late pairs, knowing the *set* of objects was enough: 31 s instead of 105 s.
 
 ## 9. Could it be a paper of its own?
 
-**Not as a success of learning, today.** As an honest study, "where must a changed workspace enter a learned rearrangement planner", it is close: planned tests, controls, a clear answer. For RA-L it needs a second factor besides height or real hardware, and the experiment of section 8, whichever way it ends.
+**Not as a success of learning, today.** As an honest study, "where must a changed workspace enter a learned rearrangement planner", it is close: planned tests, controls, a clear answer. For RA-L it needs a second factor besides height or real hardware, and the experiment of section 8, whichever way it ends. After this assignment the answer is clearer and more negative: height belongs in the geometry, and in this setting no gain of the learned parts on top of it has been measured.
 
 ## Log
 
 - **2026-12-27**: direction set by the project owner. Protocol frozen, networks retrained, control for the height added before any new scene was opened. 2,808 runs on new scenes, no crash.
 - **2026-12-27**: split from Project 1B.
 - **2026-12-27**: independent [review](../reports/HP4_R_review.md). Claim "19 of 21 from the geometric search" replaced, kill criteria separated.
+- **2026-12-27**, first assignment on this branch ([`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md)): fewest relocations first dropped, height input dropped for this recipe, opportunity for learning measured, large training not recommended.

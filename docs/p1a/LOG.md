@@ -6,3 +6,8 @@ Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log se
 
 - **Start of the separate branch** from the common history `54756c3`, with the shared hooks `52febf9`. The private modules live in the worktree and are ignored by Git.
 - **Frozen:** [`p1a-cheap-v1`](../protocols/p1a_cheap_v1.md), after a smoke test on four opened pairs of an older study.
+- **`p1a-cheap-v1` done.** Experiment A: excess 0.26 relocations over M7X, the limit was 0.1: dropped. Experiment B: height against no height +2.5 points [−1.6, 6.5]: the input is dropped for this recipe. New thresholds help the retrained networks by 5 to 9 points.
+- **Where learning has a chance:** a perfect order saves 4 to 11% of M7X's time. Destinations are the first obstacle in 1 of 120 crowded pairs.
+- **The large training is not recommended.** [Another design](LEARNING_EXPERIMENT.md) with a condition that can be tested without training. Not started.
+- **Independent review P1-R.** All numbers reproduced. Corrected: "a pass of the oracle test is unlikely" contradicted its own estimate (0.79 against a limit of 0.80), and "the target needs more than three relocations" was a statement about straight carries only. Error rates of RIMOR's networks and the code that reads their decision were taken out of the public files, and the unpublished commits after the protocol were made again for that reason. The analysis of Experiment B was written at 16:02, before its rows were read; only the place of the code changed.
+- **Oracle on the two pairs that are solved late:** told the set of objects, 31 s instead of 105 s.

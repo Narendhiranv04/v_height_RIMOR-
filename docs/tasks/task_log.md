@@ -102,3 +102,7 @@ Branch `hp-v4-matched-search`, from `hp-v3-obstruction`. 72 CPU-hours granted.
 | HP4-S | – | same thread | split into Projects 1A and 1B on the owner's decision of 2026-12-27 | documents in `docs/projects` |
 | HP4-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of the whole, read-only | ACCEPT AFTER FIXES; 20 findings, all handled: [review](../reports/HP4_R_review.md) |
 
+| Task | Requested | Actual | Scope | Status |
+|---|---|---|---|---|
+| P1A-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | fewest relocations first, thresholds, diagnosis, design of the learning experiment. Project 1A | `p1a-cheap-v1`: both ideas dropped. No training started |
+| P1-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of 1A and 1B, read-only | findings handled: [review](../reports/P1_R_review.md) |

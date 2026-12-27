@@ -1,0 +1,29 @@
+difference,threshold,pairs_of,pairs,mean,low,high
+R0h - R0b,new,all,204,0.025,-0.016,0.065
+R0h - R0b,new,own generator,44,-0.008,-0.083,0.068
+R0h - R0b,new,random layouts,160,0.033,-0.015,0.079
+R0h - R0b,new,low shelf,117,0.046,-0.006,0.1
+R0h - R0b,new,higher,87,-0.004,-0.073,0.057
+R0h - R0b,old,all,204,-0.016,-0.057,0.023
+R0h - R0b,old,own generator,44,-0.083,-0.174,0.0
+R0h - R0b,old,random layouts,160,0.002,-0.044,0.046
+R0h - R0b,old,low shelf,117,0.02,-0.031,0.071
+R0h - R0b,old,higher,87,-0.065,-0.13,-0.004
+R0h - R0b,perfect,all,204,-0.007,-0.044,0.031
+R0h - R0b,perfect,own generator,44,-0.03,-0.098,0.038
+R0h - R0b,perfect,random layouts,160,0.0,-0.044,0.042
+R0h - R0b,perfect,low shelf,117,0.02,-0.026,0.071
+R0h - R0b,perfect,higher,87,-0.042,-0.103,0.011
+R0h - R0,new,all,204,0.096,0.041,0.154
+R0h - R0,new,own generator,44,0.053,-0.083,0.189
+R0h - R0,new,random layouts,160,0.108,0.044,0.171
+R0h - R0,new,low shelf,117,0.108,0.031,0.185
+R0h - R0,new,higher,87,0.08,-0.008,0.165
+R0b - R0,new,all,204,0.072,0.016,0.127
+R0b - R0,new,own generator,44,0.061,-0.076,0.205
+R0b - R0,new,random layouts,160,0.075,0.017,0.135
+R0b - R0,new,low shelf,117,0.063,-0.009,0.134
+R0b - R0,new,higher,87,0.084,-0.004,0.176
+R0: new - old threshold,,all,204,0.0,0.0,0.0
+R0b: new - old threshold,,all,204,0.047,0.013,0.082
+R0h: new - old threshold,,all,204,0.088,0.054,0.126
