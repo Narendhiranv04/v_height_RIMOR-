@@ -1,0 +1,6 @@
+sets_of_0.55_m,pairs,scenes,C_minus_D_s,low95,high95,C_s,D_s,both_solved,extra_moves_first_plan,moves_low95,moves_high95,more_moves,fewer_moves,solved_C,solved_D
+right,156,156,3.1168,1.2136,5.2233,16.0667,12.9499,147,0.0476,0.0068,0.0952,9,2,147,153
+too large,37,37,8.4856,2.9426,14.4745,26.6544,18.1689,33,0.7879,0.5758,1.0,22,0,33,37
+wrong: frees the target no more,11,11,9.9831,-3.6835,27.8299,26.1867,16.2036,10,0.1,0.0,0.3,1,0,10,11
+any change,48,48,8.8287,3.3313,15.0052,26.5473,17.7185,43,0.6279,0.4419,0.814,23,0,43,48
+difference: any change - right,204,204,5.712,-0.2279,12.093,,,,,,,,,,

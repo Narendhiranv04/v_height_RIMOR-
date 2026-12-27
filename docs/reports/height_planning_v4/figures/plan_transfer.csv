@@ -1,0 +1,7 @@
+windows,plan_from,tried_at,plans,works,fails_at,first_s,moves,smallest_set,moves_as_smallest_set
+more objects above,low,high,35,9,carry 10; lower 4; carry_route 4; approach 3; retreat 3; lift 1; none 1,,,,
+more objects above,high,low,34,29,none 4; carry_route 1,,,,
+fewer objects above,low,high,7,6,contact 1,,,,
+fewer objects above,high,low,8,4,none 1; contact 1; carry 1; lower 1,,,,
+still,low,high,41,32,carry 4; carry_route 3; none 1; free_move 1,,,,
+still,high,low,42,36,carry_route 2; none 2; contact 1; free_move 1,,,,

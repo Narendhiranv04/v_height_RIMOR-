@@ -126,4 +126,12 @@ Seed 0. All methods of a pair run one after another on one pinned core, in a has
 - Manifests (SHA-256, first 16 digits): `hard` 65977a90af139641, `wide` acc24d0b855aca1a, `low` fba7124456dcaebd.
 - Checks before the launch: 24 of 24 v3 runs (12 pairs, M6G and M7X) give the same plan again, mean time 10.94 s against 10.91 s. 15 of 15 tests of this protocol pass on the server; one of them first failed on a wrong attribute name in the test itself, and was corrected.
 
-Deviations: none so far.
+**Deviations and events, logged 2026-12-27:**
+
+- *Cores.* The runs shared the server with another project. `hard` used four cores, the later tracks two. All methods of a pair always ran back to back on one core.
+- *Stop.* A temperature guard of the server stopped development jobs once, before the freeze. The set of scenes for section 6 has 56 scenes instead of 72 for this reason. The missing 16 were not chosen.
+- *Section 6.* The diagnostic stopped at window 23 of 92, because a check rejected recorded plans with more than three moves. The check now uses the limit of the query. The run continued with the remaining windows and corrected code; the first 22 have no such plan. It touches no frozen track.
+- *Section 1.* The change of scope, and the last sentence of section 9 ("not developed further"), are withdrawn. The project owner split the work on 2026-12-27 into two independent projects, see [projects](../projects/README.md). The frozen comparisons were not touched.
+- *After the freeze, analysis only:* `intervals` (how posture intervals make up the map from height to blocking sets) and `trajectory` (two searches pair by pair). Both are descriptive and were not planned.
+- *Code after the runs:* learned code is loaded only by learned methods. Repeated runs show that no planner decision changes ([check](../reports/HP4_R_review.md#repeated-runs-with-the-final-code)).
+- *After the review:* the names of interval ends in `intervals` were made precise. Counts of changes and intervals are the same.

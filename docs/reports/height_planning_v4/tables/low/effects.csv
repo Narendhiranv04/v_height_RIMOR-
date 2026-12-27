@@ -1,0 +1,36 @@
+group,effect,measure,pairs,scenes,value,low95,high95,plus,minus,A_mean,B_mean,C_mean,D_mean
+all,contact at the true height: D - B,capped s,204,204,-6.2472,-8.6597,-4.076,118,83,20.8143,20.3191,18.5327,14.072
+all,contact at the true height: D - B,solved,204,204,0.049,0.0196,0.0833,10,0,0.9314,0.9363,0.9314,0.9853
+all,height with contact: D - C,capped s,204,204,-4.4608,-6.6722,-2.4568,126,75,20.8143,20.3191,18.5327,14.072
+all,height with contact: D - C,solved,204,204,0.0539,0.0245,0.0882,11,0,0.9314,0.9363,0.9314,0.9853
+all,interaction: (B - D) - (A - C),capped s,204,204,3.9656,1.8196,6.2386,127,74,20.8143,20.3191,18.5327,14.072
+all,interaction: (B - D) - (A - C),solved,204,204,-0.049,-0.0882,-0.0147,1,10,0.9314,0.9363,0.9314,0.9853
+all,ratio D / B,capped s,204,204,0.6925,0.6173,0.7773,,,,,,
+source:random,contact at the true height: D - B,capped s,160,160,-7.7169,-10.666,-4.9816,93,64,24.0004,23.5063,21.3572,15.7894
+source:random,contact at the true height: D - B,solved,160,160,0.0625,0.0312,0.1062,10,0,0.9125,0.9187,0.9125,0.9812
+source:random,height with contact: D - C,capped s,160,160,-5.5678,-8.2783,-3.0672,94,63,24.0004,23.5063,21.3572,15.7894
+source:random,height with contact: D - C,solved,160,160,0.0688,0.0312,0.1125,11,0,0.9125,0.9187,0.9125,0.9812
+source:random,interaction: (B - D) - (A - C),capped s,160,160,5.0736,2.3925,7.8809,101,56,24.0004,23.5063,21.3572,15.7894
+source:random,interaction: (B - D) - (A - C),solved,160,160,-0.0625,-0.1125,-0.0187,1,10,0.9125,0.9187,0.9125,0.9812
+source:random,ratio D / B,capped s,160,160,0.6717,0.5906,0.7629,,,,,,
+source:upstream,contact at the true height: D - B,capped s,44,44,-0.9029,-2.6825,0.2204,25,19,9.2282,8.7295,8.2619,7.8266
+source:upstream,contact at the true height: D - B,solved,44,44,0,0.0,0.0,0,0,1,1,1,1
+source:upstream,height with contact: D - C,capped s,44,44,-0.4353,-2.1018,0.8456,32,12,9.2282,8.7295,8.2619,7.8266
+source:upstream,height with contact: D - C,solved,44,44,0,0.0,0.0,0,0,1,1,1,1
+source:upstream,interaction: (B - D) - (A - C),capped s,44,44,-0.0635,-1.6414,1.6074,26,18,9.2282,8.7295,8.2619,7.8266
+source:upstream,interaction: (B - D) - (A - C),solved,44,44,0,0.0,0.0,0,0,1,1,1,1
+source:upstream,ratio D / B,capped s,44,44,0.8966,0.7582,1.0298,,,,,,
+0.15 to 0.31 m,contact at the true height: D - B,capped s,103,103,-6.1689,-9.7122,-2.9748,58,44,22.9649,20.3431,21.9515,14.1742
+0.15 to 0.31 m,contact at the true height: D - B,solved,103,103,0.0583,0.0194,0.1068,6,0,0.9223,0.932,0.9029,0.9903
+0.15 to 0.31 m,height with contact: D - C,capped s,103,103,-7.7773,-11.4091,-4.3446,45,57,22.9649,20.3431,21.9515,14.1742
+0.15 to 0.31 m,height with contact: D - C,solved,103,103,0.0874,0.0388,0.1456,9,0,0.9223,0.932,0.9029,0.9903
+0.15 to 0.31 m,interaction: (B - D) - (A - C),capped s,103,103,5.1555,1.6687,8.712,69,33,22.9649,20.3431,21.9515,14.1742
+0.15 to 0.31 m,interaction: (B - D) - (A - C),solved,103,103,-0.0777,-0.1456,-0.0194,1,8,0.9223,0.932,0.9029,0.9903
+0.15 to 0.31 m,ratio D / B,capped s,103,103,0.6968,0.5873,0.8243,,,,,,
+0.31 to 0.47 m,contact at the true height: D - B,capped s,101,101,-6.327,-9.6096,-3.3738,60,39,18.6211,20.2947,15.0463,13.9677
+0.31 to 0.47 m,contact at the true height: D - B,solved,101,101,0.0396,0.0099,0.0792,4,0,0.9406,0.9406,0.9604,0.9802
+0.31 to 0.47 m,height with contact: D - C,capped s,101,101,-1.0786,-3.1202,0.6242,81,18,18.6211,20.2947,15.0463,13.9677
+0.31 to 0.47 m,height with contact: D - C,solved,101,101,0.0198,0.0,0.0495,2,0,0.9406,0.9406,0.9604,0.9802
+0.31 to 0.47 m,interaction: (B - D) - (A - C),capped s,101,101,2.7522,0.4597,5.6869,58,41,18.6211,20.2947,15.0463,13.9677
+0.31 to 0.47 m,interaction: (B - D) - (A - C),solved,101,101,-0.0198,-0.0495,0.0,0,2,0.9406,0.9406,0.9604,0.9802
+0.31 to 0.47 m,ratio D / B,capped s,101,101,0.6882,0.586,0.8043,,,,,,

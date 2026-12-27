@@ -1,0 +1,2 @@
+new,old,pairs,scenes,mean_new_s,mean_old_s,ratio,low97.5,high97.5,solved_new,solved_old,coverage_diff,coverage_low97.5,coverage_high97.5,coverage_condition,faster,useful,only_new,only_old,scenes_with_loss,scenes_lost_at_most97.5,saving_s,scenes_faster,scenes_slower,pairs_faster,pairs_slower,median_scene_ratio,geometric_scene_ratio,both_solved,ratio_both_solved,saving_from_top3_scenes
+M7S,M6G,204,204,5.0889,6.4081,0.7941,0.6826,0.9129,203,203,0,0.0,0.0,True,True,True,0,0,0,0.0213,1.3192,163,40,163,40,0.8149,0.8324,203,0.7782,0.384

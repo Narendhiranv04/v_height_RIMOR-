@@ -1,0 +1,21 @@
+sample,scenes,what,mean,low95,high95,median,largest
+new scenes,32,share of tracks with one interval of working heights,0.8649,0.8461,0.8835,0.8789,0.9452
+new scenes,32,share of intervals with one blocking set throughout,0.933,0.8989,0.9624,0.9755,1
+new scenes,32,tracks,155.0625,142.9375,166.3125,165.0,199
+new scenes,32,tracks that work somewhere,74.8438,67.8742,81.7188,75.5,107
+new scenes,32,pieces of the family,4.6875,3.375,6.2812,4.0,18
+new scenes,32,pieces of the size,2.0625,1.6562,2.5312,2.0,6
+new scenes,32,minimal sets over all heights,4.1562,3.0938,5.375,3.0,13
+new scenes,32,entries that cover,2.2812,1.8125,2.7812,2.0,6
+new scenes,32,evaluations on a grid,5798.5938,5343.6875,6227.0367,6029.0,7430
+new scenes,32,levels per interval (1 cm each),19.6132,,,15,54
+scenes of the original finding,24,share of tracks with one interval of working heights,0.8675,0.8438,0.8903,0.8685,0.9625
+scenes of the original finding,24,share of intervals with one blocking set throughout,0.9682,0.9537,0.9809,0.9804,1
+scenes of the original finding,24,tracks,144.7917,127.4167,161.375,160.5,202
+scenes of the original finding,24,tracks that work somewhere,63.4167,56.7917,69.9167,66.5,86
+scenes of the original finding,24,pieces of the family,2.75,2.0833,3.4167,2.0,6
+scenes of the original finding,24,pieces of the size,1.8333,1.5417,2.125,2.0,3
+scenes of the original finding,24,minimal sets over all heights,2.9583,2.3333,3.5833,3.0,6
+scenes of the original finding,24,entries that cover,2.0833,1.749,2.4583,2.0,4
+scenes of the original finding,24,evaluations on a grid,5412.5,4775.1219,6026.1687,5875.0,7921
+scenes of the original finding,24,levels per interval (1 cm each),19.5223,,,15,54

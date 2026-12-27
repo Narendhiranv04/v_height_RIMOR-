@@ -1,0 +1,19 @@
+windows,plan_from,tried_at,plans,works,fails_at,first_s,moves,smallest_set,moves_as_smallest_set
+more objects above,low,low,35,30,none 2; carry 1; carry_route 1; free_move 1,,,,
+more objects above,low,high,35,9,carry 10; lower 4; carry_route 4; approach 3; retreat 3; lift 1; none 1,,,,
+more objects above,high,low,34,29,none 4; carry_route 1,,,,
+more objects above,high,high,34,29,none 2; carry_route 2; free_move 1,,,,
+more objects above,own search,low,38,35,,10.0711,1.6857,1.7714,23
+more objects above,own search,high,38,34,,11.2346,2.1176,2.8824,18
+fewer objects above,low,low,7,5,contact 1; none 1,,,,
+fewer objects above,low,high,7,6,contact 1,,,,
+fewer objects above,high,low,8,4,none 1; contact 1; carry 1; lower 1,,,,
+fewer objects above,high,high,8,6,none 1; contact 1,,,,
+fewer objects above,own search,low,8,7,,11.8571,1.2857,2.7143,3
+fewer objects above,own search,high,8,8,,12.2691,1.5,1.75,4
+still,low,low,41,36,carry_route 2; none 2; contact 1,,,,
+still,low,high,41,32,carry 4; carry_route 3; none 1; free_move 1,,,,
+still,high,low,42,36,carry_route 2; none 2; contact 1; free_move 1,,,,
+still,high,high,42,36,carry_route 3; free_move 2; none 1,,,,
+still,own search,low,46,41,,11.8924,1.4634,1.6829,31
+still,own search,high,46,42,,10.7767,1.5476,1.7143,30

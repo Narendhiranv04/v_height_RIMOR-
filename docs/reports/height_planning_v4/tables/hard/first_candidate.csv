@@ -1,0 +1,4 @@
+method,pairs,first_works,share,low95,high95,solved,candidates_per_query,relocations_first_plan,networks_cpu_s
+M6G,332,119,0.3584,0.2952,0.4217,241,23.741,2.9834,0.0
+M6V,332,145,0.4367,0.3735,0.5,252,15.0361,2.8492,0.0
+M7S,332,180,0.5422,0.4819,0.6024,280,11.0422,3.125,0.0

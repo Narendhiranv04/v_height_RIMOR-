@@ -1,0 +1,7 @@
+panel,what,seconds,low95,high95
+1,Add contact with objects,6.2472,4.076,8.6597
+1,"True height, not 0.55 m",4.4608,2.4568,6.6722
+1,Interaction,3.9656,1.8196,6.2386
+2,Sets of 0.55 m are right n = 156,3.1168,1.2136,5.2233
+2,Sets of 0.55 m are too large n = 37,8.4856,2.9426,14.4745
+2,Sets of 0.55 m no longer free it n = 11,9.9831,-3.6835,27.8299

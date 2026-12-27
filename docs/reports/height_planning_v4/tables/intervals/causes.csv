@@ -1,0 +1,7 @@
+sample,direction,changes,scenes,posture,crossing,ended_by IK jumps along the path,ended_by IK jumps along the path+arm or hand with the shelf,ended_by arm or hand with the shelf,ended_by arm with itself,ended_by grasp posture ends
+new scenes,both,34,18,32,2,7,1,18,4,2
+new scenes,more objects on the way up,27,17,25,2,4,1,17,2,1
+new scenes,fewer objects on the way up,7,6,7,0,3,0,1,2,1
+scenes of the original finding,both,20,15,19,1,2,,15,2,
+scenes of the original finding,more objects on the way up,18,15,17,1,1,,15,1,
+scenes of the original finding,fewer objects on the way up,2,2,2,0,1,,0,1,

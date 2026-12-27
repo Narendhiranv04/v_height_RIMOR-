@@ -1,0 +1,3025 @@
+sample,scene_number,h,smallest,family_piece
+new scenes,1,0.15,1,1
+new scenes,1,0.16,1,1
+new scenes,1,0.17,1,1
+new scenes,1,0.18,1,1
+new scenes,1,0.19,1,1
+new scenes,1,0.2,1,1
+new scenes,1,0.21,1,1
+new scenes,1,0.22,1,1
+new scenes,1,0.23,1,1
+new scenes,1,0.24,1,1
+new scenes,1,0.25,1,1
+new scenes,1,0.26,1,1
+new scenes,1,0.27,1,1
+new scenes,1,0.28,1,1
+new scenes,1,0.29,1,1
+new scenes,1,0.3,1,1
+new scenes,1,0.31,1,1
+new scenes,1,0.32,1,1
+new scenes,1,0.33,1,1
+new scenes,1,0.34,1,1
+new scenes,1,0.35,1,1
+new scenes,1,0.36,1,1
+new scenes,1,0.37,1,1
+new scenes,1,0.38,1,1
+new scenes,1,0.39,1,1
+new scenes,1,0.4,1,1
+new scenes,1,0.41,1,1
+new scenes,1,0.42,1,1
+new scenes,1,0.43,1,1
+new scenes,1,0.44,1,1
+new scenes,1,0.45,1,1
+new scenes,1,0.46,1,1
+new scenes,1,0.47,1,1
+new scenes,1,0.48,1,1
+new scenes,1,0.49,1,1
+new scenes,1,0.5,1,1
+new scenes,1,0.51,1,1
+new scenes,1,0.52,1,1
+new scenes,1,0.53,1,1
+new scenes,1,0.54,1,1
+new scenes,1,0.55,2,2
+new scenes,1,0.56,2,2
+new scenes,1,0.57,2,2
+new scenes,1,0.58,2,2
+new scenes,1,0.59,2,2
+new scenes,1,0.6,2,2
+new scenes,1,0.61,2,2
+new scenes,1,0.62,2,2
+new scenes,1,0.63,2,3
+new scenes,1,0.64,2,3
+new scenes,1,0.65,3,4
+new scenes,1,0.66,3,4
+new scenes,1,0.67,3,4
+new scenes,1,0.68,3,4
+new scenes,2,0.15,3,1
+new scenes,2,0.16,3,1
+new scenes,2,0.17,3,2
+new scenes,2,0.18,3,2
+new scenes,2,0.19,3,2
+new scenes,2,0.2,3,3
+new scenes,2,0.21,3,4
+new scenes,2,0.22,3,4
+new scenes,2,0.23,3,4
+new scenes,2,0.24,3,4
+new scenes,2,0.25,3,4
+new scenes,2,0.26,3,4
+new scenes,2,0.27,3,4
+new scenes,2,0.28,3,4
+new scenes,2,0.29,3,4
+new scenes,2,0.3,3,4
+new scenes,2,0.31,3,4
+new scenes,2,0.32,3,4
+new scenes,2,0.33,3,4
+new scenes,2,0.34,3,4
+new scenes,2,0.35,3,4
+new scenes,2,0.36,3,4
+new scenes,2,0.37,3,4
+new scenes,2,0.38,3,4
+new scenes,2,0.39,3,4
+new scenes,2,0.4,3,4
+new scenes,2,0.41,3,4
+new scenes,2,0.42,3,4
+new scenes,2,0.43,3,4
+new scenes,2,0.44,3,4
+new scenes,2,0.45,3,4
+new scenes,2,0.46,3,4
+new scenes,2,0.47,3,4
+new scenes,2,0.48,3,4
+new scenes,2,0.49,3,4
+new scenes,2,0.5,3,4
+new scenes,2,0.51,3,4
+new scenes,2,0.52,3,4
+new scenes,2,0.53,3,4
+new scenes,2,0.54,3,4
+new scenes,2,0.55,3,4
+new scenes,2,0.56,3,4
+new scenes,2,0.57,3,4
+new scenes,2,0.58,3,4
+new scenes,2,0.59,3,4
+new scenes,2,0.6,3,4
+new scenes,2,0.61,3,4
+new scenes,2,0.62,3,4
+new scenes,2,0.63,3,4
+new scenes,2,0.64,3,4
+new scenes,2,0.65,3,4
+new scenes,2,0.66,3,4
+new scenes,2,0.67,4,5
+new scenes,2,0.68,4,5
+new scenes,3,0.15,2,1
+new scenes,3,0.16,2,1
+new scenes,3,0.17,2,1
+new scenes,3,0.18,2,1
+new scenes,3,0.19,2,1
+new scenes,3,0.2,2,1
+new scenes,3,0.21,2,1
+new scenes,3,0.22,2,2
+new scenes,3,0.23,2,2
+new scenes,3,0.24,2,3
+new scenes,3,0.25,2,3
+new scenes,3,0.26,2,3
+new scenes,3,0.27,2,4
+new scenes,3,0.28,2,5
+new scenes,3,0.29,2,5
+new scenes,3,0.3,2,5
+new scenes,3,0.31,2,5
+new scenes,3,0.32,2,6
+new scenes,3,0.33,2,6
+new scenes,3,0.34,2,7
+new scenes,3,0.35,3,8
+new scenes,3,0.36,3,8
+new scenes,3,0.37,3,9
+new scenes,3,0.38,3,10
+new scenes,3,0.39,3,10
+new scenes,3,0.4,3,10
+new scenes,3,0.41,3,10
+new scenes,3,0.42,3,10
+new scenes,3,0.43,3,10
+new scenes,3,0.44,3,10
+new scenes,3,0.45,3,10
+new scenes,3,0.46,3,11
+new scenes,3,0.47,3,11
+new scenes,3,0.48,3,11
+new scenes,3,0.49,3,11
+new scenes,3,0.5,3,11
+new scenes,3,0.51,3,12
+new scenes,3,0.52,3,12
+new scenes,3,0.53,3,12
+new scenes,3,0.54,3,13
+new scenes,3,0.55,3,13
+new scenes,3,0.56,3,13
+new scenes,3,0.57,3,13
+new scenes,3,0.58,3,13
+new scenes,3,0.59,3,13
+new scenes,3,0.6,3,13
+new scenes,3,0.61,3,13
+new scenes,3,0.62,3,14
+new scenes,3,0.63,3,15
+new scenes,3,0.64,4,16
+new scenes,3,0.65,3,17
+new scenes,3,0.66,3,17
+new scenes,3,0.67,3,17
+new scenes,3,0.68,4,18
+new scenes,4,0.15,1,1
+new scenes,4,0.16,1,2
+new scenes,4,0.17,1,2
+new scenes,4,0.18,1,2
+new scenes,4,0.19,1,2
+new scenes,4,0.2,1,3
+new scenes,4,0.21,1,3
+new scenes,4,0.22,1,3
+new scenes,4,0.23,1,3
+new scenes,4,0.24,1,3
+new scenes,4,0.25,1,3
+new scenes,4,0.26,1,3
+new scenes,4,0.27,1,3
+new scenes,4,0.28,1,3
+new scenes,4,0.29,1,4
+new scenes,4,0.3,1,4
+new scenes,4,0.31,1,4
+new scenes,4,0.32,1,4
+new scenes,4,0.33,1,4
+new scenes,4,0.34,1,4
+new scenes,4,0.35,1,5
+new scenes,4,0.36,1,6
+new scenes,4,0.37,1,6
+new scenes,4,0.38,1,7
+new scenes,4,0.39,1,8
+new scenes,4,0.4,1,8
+new scenes,4,0.41,1,8
+new scenes,4,0.42,1,8
+new scenes,4,0.43,1,8
+new scenes,4,0.44,1,9
+new scenes,4,0.45,1,9
+new scenes,4,0.46,1,9
+new scenes,4,0.47,1,9
+new scenes,4,0.48,1,9
+new scenes,4,0.49,1,10
+new scenes,4,0.5,1,10
+new scenes,4,0.51,1,10
+new scenes,4,0.52,1,10
+new scenes,4,0.53,1,10
+new scenes,4,0.54,1,10
+new scenes,4,0.55,3,11
+new scenes,4,0.56,3,12
+new scenes,4,0.57,3,12
+new scenes,4,0.58,3,13
+new scenes,4,0.59,3,13
+new scenes,4,0.6,3,14
+new scenes,4,0.61,3,14
+new scenes,4,0.62,3,14
+new scenes,4,0.63,1,15
+new scenes,4,0.64,1,15
+new scenes,4,0.65,5,16
+new scenes,4,0.66,5,16
+new scenes,4,0.67,5,16
+new scenes,4,0.68,5,16
+new scenes,5,0.15,1,1
+new scenes,5,0.16,1,1
+new scenes,5,0.17,1,1
+new scenes,5,0.18,1,1
+new scenes,5,0.19,1,1
+new scenes,5,0.2,1,1
+new scenes,5,0.21,1,1
+new scenes,5,0.22,1,1
+new scenes,5,0.23,1,1
+new scenes,5,0.24,1,1
+new scenes,5,0.25,1,1
+new scenes,5,0.26,1,1
+new scenes,5,0.27,1,1
+new scenes,5,0.28,1,1
+new scenes,5,0.29,1,1
+new scenes,5,0.3,1,1
+new scenes,5,0.31,1,1
+new scenes,5,0.32,1,1
+new scenes,5,0.33,1,1
+new scenes,5,0.34,1,1
+new scenes,5,0.35,1,1
+new scenes,5,0.36,1,1
+new scenes,5,0.37,1,1
+new scenes,5,0.38,1,1
+new scenes,5,0.39,1,1
+new scenes,5,0.4,1,1
+new scenes,5,0.41,1,1
+new scenes,5,0.42,1,1
+new scenes,5,0.43,1,1
+new scenes,5,0.44,1,1
+new scenes,5,0.45,1,1
+new scenes,5,0.46,1,1
+new scenes,5,0.47,1,1
+new scenes,5,0.48,1,1
+new scenes,5,0.49,1,1
+new scenes,5,0.5,1,1
+new scenes,5,0.51,1,1
+new scenes,5,0.52,1,1
+new scenes,5,0.53,1,1
+new scenes,5,0.54,1,1
+new scenes,5,0.55,1,1
+new scenes,5,0.56,1,1
+new scenes,5,0.57,1,1
+new scenes,5,0.58,1,1
+new scenes,5,0.59,1,1
+new scenes,5,0.6,1,1
+new scenes,5,0.61,1,1
+new scenes,5,0.62,1,1
+new scenes,5,0.63,1,1
+new scenes,5,0.64,1,1
+new scenes,5,0.65,1,1
+new scenes,5,0.66,1,1
+new scenes,5,0.67,1,1
+new scenes,5,0.68,1,1
+new scenes,6,0.15,2,1
+new scenes,6,0.16,2,1
+new scenes,6,0.17,2,1
+new scenes,6,0.18,2,1
+new scenes,6,0.19,2,1
+new scenes,6,0.2,2,1
+new scenes,6,0.21,2,1
+new scenes,6,0.22,2,1
+new scenes,6,0.23,2,1
+new scenes,6,0.24,2,1
+new scenes,6,0.25,2,1
+new scenes,6,0.26,2,1
+new scenes,6,0.27,2,1
+new scenes,6,0.28,2,1
+new scenes,6,0.29,2,1
+new scenes,6,0.3,2,1
+new scenes,6,0.31,2,1
+new scenes,6,0.32,2,1
+new scenes,6,0.33,2,1
+new scenes,6,0.34,2,1
+new scenes,6,0.35,2,1
+new scenes,6,0.36,2,1
+new scenes,6,0.37,2,1
+new scenes,6,0.38,2,2
+new scenes,6,0.39,2,2
+new scenes,6,0.4,2,2
+new scenes,6,0.41,2,2
+new scenes,6,0.42,2,2
+new scenes,6,0.43,2,2
+new scenes,6,0.44,2,2
+new scenes,6,0.45,2,2
+new scenes,6,0.46,2,2
+new scenes,6,0.47,2,2
+new scenes,6,0.48,2,2
+new scenes,6,0.49,2,2
+new scenes,6,0.5,2,2
+new scenes,6,0.51,2,2
+new scenes,6,0.52,2,2
+new scenes,6,0.53,2,2
+new scenes,6,0.54,2,2
+new scenes,6,0.55,2,2
+new scenes,6,0.56,2,2
+new scenes,6,0.57,2,2
+new scenes,6,0.58,2,2
+new scenes,6,0.59,2,2
+new scenes,6,0.6,2,2
+new scenes,6,0.61,2,2
+new scenes,6,0.62,2,2
+new scenes,6,0.63,2,2
+new scenes,6,0.64,3,3
+new scenes,6,0.65,3,3
+new scenes,6,0.66,3,3
+new scenes,6,0.67,3,3
+new scenes,6,0.68,4,4
+new scenes,7,0.15,4,1
+new scenes,7,0.16,4,1
+new scenes,7,0.17,4,2
+new scenes,7,0.18,4,2
+new scenes,7,0.19,4,2
+new scenes,7,0.2,4,2
+new scenes,7,0.21,4,2
+new scenes,7,0.22,4,2
+new scenes,7,0.23,4,2
+new scenes,7,0.24,4,2
+new scenes,7,0.25,4,2
+new scenes,7,0.26,4,2
+new scenes,7,0.27,4,2
+new scenes,7,0.28,4,2
+new scenes,7,0.29,4,2
+new scenes,7,0.3,4,2
+new scenes,7,0.31,4,2
+new scenes,7,0.32,4,2
+new scenes,7,0.33,4,2
+new scenes,7,0.34,4,2
+new scenes,7,0.35,4,3
+new scenes,7,0.36,4,3
+new scenes,7,0.37,4,3
+new scenes,7,0.38,4,3
+new scenes,7,0.39,4,3
+new scenes,7,0.4,4,3
+new scenes,7,0.41,4,3
+new scenes,7,0.42,4,3
+new scenes,7,0.43,4,3
+new scenes,7,0.44,4,3
+new scenes,7,0.45,4,3
+new scenes,7,0.46,4,4
+new scenes,7,0.47,4,4
+new scenes,7,0.48,4,4
+new scenes,7,0.49,4,4
+new scenes,7,0.5,4,5
+new scenes,7,0.51,4,6
+new scenes,7,0.52,4,6
+new scenes,7,0.53,4,6
+new scenes,7,0.54,4,6
+new scenes,7,0.55,4,6
+new scenes,7,0.56,4,6
+new scenes,7,0.57,4,6
+new scenes,7,0.58,4,6
+new scenes,7,0.59,4,6
+new scenes,7,0.6,4,6
+new scenes,7,0.61,4,6
+new scenes,7,0.62,4,6
+new scenes,7,0.63,4,6
+new scenes,7,0.64,4,6
+new scenes,7,0.65,4,6
+new scenes,7,0.66,4,6
+new scenes,7,0.67,4,6
+new scenes,7,0.68,4,6
+new scenes,8,0.15,1,1
+new scenes,8,0.16,1,1
+new scenes,8,0.17,1,1
+new scenes,8,0.18,1,1
+new scenes,8,0.19,1,1
+new scenes,8,0.2,1,1
+new scenes,8,0.21,1,1
+new scenes,8,0.22,1,1
+new scenes,8,0.23,1,1
+new scenes,8,0.24,1,1
+new scenes,8,0.25,1,1
+new scenes,8,0.26,1,1
+new scenes,8,0.27,1,1
+new scenes,8,0.28,1,1
+new scenes,8,0.29,1,1
+new scenes,8,0.3,1,1
+new scenes,8,0.31,1,1
+new scenes,8,0.32,1,1
+new scenes,8,0.33,1,1
+new scenes,8,0.34,1,1
+new scenes,8,0.35,1,1
+new scenes,8,0.36,1,1
+new scenes,8,0.37,1,1
+new scenes,8,0.38,1,1
+new scenes,8,0.39,1,2
+new scenes,8,0.4,1,2
+new scenes,8,0.41,1,2
+new scenes,8,0.42,1,2
+new scenes,8,0.43,1,2
+new scenes,8,0.44,1,2
+new scenes,8,0.45,1,2
+new scenes,8,0.46,1,2
+new scenes,8,0.47,1,2
+new scenes,8,0.48,1,2
+new scenes,8,0.49,1,2
+new scenes,8,0.5,1,2
+new scenes,8,0.51,1,2
+new scenes,8,0.52,1,2
+new scenes,8,0.53,1,2
+new scenes,8,0.54,1,2
+new scenes,8,0.55,1,2
+new scenes,8,0.56,1,2
+new scenes,8,0.57,1,2
+new scenes,8,0.58,1,2
+new scenes,8,0.59,1,2
+new scenes,8,0.6,1,2
+new scenes,8,0.61,1,2
+new scenes,8,0.62,1,3
+new scenes,8,0.63,1,3
+new scenes,8,0.64,1,4
+new scenes,8,0.65,1,4
+new scenes,8,0.66,1,4
+new scenes,8,0.67,1,4
+new scenes,8,0.68,1,4
+new scenes,9,0.15,2,1
+new scenes,9,0.16,2,1
+new scenes,9,0.17,2,2
+new scenes,9,0.18,2,3
+new scenes,9,0.19,2,3
+new scenes,9,0.2,2,3
+new scenes,9,0.21,2,3
+new scenes,9,0.22,2,3
+new scenes,9,0.23,2,3
+new scenes,9,0.24,2,3
+new scenes,9,0.25,2,3
+new scenes,9,0.26,2,4
+new scenes,9,0.27,2,4
+new scenes,9,0.28,2,4
+new scenes,9,0.29,2,4
+new scenes,9,0.3,2,4
+new scenes,9,0.31,2,4
+new scenes,9,0.32,2,4
+new scenes,9,0.33,2,4
+new scenes,9,0.34,2,4
+new scenes,9,0.35,2,5
+new scenes,9,0.36,2,5
+new scenes,9,0.37,2,6
+new scenes,9,0.38,2,6
+new scenes,9,0.39,2,6
+new scenes,9,0.4,2,6
+new scenes,9,0.41,2,6
+new scenes,9,0.42,2,6
+new scenes,9,0.43,2,6
+new scenes,9,0.44,4,7
+new scenes,9,0.45,4,7
+new scenes,9,0.46,4,7
+new scenes,9,0.47,4,8
+new scenes,9,0.48,4,8
+new scenes,9,0.49,4,8
+new scenes,9,0.5,4,8
+new scenes,9,0.51,4,9
+new scenes,9,0.52,4,10
+new scenes,9,0.53,4,11
+new scenes,9,0.54,4,11
+new scenes,9,0.55,4,11
+new scenes,9,0.56,4,11
+new scenes,9,0.57,4,11
+new scenes,9,0.58,4,11
+new scenes,9,0.59,4,11
+new scenes,9,0.6,4,12
+new scenes,9,0.61,5,13
+new scenes,9,0.62,5,13
+new scenes,9,0.63,5,14
+new scenes,9,0.64,5,15
+new scenes,9,0.65,5,15
+new scenes,9,0.66,5,15
+new scenes,9,0.67,5,15
+new scenes,9,0.68,5,15
+new scenes,10,0.15,1,1
+new scenes,10,0.16,1,1
+new scenes,10,0.17,1,1
+new scenes,10,0.18,1,1
+new scenes,10,0.19,1,1
+new scenes,10,0.2,1,1
+new scenes,10,0.21,1,1
+new scenes,10,0.22,1,1
+new scenes,10,0.23,1,1
+new scenes,10,0.24,1,1
+new scenes,10,0.25,1,1
+new scenes,10,0.26,1,1
+new scenes,10,0.27,1,1
+new scenes,10,0.28,1,1
+new scenes,10,0.29,1,1
+new scenes,10,0.3,1,1
+new scenes,10,0.31,1,1
+new scenes,10,0.32,1,1
+new scenes,10,0.33,1,1
+new scenes,10,0.34,1,1
+new scenes,10,0.35,1,1
+new scenes,10,0.36,1,1
+new scenes,10,0.37,1,1
+new scenes,10,0.38,1,1
+new scenes,10,0.39,1,1
+new scenes,10,0.4,1,1
+new scenes,10,0.41,1,1
+new scenes,10,0.42,1,1
+new scenes,10,0.43,1,1
+new scenes,10,0.44,1,1
+new scenes,10,0.45,1,1
+new scenes,10,0.46,1,1
+new scenes,10,0.47,2,2
+new scenes,10,0.48,2,2
+new scenes,10,0.49,2,2
+new scenes,10,0.5,2,3
+new scenes,10,0.51,2,3
+new scenes,10,0.52,2,3
+new scenes,10,0.53,2,3
+new scenes,10,0.54,2,3
+new scenes,10,0.55,2,3
+new scenes,10,0.56,2,3
+new scenes,10,0.57,2,3
+new scenes,10,0.58,2,3
+new scenes,10,0.59,2,3
+new scenes,10,0.6,2,3
+new scenes,10,0.61,2,3
+new scenes,10,0.62,2,3
+new scenes,10,0.63,2,3
+new scenes,10,0.64,2,3
+new scenes,10,0.65,2,3
+new scenes,10,0.66,2,3
+new scenes,10,0.67,2,3
+new scenes,10,0.68,2,3
+new scenes,11,0.15,3,1
+new scenes,11,0.16,3,1
+new scenes,11,0.17,3,1
+new scenes,11,0.18,3,1
+new scenes,11,0.19,3,1
+new scenes,11,0.2,3,1
+new scenes,11,0.21,3,1
+new scenes,11,0.22,3,1
+new scenes,11,0.23,6,2
+new scenes,11,0.24,6,2
+new scenes,11,0.25,6,2
+new scenes,11,0.26,6,2
+new scenes,11,0.27,6,2
+new scenes,11,0.28,6,2
+new scenes,11,0.29,6,2
+new scenes,11,0.3,6,2
+new scenes,11,0.31,6,2
+new scenes,11,0.32,6,2
+new scenes,11,0.33,3,3
+new scenes,11,0.34,3,3
+new scenes,11,0.35,3,3
+new scenes,11,0.36,3,3
+new scenes,11,0.37,3,3
+new scenes,11,0.38,3,3
+new scenes,11,0.39,3,3
+new scenes,11,0.4,3,3
+new scenes,11,0.41,3,3
+new scenes,11,0.42,3,3
+new scenes,11,0.43,3,3
+new scenes,11,0.44,3,3
+new scenes,11,0.45,3,3
+new scenes,11,0.46,3,3
+new scenes,11,0.47,3,3
+new scenes,11,0.48,3,3
+new scenes,11,0.49,3,3
+new scenes,11,0.5,3,3
+new scenes,11,0.51,3,3
+new scenes,11,0.52,3,3
+new scenes,11,0.53,3,3
+new scenes,11,0.54,3,3
+new scenes,11,0.55,3,3
+new scenes,11,0.56,3,3
+new scenes,11,0.57,3,3
+new scenes,11,0.58,3,3
+new scenes,11,0.59,3,3
+new scenes,11,0.6,3,3
+new scenes,11,0.61,3,3
+new scenes,11,0.62,3,3
+new scenes,11,0.63,3,3
+new scenes,11,0.64,3,3
+new scenes,11,0.65,3,4
+new scenes,11,0.66,3,4
+new scenes,11,0.67,3,4
+new scenes,11,0.68,3,4
+new scenes,12,0.15,1,1
+new scenes,12,0.16,1,1
+new scenes,12,0.17,1,1
+new scenes,12,0.18,1,1
+new scenes,12,0.19,1,1
+new scenes,12,0.2,1,1
+new scenes,12,0.21,1,1
+new scenes,12,0.22,1,1
+new scenes,12,0.23,1,1
+new scenes,12,0.24,1,1
+new scenes,12,0.25,1,1
+new scenes,12,0.26,1,1
+new scenes,12,0.27,1,1
+new scenes,12,0.28,1,1
+new scenes,12,0.29,1,1
+new scenes,12,0.3,1,1
+new scenes,12,0.31,1,1
+new scenes,12,0.32,1,1
+new scenes,12,0.33,1,1
+new scenes,12,0.34,1,1
+new scenes,12,0.35,1,1
+new scenes,12,0.36,1,1
+new scenes,12,0.37,1,1
+new scenes,12,0.38,1,1
+new scenes,12,0.39,1,1
+new scenes,12,0.4,1,1
+new scenes,12,0.41,1,1
+new scenes,12,0.42,1,1
+new scenes,12,0.43,1,1
+new scenes,12,0.44,1,1
+new scenes,12,0.45,1,1
+new scenes,12,0.46,1,1
+new scenes,12,0.47,1,1
+new scenes,12,0.48,1,1
+new scenes,12,0.49,1,1
+new scenes,12,0.5,1,1
+new scenes,12,0.51,1,1
+new scenes,12,0.52,1,1
+new scenes,12,0.53,1,1
+new scenes,12,0.54,1,1
+new scenes,12,0.55,1,1
+new scenes,12,0.56,1,1
+new scenes,12,0.57,1,1
+new scenes,12,0.58,1,1
+new scenes,12,0.59,1,1
+new scenes,12,0.6,1,1
+new scenes,12,0.61,2,2
+new scenes,12,0.62,2,2
+new scenes,12,0.63,2,2
+new scenes,12,0.64,2,2
+new scenes,12,0.65,2,2
+new scenes,12,0.66,2,2
+new scenes,12,0.67,2,2
+new scenes,12,0.68,2,2
+new scenes,13,0.15,2,1
+new scenes,13,0.16,2,1
+new scenes,13,0.17,2,1
+new scenes,13,0.18,2,1
+new scenes,13,0.19,2,1
+new scenes,13,0.2,2,1
+new scenes,13,0.21,2,1
+new scenes,13,0.22,2,1
+new scenes,13,0.23,2,1
+new scenes,13,0.24,2,1
+new scenes,13,0.25,2,1
+new scenes,13,0.26,2,1
+new scenes,13,0.27,2,1
+new scenes,13,0.28,2,1
+new scenes,13,0.29,2,1
+new scenes,13,0.3,2,1
+new scenes,13,0.31,2,1
+new scenes,13,0.32,2,1
+new scenes,13,0.33,2,1
+new scenes,13,0.34,2,1
+new scenes,13,0.35,2,1
+new scenes,13,0.36,2,1
+new scenes,13,0.37,2,1
+new scenes,13,0.38,2,1
+new scenes,13,0.39,2,1
+new scenes,13,0.4,2,1
+new scenes,13,0.41,2,1
+new scenes,13,0.42,2,1
+new scenes,13,0.43,2,1
+new scenes,13,0.44,2,1
+new scenes,13,0.45,2,1
+new scenes,13,0.46,2,1
+new scenes,13,0.47,2,1
+new scenes,13,0.48,2,1
+new scenes,13,0.49,2,1
+new scenes,13,0.5,2,1
+new scenes,13,0.51,2,1
+new scenes,13,0.52,2,1
+new scenes,13,0.53,2,1
+new scenes,13,0.54,2,1
+new scenes,13,0.55,2,1
+new scenes,13,0.56,2,1
+new scenes,13,0.57,2,1
+new scenes,13,0.58,2,1
+new scenes,13,0.59,2,1
+new scenes,13,0.6,2,1
+new scenes,13,0.61,2,1
+new scenes,13,0.62,3,2
+new scenes,13,0.63,3,2
+new scenes,13,0.64,2,3
+new scenes,13,0.65,2,3
+new scenes,13,0.66,3,4
+new scenes,13,0.67,3,4
+new scenes,13,0.68,3,4
+new scenes,14,0.15,2,1
+new scenes,14,0.16,2,1
+new scenes,14,0.17,2,1
+new scenes,14,0.18,2,1
+new scenes,14,0.19,2,2
+new scenes,14,0.2,2,2
+new scenes,14,0.21,2,2
+new scenes,14,0.22,2,2
+new scenes,14,0.23,2,2
+new scenes,14,0.24,2,2
+new scenes,14,0.25,2,2
+new scenes,14,0.26,2,2
+new scenes,14,0.27,2,2
+new scenes,14,0.28,2,2
+new scenes,14,0.29,2,3
+new scenes,14,0.3,2,3
+new scenes,14,0.31,2,3
+new scenes,14,0.32,2,3
+new scenes,14,0.33,2,3
+new scenes,14,0.34,2,3
+new scenes,14,0.35,2,3
+new scenes,14,0.36,2,3
+new scenes,14,0.37,2,3
+new scenes,14,0.38,2,3
+new scenes,14,0.39,2,3
+new scenes,14,0.4,2,3
+new scenes,14,0.41,2,3
+new scenes,14,0.42,2,3
+new scenes,14,0.43,2,3
+new scenes,14,0.44,2,3
+new scenes,14,0.45,2,3
+new scenes,14,0.46,2,3
+new scenes,14,0.47,2,3
+new scenes,14,0.48,2,3
+new scenes,14,0.49,2,3
+new scenes,14,0.5,2,3
+new scenes,14,0.51,2,3
+new scenes,14,0.52,2,3
+new scenes,14,0.53,2,3
+new scenes,14,0.54,2,3
+new scenes,14,0.55,2,3
+new scenes,14,0.56,2,3
+new scenes,14,0.57,2,3
+new scenes,14,0.58,2,3
+new scenes,14,0.59,2,3
+new scenes,14,0.6,2,3
+new scenes,14,0.61,2,3
+new scenes,14,0.62,2,3
+new scenes,14,0.63,2,4
+new scenes,14,0.64,2,4
+new scenes,14,0.65,2,4
+new scenes,14,0.66,2,4
+new scenes,14,0.67,2,4
+new scenes,14,0.68,4,5
+new scenes,15,0.15,0,1
+new scenes,15,0.16,0,1
+new scenes,15,0.17,0,1
+new scenes,15,0.18,0,1
+new scenes,15,0.19,0,1
+new scenes,15,0.2,0,1
+new scenes,15,0.21,0,1
+new scenes,15,0.22,0,1
+new scenes,15,0.23,0,1
+new scenes,15,0.24,0,1
+new scenes,15,0.25,0,1
+new scenes,15,0.26,0,1
+new scenes,15,0.27,0,1
+new scenes,15,0.28,0,1
+new scenes,15,0.29,0,1
+new scenes,15,0.3,0,1
+new scenes,15,0.31,0,1
+new scenes,15,0.32,0,1
+new scenes,15,0.33,0,1
+new scenes,15,0.34,0,1
+new scenes,15,0.35,0,1
+new scenes,15,0.36,0,1
+new scenes,15,0.37,0,1
+new scenes,15,0.38,0,1
+new scenes,15,0.39,0,1
+new scenes,15,0.4,0,1
+new scenes,15,0.41,0,1
+new scenes,15,0.42,0,1
+new scenes,15,0.43,0,1
+new scenes,15,0.44,0,1
+new scenes,15,0.45,0,1
+new scenes,15,0.46,0,1
+new scenes,15,0.47,0,1
+new scenes,15,0.48,0,1
+new scenes,15,0.49,0,1
+new scenes,15,0.5,0,1
+new scenes,15,0.51,0,1
+new scenes,15,0.52,0,1
+new scenes,15,0.53,1,2
+new scenes,15,0.54,1,2
+new scenes,15,0.55,1,3
+new scenes,15,0.56,1,3
+new scenes,15,0.57,1,3
+new scenes,15,0.58,1,3
+new scenes,15,0.59,1,4
+new scenes,15,0.6,1,5
+new scenes,15,0.61,3,6
+new scenes,15,0.62,3,6
+new scenes,15,0.63,3,6
+new scenes,15,0.64,3,7
+new scenes,15,0.65,3,7
+new scenes,15,0.66,3,7
+new scenes,15,0.67,3,7
+new scenes,15,0.68,3,7
+new scenes,16,0.15,3,1
+new scenes,16,0.16,3,1
+new scenes,16,0.17,3,1
+new scenes,16,0.18,3,1
+new scenes,16,0.19,3,1
+new scenes,16,0.2,3,1
+new scenes,16,0.21,3,1
+new scenes,16,0.22,3,1
+new scenes,16,0.23,3,1
+new scenes,16,0.24,3,1
+new scenes,16,0.25,3,1
+new scenes,16,0.26,3,1
+new scenes,16,0.27,3,1
+new scenes,16,0.28,3,1
+new scenes,16,0.29,3,1
+new scenes,16,0.3,3,1
+new scenes,16,0.31,3,1
+new scenes,16,0.32,3,1
+new scenes,16,0.33,3,1
+new scenes,16,0.34,3,1
+new scenes,16,0.35,3,1
+new scenes,16,0.36,3,1
+new scenes,16,0.37,3,1
+new scenes,16,0.38,3,1
+new scenes,16,0.39,3,1
+new scenes,16,0.4,3,1
+new scenes,16,0.41,3,2
+new scenes,16,0.42,3,2
+new scenes,16,0.43,3,2
+new scenes,16,0.44,3,2
+new scenes,16,0.45,3,2
+new scenes,16,0.46,3,2
+new scenes,16,0.47,3,2
+new scenes,16,0.48,3,2
+new scenes,16,0.49,4,3
+new scenes,16,0.5,4,3
+new scenes,16,0.51,4,3
+new scenes,16,0.52,4,3
+new scenes,16,0.53,4,3
+new scenes,16,0.54,4,3
+new scenes,16,0.55,4,3
+new scenes,16,0.56,4,4
+new scenes,16,0.57,4,4
+new scenes,16,0.58,4,4
+new scenes,16,0.59,4,4
+new scenes,16,0.6,4,4
+new scenes,16,0.61,4,4
+new scenes,16,0.62,4,4
+new scenes,16,0.63,4,4
+new scenes,16,0.64,4,5
+new scenes,16,0.65,4,5
+new scenes,16,0.66,4,5
+new scenes,16,0.67,4,5
+new scenes,16,0.68,4,5
+new scenes,17,0.15,0,1
+new scenes,17,0.16,0,1
+new scenes,17,0.17,0,1
+new scenes,17,0.18,0,1
+new scenes,17,0.19,0,1
+new scenes,17,0.2,0,1
+new scenes,17,0.21,0,1
+new scenes,17,0.22,0,1
+new scenes,17,0.23,0,1
+new scenes,17,0.24,0,1
+new scenes,17,0.25,0,1
+new scenes,17,0.26,0,1
+new scenes,17,0.27,0,1
+new scenes,17,0.28,0,1
+new scenes,17,0.29,0,1
+new scenes,17,0.3,0,1
+new scenes,17,0.31,0,1
+new scenes,17,0.32,0,1
+new scenes,17,0.33,0,1
+new scenes,17,0.34,0,1
+new scenes,17,0.35,0,1
+new scenes,17,0.36,0,1
+new scenes,17,0.37,0,1
+new scenes,17,0.38,0,1
+new scenes,17,0.39,0,1
+new scenes,17,0.4,0,1
+new scenes,17,0.41,0,1
+new scenes,17,0.42,0,1
+new scenes,17,0.43,0,1
+new scenes,17,0.44,0,1
+new scenes,17,0.45,0,1
+new scenes,17,0.46,0,1
+new scenes,17,0.47,0,1
+new scenes,17,0.48,0,1
+new scenes,17,0.49,0,1
+new scenes,17,0.5,0,1
+new scenes,17,0.51,0,1
+new scenes,17,0.52,0,1
+new scenes,17,0.53,0,1
+new scenes,17,0.54,0,1
+new scenes,17,0.55,0,1
+new scenes,17,0.56,0,1
+new scenes,17,0.57,0,1
+new scenes,17,0.58,0,1
+new scenes,17,0.59,0,1
+new scenes,17,0.6,0,1
+new scenes,17,0.61,0,1
+new scenes,17,0.62,0,1
+new scenes,17,0.63,1,2
+new scenes,17,0.64,1,2
+new scenes,17,0.65,1,2
+new scenes,17,0.66,1,2
+new scenes,17,0.67,1,2
+new scenes,17,0.68,1,2
+new scenes,18,0.15,1,1
+new scenes,18,0.16,1,1
+new scenes,18,0.17,1,1
+new scenes,18,0.18,1,1
+new scenes,18,0.19,1,1
+new scenes,18,0.2,1,1
+new scenes,18,0.21,1,1
+new scenes,18,0.22,1,1
+new scenes,18,0.23,1,1
+new scenes,18,0.24,1,1
+new scenes,18,0.25,1,1
+new scenes,18,0.26,1,1
+new scenes,18,0.27,1,1
+new scenes,18,0.28,1,1
+new scenes,18,0.29,1,1
+new scenes,18,0.3,1,1
+new scenes,18,0.31,1,1
+new scenes,18,0.32,1,1
+new scenes,18,0.33,1,1
+new scenes,18,0.34,1,1
+new scenes,18,0.35,1,1
+new scenes,18,0.36,1,1
+new scenes,18,0.37,1,1
+new scenes,18,0.38,1,1
+new scenes,18,0.39,1,1
+new scenes,18,0.4,1,1
+new scenes,18,0.41,1,1
+new scenes,18,0.42,1,1
+new scenes,18,0.43,1,1
+new scenes,18,0.44,1,1
+new scenes,18,0.45,1,1
+new scenes,18,0.46,1,1
+new scenes,18,0.47,1,1
+new scenes,18,0.48,1,1
+new scenes,18,0.49,1,1
+new scenes,18,0.5,1,1
+new scenes,18,0.51,1,1
+new scenes,18,0.52,1,1
+new scenes,18,0.53,1,1
+new scenes,18,0.54,1,1
+new scenes,18,0.55,1,1
+new scenes,18,0.56,1,1
+new scenes,18,0.57,1,1
+new scenes,18,0.58,1,1
+new scenes,18,0.59,1,1
+new scenes,18,0.6,1,1
+new scenes,18,0.61,1,1
+new scenes,18,0.62,1,1
+new scenes,18,0.63,1,1
+new scenes,18,0.64,1,1
+new scenes,18,0.65,1,1
+new scenes,18,0.66,1,1
+new scenes,18,0.67,1,1
+new scenes,18,0.68,1,1
+new scenes,19,0.15,2,1
+new scenes,19,0.16,2,1
+new scenes,19,0.17,2,1
+new scenes,19,0.18,2,1
+new scenes,19,0.19,2,1
+new scenes,19,0.2,2,1
+new scenes,19,0.21,2,1
+new scenes,19,0.22,2,1
+new scenes,19,0.23,2,1
+new scenes,19,0.24,2,1
+new scenes,19,0.25,2,1
+new scenes,19,0.26,2,1
+new scenes,19,0.27,2,1
+new scenes,19,0.28,2,1
+new scenes,19,0.29,2,1
+new scenes,19,0.3,2,1
+new scenes,19,0.31,2,1
+new scenes,19,0.32,2,1
+new scenes,19,0.33,2,1
+new scenes,19,0.34,2,1
+new scenes,19,0.35,2,1
+new scenes,19,0.36,2,1
+new scenes,19,0.37,2,1
+new scenes,19,0.38,2,2
+new scenes,19,0.39,2,2
+new scenes,19,0.4,2,2
+new scenes,19,0.41,2,2
+new scenes,19,0.42,2,2
+new scenes,19,0.43,2,2
+new scenes,19,0.44,2,2
+new scenes,19,0.45,2,2
+new scenes,19,0.46,2,2
+new scenes,19,0.47,2,2
+new scenes,19,0.48,2,2
+new scenes,19,0.49,2,2
+new scenes,19,0.5,2,2
+new scenes,19,0.51,2,2
+new scenes,19,0.52,2,2
+new scenes,19,0.53,2,2
+new scenes,19,0.54,2,2
+new scenes,19,0.55,2,2
+new scenes,19,0.56,2,2
+new scenes,19,0.57,2,2
+new scenes,19,0.58,2,2
+new scenes,19,0.59,2,3
+new scenes,19,0.6,2,3
+new scenes,19,0.61,2,3
+new scenes,19,0.62,2,3
+new scenes,19,0.63,2,3
+new scenes,19,0.64,2,3
+new scenes,19,0.65,2,3
+new scenes,19,0.66,2,3
+new scenes,19,0.67,2,3
+new scenes,19,0.68,2,3
+new scenes,20,0.15,1,1
+new scenes,20,0.16,1,1
+new scenes,20,0.17,1,1
+new scenes,20,0.18,1,1
+new scenes,20,0.19,1,1
+new scenes,20,0.2,1,1
+new scenes,20,0.21,1,1
+new scenes,20,0.22,1,1
+new scenes,20,0.23,1,1
+new scenes,20,0.24,1,1
+new scenes,20,0.25,1,1
+new scenes,20,0.26,1,1
+new scenes,20,0.27,1,1
+new scenes,20,0.28,1,1
+new scenes,20,0.29,1,1
+new scenes,20,0.3,1,1
+new scenes,20,0.31,1,1
+new scenes,20,0.32,1,1
+new scenes,20,0.33,1,1
+new scenes,20,0.34,1,1
+new scenes,20,0.35,1,1
+new scenes,20,0.36,1,1
+new scenes,20,0.37,1,1
+new scenes,20,0.38,1,1
+new scenes,20,0.39,1,1
+new scenes,20,0.4,1,1
+new scenes,20,0.41,1,1
+new scenes,20,0.42,1,1
+new scenes,20,0.43,1,1
+new scenes,20,0.44,1,1
+new scenes,20,0.45,1,1
+new scenes,20,0.46,1,1
+new scenes,20,0.47,1,1
+new scenes,20,0.48,1,1
+new scenes,20,0.49,1,1
+new scenes,20,0.5,1,1
+new scenes,20,0.51,1,1
+new scenes,20,0.52,1,1
+new scenes,20,0.53,2,2
+new scenes,20,0.54,2,2
+new scenes,20,0.55,2,3
+new scenes,20,0.56,2,3
+new scenes,20,0.57,2,3
+new scenes,20,0.58,2,3
+new scenes,20,0.59,2,3
+new scenes,20,0.6,2,3
+new scenes,20,0.61,2,3
+new scenes,20,0.62,2,3
+new scenes,20,0.63,2,3
+new scenes,20,0.64,2,3
+new scenes,20,0.65,2,3
+new scenes,20,0.66,2,3
+new scenes,20,0.67,2,3
+new scenes,20,0.68,2,3
+new scenes,21,0.15,2,1
+new scenes,21,0.16,2,1
+new scenes,21,0.17,2,1
+new scenes,21,0.18,2,1
+new scenes,21,0.19,2,1
+new scenes,21,0.2,2,1
+new scenes,21,0.21,2,1
+new scenes,21,0.22,2,1
+new scenes,21,0.23,2,1
+new scenes,21,0.24,2,1
+new scenes,21,0.25,2,1
+new scenes,21,0.26,2,1
+new scenes,21,0.27,2,1
+new scenes,21,0.28,2,1
+new scenes,21,0.29,2,1
+new scenes,21,0.3,2,1
+new scenes,21,0.31,2,1
+new scenes,21,0.32,2,1
+new scenes,21,0.33,2,1
+new scenes,21,0.34,2,1
+new scenes,21,0.35,2,1
+new scenes,21,0.36,2,1
+new scenes,21,0.37,2,1
+new scenes,21,0.38,2,1
+new scenes,21,0.39,2,1
+new scenes,21,0.4,2,1
+new scenes,21,0.41,2,1
+new scenes,21,0.42,2,1
+new scenes,21,0.43,2,1
+new scenes,21,0.44,2,1
+new scenes,21,0.45,2,1
+new scenes,21,0.46,2,1
+new scenes,21,0.47,2,1
+new scenes,21,0.48,2,1
+new scenes,21,0.49,2,1
+new scenes,21,0.5,2,1
+new scenes,21,0.51,2,1
+new scenes,21,0.52,2,1
+new scenes,21,0.53,2,1
+new scenes,21,0.54,2,1
+new scenes,21,0.55,2,1
+new scenes,21,0.56,2,1
+new scenes,21,0.57,2,1
+new scenes,21,0.58,2,1
+new scenes,21,0.59,2,1
+new scenes,21,0.6,2,1
+new scenes,21,0.61,2,1
+new scenes,21,0.62,2,1
+new scenes,21,0.63,2,1
+new scenes,21,0.64,2,1
+new scenes,21,0.65,2,1
+new scenes,21,0.66,2,1
+new scenes,21,0.67,2,1
+new scenes,21,0.68,2,1
+new scenes,22,0.15,3,1
+new scenes,22,0.16,3,1
+new scenes,22,0.17,3,1
+new scenes,22,0.18,3,1
+new scenes,22,0.19,3,1
+new scenes,22,0.2,3,1
+new scenes,22,0.21,3,1
+new scenes,22,0.22,3,1
+new scenes,22,0.23,3,1
+new scenes,22,0.24,3,1
+new scenes,22,0.25,3,1
+new scenes,22,0.26,3,1
+new scenes,22,0.27,3,1
+new scenes,22,0.28,3,1
+new scenes,22,0.29,3,1
+new scenes,22,0.3,3,1
+new scenes,22,0.31,3,1
+new scenes,22,0.32,3,1
+new scenes,22,0.33,3,2
+new scenes,22,0.34,3,2
+new scenes,22,0.35,3,2
+new scenes,22,0.36,3,2
+new scenes,22,0.37,3,2
+new scenes,22,0.38,3,2
+new scenes,22,0.39,3,2
+new scenes,22,0.4,3,2
+new scenes,22,0.41,3,2
+new scenes,22,0.42,3,2
+new scenes,22,0.43,3,3
+new scenes,22,0.44,3,3
+new scenes,22,0.45,3,3
+new scenes,22,0.46,3,3
+new scenes,22,0.47,3,3
+new scenes,22,0.48,3,3
+new scenes,22,0.49,3,3
+new scenes,22,0.5,3,3
+new scenes,22,0.51,3,3
+new scenes,22,0.52,3,3
+new scenes,22,0.53,3,3
+new scenes,22,0.54,3,3
+new scenes,22,0.55,3,3
+new scenes,22,0.56,3,3
+new scenes,22,0.57,3,3
+new scenes,22,0.58,3,3
+new scenes,22,0.59,3,3
+new scenes,22,0.6,3,3
+new scenes,22,0.61,3,3
+new scenes,22,0.62,3,4
+new scenes,22,0.63,3,4
+new scenes,22,0.64,3,5
+new scenes,22,0.65,3,5
+new scenes,22,0.66,3,5
+new scenes,22,0.67,3,5
+new scenes,22,0.68,3,5
+new scenes,23,0.15,3,1
+new scenes,23,0.16,3,1
+new scenes,23,0.17,3,1
+new scenes,23,0.18,3,1
+new scenes,23,0.19,4,2
+new scenes,23,0.2,4,2
+new scenes,23,0.21,4,2
+new scenes,23,0.22,4,2
+new scenes,23,0.23,4,2
+new scenes,23,0.24,4,2
+new scenes,23,0.25,4,2
+new scenes,23,0.26,4,2
+new scenes,23,0.27,3,3
+new scenes,23,0.28,3,3
+new scenes,23,0.29,3,3
+new scenes,23,0.3,4,4
+new scenes,23,0.31,4,4
+new scenes,23,0.32,4,4
+new scenes,23,0.33,4,4
+new scenes,23,0.34,4,4
+new scenes,23,0.35,4,4
+new scenes,23,0.36,4,4
+new scenes,23,0.37,4,4
+new scenes,23,0.38,4,4
+new scenes,23,0.39,4,4
+new scenes,23,0.4,3,5
+new scenes,23,0.41,3,5
+new scenes,23,0.42,3,5
+new scenes,23,0.43,3,5
+new scenes,23,0.44,3,5
+new scenes,23,0.45,3,5
+new scenes,23,0.46,3,5
+new scenes,23,0.47,3,5
+new scenes,23,0.48,3,5
+new scenes,23,0.49,3,5
+new scenes,23,0.5,3,5
+new scenes,23,0.51,3,5
+new scenes,23,0.52,3,5
+new scenes,23,0.53,3,5
+new scenes,23,0.54,3,5
+new scenes,23,0.55,3,5
+new scenes,23,0.56,3,5
+new scenes,23,0.57,3,5
+new scenes,23,0.58,3,5
+new scenes,23,0.59,3,5
+new scenes,23,0.6,3,5
+new scenes,23,0.61,4,6
+new scenes,23,0.62,4,6
+new scenes,23,0.63,4,6
+new scenes,23,0.64,4,6
+new scenes,23,0.65,4,6
+new scenes,23,0.66,4,6
+new scenes,23,0.67,4,6
+new scenes,23,0.68,4,6
+new scenes,24,0.15,1,1
+new scenes,24,0.16,1,1
+new scenes,24,0.17,1,1
+new scenes,24,0.18,1,1
+new scenes,24,0.19,1,1
+new scenes,24,0.2,1,1
+new scenes,24,0.21,1,1
+new scenes,24,0.22,1,1
+new scenes,24,0.23,1,1
+new scenes,24,0.24,1,1
+new scenes,24,0.25,1,1
+new scenes,24,0.26,1,1
+new scenes,24,0.27,1,1
+new scenes,24,0.28,1,1
+new scenes,24,0.29,1,1
+new scenes,24,0.3,1,1
+new scenes,24,0.31,1,1
+new scenes,24,0.32,1,1
+new scenes,24,0.33,1,1
+new scenes,24,0.34,1,1
+new scenes,24,0.35,1,1
+new scenes,24,0.36,1,1
+new scenes,24,0.37,1,1
+new scenes,24,0.38,1,1
+new scenes,24,0.39,1,1
+new scenes,24,0.4,1,1
+new scenes,24,0.41,1,1
+new scenes,24,0.42,1,1
+new scenes,24,0.43,1,1
+new scenes,24,0.44,1,1
+new scenes,24,0.45,1,1
+new scenes,24,0.46,1,1
+new scenes,24,0.47,1,1
+new scenes,24,0.48,1,1
+new scenes,24,0.49,1,1
+new scenes,24,0.5,1,1
+new scenes,24,0.51,1,1
+new scenes,24,0.52,1,1
+new scenes,24,0.53,1,1
+new scenes,24,0.54,1,1
+new scenes,24,0.55,1,1
+new scenes,24,0.56,1,1
+new scenes,24,0.57,1,1
+new scenes,24,0.58,1,1
+new scenes,24,0.59,1,1
+new scenes,24,0.6,1,1
+new scenes,24,0.61,1,1
+new scenes,24,0.62,1,1
+new scenes,24,0.63,1,1
+new scenes,24,0.64,1,1
+new scenes,24,0.65,1,1
+new scenes,24,0.66,1,1
+new scenes,24,0.67,1,1
+new scenes,24,0.68,1,1
+new scenes,25,0.15,3,1
+new scenes,25,0.16,3,1
+new scenes,25,0.17,3,1
+new scenes,25,0.18,3,1
+new scenes,25,0.19,3,1
+new scenes,25,0.2,3,1
+new scenes,25,0.21,3,1
+new scenes,25,0.22,3,2
+new scenes,25,0.23,3,2
+new scenes,25,0.24,3,2
+new scenes,25,0.25,3,3
+new scenes,25,0.26,3,3
+new scenes,25,0.27,3,3
+new scenes,25,0.28,3,3
+new scenes,25,0.29,3,3
+new scenes,25,0.3,3,4
+new scenes,25,0.31,3,4
+new scenes,25,0.32,3,4
+new scenes,25,0.33,3,5
+new scenes,25,0.34,3,5
+new scenes,25,0.35,3,5
+new scenes,25,0.36,3,5
+new scenes,25,0.37,3,5
+new scenes,25,0.38,3,5
+new scenes,25,0.39,3,5
+new scenes,25,0.4,3,5
+new scenes,25,0.41,3,5
+new scenes,25,0.42,3,5
+new scenes,25,0.43,3,5
+new scenes,25,0.44,3,5
+new scenes,25,0.45,3,5
+new scenes,25,0.46,3,5
+new scenes,25,0.47,3,5
+new scenes,25,0.48,3,5
+new scenes,25,0.49,3,5
+new scenes,25,0.5,3,5
+new scenes,25,0.51,3,5
+new scenes,25,0.52,3,5
+new scenes,25,0.53,3,5
+new scenes,25,0.54,3,5
+new scenes,25,0.55,3,5
+new scenes,25,0.56,3,5
+new scenes,25,0.57,3,5
+new scenes,25,0.58,4,6
+new scenes,25,0.59,4,6
+new scenes,25,0.6,4,6
+new scenes,25,0.61,4,6
+new scenes,25,0.62,4,6
+new scenes,25,0.63,4,6
+new scenes,25,0.64,4,6
+new scenes,25,0.65,4,6
+new scenes,25,0.66,4,7
+new scenes,25,0.67,4,7
+new scenes,25,0.68,4,7
+new scenes,26,0.15,2,1
+new scenes,26,0.16,2,1
+new scenes,26,0.17,2,1
+new scenes,26,0.18,2,1
+new scenes,26,0.19,2,1
+new scenes,26,0.2,2,1
+new scenes,26,0.21,2,1
+new scenes,26,0.22,2,1
+new scenes,26,0.23,2,1
+new scenes,26,0.24,2,1
+new scenes,26,0.25,2,1
+new scenes,26,0.26,2,1
+new scenes,26,0.27,2,1
+new scenes,26,0.28,2,1
+new scenes,26,0.29,2,1
+new scenes,26,0.3,2,1
+new scenes,26,0.31,2,1
+new scenes,26,0.32,2,1
+new scenes,26,0.33,2,1
+new scenes,26,0.34,2,1
+new scenes,26,0.35,2,1
+new scenes,26,0.36,2,1
+new scenes,26,0.37,2,1
+new scenes,26,0.38,2,1
+new scenes,26,0.39,2,1
+new scenes,26,0.4,2,1
+new scenes,26,0.41,2,1
+new scenes,26,0.42,2,1
+new scenes,26,0.43,2,1
+new scenes,26,0.44,2,1
+new scenes,26,0.45,2,1
+new scenes,26,0.46,2,1
+new scenes,26,0.47,2,1
+new scenes,26,0.48,2,1
+new scenes,26,0.49,2,1
+new scenes,26,0.5,2,1
+new scenes,26,0.51,2,1
+new scenes,26,0.52,2,1
+new scenes,26,0.53,2,1
+new scenes,26,0.54,2,1
+new scenes,26,0.55,2,1
+new scenes,26,0.56,2,1
+new scenes,26,0.57,2,1
+new scenes,26,0.58,2,1
+new scenes,26,0.59,2,1
+new scenes,26,0.6,2,1
+new scenes,26,0.61,2,1
+new scenes,26,0.62,2,1
+new scenes,26,0.63,2,1
+new scenes,26,0.64,2,1
+new scenes,26,0.65,2,1
+new scenes,26,0.66,2,1
+new scenes,26,0.67,2,1
+new scenes,26,0.68,2,1
+new scenes,27,0.15,2,1
+new scenes,27,0.16,2,1
+new scenes,27,0.17,2,1
+new scenes,27,0.18,2,1
+new scenes,27,0.19,2,1
+new scenes,27,0.2,2,1
+new scenes,27,0.21,2,1
+new scenes,27,0.22,2,1
+new scenes,27,0.23,2,1
+new scenes,27,0.24,2,1
+new scenes,27,0.25,2,1
+new scenes,27,0.26,2,1
+new scenes,27,0.27,2,1
+new scenes,27,0.28,2,1
+new scenes,27,0.29,2,1
+new scenes,27,0.3,2,1
+new scenes,27,0.31,2,1
+new scenes,27,0.32,2,1
+new scenes,27,0.33,2,1
+new scenes,27,0.34,2,1
+new scenes,27,0.35,2,1
+new scenes,27,0.36,2,1
+new scenes,27,0.37,2,1
+new scenes,27,0.38,2,1
+new scenes,27,0.39,2,1
+new scenes,27,0.4,2,1
+new scenes,27,0.41,2,1
+new scenes,27,0.42,2,1
+new scenes,27,0.43,2,1
+new scenes,27,0.44,2,1
+new scenes,27,0.45,2,1
+new scenes,27,0.46,2,1
+new scenes,27,0.47,2,1
+new scenes,27,0.48,2,1
+new scenes,27,0.49,2,1
+new scenes,27,0.5,2,1
+new scenes,27,0.51,2,1
+new scenes,27,0.52,2,1
+new scenes,27,0.53,2,1
+new scenes,27,0.54,2,1
+new scenes,27,0.55,2,1
+new scenes,27,0.56,2,1
+new scenes,27,0.57,2,1
+new scenes,27,0.58,2,1
+new scenes,27,0.59,2,1
+new scenes,27,0.6,2,1
+new scenes,27,0.61,2,1
+new scenes,27,0.62,2,1
+new scenes,27,0.63,2,1
+new scenes,27,0.64,2,1
+new scenes,27,0.65,2,1
+new scenes,27,0.66,2,1
+new scenes,27,0.67,2,1
+new scenes,27,0.68,2,1
+new scenes,28,0.15,1,1
+new scenes,28,0.16,1,1
+new scenes,28,0.17,1,1
+new scenes,28,0.18,1,1
+new scenes,28,0.19,1,1
+new scenes,28,0.2,1,1
+new scenes,28,0.21,1,1
+new scenes,28,0.22,1,1
+new scenes,28,0.23,1,1
+new scenes,28,0.24,1,1
+new scenes,28,0.25,1,1
+new scenes,28,0.26,1,1
+new scenes,28,0.27,1,1
+new scenes,28,0.28,1,1
+new scenes,28,0.29,1,1
+new scenes,28,0.3,1,1
+new scenes,28,0.31,1,1
+new scenes,28,0.32,1,1
+new scenes,28,0.33,1,1
+new scenes,28,0.34,1,1
+new scenes,28,0.35,1,1
+new scenes,28,0.36,1,1
+new scenes,28,0.37,1,1
+new scenes,28,0.38,1,1
+new scenes,28,0.39,1,1
+new scenes,28,0.4,1,1
+new scenes,28,0.41,1,1
+new scenes,28,0.42,1,1
+new scenes,28,0.43,1,1
+new scenes,28,0.44,1,1
+new scenes,28,0.45,1,1
+new scenes,28,0.46,1,1
+new scenes,28,0.47,1,1
+new scenes,28,0.48,1,1
+new scenes,28,0.49,1,1
+new scenes,28,0.5,1,1
+new scenes,28,0.51,1,1
+new scenes,28,0.52,1,1
+new scenes,28,0.53,1,1
+new scenes,28,0.54,1,1
+new scenes,28,0.55,1,1
+new scenes,28,0.56,1,1
+new scenes,28,0.57,1,1
+new scenes,28,0.58,1,1
+new scenes,28,0.59,1,1
+new scenes,28,0.6,1,1
+new scenes,28,0.61,1,1
+new scenes,28,0.62,1,1
+new scenes,28,0.63,1,1
+new scenes,28,0.64,1,1
+new scenes,28,0.65,1,1
+new scenes,28,0.66,1,1
+new scenes,28,0.67,1,1
+new scenes,28,0.68,1,1
+new scenes,29,0.15,2,1
+new scenes,29,0.16,2,1
+new scenes,29,0.17,2,1
+new scenes,29,0.18,2,1
+new scenes,29,0.19,2,1
+new scenes,29,0.2,2,1
+new scenes,29,0.21,2,1
+new scenes,29,0.22,2,1
+new scenes,29,0.23,2,1
+new scenes,29,0.24,2,1
+new scenes,29,0.25,2,2
+new scenes,29,0.26,2,2
+new scenes,29,0.27,2,2
+new scenes,29,0.28,2,2
+new scenes,29,0.29,2,2
+new scenes,29,0.3,2,2
+new scenes,29,0.31,2,2
+new scenes,29,0.32,2,2
+new scenes,29,0.33,2,2
+new scenes,29,0.34,2,2
+new scenes,29,0.35,2,2
+new scenes,29,0.36,2,2
+new scenes,29,0.37,2,2
+new scenes,29,0.38,2,2
+new scenes,29,0.39,2,2
+new scenes,29,0.4,2,2
+new scenes,29,0.41,2,2
+new scenes,29,0.42,2,3
+new scenes,29,0.43,2,3
+new scenes,29,0.44,2,3
+new scenes,29,0.45,2,3
+new scenes,29,0.46,2,3
+new scenes,29,0.47,2,3
+new scenes,29,0.48,2,3
+new scenes,29,0.49,2,3
+new scenes,29,0.5,2,3
+new scenes,29,0.51,2,3
+new scenes,29,0.52,2,3
+new scenes,29,0.53,2,3
+new scenes,29,0.54,2,3
+new scenes,29,0.55,2,3
+new scenes,29,0.56,2,3
+new scenes,29,0.57,2,3
+new scenes,29,0.58,2,3
+new scenes,29,0.59,2,3
+new scenes,29,0.6,2,3
+new scenes,29,0.61,2,3
+new scenes,29,0.62,2,3
+new scenes,29,0.63,2,3
+new scenes,29,0.64,2,3
+new scenes,29,0.65,2,4
+new scenes,29,0.66,2,4
+new scenes,29,0.67,2,4
+new scenes,29,0.68,2,4
+new scenes,30,0.15,3,1
+new scenes,30,0.16,3,1
+new scenes,30,0.17,3,1
+new scenes,30,0.18,3,1
+new scenes,30,0.19,3,1
+new scenes,30,0.2,3,1
+new scenes,30,0.21,3,1
+new scenes,30,0.22,3,1
+new scenes,30,0.23,3,1
+new scenes,30,0.24,3,1
+new scenes,30,0.25,3,1
+new scenes,30,0.26,3,1
+new scenes,30,0.27,3,1
+new scenes,30,0.28,3,1
+new scenes,30,0.29,3,1
+new scenes,30,0.3,3,1
+new scenes,30,0.31,3,1
+new scenes,30,0.32,3,1
+new scenes,30,0.33,3,1
+new scenes,30,0.34,3,1
+new scenes,30,0.35,3,1
+new scenes,30,0.36,3,1
+new scenes,30,0.37,3,1
+new scenes,30,0.38,3,1
+new scenes,30,0.39,3,1
+new scenes,30,0.4,3,1
+new scenes,30,0.41,3,1
+new scenes,30,0.42,3,1
+new scenes,30,0.43,3,1
+new scenes,30,0.44,3,1
+new scenes,30,0.45,3,1
+new scenes,30,0.46,3,1
+new scenes,30,0.47,3,1
+new scenes,30,0.48,3,1
+new scenes,30,0.49,3,1
+new scenes,30,0.5,3,1
+new scenes,30,0.51,3,1
+new scenes,30,0.52,3,1
+new scenes,30,0.53,3,1
+new scenes,30,0.54,3,1
+new scenes,30,0.55,3,1
+new scenes,30,0.56,3,1
+new scenes,30,0.57,3,1
+new scenes,30,0.58,3,1
+new scenes,30,0.59,3,1
+new scenes,30,0.6,3,1
+new scenes,30,0.61,3,1
+new scenes,30,0.62,3,1
+new scenes,30,0.63,3,1
+new scenes,30,0.64,3,1
+new scenes,30,0.65,3,1
+new scenes,30,0.66,3,1
+new scenes,30,0.67,3,1
+new scenes,30,0.68,3,1
+new scenes,31,0.15,2,1
+new scenes,31,0.16,2,1
+new scenes,31,0.17,2,1
+new scenes,31,0.18,2,1
+new scenes,31,0.19,2,1
+new scenes,31,0.2,2,1
+new scenes,31,0.21,2,1
+new scenes,31,0.22,2,1
+new scenes,31,0.23,2,2
+new scenes,31,0.24,2,2
+new scenes,31,0.25,2,2
+new scenes,31,0.26,2,2
+new scenes,31,0.27,2,2
+new scenes,31,0.28,2,2
+new scenes,31,0.29,2,3
+new scenes,31,0.3,2,4
+new scenes,31,0.31,2,4
+new scenes,31,0.32,2,4
+new scenes,31,0.33,2,5
+new scenes,31,0.34,2,5
+new scenes,31,0.35,2,6
+new scenes,31,0.36,2,6
+new scenes,31,0.37,2,6
+new scenes,31,0.38,2,6
+new scenes,31,0.39,2,6
+new scenes,31,0.4,2,6
+new scenes,31,0.41,2,6
+new scenes,31,0.42,2,6
+new scenes,31,0.43,2,6
+new scenes,31,0.44,2,6
+new scenes,31,0.45,2,6
+new scenes,31,0.46,2,6
+new scenes,31,0.47,2,6
+new scenes,31,0.48,2,6
+new scenes,31,0.49,2,6
+new scenes,31,0.5,2,6
+new scenes,31,0.51,2,6
+new scenes,31,0.52,2,6
+new scenes,31,0.53,2,6
+new scenes,31,0.54,2,6
+new scenes,31,0.55,2,6
+new scenes,31,0.56,2,6
+new scenes,31,0.57,2,6
+new scenes,31,0.58,2,6
+new scenes,31,0.59,2,6
+new scenes,31,0.6,2,6
+new scenes,31,0.61,2,6
+new scenes,31,0.62,2,6
+new scenes,31,0.63,2,6
+new scenes,31,0.64,2,6
+new scenes,31,0.65,2,6
+new scenes,31,0.66,2,6
+new scenes,31,0.67,2,6
+new scenes,31,0.68,2,6
+new scenes,32,0.15,2,1
+new scenes,32,0.16,2,1
+new scenes,32,0.17,2,1
+new scenes,32,0.18,2,1
+new scenes,32,0.19,2,1
+new scenes,32,0.2,2,1
+new scenes,32,0.21,2,1
+new scenes,32,0.22,2,1
+new scenes,32,0.23,2,1
+new scenes,32,0.24,2,1
+new scenes,32,0.25,2,1
+new scenes,32,0.26,2,1
+new scenes,32,0.27,2,1
+new scenes,32,0.28,2,1
+new scenes,32,0.29,2,1
+new scenes,32,0.3,2,1
+new scenes,32,0.31,2,1
+new scenes,32,0.32,2,1
+new scenes,32,0.33,2,1
+new scenes,32,0.34,2,1
+new scenes,32,0.35,2,1
+new scenes,32,0.36,2,1
+new scenes,32,0.37,1,2
+new scenes,32,0.38,1,2
+new scenes,32,0.39,1,3
+new scenes,32,0.4,1,3
+new scenes,32,0.41,1,4
+new scenes,32,0.42,1,4
+new scenes,32,0.43,1,4
+new scenes,32,0.44,1,4
+new scenes,32,0.45,1,4
+new scenes,32,0.46,1,4
+new scenes,32,0.47,1,4
+new scenes,32,0.48,1,4
+new scenes,32,0.49,1,4
+new scenes,32,0.5,1,4
+new scenes,32,0.51,1,4
+new scenes,32,0.52,1,4
+new scenes,32,0.53,1,4
+new scenes,32,0.54,1,4
+new scenes,32,0.55,1,4
+new scenes,32,0.56,1,4
+new scenes,32,0.57,1,4
+new scenes,32,0.58,1,4
+new scenes,32,0.59,1,4
+new scenes,32,0.6,1,4
+new scenes,32,0.61,1,4
+new scenes,32,0.62,1,4
+new scenes,32,0.63,1,4
+new scenes,32,0.64,1,4
+new scenes,32,0.65,1,4
+new scenes,32,0.66,1,4
+new scenes,32,0.67,1,4
+new scenes,32,0.68,1,4
+scenes of the original finding,1,0.15,3,1
+scenes of the original finding,1,0.16,3,1
+scenes of the original finding,1,0.17,3,1
+scenes of the original finding,1,0.18,3,1
+scenes of the original finding,1,0.19,3,1
+scenes of the original finding,1,0.2,3,1
+scenes of the original finding,1,0.21,3,1
+scenes of the original finding,1,0.22,3,1
+scenes of the original finding,1,0.23,3,1
+scenes of the original finding,1,0.24,3,1
+scenes of the original finding,1,0.25,3,1
+scenes of the original finding,1,0.26,3,1
+scenes of the original finding,1,0.27,3,1
+scenes of the original finding,1,0.28,3,1
+scenes of the original finding,1,0.29,3,1
+scenes of the original finding,1,0.3,3,1
+scenes of the original finding,1,0.31,3,1
+scenes of the original finding,1,0.32,3,1
+scenes of the original finding,1,0.33,4,2
+scenes of the original finding,1,0.34,4,2
+scenes of the original finding,1,0.35,4,2
+scenes of the original finding,1,0.36,4,2
+scenes of the original finding,1,0.37,4,2
+scenes of the original finding,1,0.38,4,2
+scenes of the original finding,1,0.39,4,2
+scenes of the original finding,1,0.4,4,2
+scenes of the original finding,1,0.41,4,2
+scenes of the original finding,1,0.42,4,2
+scenes of the original finding,1,0.43,4,2
+scenes of the original finding,1,0.44,4,2
+scenes of the original finding,1,0.45,4,2
+scenes of the original finding,1,0.46,4,2
+scenes of the original finding,1,0.47,4,2
+scenes of the original finding,1,0.48,5,3
+scenes of the original finding,1,0.49,5,3
+scenes of the original finding,1,0.5,5,3
+scenes of the original finding,1,0.51,5,3
+scenes of the original finding,1,0.52,5,3
+scenes of the original finding,1,0.53,5,3
+scenes of the original finding,1,0.54,5,3
+scenes of the original finding,1,0.55,5,3
+scenes of the original finding,1,0.56,5,3
+scenes of the original finding,1,0.57,5,3
+scenes of the original finding,1,0.58,5,3
+scenes of the original finding,1,0.59,5,3
+scenes of the original finding,1,0.6,5,3
+scenes of the original finding,1,0.61,5,4
+scenes of the original finding,1,0.62,5,4
+scenes of the original finding,1,0.63,5,4
+scenes of the original finding,1,0.64,5,4
+scenes of the original finding,1,0.65,5,4
+scenes of the original finding,1,0.66,5,4
+scenes of the original finding,1,0.67,5,4
+scenes of the original finding,1,0.68,5,4
+scenes of the original finding,2,0.15,1,1
+scenes of the original finding,2,0.16,1,1
+scenes of the original finding,2,0.17,1,1
+scenes of the original finding,2,0.18,1,1
+scenes of the original finding,2,0.19,1,1
+scenes of the original finding,2,0.2,1,1
+scenes of the original finding,2,0.21,1,1
+scenes of the original finding,2,0.22,1,1
+scenes of the original finding,2,0.23,1,1
+scenes of the original finding,2,0.24,1,1
+scenes of the original finding,2,0.25,1,1
+scenes of the original finding,2,0.26,1,1
+scenes of the original finding,2,0.27,1,1
+scenes of the original finding,2,0.28,1,1
+scenes of the original finding,2,0.29,1,1
+scenes of the original finding,2,0.3,1,1
+scenes of the original finding,2,0.31,1,1
+scenes of the original finding,2,0.32,1,1
+scenes of the original finding,2,0.33,1,1
+scenes of the original finding,2,0.34,1,1
+scenes of the original finding,2,0.35,1,1
+scenes of the original finding,2,0.36,1,1
+scenes of the original finding,2,0.37,1,1
+scenes of the original finding,2,0.38,1,1
+scenes of the original finding,2,0.39,1,1
+scenes of the original finding,2,0.4,1,1
+scenes of the original finding,2,0.41,1,1
+scenes of the original finding,2,0.42,1,1
+scenes of the original finding,2,0.43,1,1
+scenes of the original finding,2,0.44,1,1
+scenes of the original finding,2,0.45,1,1
+scenes of the original finding,2,0.46,1,1
+scenes of the original finding,2,0.47,1,1
+scenes of the original finding,2,0.48,1,1
+scenes of the original finding,2,0.49,1,1
+scenes of the original finding,2,0.5,1,1
+scenes of the original finding,2,0.51,1,1
+scenes of the original finding,2,0.52,1,1
+scenes of the original finding,2,0.53,1,1
+scenes of the original finding,2,0.54,1,1
+scenes of the original finding,2,0.55,1,1
+scenes of the original finding,2,0.56,1,1
+scenes of the original finding,2,0.57,1,1
+scenes of the original finding,2,0.58,1,1
+scenes of the original finding,2,0.59,1,1
+scenes of the original finding,2,0.6,1,1
+scenes of the original finding,2,0.61,1,1
+scenes of the original finding,2,0.62,1,1
+scenes of the original finding,2,0.63,1,1
+scenes of the original finding,2,0.64,1,1
+scenes of the original finding,2,0.65,1,1
+scenes of the original finding,2,0.66,1,1
+scenes of the original finding,2,0.67,1,1
+scenes of the original finding,2,0.68,1,1
+scenes of the original finding,3,0.15,1,1
+scenes of the original finding,3,0.16,1,1
+scenes of the original finding,3,0.17,1,1
+scenes of the original finding,3,0.18,1,1
+scenes of the original finding,3,0.19,1,1
+scenes of the original finding,3,0.2,1,1
+scenes of the original finding,3,0.21,1,1
+scenes of the original finding,3,0.22,1,1
+scenes of the original finding,3,0.23,1,1
+scenes of the original finding,3,0.24,1,1
+scenes of the original finding,3,0.25,1,1
+scenes of the original finding,3,0.26,1,1
+scenes of the original finding,3,0.27,1,1
+scenes of the original finding,3,0.28,1,1
+scenes of the original finding,3,0.29,1,1
+scenes of the original finding,3,0.3,1,1
+scenes of the original finding,3,0.31,1,1
+scenes of the original finding,3,0.32,1,1
+scenes of the original finding,3,0.33,1,1
+scenes of the original finding,3,0.34,1,1
+scenes of the original finding,3,0.35,1,1
+scenes of the original finding,3,0.36,1,2
+scenes of the original finding,3,0.37,1,2
+scenes of the original finding,3,0.38,1,2
+scenes of the original finding,3,0.39,1,2
+scenes of the original finding,3,0.4,1,2
+scenes of the original finding,3,0.41,1,2
+scenes of the original finding,3,0.42,1,2
+scenes of the original finding,3,0.43,1,2
+scenes of the original finding,3,0.44,1,2
+scenes of the original finding,3,0.45,1,2
+scenes of the original finding,3,0.46,1,2
+scenes of the original finding,3,0.47,1,2
+scenes of the original finding,3,0.48,1,2
+scenes of the original finding,3,0.49,2,3
+scenes of the original finding,3,0.5,2,3
+scenes of the original finding,3,0.51,2,3
+scenes of the original finding,3,0.52,2,3
+scenes of the original finding,3,0.53,2,4
+scenes of the original finding,3,0.54,2,4
+scenes of the original finding,3,0.55,2,4
+scenes of the original finding,3,0.56,2,4
+scenes of the original finding,3,0.57,2,4
+scenes of the original finding,3,0.58,2,4
+scenes of the original finding,3,0.59,2,4
+scenes of the original finding,3,0.6,2,4
+scenes of the original finding,3,0.61,2,4
+scenes of the original finding,3,0.62,2,4
+scenes of the original finding,3,0.63,2,4
+scenes of the original finding,3,0.64,2,4
+scenes of the original finding,3,0.65,2,4
+scenes of the original finding,3,0.66,2,4
+scenes of the original finding,3,0.67,2,4
+scenes of the original finding,3,0.68,2,5
+scenes of the original finding,4,0.15,0,1
+scenes of the original finding,4,0.16,0,1
+scenes of the original finding,4,0.17,0,1
+scenes of the original finding,4,0.18,0,1
+scenes of the original finding,4,0.19,0,1
+scenes of the original finding,4,0.2,0,1
+scenes of the original finding,4,0.21,0,1
+scenes of the original finding,4,0.22,0,1
+scenes of the original finding,4,0.23,0,1
+scenes of the original finding,4,0.24,0,1
+scenes of the original finding,4,0.25,0,1
+scenes of the original finding,4,0.26,0,1
+scenes of the original finding,4,0.27,0,1
+scenes of the original finding,4,0.28,0,1
+scenes of the original finding,4,0.29,0,1
+scenes of the original finding,4,0.3,0,1
+scenes of the original finding,4,0.31,0,1
+scenes of the original finding,4,0.32,0,1
+scenes of the original finding,4,0.33,0,1
+scenes of the original finding,4,0.34,0,1
+scenes of the original finding,4,0.35,0,1
+scenes of the original finding,4,0.36,0,1
+scenes of the original finding,4,0.37,0,1
+scenes of the original finding,4,0.38,0,1
+scenes of the original finding,4,0.39,0,1
+scenes of the original finding,4,0.4,0,1
+scenes of the original finding,4,0.41,0,1
+scenes of the original finding,4,0.42,0,1
+scenes of the original finding,4,0.43,0,1
+scenes of the original finding,4,0.44,0,1
+scenes of the original finding,4,0.45,0,1
+scenes of the original finding,4,0.46,0,1
+scenes of the original finding,4,0.47,0,1
+scenes of the original finding,4,0.48,0,1
+scenes of the original finding,4,0.49,0,1
+scenes of the original finding,4,0.5,0,1
+scenes of the original finding,4,0.51,0,1
+scenes of the original finding,4,0.52,0,1
+scenes of the original finding,4,0.53,0,1
+scenes of the original finding,4,0.54,1,2
+scenes of the original finding,4,0.55,1,2
+scenes of the original finding,4,0.56,1,2
+scenes of the original finding,4,0.57,1,2
+scenes of the original finding,4,0.58,1,2
+scenes of the original finding,4,0.59,1,2
+scenes of the original finding,4,0.6,1,2
+scenes of the original finding,4,0.61,1,2
+scenes of the original finding,4,0.62,1,2
+scenes of the original finding,4,0.63,1,2
+scenes of the original finding,4,0.64,1,2
+scenes of the original finding,4,0.65,1,2
+scenes of the original finding,4,0.66,1,2
+scenes of the original finding,4,0.67,1,2
+scenes of the original finding,4,0.68,1,2
+scenes of the original finding,5,0.15,3,1
+scenes of the original finding,5,0.16,3,1
+scenes of the original finding,5,0.17,3,1
+scenes of the original finding,5,0.18,3,1
+scenes of the original finding,5,0.19,3,1
+scenes of the original finding,5,0.2,3,1
+scenes of the original finding,5,0.21,3,1
+scenes of the original finding,5,0.22,3,1
+scenes of the original finding,5,0.23,3,1
+scenes of the original finding,5,0.24,3,1
+scenes of the original finding,5,0.25,3,1
+scenes of the original finding,5,0.26,3,1
+scenes of the original finding,5,0.27,3,1
+scenes of the original finding,5,0.28,3,1
+scenes of the original finding,5,0.29,3,1
+scenes of the original finding,5,0.3,3,1
+scenes of the original finding,5,0.31,3,1
+scenes of the original finding,5,0.32,3,1
+scenes of the original finding,5,0.33,3,1
+scenes of the original finding,5,0.34,3,1
+scenes of the original finding,5,0.35,3,1
+scenes of the original finding,5,0.36,3,1
+scenes of the original finding,5,0.37,3,1
+scenes of the original finding,5,0.38,3,1
+scenes of the original finding,5,0.39,4,2
+scenes of the original finding,5,0.4,5,3
+scenes of the original finding,5,0.41,5,3
+scenes of the original finding,5,0.42,5,3
+scenes of the original finding,5,0.43,5,3
+scenes of the original finding,5,0.44,5,3
+scenes of the original finding,5,0.45,5,3
+scenes of the original finding,5,0.46,5,3
+scenes of the original finding,5,0.47,5,3
+scenes of the original finding,5,0.48,5,3
+scenes of the original finding,5,0.49,5,3
+scenes of the original finding,5,0.5,5,3
+scenes of the original finding,5,0.51,5,3
+scenes of the original finding,5,0.52,5,3
+scenes of the original finding,5,0.53,5,3
+scenes of the original finding,5,0.54,5,3
+scenes of the original finding,5,0.55,5,3
+scenes of the original finding,5,0.56,5,3
+scenes of the original finding,5,0.57,5,3
+scenes of the original finding,5,0.58,5,3
+scenes of the original finding,5,0.59,5,3
+scenes of the original finding,5,0.6,5,3
+scenes of the original finding,5,0.61,5,3
+scenes of the original finding,5,0.62,5,3
+scenes of the original finding,5,0.63,5,3
+scenes of the original finding,5,0.64,5,3
+scenes of the original finding,5,0.65,5,3
+scenes of the original finding,5,0.66,5,4
+scenes of the original finding,5,0.67,5,4
+scenes of the original finding,5,0.68,5,4
+scenes of the original finding,6,0.15,5,1
+scenes of the original finding,6,0.16,5,1
+scenes of the original finding,6,0.17,5,1
+scenes of the original finding,6,0.18,5,1
+scenes of the original finding,6,0.19,5,1
+scenes of the original finding,6,0.2,5,1
+scenes of the original finding,6,0.21,5,1
+scenes of the original finding,6,0.22,5,1
+scenes of the original finding,6,0.23,5,1
+scenes of the original finding,6,0.24,5,1
+scenes of the original finding,6,0.25,5,1
+scenes of the original finding,6,0.26,5,1
+scenes of the original finding,6,0.27,5,1
+scenes of the original finding,6,0.28,5,1
+scenes of the original finding,6,0.29,5,1
+scenes of the original finding,6,0.3,5,1
+scenes of the original finding,6,0.31,5,1
+scenes of the original finding,6,0.32,5,1
+scenes of the original finding,6,0.33,5,1
+scenes of the original finding,6,0.34,5,1
+scenes of the original finding,6,0.35,5,1
+scenes of the original finding,6,0.36,5,1
+scenes of the original finding,6,0.37,5,1
+scenes of the original finding,6,0.38,5,1
+scenes of the original finding,6,0.39,5,1
+scenes of the original finding,6,0.4,5,1
+scenes of the original finding,6,0.41,5,1
+scenes of the original finding,6,0.42,5,1
+scenes of the original finding,6,0.43,5,1
+scenes of the original finding,6,0.44,5,1
+scenes of the original finding,6,0.45,5,1
+scenes of the original finding,6,0.46,5,1
+scenes of the original finding,6,0.47,5,1
+scenes of the original finding,6,0.48,5,1
+scenes of the original finding,6,0.49,5,1
+scenes of the original finding,6,0.5,5,1
+scenes of the original finding,6,0.51,5,1
+scenes of the original finding,6,0.52,5,1
+scenes of the original finding,6,0.53,5,1
+scenes of the original finding,6,0.54,5,1
+scenes of the original finding,6,0.55,5,1
+scenes of the original finding,6,0.56,5,1
+scenes of the original finding,6,0.57,5,1
+scenes of the original finding,6,0.58,5,1
+scenes of the original finding,6,0.59,5,1
+scenes of the original finding,6,0.6,5,1
+scenes of the original finding,6,0.61,6,2
+scenes of the original finding,6,0.62,6,2
+scenes of the original finding,6,0.63,6,2
+scenes of the original finding,6,0.64,6,2
+scenes of the original finding,6,0.65,6,2
+scenes of the original finding,6,0.66,6,3
+scenes of the original finding,6,0.67,6,3
+scenes of the original finding,6,0.68,6,3
+scenes of the original finding,7,0.15,1,1
+scenes of the original finding,7,0.16,1,1
+scenes of the original finding,7,0.17,1,1
+scenes of the original finding,7,0.18,1,1
+scenes of the original finding,7,0.19,1,1
+scenes of the original finding,7,0.2,1,1
+scenes of the original finding,7,0.21,1,1
+scenes of the original finding,7,0.22,1,1
+scenes of the original finding,7,0.23,1,1
+scenes of the original finding,7,0.24,1,1
+scenes of the original finding,7,0.25,1,1
+scenes of the original finding,7,0.26,1,1
+scenes of the original finding,7,0.27,1,1
+scenes of the original finding,7,0.28,1,1
+scenes of the original finding,7,0.29,1,1
+scenes of the original finding,7,0.3,1,1
+scenes of the original finding,7,0.31,1,1
+scenes of the original finding,7,0.32,1,1
+scenes of the original finding,7,0.33,1,1
+scenes of the original finding,7,0.34,1,1
+scenes of the original finding,7,0.35,1,1
+scenes of the original finding,7,0.36,1,1
+scenes of the original finding,7,0.37,1,1
+scenes of the original finding,7,0.38,1,1
+scenes of the original finding,7,0.39,1,1
+scenes of the original finding,7,0.4,1,1
+scenes of the original finding,7,0.41,1,1
+scenes of the original finding,7,0.42,1,1
+scenes of the original finding,7,0.43,1,1
+scenes of the original finding,7,0.44,1,1
+scenes of the original finding,7,0.45,1,1
+scenes of the original finding,7,0.46,1,1
+scenes of the original finding,7,0.47,1,1
+scenes of the original finding,7,0.48,1,2
+scenes of the original finding,7,0.49,1,2
+scenes of the original finding,7,0.5,1,2
+scenes of the original finding,7,0.51,1,2
+scenes of the original finding,7,0.52,1,2
+scenes of the original finding,7,0.53,1,2
+scenes of the original finding,7,0.54,1,2
+scenes of the original finding,7,0.55,1,2
+scenes of the original finding,7,0.56,1,2
+scenes of the original finding,7,0.57,1,2
+scenes of the original finding,7,0.58,1,2
+scenes of the original finding,7,0.59,1,2
+scenes of the original finding,7,0.6,1,2
+scenes of the original finding,7,0.61,1,2
+scenes of the original finding,7,0.62,1,2
+scenes of the original finding,7,0.63,1,2
+scenes of the original finding,7,0.64,1,2
+scenes of the original finding,7,0.65,1,2
+scenes of the original finding,7,0.66,1,2
+scenes of the original finding,7,0.67,1,2
+scenes of the original finding,7,0.68,1,2
+scenes of the original finding,8,0.15,2,1
+scenes of the original finding,8,0.16,2,1
+scenes of the original finding,8,0.17,2,1
+scenes of the original finding,8,0.18,2,1
+scenes of the original finding,8,0.19,1,2
+scenes of the original finding,8,0.2,1,2
+scenes of the original finding,8,0.21,1,2
+scenes of the original finding,8,0.22,1,2
+scenes of the original finding,8,0.23,1,2
+scenes of the original finding,8,0.24,1,2
+scenes of the original finding,8,0.25,1,2
+scenes of the original finding,8,0.26,1,2
+scenes of the original finding,8,0.27,1,2
+scenes of the original finding,8,0.28,1,2
+scenes of the original finding,8,0.29,1,2
+scenes of the original finding,8,0.3,1,2
+scenes of the original finding,8,0.31,1,2
+scenes of the original finding,8,0.32,1,2
+scenes of the original finding,8,0.33,2,3
+scenes of the original finding,8,0.34,2,3
+scenes of the original finding,8,0.35,2,3
+scenes of the original finding,8,0.36,2,3
+scenes of the original finding,8,0.37,2,3
+scenes of the original finding,8,0.38,2,3
+scenes of the original finding,8,0.39,2,4
+scenes of the original finding,8,0.4,2,4
+scenes of the original finding,8,0.41,2,4
+scenes of the original finding,8,0.42,2,4
+scenes of the original finding,8,0.43,2,4
+scenes of the original finding,8,0.44,2,4
+scenes of the original finding,8,0.45,2,5
+scenes of the original finding,8,0.46,2,5
+scenes of the original finding,8,0.47,2,5
+scenes of the original finding,8,0.48,2,5
+scenes of the original finding,8,0.49,2,5
+scenes of the original finding,8,0.5,2,6
+scenes of the original finding,8,0.51,2,6
+scenes of the original finding,8,0.52,2,6
+scenes of the original finding,8,0.53,2,6
+scenes of the original finding,8,0.54,2,6
+scenes of the original finding,8,0.55,2,6
+scenes of the original finding,8,0.56,2,6
+scenes of the original finding,8,0.57,2,6
+scenes of the original finding,8,0.58,2,6
+scenes of the original finding,8,0.59,2,6
+scenes of the original finding,8,0.6,2,6
+scenes of the original finding,8,0.61,2,6
+scenes of the original finding,8,0.62,2,6
+scenes of the original finding,8,0.63,2,6
+scenes of the original finding,8,0.64,2,6
+scenes of the original finding,8,0.65,2,6
+scenes of the original finding,8,0.66,2,6
+scenes of the original finding,8,0.67,2,6
+scenes of the original finding,8,0.68,2,6
+scenes of the original finding,9,0.15,2,1
+scenes of the original finding,9,0.16,2,1
+scenes of the original finding,9,0.17,2,1
+scenes of the original finding,9,0.18,2,1
+scenes of the original finding,9,0.19,2,1
+scenes of the original finding,9,0.2,2,1
+scenes of the original finding,9,0.21,2,1
+scenes of the original finding,9,0.22,2,1
+scenes of the original finding,9,0.23,2,1
+scenes of the original finding,9,0.24,2,1
+scenes of the original finding,9,0.25,2,1
+scenes of the original finding,9,0.26,2,1
+scenes of the original finding,9,0.27,2,1
+scenes of the original finding,9,0.28,2,1
+scenes of the original finding,9,0.29,2,1
+scenes of the original finding,9,0.3,2,1
+scenes of the original finding,9,0.31,2,1
+scenes of the original finding,9,0.32,2,1
+scenes of the original finding,9,0.33,2,1
+scenes of the original finding,9,0.34,2,1
+scenes of the original finding,9,0.35,2,1
+scenes of the original finding,9,0.36,2,1
+scenes of the original finding,9,0.37,2,1
+scenes of the original finding,9,0.38,2,1
+scenes of the original finding,9,0.39,2,1
+scenes of the original finding,9,0.4,2,1
+scenes of the original finding,9,0.41,2,1
+scenes of the original finding,9,0.42,2,1
+scenes of the original finding,9,0.43,2,1
+scenes of the original finding,9,0.44,2,1
+scenes of the original finding,9,0.45,2,1
+scenes of the original finding,9,0.46,2,1
+scenes of the original finding,9,0.47,2,1
+scenes of the original finding,9,0.48,2,1
+scenes of the original finding,9,0.49,2,1
+scenes of the original finding,9,0.5,2,1
+scenes of the original finding,9,0.51,2,1
+scenes of the original finding,9,0.52,2,1
+scenes of the original finding,9,0.53,2,1
+scenes of the original finding,9,0.54,2,1
+scenes of the original finding,9,0.55,2,1
+scenes of the original finding,9,0.56,2,1
+scenes of the original finding,9,0.57,2,1
+scenes of the original finding,9,0.58,2,1
+scenes of the original finding,9,0.59,2,1
+scenes of the original finding,9,0.6,2,1
+scenes of the original finding,9,0.61,2,1
+scenes of the original finding,9,0.62,2,1
+scenes of the original finding,9,0.63,2,1
+scenes of the original finding,9,0.64,2,1
+scenes of the original finding,9,0.65,2,1
+scenes of the original finding,9,0.66,2,1
+scenes of the original finding,9,0.67,2,1
+scenes of the original finding,9,0.68,2,1
+scenes of the original finding,10,0.15,0,1
+scenes of the original finding,10,0.16,0,1
+scenes of the original finding,10,0.17,0,1
+scenes of the original finding,10,0.18,0,1
+scenes of the original finding,10,0.19,0,1
+scenes of the original finding,10,0.2,0,1
+scenes of the original finding,10,0.21,0,1
+scenes of the original finding,10,0.22,0,1
+scenes of the original finding,10,0.23,0,1
+scenes of the original finding,10,0.24,0,1
+scenes of the original finding,10,0.25,0,1
+scenes of the original finding,10,0.26,0,1
+scenes of the original finding,10,0.27,0,1
+scenes of the original finding,10,0.28,0,1
+scenes of the original finding,10,0.29,0,1
+scenes of the original finding,10,0.3,0,1
+scenes of the original finding,10,0.31,0,1
+scenes of the original finding,10,0.32,0,1
+scenes of the original finding,10,0.33,0,1
+scenes of the original finding,10,0.34,0,1
+scenes of the original finding,10,0.35,0,1
+scenes of the original finding,10,0.36,0,1
+scenes of the original finding,10,0.37,0,1
+scenes of the original finding,10,0.38,0,1
+scenes of the original finding,10,0.39,0,1
+scenes of the original finding,10,0.4,0,1
+scenes of the original finding,10,0.41,0,1
+scenes of the original finding,10,0.42,0,1
+scenes of the original finding,10,0.43,0,1
+scenes of the original finding,10,0.44,0,1
+scenes of the original finding,10,0.45,0,1
+scenes of the original finding,10,0.46,0,1
+scenes of the original finding,10,0.47,0,1
+scenes of the original finding,10,0.48,0,1
+scenes of the original finding,10,0.49,0,1
+scenes of the original finding,10,0.5,0,1
+scenes of the original finding,10,0.51,0,1
+scenes of the original finding,10,0.52,0,1
+scenes of the original finding,10,0.53,0,1
+scenes of the original finding,10,0.54,0,1
+scenes of the original finding,10,0.55,0,1
+scenes of the original finding,10,0.56,0,1
+scenes of the original finding,10,0.57,0,1
+scenes of the original finding,10,0.58,0,1
+scenes of the original finding,10,0.59,0,1
+scenes of the original finding,10,0.6,0,1
+scenes of the original finding,10,0.61,1,2
+scenes of the original finding,10,0.62,1,2
+scenes of the original finding,10,0.63,1,2
+scenes of the original finding,10,0.64,1,2
+scenes of the original finding,10,0.65,1,2
+scenes of the original finding,10,0.66,1,2
+scenes of the original finding,10,0.67,1,2
+scenes of the original finding,10,0.68,1,2
+scenes of the original finding,11,0.15,1,1
+scenes of the original finding,11,0.16,1,1
+scenes of the original finding,11,0.17,1,1
+scenes of the original finding,11,0.18,1,1
+scenes of the original finding,11,0.19,1,1
+scenes of the original finding,11,0.2,1,1
+scenes of the original finding,11,0.21,1,1
+scenes of the original finding,11,0.22,1,1
+scenes of the original finding,11,0.23,1,1
+scenes of the original finding,11,0.24,1,1
+scenes of the original finding,11,0.25,1,1
+scenes of the original finding,11,0.26,1,1
+scenes of the original finding,11,0.27,1,1
+scenes of the original finding,11,0.28,1,1
+scenes of the original finding,11,0.29,1,1
+scenes of the original finding,11,0.3,1,1
+scenes of the original finding,11,0.31,1,1
+scenes of the original finding,11,0.32,1,1
+scenes of the original finding,11,0.33,1,1
+scenes of the original finding,11,0.34,1,1
+scenes of the original finding,11,0.35,1,1
+scenes of the original finding,11,0.36,1,1
+scenes of the original finding,11,0.37,1,1
+scenes of the original finding,11,0.38,1,1
+scenes of the original finding,11,0.39,1,1
+scenes of the original finding,11,0.4,1,1
+scenes of the original finding,11,0.41,1,1
+scenes of the original finding,11,0.42,1,1
+scenes of the original finding,11,0.43,1,1
+scenes of the original finding,11,0.44,1,1
+scenes of the original finding,11,0.45,1,1
+scenes of the original finding,11,0.46,1,1
+scenes of the original finding,11,0.47,1,1
+scenes of the original finding,11,0.48,1,1
+scenes of the original finding,11,0.49,1,1
+scenes of the original finding,11,0.5,1,1
+scenes of the original finding,11,0.51,1,1
+scenes of the original finding,11,0.52,1,1
+scenes of the original finding,11,0.53,1,1
+scenes of the original finding,11,0.54,1,1
+scenes of the original finding,11,0.55,1,1
+scenes of the original finding,11,0.56,1,1
+scenes of the original finding,11,0.57,1,1
+scenes of the original finding,11,0.58,1,1
+scenes of the original finding,11,0.59,1,1
+scenes of the original finding,11,0.6,1,1
+scenes of the original finding,11,0.61,1,1
+scenes of the original finding,11,0.62,1,1
+scenes of the original finding,11,0.63,1,1
+scenes of the original finding,11,0.64,1,1
+scenes of the original finding,11,0.65,1,1
+scenes of the original finding,11,0.66,1,1
+scenes of the original finding,11,0.67,1,1
+scenes of the original finding,11,0.68,1,1
+scenes of the original finding,12,0.15,1,1
+scenes of the original finding,12,0.16,1,1
+scenes of the original finding,12,0.17,1,1
+scenes of the original finding,12,0.18,1,1
+scenes of the original finding,12,0.19,1,1
+scenes of the original finding,12,0.2,1,1
+scenes of the original finding,12,0.21,1,1
+scenes of the original finding,12,0.22,1,1
+scenes of the original finding,12,0.23,1,1
+scenes of the original finding,12,0.24,1,1
+scenes of the original finding,12,0.25,1,1
+scenes of the original finding,12,0.26,1,1
+scenes of the original finding,12,0.27,1,1
+scenes of the original finding,12,0.28,1,1
+scenes of the original finding,12,0.29,1,1
+scenes of the original finding,12,0.3,1,1
+scenes of the original finding,12,0.31,1,1
+scenes of the original finding,12,0.32,1,1
+scenes of the original finding,12,0.33,1,1
+scenes of the original finding,12,0.34,1,1
+scenes of the original finding,12,0.35,1,1
+scenes of the original finding,12,0.36,1,1
+scenes of the original finding,12,0.37,1,1
+scenes of the original finding,12,0.38,1,1
+scenes of the original finding,12,0.39,1,1
+scenes of the original finding,12,0.4,1,1
+scenes of the original finding,12,0.41,1,1
+scenes of the original finding,12,0.42,1,1
+scenes of the original finding,12,0.43,1,1
+scenes of the original finding,12,0.44,1,1
+scenes of the original finding,12,0.45,1,1
+scenes of the original finding,12,0.46,1,1
+scenes of the original finding,12,0.47,1,1
+scenes of the original finding,12,0.48,1,1
+scenes of the original finding,12,0.49,1,1
+scenes of the original finding,12,0.5,1,1
+scenes of the original finding,12,0.51,1,1
+scenes of the original finding,12,0.52,1,1
+scenes of the original finding,12,0.53,1,1
+scenes of the original finding,12,0.54,1,1
+scenes of the original finding,12,0.55,1,1
+scenes of the original finding,12,0.56,1,1
+scenes of the original finding,12,0.57,1,1
+scenes of the original finding,12,0.58,1,1
+scenes of the original finding,12,0.59,1,1
+scenes of the original finding,12,0.6,1,1
+scenes of the original finding,12,0.61,1,1
+scenes of the original finding,12,0.62,1,1
+scenes of the original finding,12,0.63,1,1
+scenes of the original finding,12,0.64,1,1
+scenes of the original finding,12,0.65,1,1
+scenes of the original finding,12,0.66,1,1
+scenes of the original finding,12,0.67,1,1
+scenes of the original finding,12,0.68,1,1
+scenes of the original finding,13,0.15,0,1
+scenes of the original finding,13,0.16,0,1
+scenes of the original finding,13,0.17,0,1
+scenes of the original finding,13,0.18,0,1
+scenes of the original finding,13,0.19,0,1
+scenes of the original finding,13,0.2,0,1
+scenes of the original finding,13,0.21,0,1
+scenes of the original finding,13,0.22,0,1
+scenes of the original finding,13,0.23,0,1
+scenes of the original finding,13,0.24,0,1
+scenes of the original finding,13,0.25,0,1
+scenes of the original finding,13,0.26,0,1
+scenes of the original finding,13,0.27,0,1
+scenes of the original finding,13,0.28,0,1
+scenes of the original finding,13,0.29,0,1
+scenes of the original finding,13,0.3,0,1
+scenes of the original finding,13,0.31,0,1
+scenes of the original finding,13,0.32,0,1
+scenes of the original finding,13,0.33,0,1
+scenes of the original finding,13,0.34,0,1
+scenes of the original finding,13,0.35,0,1
+scenes of the original finding,13,0.36,0,1
+scenes of the original finding,13,0.37,0,1
+scenes of the original finding,13,0.38,0,1
+scenes of the original finding,13,0.39,0,1
+scenes of the original finding,13,0.4,0,1
+scenes of the original finding,13,0.41,0,1
+scenes of the original finding,13,0.42,0,1
+scenes of the original finding,13,0.43,0,1
+scenes of the original finding,13,0.44,0,1
+scenes of the original finding,13,0.45,0,1
+scenes of the original finding,13,0.46,0,1
+scenes of the original finding,13,0.47,0,1
+scenes of the original finding,13,0.48,0,1
+scenes of the original finding,13,0.49,0,1
+scenes of the original finding,13,0.5,0,1
+scenes of the original finding,13,0.51,0,1
+scenes of the original finding,13,0.52,0,1
+scenes of the original finding,13,0.53,0,1
+scenes of the original finding,13,0.54,0,1
+scenes of the original finding,13,0.55,0,1
+scenes of the original finding,13,0.56,0,1
+scenes of the original finding,13,0.57,0,1
+scenes of the original finding,13,0.58,0,1
+scenes of the original finding,13,0.59,0,1
+scenes of the original finding,13,0.6,0,1
+scenes of the original finding,13,0.61,0,1
+scenes of the original finding,13,0.62,0,1
+scenes of the original finding,13,0.63,0,1
+scenes of the original finding,13,0.64,0,1
+scenes of the original finding,13,0.65,0,1
+scenes of the original finding,13,0.66,0,1
+scenes of the original finding,13,0.67,0,1
+scenes of the original finding,13,0.68,0,1
+scenes of the original finding,14,0.15,2,1
+scenes of the original finding,14,0.16,2,1
+scenes of the original finding,14,0.17,2,1
+scenes of the original finding,14,0.18,2,1
+scenes of the original finding,14,0.19,2,1
+scenes of the original finding,14,0.2,2,1
+scenes of the original finding,14,0.21,2,1
+scenes of the original finding,14,0.22,2,1
+scenes of the original finding,14,0.23,2,1
+scenes of the original finding,14,0.24,2,1
+scenes of the original finding,14,0.25,2,1
+scenes of the original finding,14,0.26,2,1
+scenes of the original finding,14,0.27,2,1
+scenes of the original finding,14,0.28,2,1
+scenes of the original finding,14,0.29,2,1
+scenes of the original finding,14,0.3,2,1
+scenes of the original finding,14,0.31,2,1
+scenes of the original finding,14,0.32,2,1
+scenes of the original finding,14,0.33,2,1
+scenes of the original finding,14,0.34,2,1
+scenes of the original finding,14,0.35,2,1
+scenes of the original finding,14,0.36,2,1
+scenes of the original finding,14,0.37,2,1
+scenes of the original finding,14,0.38,2,1
+scenes of the original finding,14,0.39,2,1
+scenes of the original finding,14,0.4,2,1
+scenes of the original finding,14,0.41,2,1
+scenes of the original finding,14,0.42,2,1
+scenes of the original finding,14,0.43,2,1
+scenes of the original finding,14,0.44,2,1
+scenes of the original finding,14,0.45,2,1
+scenes of the original finding,14,0.46,2,1
+scenes of the original finding,14,0.47,2,1
+scenes of the original finding,14,0.48,2,1
+scenes of the original finding,14,0.49,2,1
+scenes of the original finding,14,0.5,2,1
+scenes of the original finding,14,0.51,2,1
+scenes of the original finding,14,0.52,2,1
+scenes of the original finding,14,0.53,2,1
+scenes of the original finding,14,0.54,2,1
+scenes of the original finding,14,0.55,2,1
+scenes of the original finding,14,0.56,2,1
+scenes of the original finding,14,0.57,2,1
+scenes of the original finding,14,0.58,2,1
+scenes of the original finding,14,0.59,2,1
+scenes of the original finding,14,0.6,2,1
+scenes of the original finding,14,0.61,2,1
+scenes of the original finding,14,0.62,2,1
+scenes of the original finding,14,0.63,2,1
+scenes of the original finding,14,0.64,2,1
+scenes of the original finding,14,0.65,2,1
+scenes of the original finding,14,0.66,2,1
+scenes of the original finding,14,0.67,2,1
+scenes of the original finding,14,0.68,2,1
+scenes of the original finding,15,0.15,2,1
+scenes of the original finding,15,0.16,2,1
+scenes of the original finding,15,0.17,2,1
+scenes of the original finding,15,0.18,2,1
+scenes of the original finding,15,0.19,2,1
+scenes of the original finding,15,0.2,2,1
+scenes of the original finding,15,0.21,2,1
+scenes of the original finding,15,0.22,2,1
+scenes of the original finding,15,0.23,2,1
+scenes of the original finding,15,0.24,2,1
+scenes of the original finding,15,0.25,2,1
+scenes of the original finding,15,0.26,2,1
+scenes of the original finding,15,0.27,2,1
+scenes of the original finding,15,0.28,2,1
+scenes of the original finding,15,0.29,2,1
+scenes of the original finding,15,0.3,2,1
+scenes of the original finding,15,0.31,2,1
+scenes of the original finding,15,0.32,2,1
+scenes of the original finding,15,0.33,2,1
+scenes of the original finding,15,0.34,2,1
+scenes of the original finding,15,0.35,2,1
+scenes of the original finding,15,0.36,2,1
+scenes of the original finding,15,0.37,2,1
+scenes of the original finding,15,0.38,2,1
+scenes of the original finding,15,0.39,2,1
+scenes of the original finding,15,0.4,2,1
+scenes of the original finding,15,0.41,2,1
+scenes of the original finding,15,0.42,2,1
+scenes of the original finding,15,0.43,2,1
+scenes of the original finding,15,0.44,2,1
+scenes of the original finding,15,0.45,2,1
+scenes of the original finding,15,0.46,2,1
+scenes of the original finding,15,0.47,2,1
+scenes of the original finding,15,0.48,2,1
+scenes of the original finding,15,0.49,2,1
+scenes of the original finding,15,0.5,2,1
+scenes of the original finding,15,0.51,2,1
+scenes of the original finding,15,0.52,2,1
+scenes of the original finding,15,0.53,2,1
+scenes of the original finding,15,0.54,2,1
+scenes of the original finding,15,0.55,2,1
+scenes of the original finding,15,0.56,2,1
+scenes of the original finding,15,0.57,2,1
+scenes of the original finding,15,0.58,2,1
+scenes of the original finding,15,0.59,2,1
+scenes of the original finding,15,0.6,2,1
+scenes of the original finding,15,0.61,2,1
+scenes of the original finding,15,0.62,2,1
+scenes of the original finding,15,0.63,3,2
+scenes of the original finding,15,0.64,3,2
+scenes of the original finding,15,0.65,3,2
+scenes of the original finding,15,0.66,3,2
+scenes of the original finding,15,0.67,3,2
+scenes of the original finding,15,0.68,3,2
+scenes of the original finding,16,0.15,1,1
+scenes of the original finding,16,0.16,1,1
+scenes of the original finding,16,0.17,1,1
+scenes of the original finding,16,0.18,1,1
+scenes of the original finding,16,0.19,1,1
+scenes of the original finding,16,0.2,1,1
+scenes of the original finding,16,0.21,1,1
+scenes of the original finding,16,0.22,1,1
+scenes of the original finding,16,0.23,1,1
+scenes of the original finding,16,0.24,1,1
+scenes of the original finding,16,0.25,1,1
+scenes of the original finding,16,0.26,1,1
+scenes of the original finding,16,0.27,1,1
+scenes of the original finding,16,0.28,1,1
+scenes of the original finding,16,0.29,1,1
+scenes of the original finding,16,0.3,1,1
+scenes of the original finding,16,0.31,1,1
+scenes of the original finding,16,0.32,1,1
+scenes of the original finding,16,0.33,1,1
+scenes of the original finding,16,0.34,1,1
+scenes of the original finding,16,0.35,1,1
+scenes of the original finding,16,0.36,1,1
+scenes of the original finding,16,0.37,1,1
+scenes of the original finding,16,0.38,1,1
+scenes of the original finding,16,0.39,1,1
+scenes of the original finding,16,0.4,1,1
+scenes of the original finding,16,0.41,1,1
+scenes of the original finding,16,0.42,1,1
+scenes of the original finding,16,0.43,1,1
+scenes of the original finding,16,0.44,1,1
+scenes of the original finding,16,0.45,1,1
+scenes of the original finding,16,0.46,1,1
+scenes of the original finding,16,0.47,1,1
+scenes of the original finding,16,0.48,1,1
+scenes of the original finding,16,0.49,1,1
+scenes of the original finding,16,0.5,1,1
+scenes of the original finding,16,0.51,1,1
+scenes of the original finding,16,0.52,1,1
+scenes of the original finding,16,0.53,1,1
+scenes of the original finding,16,0.54,1,1
+scenes of the original finding,16,0.55,1,1
+scenes of the original finding,16,0.56,1,1
+scenes of the original finding,16,0.57,1,1
+scenes of the original finding,16,0.58,1,1
+scenes of the original finding,16,0.59,1,1
+scenes of the original finding,16,0.6,1,1
+scenes of the original finding,16,0.61,1,1
+scenes of the original finding,16,0.62,1,1
+scenes of the original finding,16,0.63,1,1
+scenes of the original finding,16,0.64,1,1
+scenes of the original finding,16,0.65,1,1
+scenes of the original finding,16,0.66,1,1
+scenes of the original finding,16,0.67,1,1
+scenes of the original finding,16,0.68,1,1
+scenes of the original finding,17,0.15,1,1
+scenes of the original finding,17,0.16,1,1
+scenes of the original finding,17,0.17,1,1
+scenes of the original finding,17,0.18,1,1
+scenes of the original finding,17,0.19,1,1
+scenes of the original finding,17,0.2,1,1
+scenes of the original finding,17,0.21,1,1
+scenes of the original finding,17,0.22,1,1
+scenes of the original finding,17,0.23,1,1
+scenes of the original finding,17,0.24,1,1
+scenes of the original finding,17,0.25,1,1
+scenes of the original finding,17,0.26,1,1
+scenes of the original finding,17,0.27,1,1
+scenes of the original finding,17,0.28,1,1
+scenes of the original finding,17,0.29,1,1
+scenes of the original finding,17,0.3,1,1
+scenes of the original finding,17,0.31,1,1
+scenes of the original finding,17,0.32,1,1
+scenes of the original finding,17,0.33,1,1
+scenes of the original finding,17,0.34,1,1
+scenes of the original finding,17,0.35,1,1
+scenes of the original finding,17,0.36,1,1
+scenes of the original finding,17,0.37,1,1
+scenes of the original finding,17,0.38,1,1
+scenes of the original finding,17,0.39,1,1
+scenes of the original finding,17,0.4,1,1
+scenes of the original finding,17,0.41,1,1
+scenes of the original finding,17,0.42,1,1
+scenes of the original finding,17,0.43,1,1
+scenes of the original finding,17,0.44,1,1
+scenes of the original finding,17,0.45,1,1
+scenes of the original finding,17,0.46,1,1
+scenes of the original finding,17,0.47,1,1
+scenes of the original finding,17,0.48,1,1
+scenes of the original finding,17,0.49,1,1
+scenes of the original finding,17,0.5,1,1
+scenes of the original finding,17,0.51,1,1
+scenes of the original finding,17,0.52,1,1
+scenes of the original finding,17,0.53,1,1
+scenes of the original finding,17,0.54,1,1
+scenes of the original finding,17,0.55,1,1
+scenes of the original finding,17,0.56,1,1
+scenes of the original finding,17,0.57,1,1
+scenes of the original finding,17,0.58,1,1
+scenes of the original finding,17,0.59,1,1
+scenes of the original finding,17,0.6,1,1
+scenes of the original finding,17,0.61,1,1
+scenes of the original finding,17,0.62,1,1
+scenes of the original finding,17,0.63,1,1
+scenes of the original finding,17,0.64,1,1
+scenes of the original finding,17,0.65,1,1
+scenes of the original finding,17,0.66,1,1
+scenes of the original finding,17,0.67,1,1
+scenes of the original finding,17,0.68,1,1
+scenes of the original finding,18,0.15,0,1
+scenes of the original finding,18,0.16,0,1
+scenes of the original finding,18,0.17,0,1
+scenes of the original finding,18,0.18,0,1
+scenes of the original finding,18,0.19,1,2
+scenes of the original finding,18,0.2,1,2
+scenes of the original finding,18,0.21,1,2
+scenes of the original finding,18,0.22,1,2
+scenes of the original finding,18,0.23,1,2
+scenes of the original finding,18,0.24,1,2
+scenes of the original finding,18,0.25,1,2
+scenes of the original finding,18,0.26,1,2
+scenes of the original finding,18,0.27,1,2
+scenes of the original finding,18,0.28,1,2
+scenes of the original finding,18,0.29,1,2
+scenes of the original finding,18,0.3,1,2
+scenes of the original finding,18,0.31,1,3
+scenes of the original finding,18,0.32,1,3
+scenes of the original finding,18,0.33,1,3
+scenes of the original finding,18,0.34,1,3
+scenes of the original finding,18,0.35,1,3
+scenes of the original finding,18,0.36,1,3
+scenes of the original finding,18,0.37,1,3
+scenes of the original finding,18,0.38,1,3
+scenes of the original finding,18,0.39,0,4
+scenes of the original finding,18,0.4,0,4
+scenes of the original finding,18,0.41,0,4
+scenes of the original finding,18,0.42,0,4
+scenes of the original finding,18,0.43,0,4
+scenes of the original finding,18,0.44,0,4
+scenes of the original finding,18,0.45,0,4
+scenes of the original finding,18,0.46,0,4
+scenes of the original finding,18,0.47,0,4
+scenes of the original finding,18,0.48,0,4
+scenes of the original finding,18,0.49,0,4
+scenes of the original finding,18,0.5,0,4
+scenes of the original finding,18,0.51,0,4
+scenes of the original finding,18,0.52,0,4
+scenes of the original finding,18,0.53,0,4
+scenes of the original finding,18,0.54,0,4
+scenes of the original finding,18,0.55,0,4
+scenes of the original finding,18,0.56,0,4
+scenes of the original finding,18,0.57,0,4
+scenes of the original finding,18,0.58,0,4
+scenes of the original finding,18,0.59,0,4
+scenes of the original finding,18,0.6,0,4
+scenes of the original finding,18,0.61,0,4
+scenes of the original finding,18,0.62,0,4
+scenes of the original finding,18,0.63,0,4
+scenes of the original finding,18,0.64,0,4
+scenes of the original finding,18,0.65,0,4
+scenes of the original finding,18,0.66,0,4
+scenes of the original finding,18,0.67,0,4
+scenes of the original finding,18,0.68,0,4
+scenes of the original finding,19,0.15,1,1
+scenes of the original finding,19,0.16,1,1
+scenes of the original finding,19,0.17,1,1
+scenes of the original finding,19,0.18,1,1
+scenes of the original finding,19,0.19,1,1
+scenes of the original finding,19,0.2,1,1
+scenes of the original finding,19,0.21,1,1
+scenes of the original finding,19,0.22,1,1
+scenes of the original finding,19,0.23,1,1
+scenes of the original finding,19,0.24,1,1
+scenes of the original finding,19,0.25,1,1
+scenes of the original finding,19,0.26,1,1
+scenes of the original finding,19,0.27,1,1
+scenes of the original finding,19,0.28,1,1
+scenes of the original finding,19,0.29,1,1
+scenes of the original finding,19,0.3,1,1
+scenes of the original finding,19,0.31,1,1
+scenes of the original finding,19,0.32,1,1
+scenes of the original finding,19,0.33,1,1
+scenes of the original finding,19,0.34,1,1
+scenes of the original finding,19,0.35,1,1
+scenes of the original finding,19,0.36,1,1
+scenes of the original finding,19,0.37,1,1
+scenes of the original finding,19,0.38,1,1
+scenes of the original finding,19,0.39,1,1
+scenes of the original finding,19,0.4,1,1
+scenes of the original finding,19,0.41,1,1
+scenes of the original finding,19,0.42,1,1
+scenes of the original finding,19,0.43,1,1
+scenes of the original finding,19,0.44,1,1
+scenes of the original finding,19,0.45,1,1
+scenes of the original finding,19,0.46,1,1
+scenes of the original finding,19,0.47,1,1
+scenes of the original finding,19,0.48,1,1
+scenes of the original finding,19,0.49,1,1
+scenes of the original finding,19,0.5,1,1
+scenes of the original finding,19,0.51,1,1
+scenes of the original finding,19,0.52,1,1
+scenes of the original finding,19,0.53,1,1
+scenes of the original finding,19,0.54,1,1
+scenes of the original finding,19,0.55,1,1
+scenes of the original finding,19,0.56,1,1
+scenes of the original finding,19,0.57,1,1
+scenes of the original finding,19,0.58,1,1
+scenes of the original finding,19,0.59,1,1
+scenes of the original finding,19,0.6,1,1
+scenes of the original finding,19,0.61,1,1
+scenes of the original finding,19,0.62,2,2
+scenes of the original finding,19,0.63,2,2
+scenes of the original finding,19,0.64,2,3
+scenes of the original finding,19,0.65,2,3
+scenes of the original finding,19,0.66,2,3
+scenes of the original finding,19,0.67,2,3
+scenes of the original finding,19,0.68,2,4
+scenes of the original finding,20,0.15,0,1
+scenes of the original finding,20,0.16,0,1
+scenes of the original finding,20,0.17,0,1
+scenes of the original finding,20,0.18,0,1
+scenes of the original finding,20,0.19,0,1
+scenes of the original finding,20,0.2,0,1
+scenes of the original finding,20,0.21,0,1
+scenes of the original finding,20,0.22,0,1
+scenes of the original finding,20,0.23,0,1
+scenes of the original finding,20,0.24,1,2
+scenes of the original finding,20,0.25,1,3
+scenes of the original finding,20,0.26,1,3
+scenes of the original finding,20,0.27,1,3
+scenes of the original finding,20,0.28,1,3
+scenes of the original finding,20,0.29,1,3
+scenes of the original finding,20,0.3,1,3
+scenes of the original finding,20,0.31,1,3
+scenes of the original finding,20,0.32,1,3
+scenes of the original finding,20,0.33,1,3
+scenes of the original finding,20,0.34,1,3
+scenes of the original finding,20,0.35,1,3
+scenes of the original finding,20,0.36,1,3
+scenes of the original finding,20,0.37,1,3
+scenes of the original finding,20,0.38,1,3
+scenes of the original finding,20,0.39,1,3
+scenes of the original finding,20,0.4,1,3
+scenes of the original finding,20,0.41,1,3
+scenes of the original finding,20,0.42,1,3
+scenes of the original finding,20,0.43,1,3
+scenes of the original finding,20,0.44,1,3
+scenes of the original finding,20,0.45,1,3
+scenes of the original finding,20,0.46,1,3
+scenes of the original finding,20,0.47,1,3
+scenes of the original finding,20,0.48,1,3
+scenes of the original finding,20,0.49,1,3
+scenes of the original finding,20,0.5,1,3
+scenes of the original finding,20,0.51,1,4
+scenes of the original finding,20,0.52,1,4
+scenes of the original finding,20,0.53,1,4
+scenes of the original finding,20,0.54,1,4
+scenes of the original finding,20,0.55,1,4
+scenes of the original finding,20,0.56,1,4
+scenes of the original finding,20,0.57,1,4
+scenes of the original finding,20,0.58,1,4
+scenes of the original finding,20,0.59,1,4
+scenes of the original finding,20,0.6,1,4
+scenes of the original finding,20,0.61,1,4
+scenes of the original finding,20,0.62,1,4
+scenes of the original finding,20,0.63,1,4
+scenes of the original finding,20,0.64,1,4
+scenes of the original finding,20,0.65,1,4
+scenes of the original finding,20,0.66,1,4
+scenes of the original finding,20,0.67,1,4
+scenes of the original finding,20,0.68,1,4
+scenes of the original finding,21,0.15,3,1
+scenes of the original finding,21,0.16,3,1
+scenes of the original finding,21,0.17,3,1
+scenes of the original finding,21,0.18,3,1
+scenes of the original finding,21,0.19,3,1
+scenes of the original finding,21,0.2,3,1
+scenes of the original finding,21,0.21,3,1
+scenes of the original finding,21,0.22,3,1
+scenes of the original finding,21,0.23,3,1
+scenes of the original finding,21,0.24,3,1
+scenes of the original finding,21,0.25,3,1
+scenes of the original finding,21,0.26,3,1
+scenes of the original finding,21,0.27,3,1
+scenes of the original finding,21,0.28,3,1
+scenes of the original finding,21,0.29,3,1
+scenes of the original finding,21,0.3,3,1
+scenes of the original finding,21,0.31,3,1
+scenes of the original finding,21,0.32,3,1
+scenes of the original finding,21,0.33,3,1
+scenes of the original finding,21,0.34,3,1
+scenes of the original finding,21,0.35,3,1
+scenes of the original finding,21,0.36,3,1
+scenes of the original finding,21,0.37,3,1
+scenes of the original finding,21,0.38,3,1
+scenes of the original finding,21,0.39,3,1
+scenes of the original finding,21,0.4,4,2
+scenes of the original finding,21,0.41,4,2
+scenes of the original finding,21,0.42,4,2
+scenes of the original finding,21,0.43,4,2
+scenes of the original finding,21,0.44,4,2
+scenes of the original finding,21,0.45,4,2
+scenes of the original finding,21,0.46,4,2
+scenes of the original finding,21,0.47,4,2
+scenes of the original finding,21,0.48,4,2
+scenes of the original finding,21,0.49,4,2
+scenes of the original finding,21,0.5,4,2
+scenes of the original finding,21,0.51,4,2
+scenes of the original finding,21,0.52,4,2
+scenes of the original finding,21,0.53,4,2
+scenes of the original finding,21,0.54,4,3
+scenes of the original finding,21,0.55,4,3
+scenes of the original finding,21,0.56,4,3
+scenes of the original finding,21,0.57,4,3
+scenes of the original finding,21,0.58,4,3
+scenes of the original finding,21,0.59,4,3
+scenes of the original finding,21,0.6,4,3
+scenes of the original finding,21,0.61,5,4
+scenes of the original finding,21,0.62,5,4
+scenes of the original finding,21,0.63,5,4
+scenes of the original finding,21,0.64,5,4
+scenes of the original finding,21,0.65,5,4
+scenes of the original finding,21,0.66,5,4
+scenes of the original finding,21,0.67,5,5
+scenes of the original finding,21,0.68,5,5
+scenes of the original finding,22,0.15,6,1
+scenes of the original finding,22,0.16,6,1
+scenes of the original finding,22,0.17,6,1
+scenes of the original finding,22,0.18,6,1
+scenes of the original finding,22,0.19,6,1
+scenes of the original finding,22,0.2,6,1
+scenes of the original finding,22,0.21,6,1
+scenes of the original finding,22,0.22,6,1
+scenes of the original finding,22,0.23,6,1
+scenes of the original finding,22,0.24,6,1
+scenes of the original finding,22,0.25,6,1
+scenes of the original finding,22,0.26,6,1
+scenes of the original finding,22,0.27,6,1
+scenes of the original finding,22,0.28,6,1
+scenes of the original finding,22,0.29,6,1
+scenes of the original finding,22,0.3,6,1
+scenes of the original finding,22,0.31,6,1
+scenes of the original finding,22,0.32,6,1
+scenes of the original finding,22,0.33,6,1
+scenes of the original finding,22,0.34,6,1
+scenes of the original finding,22,0.35,6,1
+scenes of the original finding,22,0.36,6,1
+scenes of the original finding,22,0.37,6,1
+scenes of the original finding,22,0.38,6,1
+scenes of the original finding,22,0.39,6,1
+scenes of the original finding,22,0.4,6,1
+scenes of the original finding,22,0.41,6,1
+scenes of the original finding,22,0.42,6,1
+scenes of the original finding,22,0.43,6,1
+scenes of the original finding,22,0.44,6,1
+scenes of the original finding,22,0.45,6,1
+scenes of the original finding,22,0.46,6,1
+scenes of the original finding,22,0.47,6,1
+scenes of the original finding,22,0.48,7,2
+scenes of the original finding,22,0.49,7,2
+scenes of the original finding,22,0.5,7,2
+scenes of the original finding,22,0.51,7,2
+scenes of the original finding,22,0.52,7,2
+scenes of the original finding,22,0.53,7,2
+scenes of the original finding,22,0.54,7,2
+scenes of the original finding,22,0.55,7,2
+scenes of the original finding,22,0.56,7,2
+scenes of the original finding,22,0.57,7,2
+scenes of the original finding,22,0.58,7,2
+scenes of the original finding,22,0.59,7,2
+scenes of the original finding,22,0.6,7,2
+scenes of the original finding,22,0.61,7,2
+scenes of the original finding,22,0.62,7,2
+scenes of the original finding,22,0.63,7,2
+scenes of the original finding,22,0.64,7,3
+scenes of the original finding,22,0.65,7,3
+scenes of the original finding,22,0.66,7,3
+scenes of the original finding,22,0.67,7,3
+scenes of the original finding,22,0.68,7,3
+scenes of the original finding,23,0.15,1,1
+scenes of the original finding,23,0.16,1,1
+scenes of the original finding,23,0.17,1,1
+scenes of the original finding,23,0.18,1,1
+scenes of the original finding,23,0.19,1,1
+scenes of the original finding,23,0.2,1,1
+scenes of the original finding,23,0.21,1,1
+scenes of the original finding,23,0.22,1,1
+scenes of the original finding,23,0.23,1,1
+scenes of the original finding,23,0.24,1,1
+scenes of the original finding,23,0.25,1,1
+scenes of the original finding,23,0.26,1,1
+scenes of the original finding,23,0.27,1,1
+scenes of the original finding,23,0.28,1,1
+scenes of the original finding,23,0.29,1,1
+scenes of the original finding,23,0.3,1,1
+scenes of the original finding,23,0.31,1,1
+scenes of the original finding,23,0.32,1,1
+scenes of the original finding,23,0.33,1,2
+scenes of the original finding,23,0.34,1,2
+scenes of the original finding,23,0.35,1,2
+scenes of the original finding,23,0.36,1,3
+scenes of the original finding,23,0.37,1,3
+scenes of the original finding,23,0.38,1,3
+scenes of the original finding,23,0.39,1,3
+scenes of the original finding,23,0.4,1,3
+scenes of the original finding,23,0.41,1,4
+scenes of the original finding,23,0.42,1,4
+scenes of the original finding,23,0.43,1,4
+scenes of the original finding,23,0.44,2,5
+scenes of the original finding,23,0.45,2,5
+scenes of the original finding,23,0.46,2,5
+scenes of the original finding,23,0.47,2,5
+scenes of the original finding,23,0.48,2,5
+scenes of the original finding,23,0.49,2,5
+scenes of the original finding,23,0.5,2,5
+scenes of the original finding,23,0.51,2,5
+scenes of the original finding,23,0.52,2,5
+scenes of the original finding,23,0.53,2,6
+scenes of the original finding,23,0.54,2,6
+scenes of the original finding,23,0.55,2,6
+scenes of the original finding,23,0.56,2,6
+scenes of the original finding,23,0.57,2,6
+scenes of the original finding,23,0.58,2,6
+scenes of the original finding,23,0.59,2,6
+scenes of the original finding,23,0.6,2,6
+scenes of the original finding,23,0.61,2,6
+scenes of the original finding,23,0.62,2,6
+scenes of the original finding,23,0.63,2,6
+scenes of the original finding,23,0.64,2,6
+scenes of the original finding,23,0.65,2,6
+scenes of the original finding,23,0.66,2,6
+scenes of the original finding,23,0.67,2,6
+scenes of the original finding,23,0.68,2,6
+scenes of the original finding,24,0.15,2,1
+scenes of the original finding,24,0.16,2,1
+scenes of the original finding,24,0.17,2,1
+scenes of the original finding,24,0.18,2,1
+scenes of the original finding,24,0.19,2,1
+scenes of the original finding,24,0.2,2,1
+scenes of the original finding,24,0.21,2,1
+scenes of the original finding,24,0.22,2,1
+scenes of the original finding,24,0.23,2,1
+scenes of the original finding,24,0.24,2,1
+scenes of the original finding,24,0.25,2,1
+scenes of the original finding,24,0.26,2,1
+scenes of the original finding,24,0.27,2,1
+scenes of the original finding,24,0.28,2,1
+scenes of the original finding,24,0.29,2,1
+scenes of the original finding,24,0.3,2,1
+scenes of the original finding,24,0.31,2,1
+scenes of the original finding,24,0.32,2,1
+scenes of the original finding,24,0.33,2,1
+scenes of the original finding,24,0.34,2,1
+scenes of the original finding,24,0.35,2,1
+scenes of the original finding,24,0.36,2,1
+scenes of the original finding,24,0.37,2,1
+scenes of the original finding,24,0.38,2,1
+scenes of the original finding,24,0.39,2,1
+scenes of the original finding,24,0.4,2,1
+scenes of the original finding,24,0.41,2,1
+scenes of the original finding,24,0.42,2,1
+scenes of the original finding,24,0.43,2,1
+scenes of the original finding,24,0.44,2,1
+scenes of the original finding,24,0.45,2,1
+scenes of the original finding,24,0.46,2,1
+scenes of the original finding,24,0.47,2,1
+scenes of the original finding,24,0.48,2,1
+scenes of the original finding,24,0.49,2,1
+scenes of the original finding,24,0.5,2,1
+scenes of the original finding,24,0.51,2,1
+scenes of the original finding,24,0.52,2,1
+scenes of the original finding,24,0.53,2,1
+scenes of the original finding,24,0.54,2,1
+scenes of the original finding,24,0.55,2,1
+scenes of the original finding,24,0.56,2,1
+scenes of the original finding,24,0.57,2,1
+scenes of the original finding,24,0.58,3,2
+scenes of the original finding,24,0.59,3,2
+scenes of the original finding,24,0.6,3,2
+scenes of the original finding,24,0.61,3,2
+scenes of the original finding,24,0.62,3,2
+scenes of the original finding,24,0.63,3,2
+scenes of the original finding,24,0.64,3,2
+scenes of the original finding,24,0.65,3,2
+scenes of the original finding,24,0.66,3,2
+scenes of the original finding,24,0.67,3,2
+scenes of the original finding,24,0.68,3,2
