@@ -35,6 +35,8 @@ Neither is a certificate for an interval. Heights between the tested ones are un
 
 `p1b-table-v1` showed that 79% of the kept sets end with "no order can begin". For its 104 pairs: which objects can leave one after another, if they may be taken *out of the shelf*, and how many have to leave before some sampled carry of the target is free? Slow postures and two more rounds of IK starts are included. If more than five are needed, the limit of the task is the reason. If no set is enough, the sampled motions are. If at most five are enough, the failure lies in where to put things. Statements about samples, not proofs.
 
+**Added on 2026-12-27, after 88 of the 104 pairs of C were read and before any run of this part.** Of the failed pairs, about two thirds need at most five objects gone. For the first 14 of these in hash order, M7X runs with four times the budget (374.9 CPU s, seed 1, a continuation of the run X of `p1b-table-v1`). If most of them are solved, more search helps and an order of the choices has something to win. If hardly any is, neither does. Descriptive, cap 1.6 CPU h.
+
 ## Limits
 
 Cap: 3.5 CPU h for A, B and C.
