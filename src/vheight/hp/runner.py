@@ -184,9 +184,10 @@ def total_cpu():
     return sum(u.ru_utime + u.ru_stime for u in usage)
 
 
-def work(item, ctx):
+def work(item, ctx, method=None, **options):
     """Run one job in the child. -> (row fields, trace or None). A method sees ``witness.query`` output
-    and its own frozen record; private directories are closed before it starts."""
+    and its own frozen record; private directories are closed before it starts. ``method`` and ``options``: for the
+    runners of the projects, which give their own names to variants of a method and pass their own ``use``."""
     from . import heights, witness
     if ctx["allow_untested"]:                     # development only: ``Hypothetical`` has no such option
         heights.REGION = heights.PLAUSIBLE
@@ -205,9 +206,9 @@ def work(item, ctx):
     from .plan import solve
     for folder in ctx["denied"]:
         witness.deny(folder)
-    result = solve(asked["view"], asked["h"], asked["budget_s"], asked["seed"], item["what"], record=record,
+    result = solve(asked["view"], asked["h"], asked["budget_s"], asked["seed"], method or item["what"], record=record,
                    ceiling_relaxed=item["ceiling_relaxed"], allow_untested=ctx["allow_untested"],
-                   **{k: item[k] for k in ("max_moves", "first_only") if k in item})
+                   **{k: item[k] for k in ("max_moves", "first_only") if k in item}, **options)
     return result, result.pop("trace")
 
 
@@ -460,14 +461,14 @@ def status(out):
 # ------------------------------------------------------------------------------------------ CLI
 
 
-def parser():
+def parser(methods=ALL_METHODS):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     a = sp.add_parser("run")
     for name in ("scenes", "roots", "witness", "out"):
         a.add_argument("--" + name, type=Path, required=True)
     a.add_argument("--jobs", type=Path, help="job list instead of the methods")
-    a.add_argument("--methods", nargs="+", default=list(METHODS), choices=ALL_METHODS)
+    a.add_argument("--methods", nargs="+", default=list(METHODS), choices=methods)
     a.add_argument("--budget", type=float, default=BUDGET)
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--cores", type=lambda s: [int(v) for v in s.split(",")], default=[4, 5, 6, 7])
@@ -516,8 +517,9 @@ def write_jobs(args):
     return 0
 
 
-def main(argv=None):
-    args = parser().parse_args(argv)
+def main(argv=None, *, function=work, methods=ALL_METHODS):
+    """``function`` and ``methods``: a project runs its own variants with the same scheduling, limits and records."""
+    args = parser(methods).parse_args(argv)
     if args.cmd == "status":
         print(json.dumps(status(args.out), indent=1, sort_keys=True))
         return 0
@@ -561,7 +563,7 @@ def main(argv=None):
     ctx = {"roots": args.roots, "bank": bank, "root_sha256": {s["root_id"]: s["root_sha256"] for s in scenes},
            "allow_untested": args.allow_untested,
            "denied": [args.witness, args.roots, args.scenes, args.out / "rows.jsonl", args.out / "traces"]}
-    return Runner(args, units, ctx, extra, provenance).run()
+    return Runner(args, units, ctx, extra, provenance, function).run()
 
 
 if __name__ == "__main__":

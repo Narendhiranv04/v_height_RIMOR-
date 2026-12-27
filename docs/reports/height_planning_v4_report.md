@@ -155,7 +155,7 @@ M7S finds no plan in 52 of 332 crowded pairs. All 52 end at the time limit, 50 a
 
 - "Same software" means the same motion code, IK, margins, executor and replay, not the same work (section 3).
 - The gain in time is shown for up to five relocations. Nobody has shown that a real task allows that many.
-- Seconds depend on the load of the server. A later check ran 1.2 to 1.5 times slower with the same plans, and one pair near the time limit was then not solved ([review](HP4_R_review.md#repeated-runs-with-the-final-code)). Ratios come from runs back to back.
+- Seconds depend on the type of core. A later check, on a slower core of the same server, ran 1.2 to 1.5 times slower with the same plans, and one pair near the time limit was then not solved ([review](HP4_R_review.md#repeated-runs-with-the-final-code)). Ratios come from runs back to back.
 - No run against REAP or another published planner. The baselines are my own.
 - The hardest scenes are random crowded layouts. How often such shelves occur is unknown.
 - Interval statistics cover *straight* carries of the target, which verified plans beat in a third of the cases, and postures found from five sampled heights. A missing posture is a miss of the sampling.

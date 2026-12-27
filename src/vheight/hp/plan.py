@@ -205,7 +205,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     use.warm()
     if method in LEARNED:
         use.weights(method)                                      # loading the weights is not part of a query
-    clock = Clock(budget_s)
+    clock = getattr(use, "Clock", Clock)(budget_s)                  # a project may count its time in another way
     best, incumbents, candidates, furthest = None, [], [], None
     executor = stream = hypo = layer = None
     replay_cpu, rejected, stop = 0.0, 0, None

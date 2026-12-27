@@ -133,6 +133,7 @@ Measurements of the networks themselves are kept with the private system. This s
 
 ## 9. Limits
 
+- The low-shelf track used a slower type of core than the other tracks. Methods of one track can be compared in seconds, tracks cannot (correction of 2026-12-27).
 - R0 is RIMOR's decision rule inside my executor, not RIMOR's own evaluation. RIMOR returns to a reference posture between groups and does not try a second plan. "First plan works" is the closest counterpart of its success rate, and is not equal to it.
 - Networks: one training recipe, one of three training seeds in the planner, no new tuning of its decisions.
 - *Where the gain comes from is not cleanly separated.* 19 of the 21 pairs that R4 gains over R0 end with a plan of its second stage. But RIMOR orders the choices there, and R2t, without that stage, solves 8 of the 21. The sound statement is that M7X solves all 21 without RIMOR.

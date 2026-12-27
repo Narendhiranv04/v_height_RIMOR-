@@ -9,7 +9,7 @@ Decision of the project owner, 2026-12-27. One repository, two independent lines
 | Main methods | R0 to R4 | M6G, M7S, M7X |
 | Protocols | [`rimor-hr-v1`](../protocols/rimor_height_v1.md) | [`rimor-hp-v1`](../protocols/height_planning_v1.md) to [`v4`](../protocols/height_planning_v4.md) |
 | Reports | [RIMOR study](../reports/rimor_height_v1_report.md) | [fourth study](../reports/height_planning_v4_report.md), and v1 to v3 |
-| Log | section "Log" of its document | section "Log" of its document |
+| Log | [docs/p1a/LOG.md](../p1a/LOG.md) on its branch | [docs/p1b/LOG.md](../p1b/LOG.md) on its branch |
 
 Neither is subordinate to the other. The common history up to the split is in the [research log](../RESEARCH_LOG.md).
 
@@ -30,27 +30,25 @@ Arm and shelf model, motions, IK, collision checks, executor, replay, scene gene
 | 1A | the learned part (`rimor.py`, `teach.py`) is private and ignored by Git; public: tables of `trajectory.py` for R methods |
 | 1B | `obstruct.py`, `shadow.py`, `planar.py`, `critical.py`, `tracks.py`, `mechanism.py`, `intervals.py` |
 
-`tests/test_hp_projects.py` fails if a module of 1B loads learned code. RIMOR's networks and code are private. Pages of 1A keep to results and leave out how the system works inside. The full versions are kept privately. A new worktree for 1A needs the private modules copied in.
+`tests/test_hp_projects.py` fails if a module of 1B loads learned code. RIMOR's networks and code are private. Pages of 1A keep to results and leave out how the system works inside. The full versions are kept privately.
 
-## Recommended branches and worktrees
+## Branches and worktrees
 
-Proposal for the next sessions. **Nothing of this has been created.**
+Created on 2026-12-27. Work on both projects continues here.
 
 ```
 main                                 untouched
-└─ hp-v4-matched-search              this branch: end of the common history, no further work on it
-   ├─ height-shared                  fixes to shared code only; small, tested, merged into both
-   ├─ p1a-rimor-height               worktree ../v_height_1A   new code in src/vheight/p1a
-   └─ p1b-height-intervals           worktree ../v_height_1B   new code in src/vheight/p1b
-```
-
-```bash
-git branch height-shared hp-v4-matched-search
-git worktree add -b p1a-rimor-height     ../v_height_1A hp-v4-matched-search
-git worktree add -b p1b-height-intervals ../v_height_1B hp-v4-matched-search
+└─ hp-v4-matched-search              end of the common history, kept as it is
+   └─ height-shared                  fixes to shared code and rules only; small, tested, merged into both
+      ├─ p1a-rimor-height            worktree ../v_height_1A   code in src/vheight/p1a
+      └─ p1b-height-intervals        worktree ../v_height_1B   code in src/vheight/p1b
 ```
 
 - One session per worktree. 1A and 1B never merge into each other. A component moves from 1B to 1A by a pinned commit, named in the protocol of 1A.
-- Each project has its own protocol names (`p1a-…`, `p1b-…`), scene salts, seeds and server directory, so that neither opens scenes of the other.
-- The two projects share one limit of workers on the server. Whoever starts a campaign writes cores and end time into the task log.
-- Moving old files into new folders is not worth it now: the frozen protocols name paths and commits.
+- Each project has its own protocols (`p1a-…`, `p1b-…`), research log (`docs/p1a/LOG.md`, `docs/p1b/LOG.md`), scene salts, development scenes and server directory.
+- The two projects share one limit of workers on the server. Whoever starts a campaign writes cores and end time into the task log. The processor has two types of core: **all runs whose seconds are compared use the same type** (cores 0 to 7 are the fast ones).
+- The worktree of 1A holds private modules. They are listed in `.gitignore`. Check with `git check-ignore` before copying a new one.
+- Moving old files into new folders is not worth it: the frozen protocols name paths and commits.
+- At the end of an assignment both project branches are pushed and checked, `height-shared` if it has reviewed changes. `private-*` branches are never pushed.
+
+To open a session: `cd ../v_height_1A` or `cd ../v_height_1B`, start Claude there, and let it read `AGENTS.md`, this page, the document of its project and the log of its project.
