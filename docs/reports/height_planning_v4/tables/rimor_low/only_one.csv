@@ -1,0 +1,10 @@
+solved_by,missed_by,stratum,relocations,pairs
+R4u,R4n,random,2,2
+R4u,R4n,random,3,5
+R4n,R0,random,1,2
+R4n,R0,random,2,6
+R4n,R0,random,3,13
+R0,R4n,random,3,1
+R4u,R0,random,1,2
+R4u,R0,random,2,8
+R4u,R0,random,3,17

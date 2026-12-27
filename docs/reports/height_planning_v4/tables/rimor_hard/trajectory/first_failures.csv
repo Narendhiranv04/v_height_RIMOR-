@@ -1,0 +1,4 @@
+method,pairs,first_fails,nothing_moved_but_target_blocked,target_blocked_after_moves,a_move_failed,works_dense,works_upstream,works_0.15_to_0.31_m,works_0.31_to_0.47_m,works_0.47_to_0.63_m,works_0.63_to_0.69_m
+R4,120,50,44,4,2,0.5957,0.5385,0.5526,0.6389,0.6571,0.2727
+M7X,120,52,46,1,5,0.5532,0.6154,0.5789,0.6389,0.6,0.1818
+R3l,120,52,45,5,2,0.5745,0.5385,0.5263,0.6389,0.6571,0.1818

@@ -1,0 +1,69 @@
+what,new,old,relation,pairs,share
+first candidate,R4,M7X,both unguided,8,0.0392
+first candidate,R4,M7X,other destinations,60,0.2941
+first candidate,R4,M7X,other set of objects,54,0.2647
+first candidate,R4,M7X,same plan,82,0.402
+verified plan,R4,M7X,none,6,0.0294
+verified plan,R4,M7X,other destinations,62,0.3039
+verified plan,R4,M7X,other set of objects,54,0.2647
+verified plan,R4,M7X,same plan,82,0.402
+first candidate,R4,R0,other destinations,22,0.1078
+first candidate,R4,R0,other set of objects,118,0.5784
+first candidate,R4,R0,same plan,64,0.3137
+verified plan,R4,R0,none,6,0.0294
+verified plan,R4,R0,one has none,21,0.1029
+verified plan,R4,R0,other destinations,24,0.1176
+verified plan,R4,R0,other set of objects,76,0.3725
+verified plan,R4,R0,same plan,77,0.3775
+first candidate,R0h,R0b,other destinations,44,0.2157
+first candidate,R0h,R0b,other set of objects,80,0.3922
+first candidate,R0h,R0b,same plan,80,0.3922
+verified plan,R0h,R0b,none,19,0.0931
+verified plan,R0h,R0b,one has none,5,0.0245
+verified plan,R0h,R0b,other destinations,59,0.2892
+verified plan,R0h,R0b,other order,2,0.0098
+verified plan,R0h,R0b,other set of objects,58,0.2843
+verified plan,R0h,R0b,same plan,61,0.299
+first candidate,R0b,R0,other destinations,44,0.2157
+first candidate,R0b,R0,other set of objects,111,0.5441
+first candidate,R0b,R0,same plan,49,0.2402
+verified plan,R0b,R0,none,15,0.0735
+verified plan,R0b,R0,one has none,18,0.0882
+verified plan,R0b,R0,other destinations,57,0.2794
+verified plan,R0b,R0,other set of objects,72,0.3529
+verified plan,R0b,R0,same plan,42,0.2059
+first candidate,R0s,R0b,other destinations,58,0.2843
+first candidate,R0s,R0b,other order,1,0.0049
+first candidate,R0s,R0b,other set of objects,53,0.2598
+first candidate,R0s,R0b,same plan,92,0.451
+verified plan,R0s,R0b,none,19,0.0931
+verified plan,R0s,R0b,one has none,7,0.0343
+verified plan,R0s,R0b,other destinations,60,0.2941
+verified plan,R0s,R0b,other order,3,0.0147
+verified plan,R0s,R0b,other set of objects,38,0.1863
+verified plan,R0s,R0b,same plan,77,0.3775
+first candidate,R4h,R4,both unguided,8,0.0392
+first candidate,R4h,R4,other destinations,63,0.3088
+first candidate,R4h,R4,other set of objects,55,0.2696
+first candidate,R4h,R4,same plan,78,0.3824
+verified plan,R4h,R4,none,6,0.0294
+verified plan,R4h,R4,one has none,1,0.0049
+verified plan,R4h,R4,other destinations,65,0.3186
+verified plan,R4h,R4,other set of objects,57,0.2794
+verified plan,R4h,R4,same plan,75,0.3676
+first candidate,R2t,M7X,other destinations,42,0.2059
+first candidate,R2t,M7X,other set of objects,91,0.4461
+first candidate,R2t,M7X,same plan,71,0.348
+verified plan,R2t,M7X,none,6,0.0294
+verified plan,R2t,M7X,one has none,14,0.0686
+verified plan,R2t,M7X,other destinations,47,0.2304
+verified plan,R2t,M7X,other set of objects,68,0.3333
+verified plan,R2t,M7X,same plan,69,0.3382
+first candidate,R1t,R0,other destinations,22,0.1078
+first candidate,R1t,R0,other set of objects,119,0.5833
+first candidate,R1t,R0,same plan,63,0.3088
+verified plan,R1t,R0,none,25,0.1225
+verified plan,R1t,R0,one has none,6,0.0294
+verified plan,R1t,R0,other destinations,25,0.1225
+verified plan,R1t,R0,other set of objects,71,0.348
+verified plan,R1t,R0,same plan,77,0.3775

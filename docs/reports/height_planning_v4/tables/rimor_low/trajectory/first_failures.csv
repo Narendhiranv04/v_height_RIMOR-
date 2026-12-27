@@ -1,0 +1,4 @@
+method,pairs,first_fails,nothing_moved_but_target_blocked,target_blocked_after_moves,a_move_failed,works_random,works_upstream,works_0.15_to_0.31_m,works_0.31_to_0.47_m,works_0.47_to_0.63_m,works_0.63_to_0.69_m
+R4u,204,24,8,9,7,0.85,1,0.8544,0.9109,,
+R4n,204,51,18,11,22,0.6937,0.9545,0.6699,0.8317,,
+R0,204,93,12,12,69,0.45,0.8864,0.5243,0.5644,,

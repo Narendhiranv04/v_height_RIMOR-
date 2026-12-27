@@ -1,0 +1,4 @@
+new,old,pairs,mean_new_s,mean_old_s,mean_best_of_both_s,first_works_new,first_works_old,first_works_either,old_solved_time_s,old_solved_guidance_s,only_new_solves,of_these_by_rimor,of_these_by_obstruction_search,of_these_unguided
+R4u,R4n,204,9.5476,12.7296,9.1609,180,153,184,8.5548,0.9322,7,0,7,0
+R4n,R0,204,12.7296,22.205,11.2318,153,111,162,9.8749,0.104,21,3,18,0
+R4u,R0,204,9.5476,22.205,8.6761,180,111,182,9.8749,0.104,27,6,21,0

@@ -1,0 +1,4 @@
+method,pairs,candidates_mean,different_sets_mean,steps_planned_mean,guidance_s_mean,ik_rows_mean,solved_by_all,relocations_mean,motion_s_mean,time_s_mean
+R4,120,9.7333,6.875,13.8917,14.0559,30990.525,102,3.2549,71.4555,13.0967
+M7X,120,9.9667,6.9833,14.0167,14.3673,30742.35,102,3.1569,69.6912,12.4263
+R3l,120,9.8083,6.8833,13.9333,14.374,30612.4833,102,3.1275,69.5951,13.1669

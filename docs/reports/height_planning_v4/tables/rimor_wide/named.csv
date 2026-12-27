@@ -1,0 +1,4 @@
+test,new,old,kind,value,low,high,level
+coverage,R4,R0,difference,0.1029,0.0539,0.1569,98.3333
+first candidate,R0h,R0b,difference,-0.0196,-0.0833,0.0441,98.3333
+time,R4,M7X,ratio,1.0673,0.9565,1.1835,98.3333

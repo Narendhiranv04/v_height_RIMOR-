@@ -1,0 +1,4 @@
+new,old,pairs,scenes,mean_new_s,mean_old_s,ratio,low97.5,high97.5,solved_new,solved_old,coverage_diff,coverage_low97.5,coverage_high97.5,coverage_condition,faster,useful,only_new,only_old,scenes_with_loss,scenes_lost_at_most97.5,saving_s,scenes_faster,scenes_slower,pairs_faster,pairs_slower,median_scene_ratio,geometric_scene_ratio,both_solved,ratio_both_solved,saving_from_top3_scenes
+R4u,R4n,204,204,9.5476,12.7296,0.75,0.6316,0.8779,201,194,0.0343,0.0098,0.0686,True,True,True,7,0,0,0.0213,3.182,102,99,102,99,1.0,0.8769,194,0.902,0.3823
+R4n,R0,204,204,12.7296,22.205,0.5733,0.4646,0.698,194,174,0.098,0.0539,0.152,True,True,True,21,1,1,0.0309,9.4755,76,119,76,119,1.1206,0.8164,173,0.7529,0.1341
+R4u,R0,204,204,9.5476,22.205,0.43,0.3539,0.5273,201,174,0.1324,0.0833,0.1912,True,True,True,27,0,0,0.0213,12.6574,91,110,91,110,1.076,0.7158,174,0.6893,0.0979

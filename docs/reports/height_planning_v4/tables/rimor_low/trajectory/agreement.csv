@@ -1,0 +1,28 @@
+what,new,old,relation,pairs,share
+first candidate,R4u,R4n,both unguided,5,0.0245
+first candidate,R4u,R4n,other destinations,20,0.098
+first candidate,R4u,R4n,other order,1,0.0049
+first candidate,R4u,R4n,other set of objects,54,0.2647
+first candidate,R4u,R4n,same plan,124,0.6078
+verified plan,R4u,R4n,none,3,0.0147
+verified plan,R4u,R4n,one has none,7,0.0343
+verified plan,R4u,R4n,other destinations,13,0.0637
+verified plan,R4u,R4n,other order,1,0.0049
+verified plan,R4u,R4n,other set of objects,38,0.1863
+verified plan,R4u,R4n,same plan,142,0.6961
+first candidate,R4n,R0,other destinations,30,0.1471
+first candidate,R4n,R0,other set of objects,107,0.5245
+first candidate,R4n,R0,same plan,67,0.3284
+verified plan,R4n,R0,none,9,0.0441
+verified plan,R4n,R0,one has none,22,0.1078
+verified plan,R4n,R0,other destinations,26,0.1275
+verified plan,R4n,R0,other set of objects,66,0.3235
+verified plan,R4n,R0,same plan,81,0.3971
+first candidate,R4u,R0,other destinations,22,0.1078
+first candidate,R4u,R0,other set of objects,116,0.5686
+first candidate,R4u,R0,same plan,66,0.3235
+verified plan,R4u,R0,none,3,0.0147
+verified plan,R4u,R0,one has none,27,0.1324
+verified plan,R4u,R0,other destinations,21,0.1029
+verified plan,R4u,R0,other set of objects,76,0.3725
+verified plan,R4u,R0,same plan,77,0.3775

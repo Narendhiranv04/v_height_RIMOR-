@@ -1,0 +1,4 @@
+new,old,pairs,mean_new_s,mean_old_s,mean_best_of_both_s,first_works_new,first_works_old,first_works_either,old_solved_time_s,old_solved_guidance_s,only_new_solves,of_these_by_rimor,of_these_by_obstruction_search,of_these_unguided
+R4,M7X,120,24.6704,24.6204,22.735,70,68,76,12.4263,3.052,1,0,1,0
+R3l,M7X,120,24.7311,24.6204,22.7948,68,68,75,12.4263,3.052,1,0,1,0
+R4,R3l,120,24.6704,24.7311,24.1901,70,68,71,13.3445,3.6858,0,0,0,0

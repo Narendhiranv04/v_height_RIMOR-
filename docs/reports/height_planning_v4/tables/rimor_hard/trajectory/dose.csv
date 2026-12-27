@@ -1,0 +1,4 @@
+method,pairs,candidates,from_rimor,from_obstruction_search,unguided,queries_with_rimor_candidate,queries_opened_by_rimor,of_these_without_relocation,plans_from_rimor,plans,queries_in_which_networks_ranked,median_sequences_ranked,networks_cpu_s
+R4,120,1168,19,115,1034,0.15,0.15,0.1111,18,103,0.4,0.0,0.1891
+M7X,120,1196,0,135,1061,0,0,0,0,102,,,0.0
+R3l,120,1177,0,141,1036,0,0,0,0,103,,,0.2551

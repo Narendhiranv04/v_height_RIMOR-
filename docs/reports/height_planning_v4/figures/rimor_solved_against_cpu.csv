@@ -1,0 +1,847 @@
+panel,set,method,cpu_s,pairs,solved
+"Ordinary scenes, up to 3 relocations",all,R0,1.0,204,3
+"Ordinary scenes, up to 3 relocations",all,R0,1.25,204,11
+"Ordinary scenes, up to 3 relocations",all,R0,1.5,204,24
+"Ordinary scenes, up to 3 relocations",all,R0,1.75,204,33
+"Ordinary scenes, up to 3 relocations",all,R0,2.0,204,40
+"Ordinary scenes, up to 3 relocations",all,R0,2.25,204,51
+"Ordinary scenes, up to 3 relocations",all,R0,2.5,204,57
+"Ordinary scenes, up to 3 relocations",all,R0,2.75,204,63
+"Ordinary scenes, up to 3 relocations",all,R0,3.0,204,67
+"Ordinary scenes, up to 3 relocations",all,R0,3.25,204,69
+"Ordinary scenes, up to 3 relocations",all,R0,3.5,204,75
+"Ordinary scenes, up to 3 relocations",all,R0,3.75,204,89
+"Ordinary scenes, up to 3 relocations",all,R0,4.0,204,93
+"Ordinary scenes, up to 3 relocations",all,R0,4.25,204,96
+"Ordinary scenes, up to 3 relocations",all,R0,4.5,204,98
+"Ordinary scenes, up to 3 relocations",all,R0,4.75,204,103
+"Ordinary scenes, up to 3 relocations",all,R0,5.0,204,108
+"Ordinary scenes, up to 3 relocations",all,R0,5.25,204,112
+"Ordinary scenes, up to 3 relocations",all,R0,5.5,204,115
+"Ordinary scenes, up to 3 relocations",all,R0,5.75,204,120
+"Ordinary scenes, up to 3 relocations",all,R0,6.0,204,122
+"Ordinary scenes, up to 3 relocations",all,R0,6.25,204,123
+"Ordinary scenes, up to 3 relocations",all,R0,6.5,204,128
+"Ordinary scenes, up to 3 relocations",all,R0,6.75,204,130
+"Ordinary scenes, up to 3 relocations",all,R0,7.0,204,133
+"Ordinary scenes, up to 3 relocations",all,R0,7.25,204,135
+"Ordinary scenes, up to 3 relocations",all,R0,7.5,204,136
+"Ordinary scenes, up to 3 relocations",all,R0,7.75,204,136
+"Ordinary scenes, up to 3 relocations",all,R0,8.0,204,136
+"Ordinary scenes, up to 3 relocations",all,R0,8.25,204,138
+"Ordinary scenes, up to 3 relocations",all,R0,8.5,204,139
+"Ordinary scenes, up to 3 relocations",all,R0,8.75,204,140
+"Ordinary scenes, up to 3 relocations",all,R0,9.0,204,141
+"Ordinary scenes, up to 3 relocations",all,R0,9.25,204,141
+"Ordinary scenes, up to 3 relocations",all,R0,9.5,204,141
+"Ordinary scenes, up to 3 relocations",all,R0,9.75,204,142
+"Ordinary scenes, up to 3 relocations",all,R0,10.0,204,142
+"Ordinary scenes, up to 3 relocations",all,R0,10.5,204,144
+"Ordinary scenes, up to 3 relocations",all,R0,11.0,204,145
+"Ordinary scenes, up to 3 relocations",all,R0,11.5,204,149
+"Ordinary scenes, up to 3 relocations",all,R0,12.0,204,150
+"Ordinary scenes, up to 3 relocations",all,R0,12.5,204,150
+"Ordinary scenes, up to 3 relocations",all,R0,13.0,204,152
+"Ordinary scenes, up to 3 relocations",all,R0,13.5,204,154
+"Ordinary scenes, up to 3 relocations",all,R0,14.0,204,154
+"Ordinary scenes, up to 3 relocations",all,R0,14.5,204,156
+"Ordinary scenes, up to 3 relocations",all,R0,15.0,204,156
+"Ordinary scenes, up to 3 relocations",all,R0,15.5,204,156
+"Ordinary scenes, up to 3 relocations",all,R0,16.0,204,156
+"Ordinary scenes, up to 3 relocations",all,R0,16.5,204,158
+"Ordinary scenes, up to 3 relocations",all,R0,17.0,204,158
+"Ordinary scenes, up to 3 relocations",all,R0,17.5,204,159
+"Ordinary scenes, up to 3 relocations",all,R0,18.0,204,159
+"Ordinary scenes, up to 3 relocations",all,R0,18.5,204,159
+"Ordinary scenes, up to 3 relocations",all,R0,19.0,204,159
+"Ordinary scenes, up to 3 relocations",all,R0,19.5,204,159
+"Ordinary scenes, up to 3 relocations",all,R0,20.0,204,160
+"Ordinary scenes, up to 3 relocations",all,R0,20.5,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,21.0,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,21.5,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,22.0,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,22.5,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,23.0,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,23.5,204,161
+"Ordinary scenes, up to 3 relocations",all,R0,24.0,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,24.5,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,25.0,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,25.5,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,26.0,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,26.5,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,27.0,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,27.5,204,162
+"Ordinary scenes, up to 3 relocations",all,R0,28.0,204,163
+"Ordinary scenes, up to 3 relocations",all,R0,28.5,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,29.0,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,29.5,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,30,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,31,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,32,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,33,204,164
+"Ordinary scenes, up to 3 relocations",all,R0,34,204,165
+"Ordinary scenes, up to 3 relocations",all,R0,35,204,167
+"Ordinary scenes, up to 3 relocations",all,R0,36,204,168
+"Ordinary scenes, up to 3 relocations",all,R0,37,204,169
+"Ordinary scenes, up to 3 relocations",all,R0,38,204,169
+"Ordinary scenes, up to 3 relocations",all,R0,39,204,170
+"Ordinary scenes, up to 3 relocations",all,R0,40,204,171
+"Ordinary scenes, up to 3 relocations",all,R0,41,204,171
+"Ordinary scenes, up to 3 relocations",all,R0,42,204,171
+"Ordinary scenes, up to 3 relocations",all,R0,43,204,172
+"Ordinary scenes, up to 3 relocations",all,R0,44,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,45,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,46,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,47,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,48,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,49,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,50,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,51,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,52,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,53,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,54,204,173
+"Ordinary scenes, up to 3 relocations",all,R0,55,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,56,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,57,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,58,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,59,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,60,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,61,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,62,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,63,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,64,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,65,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,66,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,67,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,68,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,69,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,70,204,174
+"Ordinary scenes, up to 3 relocations",all,R0,71,204,175
+"Ordinary scenes, up to 3 relocations",all,R0,72,204,175
+"Ordinary scenes, up to 3 relocations",all,R0,73,204,175
+"Ordinary scenes, up to 3 relocations",all,R0,74,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,75,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,76,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,77,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,78,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,79,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,80,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,81,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,82,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,83,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,84,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,85,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,86,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,87,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,88,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,89,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,90,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,91,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,92,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,93,204,177
+"Ordinary scenes, up to 3 relocations",all,R0,93.72,204,177
+"Ordinary scenes, up to 3 relocations",all,R2t,1.0,204,4
+"Ordinary scenes, up to 3 relocations",all,R2t,1.25,204,21
+"Ordinary scenes, up to 3 relocations",all,R2t,1.5,204,35
+"Ordinary scenes, up to 3 relocations",all,R2t,1.75,204,45
+"Ordinary scenes, up to 3 relocations",all,R2t,2.0,204,57
+"Ordinary scenes, up to 3 relocations",all,R2t,2.25,204,68
+"Ordinary scenes, up to 3 relocations",all,R2t,2.5,204,74
+"Ordinary scenes, up to 3 relocations",all,R2t,2.75,204,75
+"Ordinary scenes, up to 3 relocations",all,R2t,3.0,204,79
+"Ordinary scenes, up to 3 relocations",all,R2t,3.25,204,81
+"Ordinary scenes, up to 3 relocations",all,R2t,3.5,204,92
+"Ordinary scenes, up to 3 relocations",all,R2t,3.75,204,95
+"Ordinary scenes, up to 3 relocations",all,R2t,4.0,204,102
+"Ordinary scenes, up to 3 relocations",all,R2t,4.25,204,106
+"Ordinary scenes, up to 3 relocations",all,R2t,4.5,204,106
+"Ordinary scenes, up to 3 relocations",all,R2t,4.75,204,109
+"Ordinary scenes, up to 3 relocations",all,R2t,5.0,204,112
+"Ordinary scenes, up to 3 relocations",all,R2t,5.25,204,117
+"Ordinary scenes, up to 3 relocations",all,R2t,5.5,204,119
+"Ordinary scenes, up to 3 relocations",all,R2t,5.75,204,122
+"Ordinary scenes, up to 3 relocations",all,R2t,6.0,204,126
+"Ordinary scenes, up to 3 relocations",all,R2t,6.25,204,128
+"Ordinary scenes, up to 3 relocations",all,R2t,6.5,204,132
+"Ordinary scenes, up to 3 relocations",all,R2t,6.75,204,135
+"Ordinary scenes, up to 3 relocations",all,R2t,7.0,204,138
+"Ordinary scenes, up to 3 relocations",all,R2t,7.25,204,142
+"Ordinary scenes, up to 3 relocations",all,R2t,7.5,204,146
+"Ordinary scenes, up to 3 relocations",all,R2t,7.75,204,150
+"Ordinary scenes, up to 3 relocations",all,R2t,8.0,204,153
+"Ordinary scenes, up to 3 relocations",all,R2t,8.25,204,157
+"Ordinary scenes, up to 3 relocations",all,R2t,8.5,204,157
+"Ordinary scenes, up to 3 relocations",all,R2t,8.75,204,160
+"Ordinary scenes, up to 3 relocations",all,R2t,9.0,204,161
+"Ordinary scenes, up to 3 relocations",all,R2t,9.25,204,162
+"Ordinary scenes, up to 3 relocations",all,R2t,9.5,204,164
+"Ordinary scenes, up to 3 relocations",all,R2t,9.75,204,165
+"Ordinary scenes, up to 3 relocations",all,R2t,10.0,204,168
+"Ordinary scenes, up to 3 relocations",all,R2t,10.5,204,169
+"Ordinary scenes, up to 3 relocations",all,R2t,11.0,204,170
+"Ordinary scenes, up to 3 relocations",all,R2t,11.5,204,171
+"Ordinary scenes, up to 3 relocations",all,R2t,12.0,204,173
+"Ordinary scenes, up to 3 relocations",all,R2t,12.5,204,173
+"Ordinary scenes, up to 3 relocations",all,R2t,13.0,204,175
+"Ordinary scenes, up to 3 relocations",all,R2t,13.5,204,176
+"Ordinary scenes, up to 3 relocations",all,R2t,14.0,204,176
+"Ordinary scenes, up to 3 relocations",all,R2t,14.5,204,176
+"Ordinary scenes, up to 3 relocations",all,R2t,15.0,204,176
+"Ordinary scenes, up to 3 relocations",all,R2t,15.5,204,176
+"Ordinary scenes, up to 3 relocations",all,R2t,16.0,204,177
+"Ordinary scenes, up to 3 relocations",all,R2t,16.5,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,17.0,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,17.5,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,18.0,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,18.5,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,19.0,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,19.5,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,20.0,204,178
+"Ordinary scenes, up to 3 relocations",all,R2t,20.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,21.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,21.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,22.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,22.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,23.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,23.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,24.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,24.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,25.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,25.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,26.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,26.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,27.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,27.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,28.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,28.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,29.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,29.5,204,179
+"Ordinary scenes, up to 3 relocations",all,R2t,30,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,31,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,32,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,33,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,34,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,35,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,36,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,37,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,38,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,39,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,40,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,41,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,42,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,43,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,44,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,45,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,46,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,47,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,48,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,49,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,50,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,51,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,52,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,53,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,54,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,55,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,56,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,57,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,58,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,59,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,60,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,61,204,180
+"Ordinary scenes, up to 3 relocations",all,R2t,62,204,181
+"Ordinary scenes, up to 3 relocations",all,R2t,63,204,181
+"Ordinary scenes, up to 3 relocations",all,R2t,64,204,181
+"Ordinary scenes, up to 3 relocations",all,R2t,65,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,66,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,67,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,68,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,69,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,70,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,71,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,72,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,73,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,74,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,75,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,76,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,77,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,78,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,79,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,80,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,81,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,82,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,83,204,182
+"Ordinary scenes, up to 3 relocations",all,R2t,84,204,183
+"Ordinary scenes, up to 3 relocations",all,R2t,85,204,183
+"Ordinary scenes, up to 3 relocations",all,R2t,86,204,183
+"Ordinary scenes, up to 3 relocations",all,R2t,87,204,183
+"Ordinary scenes, up to 3 relocations",all,R2t,88,204,183
+"Ordinary scenes, up to 3 relocations",all,R2t,89,204,184
+"Ordinary scenes, up to 3 relocations",all,R2t,90,204,184
+"Ordinary scenes, up to 3 relocations",all,R2t,91,204,184
+"Ordinary scenes, up to 3 relocations",all,R2t,92,204,184
+"Ordinary scenes, up to 3 relocations",all,R2t,93,204,184
+"Ordinary scenes, up to 3 relocations",all,R2t,93.72,204,184
+"Ordinary scenes, up to 3 relocations",all,R4,1.0,204,4
+"Ordinary scenes, up to 3 relocations",all,R4,1.25,204,21
+"Ordinary scenes, up to 3 relocations",all,R4,1.5,204,35
+"Ordinary scenes, up to 3 relocations",all,R4,1.75,204,45
+"Ordinary scenes, up to 3 relocations",all,R4,2.0,204,57
+"Ordinary scenes, up to 3 relocations",all,R4,2.25,204,69
+"Ordinary scenes, up to 3 relocations",all,R4,2.5,204,75
+"Ordinary scenes, up to 3 relocations",all,R4,2.75,204,76
+"Ordinary scenes, up to 3 relocations",all,R4,3.0,204,79
+"Ordinary scenes, up to 3 relocations",all,R4,3.25,204,81
+"Ordinary scenes, up to 3 relocations",all,R4,3.5,204,93
+"Ordinary scenes, up to 3 relocations",all,R4,3.75,204,96
+"Ordinary scenes, up to 3 relocations",all,R4,4.0,204,104
+"Ordinary scenes, up to 3 relocations",all,R4,4.25,204,111
+"Ordinary scenes, up to 3 relocations",all,R4,4.5,204,111
+"Ordinary scenes, up to 3 relocations",all,R4,4.75,204,115
+"Ordinary scenes, up to 3 relocations",all,R4,5.0,204,121
+"Ordinary scenes, up to 3 relocations",all,R4,5.25,204,125
+"Ordinary scenes, up to 3 relocations",all,R4,5.5,204,129
+"Ordinary scenes, up to 3 relocations",all,R4,5.75,204,132
+"Ordinary scenes, up to 3 relocations",all,R4,6.0,204,136
+"Ordinary scenes, up to 3 relocations",all,R4,6.25,204,141
+"Ordinary scenes, up to 3 relocations",all,R4,6.5,204,146
+"Ordinary scenes, up to 3 relocations",all,R4,6.75,204,150
+"Ordinary scenes, up to 3 relocations",all,R4,7.0,204,155
+"Ordinary scenes, up to 3 relocations",all,R4,7.25,204,162
+"Ordinary scenes, up to 3 relocations",all,R4,7.5,204,166
+"Ordinary scenes, up to 3 relocations",all,R4,7.75,204,170
+"Ordinary scenes, up to 3 relocations",all,R4,8.0,204,171
+"Ordinary scenes, up to 3 relocations",all,R4,8.25,204,174
+"Ordinary scenes, up to 3 relocations",all,R4,8.5,204,175
+"Ordinary scenes, up to 3 relocations",all,R4,8.75,204,178
+"Ordinary scenes, up to 3 relocations",all,R4,9.0,204,179
+"Ordinary scenes, up to 3 relocations",all,R4,9.25,204,180
+"Ordinary scenes, up to 3 relocations",all,R4,9.5,204,182
+"Ordinary scenes, up to 3 relocations",all,R4,9.75,204,182
+"Ordinary scenes, up to 3 relocations",all,R4,10.0,204,184
+"Ordinary scenes, up to 3 relocations",all,R4,10.5,204,185
+"Ordinary scenes, up to 3 relocations",all,R4,11.0,204,186
+"Ordinary scenes, up to 3 relocations",all,R4,11.5,204,187
+"Ordinary scenes, up to 3 relocations",all,R4,12.0,204,189
+"Ordinary scenes, up to 3 relocations",all,R4,12.5,204,190
+"Ordinary scenes, up to 3 relocations",all,R4,13.0,204,192
+"Ordinary scenes, up to 3 relocations",all,R4,13.5,204,192
+"Ordinary scenes, up to 3 relocations",all,R4,14.0,204,192
+"Ordinary scenes, up to 3 relocations",all,R4,14.5,204,193
+"Ordinary scenes, up to 3 relocations",all,R4,15.0,204,193
+"Ordinary scenes, up to 3 relocations",all,R4,15.5,204,193
+"Ordinary scenes, up to 3 relocations",all,R4,16.0,204,194
+"Ordinary scenes, up to 3 relocations",all,R4,16.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,17.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,17.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,18.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,18.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,19.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,19.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,20.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,20.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,21.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,21.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,22.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,22.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,23.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,23.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,24.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,24.5,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,25.0,204,195
+"Ordinary scenes, up to 3 relocations",all,R4,25.5,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,26.0,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,26.5,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,27.0,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,27.5,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,28.0,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,28.5,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,29.0,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,29.5,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,30,204,196
+"Ordinary scenes, up to 3 relocations",all,R4,31,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,32,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,33,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,34,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,35,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,36,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,37,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,38,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,39,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,40,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,41,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,42,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,43,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,44,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,45,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,46,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,47,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,48,204,197
+"Ordinary scenes, up to 3 relocations",all,R4,49,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,50,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,51,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,52,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,53,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,54,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,55,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,56,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,57,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,58,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,59,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,60,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,61,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,62,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,63,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,64,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,65,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,66,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,67,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,68,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,69,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,70,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,71,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,72,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,73,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,74,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,75,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,76,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,77,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,78,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,79,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,80,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,81,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,82,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,83,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,84,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,85,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,86,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,87,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,88,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,89,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,90,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,91,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,92,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,93,204,198
+"Ordinary scenes, up to 3 relocations",all,R4,93.72,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,1.0,204,4
+"Ordinary scenes, up to 3 relocations",all,M7X,1.25,204,21
+"Ordinary scenes, up to 3 relocations",all,M7X,1.5,204,35
+"Ordinary scenes, up to 3 relocations",all,M7X,1.75,204,45
+"Ordinary scenes, up to 3 relocations",all,M7X,2.0,204,58
+"Ordinary scenes, up to 3 relocations",all,M7X,2.25,204,71
+"Ordinary scenes, up to 3 relocations",all,M7X,2.5,204,84
+"Ordinary scenes, up to 3 relocations",all,M7X,2.75,204,91
+"Ordinary scenes, up to 3 relocations",all,M7X,3.0,204,97
+"Ordinary scenes, up to 3 relocations",all,M7X,3.25,204,108
+"Ordinary scenes, up to 3 relocations",all,M7X,3.5,204,118
+"Ordinary scenes, up to 3 relocations",all,M7X,3.75,204,124
+"Ordinary scenes, up to 3 relocations",all,M7X,4.0,204,130
+"Ordinary scenes, up to 3 relocations",all,M7X,4.25,204,137
+"Ordinary scenes, up to 3 relocations",all,M7X,4.5,204,143
+"Ordinary scenes, up to 3 relocations",all,M7X,4.75,204,146
+"Ordinary scenes, up to 3 relocations",all,M7X,5.0,204,148
+"Ordinary scenes, up to 3 relocations",all,M7X,5.25,204,153
+"Ordinary scenes, up to 3 relocations",all,M7X,5.5,204,157
+"Ordinary scenes, up to 3 relocations",all,M7X,5.75,204,160
+"Ordinary scenes, up to 3 relocations",all,M7X,6.0,204,163
+"Ordinary scenes, up to 3 relocations",all,M7X,6.25,204,166
+"Ordinary scenes, up to 3 relocations",all,M7X,6.5,204,170
+"Ordinary scenes, up to 3 relocations",all,M7X,6.75,204,173
+"Ordinary scenes, up to 3 relocations",all,M7X,7.0,204,176
+"Ordinary scenes, up to 3 relocations",all,M7X,7.25,204,178
+"Ordinary scenes, up to 3 relocations",all,M7X,7.5,204,179
+"Ordinary scenes, up to 3 relocations",all,M7X,7.75,204,180
+"Ordinary scenes, up to 3 relocations",all,M7X,8.0,204,180
+"Ordinary scenes, up to 3 relocations",all,M7X,8.25,204,181
+"Ordinary scenes, up to 3 relocations",all,M7X,8.5,204,181
+"Ordinary scenes, up to 3 relocations",all,M7X,8.75,204,181
+"Ordinary scenes, up to 3 relocations",all,M7X,9.0,204,183
+"Ordinary scenes, up to 3 relocations",all,M7X,9.25,204,184
+"Ordinary scenes, up to 3 relocations",all,M7X,9.5,204,184
+"Ordinary scenes, up to 3 relocations",all,M7X,9.75,204,184
+"Ordinary scenes, up to 3 relocations",all,M7X,10.0,204,184
+"Ordinary scenes, up to 3 relocations",all,M7X,10.5,204,185
+"Ordinary scenes, up to 3 relocations",all,M7X,11.0,204,189
+"Ordinary scenes, up to 3 relocations",all,M7X,11.5,204,189
+"Ordinary scenes, up to 3 relocations",all,M7X,12.0,204,189
+"Ordinary scenes, up to 3 relocations",all,M7X,12.5,204,189
+"Ordinary scenes, up to 3 relocations",all,M7X,13.0,204,192
+"Ordinary scenes, up to 3 relocations",all,M7X,13.5,204,192
+"Ordinary scenes, up to 3 relocations",all,M7X,14.0,204,192
+"Ordinary scenes, up to 3 relocations",all,M7X,14.5,204,192
+"Ordinary scenes, up to 3 relocations",all,M7X,15.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,15.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,16.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,16.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,17.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,17.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,18.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,18.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,19.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,19.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,20.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,20.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,21.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,21.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,22.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,22.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,23.0,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,23.5,204,193
+"Ordinary scenes, up to 3 relocations",all,M7X,24.0,204,194
+"Ordinary scenes, up to 3 relocations",all,M7X,24.5,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,25.0,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,25.5,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,26.0,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,26.5,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,27.0,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,27.5,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,28.0,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,28.5,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,29.0,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,29.5,204,195
+"Ordinary scenes, up to 3 relocations",all,M7X,30,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,31,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,32,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,33,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,34,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,35,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,36,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,37,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,38,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,39,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,40,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,41,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,42,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,43,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,44,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,45,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,46,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,47,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,48,204,196
+"Ordinary scenes, up to 3 relocations",all,M7X,49,204,197
+"Ordinary scenes, up to 3 relocations",all,M7X,50,204,197
+"Ordinary scenes, up to 3 relocations",all,M7X,51,204,197
+"Ordinary scenes, up to 3 relocations",all,M7X,52,204,197
+"Ordinary scenes, up to 3 relocations",all,M7X,53,204,197
+"Ordinary scenes, up to 3 relocations",all,M7X,54,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,55,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,56,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,57,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,58,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,59,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,60,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,61,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,62,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,63,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,64,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,65,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,66,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,67,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,68,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,69,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,70,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,71,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,72,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,73,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,74,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,75,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,76,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,77,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,78,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,79,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,80,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,81,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,82,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,83,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,84,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,85,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,86,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,87,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,88,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,89,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,90,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,91,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,92,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,93,204,198
+"Ordinary scenes, up to 3 relocations",all,M7X,93.72,204,198
+"Crowded scenes, up to 5",all,R4,1.0,120,0
+"Crowded scenes, up to 5",all,R4,1.25,120,0
+"Crowded scenes, up to 5",all,R4,1.5,120,0
+"Crowded scenes, up to 5",all,R4,1.75,120,0
+"Crowded scenes, up to 5",all,R4,2.0,120,1
+"Crowded scenes, up to 5",all,R4,2.25,120,1
+"Crowded scenes, up to 5",all,R4,2.5,120,1
+"Crowded scenes, up to 5",all,R4,2.75,120,1
+"Crowded scenes, up to 5",all,R4,3.0,120,2
+"Crowded scenes, up to 5",all,R4,3.25,120,2
+"Crowded scenes, up to 5",all,R4,3.5,120,3
+"Crowded scenes, up to 5",all,R4,3.75,120,3
+"Crowded scenes, up to 5",all,R4,4.0,120,3
+"Crowded scenes, up to 5",all,R4,4.25,120,4
+"Crowded scenes, up to 5",all,R4,4.5,120,6
+"Crowded scenes, up to 5",all,R4,4.75,120,8
+"Crowded scenes, up to 5",all,R4,5.0,120,10
+"Crowded scenes, up to 5",all,R4,5.25,120,12
+"Crowded scenes, up to 5",all,R4,5.5,120,13
+"Crowded scenes, up to 5",all,R4,5.75,120,16
+"Crowded scenes, up to 5",all,R4,6.0,120,21
+"Crowded scenes, up to 5",all,R4,6.25,120,23
+"Crowded scenes, up to 5",all,R4,6.5,120,26
+"Crowded scenes, up to 5",all,R4,6.75,120,27
+"Crowded scenes, up to 5",all,R4,7.0,120,28
+"Crowded scenes, up to 5",all,R4,7.25,120,29
+"Crowded scenes, up to 5",all,R4,7.5,120,30
+"Crowded scenes, up to 5",all,R4,7.75,120,31
+"Crowded scenes, up to 5",all,R4,8.0,120,33
+"Crowded scenes, up to 5",all,R4,8.25,120,34
+"Crowded scenes, up to 5",all,R4,8.5,120,37
+"Crowded scenes, up to 5",all,R4,8.75,120,39
+"Crowded scenes, up to 5",all,R4,9.0,120,42
+"Crowded scenes, up to 5",all,R4,9.25,120,43
+"Crowded scenes, up to 5",all,R4,9.5,120,46
+"Crowded scenes, up to 5",all,R4,9.75,120,46
+"Crowded scenes, up to 5",all,R4,10.0,120,49
+"Crowded scenes, up to 5",all,R4,10.5,120,51
+"Crowded scenes, up to 5",all,R4,11.0,120,53
+"Crowded scenes, up to 5",all,R4,11.5,120,55
+"Crowded scenes, up to 5",all,R4,12.0,120,60
+"Crowded scenes, up to 5",all,R4,12.5,120,63
+"Crowded scenes, up to 5",all,R4,13.0,120,66
+"Crowded scenes, up to 5",all,R4,13.5,120,73
+"Crowded scenes, up to 5",all,R4,14.0,120,76
+"Crowded scenes, up to 5",all,R4,14.5,120,76
+"Crowded scenes, up to 5",all,R4,15.0,120,79
+"Crowded scenes, up to 5",all,R4,15.5,120,80
+"Crowded scenes, up to 5",all,R4,16.0,120,82
+"Crowded scenes, up to 5",all,R4,16.5,120,82
+"Crowded scenes, up to 5",all,R4,17.0,120,83
+"Crowded scenes, up to 5",all,R4,17.5,120,84
+"Crowded scenes, up to 5",all,R4,18.0,120,84
+"Crowded scenes, up to 5",all,R4,18.5,120,84
+"Crowded scenes, up to 5",all,R4,19.0,120,85
+"Crowded scenes, up to 5",all,R4,19.5,120,85
+"Crowded scenes, up to 5",all,R4,20.0,120,87
+"Crowded scenes, up to 5",all,R4,20.5,120,87
+"Crowded scenes, up to 5",all,R4,21.0,120,87
+"Crowded scenes, up to 5",all,R4,21.5,120,87
+"Crowded scenes, up to 5",all,R4,22.0,120,88
+"Crowded scenes, up to 5",all,R4,22.5,120,88
+"Crowded scenes, up to 5",all,R4,23.0,120,89
+"Crowded scenes, up to 5",all,R4,23.5,120,90
+"Crowded scenes, up to 5",all,R4,24.0,120,91
+"Crowded scenes, up to 5",all,R4,24.5,120,92
+"Crowded scenes, up to 5",all,R4,25.0,120,92
+"Crowded scenes, up to 5",all,R4,25.5,120,92
+"Crowded scenes, up to 5",all,R4,26.0,120,93
+"Crowded scenes, up to 5",all,R4,26.5,120,93
+"Crowded scenes, up to 5",all,R4,27.0,120,94
+"Crowded scenes, up to 5",all,R4,27.5,120,94
+"Crowded scenes, up to 5",all,R4,28.0,120,94
+"Crowded scenes, up to 5",all,R4,28.5,120,94
+"Crowded scenes, up to 5",all,R4,29.0,120,94
+"Crowded scenes, up to 5",all,R4,29.5,120,95
+"Crowded scenes, up to 5",all,R4,30,120,95
+"Crowded scenes, up to 5",all,R4,31,120,96
+"Crowded scenes, up to 5",all,R4,32,120,97
+"Crowded scenes, up to 5",all,R4,33,120,98
+"Crowded scenes, up to 5",all,R4,34,120,98
+"Crowded scenes, up to 5",all,R4,35,120,98
+"Crowded scenes, up to 5",all,R4,36,120,98
+"Crowded scenes, up to 5",all,R4,37,120,98
+"Crowded scenes, up to 5",all,R4,38,120,98
+"Crowded scenes, up to 5",all,R4,39,120,98
+"Crowded scenes, up to 5",all,R4,40,120,100
+"Crowded scenes, up to 5",all,R4,41,120,100
+"Crowded scenes, up to 5",all,R4,42,120,100
+"Crowded scenes, up to 5",all,R4,43,120,100
+"Crowded scenes, up to 5",all,R4,44,120,101
+"Crowded scenes, up to 5",all,R4,45,120,101
+"Crowded scenes, up to 5",all,R4,46,120,101
+"Crowded scenes, up to 5",all,R4,47,120,101
+"Crowded scenes, up to 5",all,R4,48,120,102
+"Crowded scenes, up to 5",all,R4,49,120,102
+"Crowded scenes, up to 5",all,R4,50,120,102
+"Crowded scenes, up to 5",all,R4,51,120,102
+"Crowded scenes, up to 5",all,R4,52,120,102
+"Crowded scenes, up to 5",all,R4,53,120,102
+"Crowded scenes, up to 5",all,R4,54,120,102
+"Crowded scenes, up to 5",all,R4,55,120,102
+"Crowded scenes, up to 5",all,R4,56,120,102
+"Crowded scenes, up to 5",all,R4,57,120,102
+"Crowded scenes, up to 5",all,R4,58,120,102
+"Crowded scenes, up to 5",all,R4,59,120,102
+"Crowded scenes, up to 5",all,R4,60,120,102
+"Crowded scenes, up to 5",all,R4,61,120,102
+"Crowded scenes, up to 5",all,R4,62,120,103
+"Crowded scenes, up to 5",all,R4,63,120,103
+"Crowded scenes, up to 5",all,R4,64,120,103
+"Crowded scenes, up to 5",all,R4,65,120,103
+"Crowded scenes, up to 5",all,R4,66,120,103
+"Crowded scenes, up to 5",all,R4,67,120,103
+"Crowded scenes, up to 5",all,R4,68,120,103
+"Crowded scenes, up to 5",all,R4,69,120,103
+"Crowded scenes, up to 5",all,R4,70,120,103
+"Crowded scenes, up to 5",all,R4,71,120,103
+"Crowded scenes, up to 5",all,R4,72,120,103
+"Crowded scenes, up to 5",all,R4,73,120,103
+"Crowded scenes, up to 5",all,R4,74,120,103
+"Crowded scenes, up to 5",all,R4,75,120,103
+"Crowded scenes, up to 5",all,R4,76,120,103
+"Crowded scenes, up to 5",all,R4,77,120,103
+"Crowded scenes, up to 5",all,R4,78,120,103
+"Crowded scenes, up to 5",all,R4,79,120,103
+"Crowded scenes, up to 5",all,R4,80,120,103
+"Crowded scenes, up to 5",all,R4,81,120,103
+"Crowded scenes, up to 5",all,R4,82,120,103
+"Crowded scenes, up to 5",all,R4,83,120,103
+"Crowded scenes, up to 5",all,R4,84,120,103
+"Crowded scenes, up to 5",all,R4,85,120,103
+"Crowded scenes, up to 5",all,R4,86,120,103
+"Crowded scenes, up to 5",all,R4,87,120,103
+"Crowded scenes, up to 5",all,R4,88,120,103
+"Crowded scenes, up to 5",all,R4,89,120,103
+"Crowded scenes, up to 5",all,R4,90,120,103
+"Crowded scenes, up to 5",all,R4,91,120,103
+"Crowded scenes, up to 5",all,R4,92,120,103
+"Crowded scenes, up to 5",all,R4,93,120,103
+"Crowded scenes, up to 5",all,R4,93.72,120,103
+"Crowded scenes, up to 5",all,M7X,1.0,120,0
+"Crowded scenes, up to 5",all,M7X,1.25,120,0
+"Crowded scenes, up to 5",all,M7X,1.5,120,0
+"Crowded scenes, up to 5",all,M7X,1.75,120,0
+"Crowded scenes, up to 5",all,M7X,2.0,120,1
+"Crowded scenes, up to 5",all,M7X,2.25,120,1
+"Crowded scenes, up to 5",all,M7X,2.5,120,1
+"Crowded scenes, up to 5",all,M7X,2.75,120,2
+"Crowded scenes, up to 5",all,M7X,3.0,120,3
+"Crowded scenes, up to 5",all,M7X,3.25,120,6
+"Crowded scenes, up to 5",all,M7X,3.5,120,6
+"Crowded scenes, up to 5",all,M7X,3.75,120,8
+"Crowded scenes, up to 5",all,M7X,4.0,120,10
+"Crowded scenes, up to 5",all,M7X,4.25,120,14
+"Crowded scenes, up to 5",all,M7X,4.5,120,16
+"Crowded scenes, up to 5",all,M7X,4.75,120,18
+"Crowded scenes, up to 5",all,M7X,5.0,120,20
+"Crowded scenes, up to 5",all,M7X,5.25,120,23
+"Crowded scenes, up to 5",all,M7X,5.5,120,24
+"Crowded scenes, up to 5",all,M7X,5.75,120,27
+"Crowded scenes, up to 5",all,M7X,6.0,120,31
+"Crowded scenes, up to 5",all,M7X,6.25,120,32
+"Crowded scenes, up to 5",all,M7X,6.5,120,33
+"Crowded scenes, up to 5",all,M7X,6.75,120,35
+"Crowded scenes, up to 5",all,M7X,7.0,120,35
+"Crowded scenes, up to 5",all,M7X,7.25,120,36
+"Crowded scenes, up to 5",all,M7X,7.5,120,36
+"Crowded scenes, up to 5",all,M7X,7.75,120,38
+"Crowded scenes, up to 5",all,M7X,8.0,120,39
+"Crowded scenes, up to 5",all,M7X,8.25,120,41
+"Crowded scenes, up to 5",all,M7X,8.5,120,41
+"Crowded scenes, up to 5",all,M7X,8.75,120,43
+"Crowded scenes, up to 5",all,M7X,9.0,120,45
+"Crowded scenes, up to 5",all,M7X,9.25,120,45
+"Crowded scenes, up to 5",all,M7X,9.5,120,45
+"Crowded scenes, up to 5",all,M7X,9.75,120,45
+"Crowded scenes, up to 5",all,M7X,10.0,120,47
+"Crowded scenes, up to 5",all,M7X,10.5,120,54
+"Crowded scenes, up to 5",all,M7X,11.0,120,56
+"Crowded scenes, up to 5",all,M7X,11.5,120,58
+"Crowded scenes, up to 5",all,M7X,12.0,120,61
+"Crowded scenes, up to 5",all,M7X,12.5,120,64
+"Crowded scenes, up to 5",all,M7X,13.0,120,68
+"Crowded scenes, up to 5",all,M7X,13.5,120,70
+"Crowded scenes, up to 5",all,M7X,14.0,120,73
+"Crowded scenes, up to 5",all,M7X,14.5,120,73
+"Crowded scenes, up to 5",all,M7X,15.0,120,73
+"Crowded scenes, up to 5",all,M7X,15.5,120,76
+"Crowded scenes, up to 5",all,M7X,16.0,120,77
+"Crowded scenes, up to 5",all,M7X,16.5,120,77
+"Crowded scenes, up to 5",all,M7X,17.0,120,79
+"Crowded scenes, up to 5",all,M7X,17.5,120,80
+"Crowded scenes, up to 5",all,M7X,18.0,120,82
+"Crowded scenes, up to 5",all,M7X,18.5,120,82
+"Crowded scenes, up to 5",all,M7X,19.0,120,82
+"Crowded scenes, up to 5",all,M7X,19.5,120,83
+"Crowded scenes, up to 5",all,M7X,20.0,120,85
+"Crowded scenes, up to 5",all,M7X,20.5,120,86
+"Crowded scenes, up to 5",all,M7X,21.0,120,86
+"Crowded scenes, up to 5",all,M7X,21.5,120,86
+"Crowded scenes, up to 5",all,M7X,22.0,120,88
+"Crowded scenes, up to 5",all,M7X,22.5,120,88
+"Crowded scenes, up to 5",all,M7X,23.0,120,91
+"Crowded scenes, up to 5",all,M7X,23.5,120,91
+"Crowded scenes, up to 5",all,M7X,24.0,120,91
+"Crowded scenes, up to 5",all,M7X,24.5,120,92
+"Crowded scenes, up to 5",all,M7X,25.0,120,94
+"Crowded scenes, up to 5",all,M7X,25.5,120,94
+"Crowded scenes, up to 5",all,M7X,26.0,120,94
+"Crowded scenes, up to 5",all,M7X,26.5,120,94
+"Crowded scenes, up to 5",all,M7X,27.0,120,95
+"Crowded scenes, up to 5",all,M7X,27.5,120,95
+"Crowded scenes, up to 5",all,M7X,28.0,120,95
+"Crowded scenes, up to 5",all,M7X,28.5,120,95
+"Crowded scenes, up to 5",all,M7X,29.0,120,96
+"Crowded scenes, up to 5",all,M7X,29.5,120,96
+"Crowded scenes, up to 5",all,M7X,30,120,96
+"Crowded scenes, up to 5",all,M7X,31,120,97
+"Crowded scenes, up to 5",all,M7X,32,120,98
+"Crowded scenes, up to 5",all,M7X,33,120,99
+"Crowded scenes, up to 5",all,M7X,34,120,100
+"Crowded scenes, up to 5",all,M7X,35,120,100
+"Crowded scenes, up to 5",all,M7X,36,120,100
+"Crowded scenes, up to 5",all,M7X,37,120,100
+"Crowded scenes, up to 5",all,M7X,38,120,100
+"Crowded scenes, up to 5",all,M7X,39,120,100
+"Crowded scenes, up to 5",all,M7X,40,120,100
+"Crowded scenes, up to 5",all,M7X,41,120,100
+"Crowded scenes, up to 5",all,M7X,42,120,100
+"Crowded scenes, up to 5",all,M7X,43,120,100
+"Crowded scenes, up to 5",all,M7X,44,120,101
+"Crowded scenes, up to 5",all,M7X,45,120,101
+"Crowded scenes, up to 5",all,M7X,46,120,101
+"Crowded scenes, up to 5",all,M7X,47,120,101
+"Crowded scenes, up to 5",all,M7X,48,120,101
+"Crowded scenes, up to 5",all,M7X,49,120,101
+"Crowded scenes, up to 5",all,M7X,50,120,101
+"Crowded scenes, up to 5",all,M7X,51,120,101
+"Crowded scenes, up to 5",all,M7X,52,120,101
+"Crowded scenes, up to 5",all,M7X,53,120,101
+"Crowded scenes, up to 5",all,M7X,54,120,101
+"Crowded scenes, up to 5",all,M7X,55,120,101
+"Crowded scenes, up to 5",all,M7X,56,120,101
+"Crowded scenes, up to 5",all,M7X,57,120,101
+"Crowded scenes, up to 5",all,M7X,58,120,102
+"Crowded scenes, up to 5",all,M7X,59,120,102
+"Crowded scenes, up to 5",all,M7X,60,120,102
+"Crowded scenes, up to 5",all,M7X,61,120,102
+"Crowded scenes, up to 5",all,M7X,62,120,102
+"Crowded scenes, up to 5",all,M7X,63,120,102
+"Crowded scenes, up to 5",all,M7X,64,120,102
+"Crowded scenes, up to 5",all,M7X,65,120,102
+"Crowded scenes, up to 5",all,M7X,66,120,102
+"Crowded scenes, up to 5",all,M7X,67,120,102
+"Crowded scenes, up to 5",all,M7X,68,120,102
+"Crowded scenes, up to 5",all,M7X,69,120,102
+"Crowded scenes, up to 5",all,M7X,70,120,102
+"Crowded scenes, up to 5",all,M7X,71,120,102
+"Crowded scenes, up to 5",all,M7X,72,120,102
+"Crowded scenes, up to 5",all,M7X,73,120,102
+"Crowded scenes, up to 5",all,M7X,74,120,102
+"Crowded scenes, up to 5",all,M7X,75,120,102
+"Crowded scenes, up to 5",all,M7X,76,120,102
+"Crowded scenes, up to 5",all,M7X,77,120,102
+"Crowded scenes, up to 5",all,M7X,78,120,102
+"Crowded scenes, up to 5",all,M7X,79,120,102
+"Crowded scenes, up to 5",all,M7X,80,120,102
+"Crowded scenes, up to 5",all,M7X,81,120,102
+"Crowded scenes, up to 5",all,M7X,82,120,102
+"Crowded scenes, up to 5",all,M7X,83,120,102
+"Crowded scenes, up to 5",all,M7X,84,120,102
+"Crowded scenes, up to 5",all,M7X,85,120,102
+"Crowded scenes, up to 5",all,M7X,86,120,102
+"Crowded scenes, up to 5",all,M7X,87,120,102
+"Crowded scenes, up to 5",all,M7X,88,120,102
+"Crowded scenes, up to 5",all,M7X,89,120,102
+"Crowded scenes, up to 5",all,M7X,90,120,102
+"Crowded scenes, up to 5",all,M7X,91,120,102
+"Crowded scenes, up to 5",all,M7X,92,120,102
+"Crowded scenes, up to 5",all,M7X,93,120,102
+"Crowded scenes, up to 5",all,M7X,93.72,120,102
