@@ -5,6 +5,8 @@
     S   M7S: carries one by one. The baseline.
     X   M7X: batched carries. The same decisions as S.
     P   M7X in which slow arm postures near a joint limit are asked at once for every straight motion. The postures of M7T.
+    K   as P, but the run goes on until the clock "kernels" is at the budget: every motion is free, in all passes. Added after
+        the independent review, because X and P end when that clock has used about 13 of 94 s.
     F, T   a real table, built before the search and not charged: with the postures of X, with those of P (this is M7T).
            They give the real cost, size and memory of a table, and check that X and P on the clock "table" stand for it.
 
@@ -19,7 +21,7 @@ separately. One run then has three clocks,
 
 and since no decision looks at the clock, the run up to any time on one of the clocks is the run of a planner that
 really has that clock. A run ends when its ``table`` clock (S: the charged one) reaches the budget, or the charged one
-``MOST`` times the budget.
+several times the budget (``LEADING``).
 
 **Diary.** For every kept set and order: how far the guided search got and why it went no further. Random attempts, which
 fill every fifth turn and all time after a pass without a candidate, are never mixed in.
@@ -39,9 +41,8 @@ from ..hp.planar import cell_xy
 from ..hp.shadow import CENTRES, NUMBER
 from ..hp.streams import TARGET, as_sequence
 
-VARIANTS = {"S": "M7S", "X": "M7X", "P": "M7X", "F": "M7T", "T": "M7T"}
-BY_TABLE = ("X", "P")            # variants that run until their clock "table" is at the budget
-MOST = 2.0                       # charged CPU of X and P, in budgets
+VARIANTS = {"S": "M7S", "X": "M7X", "P": "M7X", "K": "M7X", "F": "M7T", "T": "M7T"}
+LEADING = {"X": ("table", 2.0), "P": ("table", 2.0), "K": ("kernels", 8.0)}       # the clock that ends a run, and the most charged CPU in budgets
 KERNELS = ("ik", "picks", "straight", "detour", "executor_arm")        # what a library of motions could hold at most
 clock = time.process_time
 
@@ -365,12 +366,12 @@ def parts(variant):
     class QueryClock(Metered):
         def __init__(self, budget_s):
             super().__init__(budget_s)
-            self.meter, self.leading, self.most = meter, "table" if variant in BY_TABLE else "charged", MOST if variant in BY_TABLE else 1.0
+            self.meter, self.leading, self.most = meter, *LEADING.get(variant, ("charged", 1.0))
             made["clock"] = self
 
     def fields(view, layer):
         f = MeteredFields(view, layer)
-        f.meter, f.eager = meter, variant == "P"
+        f.meter, f.eager = meter, variant in ("P", "K")
         return f
 
     def planned(*args, **options):

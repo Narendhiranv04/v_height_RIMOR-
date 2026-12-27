@@ -86,14 +86,27 @@ def decision(pairs, planned=104):
             "slow_postures_paid": on(failed, "P", "charged") - on(failed, "S", "charged")}
 
 
+CALLED = {"no order can begin": "no complete order of picks", "no route in the plane": "no open cell with room for the hand and a route"}     # clearer than in the diary
+
+
+def first_pass(r):
+    """Charged CPU at the end of the last kept set of the first pass; None without one."""
+    ends = [s["charged"] for s in r["probe"]["sets"] if not s["pass"]]
+    return ends[-1] if ends else None
+
+
 def diary(pairs, methods=("S", "X", "P")):
-    """Of the guided search only. One line per variant, group and reason: how often a set ended there."""
+    """Of the guided search only. One line per variant, group and reason: how often a set ended there, all passes. A few pairs keep
+    most of the sets, so the mean of the shares of the single pairs stands beside the share of all sets."""
     sets, parts, sources = [], [], []
     for group in ("failed", "matched"):
         for m in methods:
             rows = [p[m] for p in pairs if p[m]["stratum"] == group]
-            why, steps, orders = Counter(), Counter(), [0, 0]
+            why, steps, orders, own = Counter(), Counter(), [0, 0], []
             for r in rows:
+                mine = Counter(s["why"] for s in r["probe"]["sets"] if not s["found"])
+                if mine:
+                    own.append({k: v / sum(mine.values()) for k, v in mine.items()})
                 for s in r["probe"]["sets"]:
                     if not s["found"]:
                         why[s["why"]] += 1
@@ -101,7 +114,8 @@ def diary(pairs, methods=("S", "X", "P")):
                     orders[0] += s["orders"]
                     orders[1] += s["orders_left"]
             total = sum(why.values())
-            sets += [{"group": group, "variant": m, "why": w, "sets": n, "share": round(n / total, 3)} for w, n in why.most_common()]
+            sets += [{"group": group, "variant": m, "why": CALLED.get(w, w), "sets": n, "share": round(n / total, 3), "pairs_with_sets": len(own),
+                      "mean_share_of_a_pair": round(sum(o.get(w, 0) for o in own) / len(own), 3)} for w, n in why.most_common()]
             sources.append({"group": group, "variant": m, "pairs": len(rows), "sets_per_pair": median(r["probe"]["sets_noted"] for r in rows),
                             "sets_with_a_sequence": sum(s["found"] for r in rows for s in r["probe"]["sets"]), "sets_without": total,
                             "orders_left_share": round(orders[1] / orders[0], 3) if orders[0] else None,
@@ -109,7 +123,9 @@ def diary(pairs, methods=("S", "X", "P")):
                             "random_tried": sum(c["source"] != "sweep" for r in rows for c in r["candidates"]),
                             "plans_guided": sum(r["solved"] and r["candidates"][-1]["source"] == "sweep" for r in rows),
                             "plans_random": sum(r["solved"] and r["candidates"][-1]["source"] != "sweep" for r in rows),
-                            "passes_median": median(r["counters"]["passes"] for r in rows)})
+                            "passes_median": median(r["counters"]["passes"] for r in rows),
+                            "pairs_with_sets_in_first_pass": sum(first_pass(r) is not None for r in rows),
+                            "first_pass_ends_s_median": round(median(x for x in map(first_pass, rows) if x is not None), 1)})
             cpu = Counter()
             for r in rows:
                 cpu.update(r["probe"]["exclusive_cpu_s"])

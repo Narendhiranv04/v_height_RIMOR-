@@ -43,5 +43,20 @@ class Margin(unittest.TestCase):
         self.assertEqual(sequence(s_rows)["wide"]["difference"], .5)
 
 
+class Checks(unittest.TestCase):
+    def test_dense_keeps_the_waypoints(self):
+        from vheight.p1b.checks import STEP, dense
+        path = [[0, 0], [.01, -.02], [.01, -.02], [.011, 0]]
+        d = dense(path)
+        self.assertLessEqual(abs(d[1:] - d[:-1]).max(), STEP + 1e-12)
+        self.assertTrue(all((abs(d - p).max(1) < 1e-12).any() for p in path))
+
+    def test_overlap_takes_the_deepest_step(self):
+        from vheight.p1b.margins import overlaps
+        row = {"assumed": [[0.0, None]], "at": {"0.008": [[.5, ["ceiling", "geom:1"]], [2.0, ["floor_board", "left_finger_pad_2"]]], "0.004": [[.1, ["ceiling", "geom:1"]]]}}
+        self.assertEqual({k: v for k, v in overlaps([row])[0].items() if k != "overlap_at_assumed_height_mm"},
+                         {"overlap_mm": 2.0, "shelf_part": "floor_board", "offset_mm": 8.0, "finger_pad": True, "smallest_failing_offset_mm": 4.0})
+
+
 if __name__ == "__main__":
     unittest.main()

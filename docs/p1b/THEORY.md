@@ -43,7 +43,7 @@ Pick order in the plane does not explain why plans need more objects than the bo
 
 ## Which motions can be left out
 
-**Proposition 4 (dominance, with a reference posture).** Let *m* and *m'* carry the same object between the same cells, both starting and ending in the same arm posture. If the swept area of *m* lies inside that of *m'*, any plan with *m'* stays valid with *m*. If *m* also works at all heights at which *m'* works, *m'* can be dropped for all of them.
+**Proposition 4 (dominance, with a reference posture).** Let *m* and *m'* carry the same object between the same cells, both starting and ending in the same arm posture. If the swept area of *m* lies inside that of *m'*, any plan with *m'* stays valid with *m*. If *m* works at all heights at which *m'* works, **and its area lies inside that of *m'* at each of these heights**, *m'* can be dropped for all of them. The second condition is needed because the arm sweeps another area at another height: *m* can be the smaller one at *h*₁ and pass over one more object at *h*₂.
 
 *Counterexample without the reference posture.* The arm ends *m* elbow left and *m'* elbow right. *m* sweeps less, but the free move from elbow left to the next grasp is blocked. Dropping *m'* loses the plan. The present planner does not return to a reference posture, so it may use this dominance to order motions, not to delete them.
 
@@ -53,7 +53,7 @@ Pick order in the plane does not explain why plans need more objects than the bo
 
 This is almost trivial. That the number of pieces is *small* is an observation for one arm and one shelf (4.7 on 32 scenes), not a consequence.
 
-**Three validity ranges of one plan, which must not be mixed up:**
+**Three validity ranges of one plan, which must not be mixed up.** Here *I(m)* is the set of heights at which motion *m* works *in its place in the plan*: the arm can do it, and it touches none of the objects that stand there at this step. Free moves between the steps are left out, which is exact only with a reference posture between steps.
 
 | Kept when the height changes | Range of heights | Relation |
 |---|---|---|
@@ -71,4 +71,4 @@ This is almost trivial. That the number of pieces is *small* is an observation f
 
 **Proposition 7 (price of a height margin).** Let *K*(δ) be the fewest relocations of one sequence that works at every height within δ of *h*. *K*(δ) does not decrease with δ, and *K*(δ) ≥ max of *K\** over these heights. The inequality can be strict: at *h*₁ only object *a* is in the way, at *h*₂ only *b*. Each height needs one relocation, both together need two.
 
-**No certificate from samples.** A plan that works at any finite number of heights may fail between them: a posture interval can end and another begin in the gap. A certificate needs a bound on how fast the arm moves along a followed posture as *h* changes. If every point of the arm moves at most *L* metres per metre of height, clearance of at least *L*·Δ/2 at both ends of a step Δ is enough for that posture. *L* grows without limit near singular postures. No such bound is computed in this project, and **no result here is called certified over an interval**.
+**No certificate from samples.** A plan that works at any finite number of heights may fail between them: a posture interval can end and another begin in the gap. A certificate needs a bound on how fast the arm moves along a followed posture as *h* changes. Let every point of the arm move at most *L* metres **relative to the shelf** per metre of height (in the world frame the shelf itself adds up to 1). Then clearance to the shelf of *more than* *L*·Δ/2 at both ends of a step Δ is enough for that posture. Two parts of the arm can approach each other twice as fast, so self-contact needs more than *L*·Δ. *L* grows without limit near singular postures. No such bound is computed in this project, and **no result here is called certified over an interval**.

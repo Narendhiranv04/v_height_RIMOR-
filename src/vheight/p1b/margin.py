@@ -104,7 +104,7 @@ def shifted(view, h, trace):
         if not record["ok"]:
             return {"works": False, "steps": k, "why": record["status"].split(":")[0]}
         if not record["contact_free"]:
-            return {"works": False, "steps": k, "why": "contact", "with": sorted({"|".join(sorted(map(str, pair))) for pairs in record["contacts"].values() for pair in pairs})[:6],
+            return {"works": False, "steps": k, "why": "contact", "with": sorted({"|".join(sorted(map(str, pair["geoms"]))) for pairs in record["contacts"].values() for pair in pairs})[:6],
                     "groups": sorted(record["contacts"]), "level": step.get("level"), "depth_mm": record["max_penetration_mm"]}
     return {"works": True, "steps": len(trace["steps"]), "why": None}
 

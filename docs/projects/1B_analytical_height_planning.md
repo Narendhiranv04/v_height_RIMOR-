@@ -38,9 +38,9 @@ Two corrections to the first reading of "19 of 20":
 | Switches explain the time saved by guidance at the true height | 5.7 s [−0.2, 12.1] | **refuted by the frozen rule**; the estimate has the predicted sign |
 | Switches decide which plans survive a change of 3 cm | plan from below works above the switch in 7 of 33 cases, in matched windows without a switch in 27 of 33 | clear, planned, on opened scenes, a third of them the scenes of the first finding |
 
-| A free table of all motions solves the failed crowded pairs | +1 of 52 over a new seed, 13 were needed | **refuted by the frozen rule** |
-| The guided search fails for lack of time | its first pass ends after 4.4 s (median); 80% of the sets end because no pick order can begin; four times the budget solves 2 of 14 | **mostly refuted**, on opened pairs |
-| A check at ±10 mm makes plans survive millimetres of height error | plans that fail within ±8 mm: 26 of 60 → 7 of 60, same relocations | clear, planned, on opened scenes. **A larger clearance in planning was not compared** |
+| A free table of the first-pass motions solves the failed crowded pairs | +1 of 52 over a new seed, 13 were needed | **stopped by the frozen rule** |
+| The guided search fails for lack of time | its first pass ends after 5 s (median); in the mean over pairs 52% of the sets have no complete order of picks and 36% no open cell with a route; 12 of 14 pairs stay unsolved with four times the budget | **not supported**, on opened pairs |
+| A check at ±10 mm makes plans survive millimetres of height error | a tolerant trajectory was found for 52 of 60 pairs, same relocations; failures within ±8 mm 26 → 7, within ±12 mm 33 → 14 | clear, planned, on opened scenes. **A larger clearance in planning was not compared** |
 | Choosing a sequence by its height range helps with centimetres | +1.4 points at equal length, +7.9 with one more relocation, 10 were needed | **dropped by the frozen rule** |
 
 ## 4. Strongest objections
@@ -58,12 +58,12 @@ Two corrections to the first reading of "19 of 20":
 | | Hypothesis | State |
 |---|---|---|
 | H1 | Motions of the arm alone, stored once with their height intervals, serve every scene and height | **not pursued**: nothing would be gained (H2) |
-| H2 | Such a library solves crowded pairs that now fail | **refuted** |
+| H2 | Such a library solves crowded pairs that now fail | **stopped by the frozen rule** for a table of first-pass motions. With *all* motions free in all passes 0 of 5 hard pairs were solved, so a denser table looks no better |
 | H3a | The same *trajectory* can be made to survive millimetres of height error, at no extra relocation | **supported**, exploratory |
 | H3b | Another *sequence* should be chosen to survive centimetres | **dropped** |
 | H4 | Intervals can be certified between sampled heights | open. A sufficient condition is written down ([theory](../p1b/THEORY.md)), the bound on the arm's motion that it needs was not computed. It also needs clearance, which this planner does not keep |
 | H5 | The structure holds for another arm with its elbow above the shelf | open |
-| H6 | In the failing pairs the bottleneck is where to put objects, not which ones to move | **mostly refuted**: 17 of 52 need more than five objects to leave even if places are free, 20 need exactly five. In 15 places and routes are the obstacle. *Next question:* does moving an object twice open them? |
+| H6 | In the failing pairs the bottleneck is where to put objects, not which ones to move | **holds for 37 of 52** by the criterion of the protocol: at most five objects have to leave, so places and routes are what is missing. 21 of them have no slack. 15 are out of reach with the motions found. *Next question:* does moving an object twice open them? |
 
 ## 6. Proposed method now: clearance as a quantity to choose
 

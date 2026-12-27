@@ -1,5 +1,5 @@
 group,carries,pairs,few,many,none,needs_0,needs_1,needs_2,needs_3,needs_4,needs_5,needs_6,needs_7,needs_8,objects_mean,free_to_leave_at_once_mean,stopped_asking
-failed,any carry,52,35,15,2,0,0,3,4,8,20,11,3,1,10.87,5.63,3
-failed,straight carry,52,20,29,3,0,0,1,0,4,15,14,9,2,10.87,5.63,3
+failed,any carry,52,37,13,2,0,0,3,4,9,21,10,2,1,10.87,5.63,0
+failed,straight carry,52,20,29,3,0,0,1,0,4,15,14,9,2,10.87,5.63,0
 matched,any carry,52,52,0,0,3,12,15,12,6,4,0,0,0,10.87,5.75,0
 matched,straight carry,52,44,8,0,3,6,8,11,10,6,5,0,2,10.87,5.75,0

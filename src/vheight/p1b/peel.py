@@ -46,7 +46,7 @@ def kind(size):
     return "none" if size is None else "many" if size > MOST else "few"
 
 
-def look(view, h):
+def look(view, h, limit=ASKED):
     from ..hp.critical import layer_at
     from ..hp.planar import cell_xy
     began, f = time.process_time(), layer_at(view, h).fields
@@ -69,7 +69,7 @@ def look(view, h):
         if any_ is not None and len(s) >= any_:
             break
         if any(b <= s for b in lift):
-            if asked >= ASKED:
+            if asked >= limit:
                 cut = True
                 break
             asked += 1
@@ -100,11 +100,13 @@ def main(argv=None):
     for name in ("scenes", "roots", "out"):
         ap.add_argument("--" + name, type=Path, required=name == "out")
     ap.add_argument("--part", default="0/1")
+    ap.add_argument("--asked", type=int, default=ASKED, help="most questions about ways around per pair")
+    ap.add_argument("--again", type=Path, nargs="+", help="rows of an earlier look: only the pairs in which it stopped asking")
     ap.add_argument("--mount", default="floor_cabinet")
     a = ap.parse_args(argv)
     if a.cmd == "table":
         from .table import write
-        write(a.out, table([json.loads(line) for f in a.rows for line in f.open()]))
+        write(a.out, table(list({(r["scene"], r["h"], r["group"]): r for f in a.rows for r in map(json.loads, f.open())}.values())))      # a later look replaces an earlier one
         return
     from ..hp import mounts
     from ..hp.motion import warm
@@ -113,11 +115,14 @@ def main(argv=None):
     warm()
     k, n = map(int, a.part.split("/"))
     pairs = [(s["root_id"], h, s["stratum"]) for s in map(json.loads, (a.scenes / "scenes.jsonl").open()) for h in s["heights"]]
+    if a.again:
+        cut = {(r["scene"], r["h"]) for f in a.again for r in map(json.loads, f.open()) if r["not_all_asked"]}
+        pairs = [p for p in pairs if p[:2] in cut]
     for i, (root, h, group) in enumerate(pairs):
         if i % n == k:
             view = query_view(json.loads((a.roots / f"{root}.json").read_text()))
             with a.out.open("a") as handle:
-                handle.write(json.dumps({"scene": root, "h": h, "group": group, **look(view, h)}) + "\n")
+                handle.write(json.dumps({"scene": root, "h": h, "group": group, **look(view, h, a.asked)}) + "\n")
 
 
 if __name__ == "__main__":

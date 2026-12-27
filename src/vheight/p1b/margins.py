@@ -51,6 +51,7 @@ def trajectory(rows):
               "problem_exists": sum(ordinary) >= PROBLEM * len(rows), "half_repaired": sum(after) <= HALF * sum(ordinary), "check_refused": len(broken),
               "ended": {k: sum(r["check"]["ended"] == k for r in rows) for k in sorted({r["check"]["ended"] for r in rows})},
               "check_cpu_s_if_refused_mean": round(float(np.mean(cpu)), 1) if cpu else None, "check_cpu_s_if_tolerant_mean": round(float(np.mean([r["check"]["cpu_s"] for r in rows if r not in broken] or [0])), 1),
+              "ordinary_fail_within_12mm": sum(fails(r["ordinary"], .0125) for r in rows), "with_check_fail_within_12mm": sum(fails(r["checked"] or r["ordinary"], .0125) for r in rows),
               "tolerant_found_but_fails_between": sum(bool(r["checked"]) and fails(r["checked"]) for r in rows)}
     result["decision"] = "go on" if result["problem_exists"] and result["half_repaired"] else "drop"
     return result, curve, [{"side": k[0], "why": k[1], "grasp_level": k[2], "pairs": len(v)} for k, v in sorted(why.items(), key=lambda x: -len(x[1]))]
@@ -73,10 +74,22 @@ def sequence(rows):
     return out
 
 
+def overlaps(rows):
+    """One line per plan that fails within 8 mm: deepest geometric overlap of robot and shelf along the commanded path."""
+    out = []
+    for r in rows:
+        worst = max(((s[0], s[1], float(e)) for e, steps in r["at"].items() for s in steps), key=lambda x: x[0])
+        part = next((g for g in worst[1] or () if g in ("floor_board", "ceiling")), "none" if not worst[1] else "other")
+        out.append({"overlap_mm": round(worst[0], 2), "shelf_part": part, "offset_mm": round(worst[2] * 1000, 1), "finger_pad": any("finger" in g for g in worst[1] or ()),
+                    "overlap_at_assumed_height_mm": round(max(s[0] for s in r["assumed"]), 2), "smallest_failing_offset_mm": round(min(abs(float(e)) for e in r["at"]) * 1000, 1)})
+    return sorted(out, key=lambda x: x["overlap_mm"])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--trajectory", nargs="+", required=True)
     ap.add_argument("--sequence", nargs="*", default=[])
+    ap.add_argument("--overlap", nargs="*", default=[])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
@@ -84,6 +97,8 @@ def main(argv=None):
     write(a.out / "trajectory_by_offset.csv", curve)
     if why:
         write(a.out / "trajectory_why.csv", why)
+    if a.overlap:
+        write(a.out / "overlap.csv", overlaps(read(a.overlap)))
     result = {"trajectory": result, **({"sequence": sequence(read(a.sequence))} if a.sequence else {})}
     (a.out / "margin.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))

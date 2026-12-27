@@ -15,6 +15,8 @@
   },
   "check_cpu_s_if_refused_mean": 37.6,
   "check_cpu_s_if_tolerant_mean": 5.0,
+  "ordinary_fail_within_12mm": 33,
+  "with_check_fail_within_12mm": 14,
   "tolerant_found_but_fails_between": 1,
   "decision": "go on"
  },

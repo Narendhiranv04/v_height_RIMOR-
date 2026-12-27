@@ -1,0 +1,6 @@
+pair,objects,solved,charged_s,kernels_s,table_s,passes,sets_kept,sets_with_a_sequence,random_candidates
+1,10,0,297,94,282,14,134,0,129
+2,11,0,463,94,433,19,214,0,241
+3,11,0,750,72,731,70,1120,0,175
+4,12,0,458,94,426,22,1081,0,307
+5,12,0,750,58,736,109,218,0,136
