@@ -21,3 +21,6 @@ MUJOCO_LOG.TXT
 src/vheight/hp/rimor.py
 src/vheight/hp/teach.py
 tests/test_hp_rimor.py
+src/vheight/p1a/learned.py
+src/vheight/p1a/private_*.py
+tests/test_p1a_learned.py
