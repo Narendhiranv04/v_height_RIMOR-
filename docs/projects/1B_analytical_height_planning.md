@@ -46,9 +46,8 @@ Two corrections to the first reading of "19 of 20":
 ## 4. Strongest objections
 
 1. **A trivial method may be enough.** Copying the smallest sets from the nearest of a few stored heights was 94 to 98% right, and better than an earlier reasoning over intervals (84 to 96%, 24 scenes), which missed postures between its samples. A map with so few pieces is easy to copy. Any interval method must beat this.
-2. **Faster geometry has little left to give.** Where M7S solves a crowded pair, guidance takes 4.2 of 14.5 s. If it cost nothing and the same pairs were solved, the capped mean would fall only from 26.9 to 23.3 s. A gain must come from the 52 pairs that fail.
+2. **Faster geometry has little left to give.** Where M7S solves a crowded pair, guidance takes 4.2 of 14.5 s. If it cost nothing and the same pairs were solved, the capped mean would fall only from 26.9 to 23.3 s. A gain must come from the 52 pairs that fail. *Tested since: it is one pair.*
 3. **One query has one height.** Knowledge about other heights is worth nothing for it, unless it was computed beforehand or the height is uncertain.
-   *Tested since: the gain from those pairs is one pair.*
 4. Baselines are my own. REAP and other published planners were not run.
 5. One arm, one shelf, columns of full height, unmeasured mounting, no hardware.
 6. "Piecewise constant with few pieces" is almost trivial as a theorem. The number of pieces is an observation, not a law.
@@ -101,7 +100,9 @@ Read for this question, in addition to the [earlier review](../reports/HP3_liter
 - **Go on with the check** only if it beats clearance by 5 points or more. **Stop H3a as a research question** if clearance alone reaches 95% without losing pairs. Then it is a setting, not a contribution.
 - About 6 to 8 CPU-hours. It can reject the idea, which is why it comes first.
 
-After it, whatever the outcome: a second arm (H5), a published planner as baseline, and one real shelf.
+**Second, for the crowded scenes: a larger set of choices.** 37 of the 52 failed pairs need at most five objects to leave and still find no places. Let one object move twice, within the same limit of five moves. On these 37 opened pairs, about 2 CPU-hours. *Stop* if it solves fewer than 5 more than M7X does with the same time. This is also what would give Project 1A a choice that is worth learning.
+
+After these, whatever the outcome: a second arm (H5), a published planner as baseline, and one real shelf.
 
 ## 9. Could it be a paper of its own?
 
