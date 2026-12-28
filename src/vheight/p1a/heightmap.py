@@ -2,6 +2,7 @@
 
     python -m vheight.p1a.heightmap build --view VIEW.json --out DIR --part K/N         simulation host, once per robot and shelf
     python -m vheight.p1a.heightmap join --out DIR
+    ... --postures                                                                      every posture apart (second version)
 
 ``A[h, z, cell, direction, k]``: an object of height class ``z`` stands alone on ``cell`` of a shelf at height ``h``. The arm
 reaches it from ``direction``, lifts it, and backs out. How thick may another object on cell ``k`` be? The entry is the best over
@@ -13,6 +14,13 @@ A move from cell a to cell b in some arrangement is judged by its **slack** (met
 
 The table joins the best postures at each cell, so the slack is optimistic where the arm cannot go from one to the other, and
 pessimistic where only a way around helps. It is a feature, not a verdict.
+
+**A weakness of the first version**, found by the review: the best over postures is taken for every k on its own, so two objects can
+be passed by two different postures although no single one passes both. ``PostureMap`` keeps the postures apart,
+
+    P[h, z, cell, direction, posture, k]
+
+and takes the best posture after the worst object. The pick and the place still choose their postures independently.
 """
 
 import argparse
@@ -32,23 +40,41 @@ XY = np.array([[X0 + (r - 2.5) * PITCH, (k - 2.5) * PITCH] for r in range(6) for
 # ---------------------------------------------------------------------------------------- offline
 
 
-def build(view, h, size):
-    """[cell, direction, k]"""
+KEEP = 12                                                        # postures per cell and direction, the roomiest ones
+
+
+def undominated(rows, keep=KEEP):
+    """The postures that no other one beats on every cell, those with most room first."""
+    out = []
+    for m in sorted(rows, key=lambda m: -float(np.clip(m, NONE, FAR).sum())):
+        if not any((o >= m - 1e-4).all() for o in out):
+            out.append(m)
+    return out[:keep]
+
+
+def build(view, h, size, postures=False):
+    """[cell, direction, k], or [cell, direction, posture, k]"""
     from ..hp import plan
     from ..hp.clock import Clock
     from ..hp.obstruct import Fields, Planned
     t = next(o for o in view["objects"] if o["id"] == "t0")
     alone = {**view, "objects": [{**t, "height": size}], "initial_cells": {"t0": [0, 0]}, "goal": [5, 5]}
     out = np.full((CELLS, len(AZIMUTHS), CELLS), NONE, np.float32)
+    every = np.full((CELLS, len(AZIMUTHS), KEEP, CELLS), NONE, np.float32)
     for cell in range(CELLS):
         r, k = divmod(cell, 6)
         layer = Planned({**alone, "initial_cells": {"t0": [r, k]}, "goal": [5 - r, 5 - k]}, h, Clock(None), plan.IK_SEED, True)
         plan.quick_ik(layer.env)
         f = Fields(layer.view if hasattr(layer, "view") else {**alone, "initial_cells": {"t0": [r, k]}, "goal": [5 - r, 5 - k]}, layer)
+        rows = {}
         for p in f.evaluate("t0", list(f.grasps("t0"))):
             a = int(round(p.grasp["azimuth_deg"] / 22.5)) % 16
             out[cell, a] = np.maximum(out[cell, a], np.minimum(p.margin, FAR))
-    return out
+            rows.setdefault(a, []).append(np.minimum(p.margin, FAR))
+        for a, some in rows.items():
+            best = undominated(some)
+            every[cell, a, :len(best)] = best
+    return every if postures else out
 
 
 # ----------------------------------------------------------------------------------------- online
@@ -78,6 +104,25 @@ class HeightMap:
         m = self.move(o, a, b)[:, standing] - (self.radius + extra)[None]        # [direction, n, objects]
         m[:, :, o] = FAR
         return np.clip(m.min(-1).max(0), NONE, FAR)
+
+
+class PostureMap(HeightMap):
+    """The same questions, every posture apart. ``mixed``: the first version, still used to rank destinations."""
+
+    def __init__(self, table, view, h, outline=None):
+        super().__init__(table.max(4), view, h, outline)
+        z = [int(np.argmin(np.abs(np.array(SIZES) - o["height"]))) for o in view["objects"]]
+        self.every = table[int(np.argmin(np.abs(HEIGHTS - h)))][z]              # [object, cell, direction, posture, k]
+
+    def slack(self, o, a, b, standing, extra):
+        need = self.radius + extra                                              # [n, objects]
+        need[:, o] = -np.inf
+        passed = np.unique(np.argmin(np.linalg.norm(XY[:, None] - (XY[a] + np.linspace(0, 1, GAP_STEPS)[:, None] * (XY[b] - XY[a]))[None], axis=-1), 0))
+        worst = (self.hand(o, a, b)[:, standing] - need[None]).min(-1)          # [direction, n]
+        for cell in {a, b, *passed.tolist()}:
+            room = (self.every[o, cell][:, :, standing] - need[None, None]).min(-1)        # [direction, posture, n]
+            worst = np.minimum(worst, room.max(1))
+        return np.clip(worst.max(0), NONE, FAR)
 
 
 def radius(o):
@@ -112,6 +157,7 @@ def main(argv=None):
     ap.add_argument("--view", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--part", default="0/1")
+    ap.add_argument("--postures", action="store_true")
     a = ap.parse_args(argv)
     jobs = [(i, j) for i in range(len(HEIGHTS)) for j in range(len(SIZES))]
     name = lambda i, j: a.out / f"part_{i}_{j}.npy"
@@ -126,7 +172,7 @@ def main(argv=None):
     view, (k, n) = query_view(json.loads(a.view.read_text())), map(int, a.part.split("/"))
     for i, j in jobs[k::n]:
         if not name(i, j).exists():
-            np.save(name(i, j), build(view, float(HEIGHTS[i]), SIZES[j]))
+            np.save(name(i, j), build(view, float(HEIGHTS[i]), SIZES[j], a.postures))
 
 
 if __name__ == "__main__":

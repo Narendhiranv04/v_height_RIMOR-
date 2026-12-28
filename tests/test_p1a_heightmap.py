@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from vheight.p1a.heightmap import AZIMUTHS, CELLS, FAR, HEIGHTS, NONE, SIZES, XY, HeightMap, radius
+from vheight.p1a.heightmap import AZIMUTHS, CELLS, FAR, HEIGHTS, NONE, SIZES, XY, HeightMap, PostureMap, radius, undominated
 
 
 def view(sizes=(0.015, 0.015, 0.02)):
@@ -43,6 +43,21 @@ class Slack(unittest.TestCase):
         self.assertLess(m.slack(1, 14, 1, still, 0 * still)[0], 0)
         a, b = (float(m.slack(1, 14, 1, still, e * np.ones_like(still, float))[0]) for e in (0.0, 0.003))
         self.assertAlmostEqual(a - b, 0.003, places=6)
+
+    def test_two_objects_need_one_posture_that_passes_both(self):
+        every = np.full((len(HEIGHTS), len(SIZES), CELLS, len(AZIMUTHS), 2, CELLS), NONE, np.float32)
+        every[:, :, :, 3] = FAR
+        every[:, :, :, 3, 0, 14] = every[:, :, :, 3, 1, 35] = 0.0            # posture 0 hits cell 14, posture 1 hits cell 35
+        both, one = np.array([[0, 14, 35]]), np.array([[0, 14, 30]])
+        mixed = HeightMap(every.max(4), view(), 0.3, self.nothing)
+        apart = PostureMap(every, view(), 0.3, self.nothing)
+        self.assertGreater(float(mixed.slack(0, 0, 1, both, 0 * both)[0]), 0)
+        self.assertAlmostEqual(float(apart.slack(0, 0, 1, both, 0 * both)[0]), -0.015, places=6)
+        self.assertGreater(float(apart.slack(0, 0, 1, one, 0 * one)[0]), 0)
+
+    def test_undominated(self):
+        rows = [np.array([.01, .02]), np.array([.01, .01]), np.array([.02, .0])]
+        self.assertEqual([r.tolist() for r in undominated(rows)], [[.01, .02], [.02, .0]])
 
     def test_constants(self):
         self.assertAlmostEqual(radius({"shape": "box", "size": 0.01}), 0.01414, places=4)
