@@ -15,8 +15,8 @@ RIMOR proposes relocations with learned networks and judges them by two estimate
 7. **On crowded scenes RIMOR's destinations are rarely the first obstacle** (1 of 120 pairs, 10 if five objects could move). In 69 more than three objects stand in every *straight* carry of the target, in 32 the objects cannot be carried. At least 14 of the 69 can be solved with three relocations by going around.
 8. **Retraining helps the networks alone by about 7 points, once the threshold for "nothing has to move" is set again.** The gain comes from the new labels. A gain from the height input is not shown (+2.5 [−1.6, 6.5]).
 
-9. **A table of the arm at every height does not make RIMOR height-aware in a useful way.** It adds 6.2 points of first plans [−0.4, 13.1], and the same table at 0.55 m adds as much. Learned scores on top of the table: +1.8 [−2.7, 6.3].
-10. **RIMOR's search is cheap, its wrong proposals are not.** 2 s against 4 s of search, but 20 s against 4.5 s of motion planning afterwards.
+9. **A table of the arm at every height does not make RIMOR height-aware in a useful way.** It adds 6.2 points of first plans [−0.4, 13.1], and the same table at 0.55 m adds as much. Learned scores on top of the table: +1.8 [−2.7, 6.3]. After two repairs found by the review the answers are the same: 0.0 for the height, −1.7 [−7.5, 4.2] for learning.
+10. **RIMOR's search is cheap, its wrong proposals are not.** 2 s against 4 s of search, but 20 s against 4.5 s of motion planning afterwards, in a budget of 40 s.
 11. **A perfect choice inside M7X saves 15% of the time** and 1.9 points. That closes learning inside the geometric planner here.
 
 ## 2. What exists
@@ -106,7 +106,7 @@ Searched on 2026-12-27; abstracts and parts of the papers. PIGINet, Xu and Dries
 
 ## 8. Next decisive experiment
 
-The oracle that stood here was run and missed its limit ([report](../reports/p1a_oracle_v1_report.md)). The next step is no training either: **measure where exact geometry becomes expensive**, with more objects and finer places ([research document, section 9](../p1a/RESEARCH.md)). About 11 CPU-hours. Without such a range 1A stops as a method.
+The oracle that stood here was run and missed its limit ([report](../reports/p1a_oracle_v1_report.md)). The next step is no training either: **a pilot below one CPU-hour** that asks whether there is a condition, with more objects and finer places, in which exact geometry is expensive and judging by networks still cheap ([research document, section 9](../p1a/RESEARCH.md)). Without it 1A stops as a method.
 
 ## 9. Could it be a paper of its own?
 
@@ -118,4 +118,4 @@ The oracle that stood here was run and missed its limit ([report](../reports/p1a
 - **2026-12-27**: split from Project 1B.
 - **2026-12-27**: independent [review](../reports/HP4_R_review.md). Claim "19 of 21 from the geometric search" replaced, kill criteria separated.
 - **2026-12-27**, first assignment on this branch ([`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md)): fewest relocations first dropped, height input dropped for this recipe, opportunity for learning measured, large training not recommended.
-- **2026-12-28**, second assignment: oracle missed its limit, RIMOR with a height table fails its three planned tests, height-conditioned RIMOR not warranted. [Research document](../p1a/RESEARCH.md) written.
+- **2026-12-28**, second assignment: oracle missed its limit, RIMOR with a height table fails its three planned tests, height-conditioned RIMOR not warranted. [Research document](../p1a/RESEARCH.md) written. Independent [review](../reports/P1A_R_review.md): two choices of ours worked against the hypothesis. Repaired, tested again, same answer.

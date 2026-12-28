@@ -107,3 +107,4 @@ Branch `hp-v4-matched-search`, from `hp-v3-obstruction`. 72 CPU-hours granted.
 | P1A-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | fewest relocations first, thresholds, diagnosis, design of the learning experiment. Project 1A | `p1a-cheap-v1`: both ideas dropped. No training started |
 | P1-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of 1A and 1B, read-only | findings handled: [review](../reports/P1_R_review.md) |
 | P1A-1 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | oracle, height table for RIMOR, research document. Project 1A, 2026-12-28 | three planned tests failed, no training started |
+| P1A-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of P1A-1, read-only | findings handled, two repairs tested again: [review](../reports/P1A_R_review.md) |

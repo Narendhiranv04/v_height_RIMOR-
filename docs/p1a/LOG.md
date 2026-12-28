@@ -10,7 +10,13 @@ Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log se
 - **Result:** T1 +6.2 [−0.4, 13.1], T2 (height) 0.0 [−4.0, 4.0], T3 (learning) +1.8 [−2.7, 6.3]. None passes. **Height-conditioned RIMOR is not warranted.**
 - **Why the height vanishes in the table** was looked at afterwards: best posture per cell and direction blocks nearly the same cells at every height.
 - **Control added after the result was read:** the same crowded pairs with at most three relocations.
-- [Research document](RESEARCH.md) written. Next step proposed, no training: find out where exact geometry becomes expensive.
+- **Its answer:** the limit of three did not hide much. TB solves 14 of 60 with either limit.
+- [Research document](RESEARCH.md) written.
+- **Independent review P1A-R.** Numbers confirmed, explanations too strong, two choices of ours worked against the hypothesis. **Frozen:** [`p1a-table-v2`](../protocols/p1a_table_v2.md) with both repaired.
+- **`p1a-table-v2` done.** Height 0.0 [−9.0, 9.0], learning −1.7 [−7.5, 4.2] in first plans. The verdict stands.
+- **History before publication:** a formula and two remarks that touched the inside of RIMOR were taken out of commits that had never been pushed. Dates of the commits are unchanged. The protocol carries a note at the place.
+- Next step proposed: a pilot below one CPU-hour with a stop rule.
+- **Final revision:** simulator suites 200 + 26 tests with the private modules, host suite 550 (86 need the simulator or private modules and are skipped there), all passed. CPU of this assignment on Project 1A: 15.5 of 16 h, failed and development runs included. GPU: none.
 
 ## 2026-12-27
 
