@@ -295,7 +295,8 @@ class Diary(Search):
                 share = (np.array(group) >= r + PLACED).mean(0) if group else np.zeros(len(CENTRES))
                 score += share
                 usable &= (share > 0) if k or strict else True
-            cells = [self.cells[k] for k in rng.permutation(len(self.cells))]
+            cells = self._open_cells(name, where)
+            cells = [cells[k] for k in rng.permutation(len(cells))]
             cells = [c for c in cells if NUMBER[c] not in moved.values() and usable[NUMBER[c]]]
             if self.rank:
                 home = CENTRES[f.start[name]]

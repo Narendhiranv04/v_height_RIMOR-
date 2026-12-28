@@ -377,7 +377,7 @@ class Motion:
         ``avoid``: (grasp, branch) pairs left out.
         """
         self.clock.check()
-        env, cell = self.env, tuple(int(v) for v in cell)
+        env, cell = self.env, tuple(int(v) if v == int(v) else float(v) for v in cell)     # between two cells: vheight.p1b.fine
         index = env.obj_id(name)
         env._focus(index)
         env.objects[index]["pos"] = env.obj_pos(index)       # what query() refreshes

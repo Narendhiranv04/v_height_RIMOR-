@@ -27,7 +27,7 @@ import numpy as np
 from .hypo import REMOVED, Guide, Shared, more_solutions
 from .motion import DISTINCT, N_RANDOM, RETREATS, Failure, Motion, solve_ik
 from .planar import BANDS, GAP, PITCH, SIDE, X0, Planar, cell_xy, half_widths
-from .shadow import CENTRES, NUMBER, Chains, Shadow
+from .shadow import CELLS, CENTRES, NUMBER, Chains, Shadow
 from .streams import CELL_TRIES, MAX_MOVES, QUESTIONS, REPAIRS, TARGET, Sweep, as_sequence
 
 ARM = 0.005                       # OBJECT_MARGIN of the source
@@ -407,7 +407,7 @@ class Fields:
         for extra in (WIDE, 0.0):
             free = np.ones((side, side), bool)
             for o, c in where.items():
-                r, k = EDGE + RES * (c // SIDE), EDGE + RES * (c % SIDE)
+                r, k = (EDGE + int(RES * v) for v in CELLS[c])
                 # offset index = other - ours + side - 1, for ours = 0 .. side - 1
                 part = template[r:r + side, k:k + side][::-1, ::-1]
                 free &= part >= self.radius[o] + extra
@@ -672,6 +672,10 @@ class Search(Sweep):
         fields.new_starts(names, fields.layer.ik_seed + 1000 * number)
         self._family, self._tried, self._learned = [], set(), {}
 
+    def _open_cells(self, name, where):
+        """Cells that ``name`` may be put on when the objects stand as in ``where``. Here: those empty from the start."""
+        return self.cells
+
     def _set_key(self, subset, count):
         return 0 if self.cheap else -count
 
@@ -787,7 +791,7 @@ class Search(Sweep):
         choice of cells can help and the order is given up."""
         f = self.fields
         rest = {o: c for o, c in f.start.items() if o not in gone and o != name}
-        self._learned[gone, name] = [(NUMBER[c], m) for c in self.cells for m in f.act(name, c, rest)]
+        self._learned[gone, name] = [(NUMBER[c], m) for c in self._open_cells(name, {**rest, name: f.start[name]}) for m in f.act(name, c, rest)]
         self._news = True
         self.counters["lessons"] = self.counters.get("lessons", 0) + 1
 
@@ -821,7 +825,8 @@ class Search(Sweep):
                 share = (np.array(group) >= r + PLACED).mean(0) if group else np.zeros(len(CENTRES))
                 score += share
                 usable &= (share > 0) if k or strict else True
-            cells = [self.cells[k] for k in rng.permutation(len(self.cells))]
+            cells = self._open_cells(name, where)
+            cells = [cells[k] for k in rng.permutation(len(cells))]
             cells = [c for c in cells if NUMBER[c] not in moved.values() and usable[NUMBER[c]]]
             if self.rank:
                 home = CENTRES[f.start[name]]

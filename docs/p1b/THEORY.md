@@ -72,3 +72,41 @@ This is almost trivial. That the number of pieces is *small* is an observation f
 **Proposition 7 (price of a height margin).** Let *K*(δ) be the fewest relocations of one sequence that works at every height within δ of *h*. *K*(δ) does not decrease with δ, and *K*(δ) ≥ max of *K\** over these heights. The inequality can be strict: at *h*₁ only object *a* is in the way, at *h*₂ only *b*. Each height needs one relocation, both together need two.
 
 **No certificate from samples.** A plan that works at any finite number of heights may fail between them: a posture interval can end and another begin in the gap. A certificate needs a bound on how fast the arm moves along a followed posture as *h* changes. Let every point of the arm move at most *L* metres **relative to the shelf** per metre of height (in the world frame the shelf itself adds up to 1). Then clearance to the shelf of *more than* *L*·Δ/2 at both ends of a step Δ is enough for that posture. Two parts of the arm can approach each other twice as fast, so self-contact needs more than *L*·Δ. *L* grows without limit near singular postures. No such bound is computed in this project, and **no result here is called certified over an interval**.
+
+## Searching over arrangements (method J, 2026-12-28)
+
+**Setting.** As above, with a wider grammar. A *state* is an arrangement *W* and the set of objects that have moved. A *step* carries one object from its cell to an empty cell. The grammar has three switches, which are kept apart in every experiment:
+
+| Switch | Meaning | M7 |
+|---|---|---|
+| *K* | most relocations, over all objects | 5 |
+| vacated | may an object go to a cell that was occupied at the start and is empty now? | no |
+| repeats | how many relocations may go to objects that have moved before | 0 |
+
+*M* is the set of motions that have been computed so far, for picks and for the target. All statements below are about *M* and the cells of the grid, never about the continuous problem.
+
+**Proposition 8 (closed sets bound the relocations that are left).** For arrangement *W* call *U* closed if some target motion in *M* is stopped only by objects of *U*, and *U* has an order in which every object has a pick in *M* that is stopped only by objects of *U* before it. Let κ(*W*) be the size of the smallest closed set. Every plan from *W* that uses motions of *M* has at least κ(*W*) relocations, whatever cells it uses and however often it moves an object.
+
+*Proof.* Let *U* be the objects that the plan moves at least once. At the first pick of an object *o* of *U*, everything that has not moved yet stands where it stands in *W*. The pick is free, so what stops it in *W* has moved before, and is in *U*. Ordering *U* by first picks gives the order. The last motion of the target is free, so what stops it in *W* has moved. So *U* is closed, and the plan has at least |*U*| relocations. ∎
+
+- *It holds with vacated cells and with repeats.* Where moved objects stand now is ignored, which can only make the bound smaller.
+- *Bound in use.* A step is dropped when done + κ(after the step) exceeds *K*. A pick that was not computed is taken with the hand alone. That is stopped by no more than the pick itself, so κ stays a bound.
+- *Not a bound for the continuous problem.* A motion outside *M* can have a smaller blocking set. With another round of IK starts κ can go down.
+- *Difference to proposition 3.* That one used the hand alone, holds at every height, and hardly improved on ρ. Here the arm is included, so κ depends on the height.
+
+**Proposition 9 (what is not a bound).** The number of objects in the way of a *straight* carry is no lower bound (proposition 1). The number of objects that touch *every* motion of the target is one, but can be 0 when κ is 5: five motions, each stopped by another set.
+
+**Proposition 10 (six actions).** If κ(start) = 5 and one object moves twice, the plan has at least 6 relocations. So with *K* = 5, allowing repeats can only help where κ ≤ 4.
+
+*Proof.* At least 5 different objects move, one of them once more. ∎
+
+**Proposition 11 (vacated cells cost no action).** Let *P* be a plan in which no object goes to a vacated cell. Allowing vacated cells keeps *P*. A plan that needs a vacated cell may have no counterpart with the same number of relocations: two objects have to leave, the only cell outside the way of the target that both can reach is the start of the first one. ∎ (By construction.)
+
+**Proposition 12 (finite and complete for its samples).** With a fixed *M* and *K* the search ends. If it ends without a plan, no sequence of at most *K* relocations in the grammar exists that uses the motions it can ask for: the straight carry, or the shortest one around what stands there, per grasp and posture branch. *Reasons:* finitely many arrangements; a step is dropped only by the bound, by a flood fill of the hand in the plane, which is necessary for those carries, or because every sampled motion of this step is stopped in this arrangement. An arrangement is left out only if it was reached before with no more relocations, no other objects used up, and no more repeats.
+
+- *Counted as DOMAIN_EXHAUSTED, never as infeasible.*
+- *It is not complete for plans that the executor refuses for a reason of its own* (a random path search that ends early). Such a step is closed in this arrangement for the rest of the pass, and open again in the next pass.
+
+**Counterexample: best first by the bound alone does not find the best plan.** κ after a step does not see that a cell which leaves everything open now takes the last place of a later object. Two objects *a*, *b*; *b* only fits on cell 1, *a* on 1 and 2. Putting *a* on 1 has the same κ as on 2. So the order has no guarantee, only the exhaustion has.
+
+**What the bound is in planning terms.** κ(*W*) is the length of an *optimal delete-relaxed plan* (h⁺): facts of the form "this place is free" are only ever added, "this place is taken" is never added. Relaxed plans with geometric reachability in the preconditions are known: FFRob ([Garrett, Lozano-Pérez, Kaelbling](https://arxiv.org/abs/1608.01335)) extracts one greedily as a heuristic, describes the relaxation as removing an object from the world when it is first picked up, and notes that the shortest one is NP-hard to find. So **neither the relaxation nor its use to order a search is new.** What is different here: the shortest one is computed exactly, which is cheap for at most 12 objects and 8 relocations, it is used as a bound to *prune*, it is read from the full arm's clearance at the actual shelf height, and it can be looked up for an object on any cell without another collision check.
