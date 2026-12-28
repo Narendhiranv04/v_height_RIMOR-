@@ -1,0 +1,4 @@
+test,new,old,pairs,scenes,level_pct,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,ratio_with_replay,ratio_with_replay_low,ratio_with_replay_high,both_solve,time_ratio_both,relocations_new_minus_old_both,passes
+control: search over arrangements against lazy orders,JV8,XL8,150,75,95,9,0,6.0,2.0,10.67,0.665,0.559,0.791,0.718,0.626,0.829,134,0.744,-0.04,
+control: lazy orders against the old planner,XL8,M7X5,150,75,95,12,1,7.33,2.67,12.67,0.828,0.725,0.93,0.857,0.766,0.947,122,0.958,0.19,
+control: height with separate layers,JVT8,JVN8,150,75,95,14,1,8.67,4.0,14.0,0.615,0.509,0.737,0.663,0.569,0.769,127,0.735,-0.17,

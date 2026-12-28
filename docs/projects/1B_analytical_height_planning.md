@@ -33,9 +33,9 @@ Two corrections to the first reading of "19 of 20":
 | Claim | Evidence | Strength |
 |---|---|---|
 | **Searching over arrangements with the closed-set bound solves more crowded scenes, in less time** | 143 against 123 of 150 new pairs, +13.3 points [5.3, 22.7], none lost, 0.55 of the time [0.42, 0.72] | strong, planned; scenes of my own generator |
-| The gain is the search, not the wider choice | +13.3 points against M7X with the same choice | strong, planned |
-| … also against a published order of search | +16.7 points [7.3, 27.7] | planned, **my adaptation** of that method |
-| **The search needs the geometry of the actual height** | +9.3 points [3.3, 16.7], mostly below 0.30 m | strong, planned |
+| About half of it is the search over arrangements | +6.0 points [2.0, 10.7] and 0.67 of the time against M7X with eight relocations and lazily drawn orders. That repaired M7X gains 7.3 [2.7, 12.7] itself. With five relocations the new search gives +2.0 [−1.3, 6.0] | exploratory controls, after the review |
+| … also against a published idea, in my adaptation | +16.7 points [7.3, 27.7] | planned |
+| **On low shelves the search is better with the geometry of the actual height** | +9.3 points [3.3, 16.7]; +8.7 [4.0, 14.0] with separate layers. Below 0.30 m +19 [10, 31], above not established | planned |
 | The search is faster on crowded scenes with up to five relocations | 0.65 of the time [0.57, 0.73], +11.7 points solved; planned test, 166 new scenes | strong, against my own baselines only |
 | … and with up to three relocations | 0.98 [0.93, 1.04], 43 against 44 of 80 solved | **no gain** |
 | Contact and the true height work together | interaction 4.0 s [1.8, 6.2], 204 new scenes. Height alone saves nothing measurable, contact alone 2.3 s [0.2, 4.5] | strong for random layouts, nothing shown on the original generator |
@@ -62,7 +62,7 @@ Two corrections to the first reading of "19 of 20":
 |---|---|---|
 | H1 | Motions of the arm alone, stored once with their height intervals, serve every scene and height | **not pursued**: nothing would be gained (H2) |
 | H2 | Such a library solves crowded pairs that now fail | **stopped by the frozen rule** for a table of first-pass motions. With *all* motions free in all passes 0 of 5 hard pairs were solved, so a denser table looks no better |
-| H3a | The same *trajectory* can be made to survive millimetres of height error, at no extra relocation | true, but a larger distance to the shelf does the same at no cost: **a setting, not a contribution** |
+| H3a | The same *trajectory* can be made to survive millimetres of height error, at no extra relocation | true, but a larger distance to the shelf did the same at no cost on 60 easy scenes (exploratory): **treated as a setting, not a contribution** |
 | H3b | Another *sequence* should be chosen to survive centimetres | **dropped** |
 | H4 | Intervals can be certified between sampled heights | open. A sufficient condition is written down ([theory](../p1b/THEORY.md)), the bound on the arm's motion that it needs was not computed. It also needs clearance, which this planner does not keep |
 | H5 | The structure holds for another arm with its elbow above the shelf | open |
@@ -77,9 +77,9 @@ Two corrections to the first reading of "19 of 20":
 - *Bound:* the smallest set of objects that has to leave before the target can go. *Order:* fewest relocations, then the smallest bound, then the most ways left open.
 - *Execution:* a refused step is closed in this arrangement and the search goes on.
 
-**What the ablation says.** It needs both, this search and more than five relocations. Vacated cells help a little. The refinement of the bound by the picks hardly matters. So the method can be made simpler.
+**What the ablation says.** More than five relocations bring the larger part, and the search has to be able to handle them. Vacated cells help a little. The refinement of the bound by the picks hardly matters. So the method can be made simpler.
 
-**Dropped:** the motion library, sequences chosen for a range of heights, moving one object twice as a remedy, and the check at the ends of the height tolerance. For tolerance, plan with 5 to 9 mm more distance to the shelf.
+**Dropped:** the motion library, sequences chosen for a range of heights, moving one object twice as a remedy, and the check at the ends of the height tolerance. For tolerance, plan with 5 to 9 mm more distance to the shelf (60 easy scenes, exploratory).
 
 ## 7. Closest work and novelty
 
@@ -102,15 +102,15 @@ Read for this question, in addition to the [earlier review](../reports/HP3_liter
 *Question.* Are the two results, the gain of the search and the loss at a wrong height, facts about this arm in this shelf?
 
 - **One other arm** with a different elbow, on the same shelf, and **one other shelf** for the present arm: deeper, or boards closer together. Method and settings unchanged, nothing tuned.
-- **Planners:** M7X with five relocations, JV8, and the two controls of the height, JVS8 and JVN8. 100 new crowded pairs for each of the two conditions.
-- *Go on to a paper* if JV8 − M7X and JVS8 − JVN8 are both above 5 points with intervals above 0 in both conditions. *If the height control fails on the other arm*, the claim about height is one about the present arm and has to be written so.
-- *Cost:* 2 × 100 × 4 queries at 14 to 26 s, **about 4.5 CPU-hours**, and 3 for a pilot of the other arm. The mounting pose of the real robot is still needed before any hardware run.
+- **Planners:** XL8 (M7X with eight relocations and lazy orders, the strongest simple rival), JV8, and the two controls of the height, JVT8 and JVN8. 100 new crowded pairs for each of the two conditions.
+- *Go on to a paper* if JV8 − XL8 and JVT8 − JVN8 both have intervals above 0 in both conditions. *If the height control fails on the other arm*, the claim about height is one about the present arm and has to be written so.
+- *Cost:* 2 × 100 × 4 queries at 14 to 25 s, **about 4.5 CPU-hours**, and 3 for a pilot of the other arm. The mounting pose of the real robot is still needed before any hardware run.
 
 **After it:** a published planner as released, on the same scenes. RSC8 is my adaptation, and reviewers will say so.
 
 ## 9. Could it be a paper of its own?
 
-**Closer than before, not there.** There is now one method with a planned, large gain on new scenes, a control that isolates the height, a published order of search as a comparison, and an ablation. Missing: a second arm or shelf, a planner as its authors released it, and hardware. The honest title is about searching with the reach of the arm at the actual height, not about a theory of height.
+**Closer than before, not there.** There is now one method with a planned, large gain on new scenes over the previous planner, a control that isolates the height, a published idea as a comparison, and an ablation. Against the strongest simple rival the gain is 6 points, not 13. Missing: a second arm or shelf, a planner as its authors released it, and hardware. The honest title is about searching with the reach of the arm at the actual height, not about a theory of height.
 
 
 ## Log

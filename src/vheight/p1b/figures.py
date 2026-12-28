@@ -61,7 +61,7 @@ def solved_in_time(tables, out, plt):
     percent(axis)
     axis.set_xlim(0, 94)
     axis.set_ylim(0, 1.0)
-    axis.set_xlabel("CPU seconds, replay of the plan included")
+    axis.set_xlabel("CPU seconds to the plan, its replay not included")
     axis.set_ylabel(f"Pairs with a verified plan (of {n})")
     axis.grid(axis="y", color=GRID, lw=.8)
     finish(fig, plt, out, "solved_in_time", "New crowded scenes: solved pairs against planning time", ["One core per run. The number in a name is the largest number of relocations allowed."], rows, False)
@@ -101,7 +101,7 @@ def relaxed(tables, out, plt):
     fig.subplots_adjust(left=.36, right=.95, top=.80, bottom=.17)
     for k, (v, label) in enumerate(RELAXED):
         found, late = int(rows[v]["found"]), int(rows[v]["time"])
-        axis.barh(-k, found, .62, color="#6a4ce2" if v == "ghosts" else "#257de0", label="a sequence exists" if v == "base" else None)
+        axis.barh(-k, found, .62, color="#6a4ce2" if v == "ghosts" else "#257de0", label="sequence found" if v == "base" else None)
         axis.barh(-k, late, .62, left=found + .25 * bool(found), color="#b9b9b9", label="time ran out" if v == "base" else None)
         axis.annotate(str(found), (found + late, -k), (6, 0), textcoords="offset points", va="center", fontsize=9, color=INK)
     axis.set_yticks([-k for k in range(len(RELAXED))])
@@ -111,24 +111,29 @@ def relaxed(tables, out, plt):
     axis.grid(axis="x", color=GRID, lw=.8)
     axis.set_axisbelow(True)
     legend(fig, axis)
-    finish(fig, plt, out, "relaxed", "What keeps failed pairs from having a sequence?", ["Sampled motions only, no executor. The rest had nothing left to try among the samples."], list(rows.values()), False)
+    finish(fig, plt, out, "relaxed", "What keeps failed pairs from having a sequence?", ["Sampled motions only, no executor. The rest ended without one, which does not mean that none exists."], list(rows.values()), False)
 
 
 def bound_by_height(tables, out, plt):
     rows = read(tables / "atlas_by_height.csv")
-    fig, axis = plt.subplots(figsize=(8.6, 4.2))
-    fig.subplots_adjust(left=.10, right=.95, top=.80, bottom=.21)
-    x, y = [float(r["h_m"]) for r in rows], [float(r["mean"]) for r in rows]
-    axis.plot(x, y, color="#257de0", marker="o", ms=8, mec="white", mew=1.2, lw=2)
-    for k in (0, len(x) // 2, len(x) - 1):
-        axis.annotate(f"{y[k]:.1f}", (x[k], y[k]), (0, 9), textcoords="offset points", ha="center", fontsize=9, color=INK)
-    axis.set_ylim(0, max(y) * 1.25)
+    names = [k for k in rows[0] if k[0].isdigit() or k.startswith("more")]
+    fig, axis = plt.subplots(figsize=(8.6, 4.4))
+    fig.subplots_adjust(left=.10, right=.97, top=.76, bottom=.20)
+    base = [0] * len(rows)
+    for name, colour, ink in zip(names, ("#cde2fb", "#86b6ef", "#2a78d6", "#0d366b"), (INK, INK, "white", "white")):
+        v = [int(r[name]) for r in rows]
+        axis.bar(range(len(rows)), v, .72, bottom=base, color=colour, ec="white", lw=1.5, label=name)
+        for k, n in enumerate(v):
+            if n > 1:
+                axis.annotate(str(n), (k, base[k] + n / 2), ha="center", va="center", fontsize=9, color=ink)
+        base = [x + n for x, n in zip(base, v)]
+    axis.set_xticks(range(len(rows)))
+    axis.set_xticklabels([f"{float(r['h_m']):.2f}" for r in rows])
     axis.set_xlabel("Shelf height (m)")
-    axis.set_ylabel("Objects that have to leave (mean)")
-    axis.grid(axis="y", color=GRID, lw=.8)
-    axis.set_axisbelow(True)
-    finish(fig, plt, out, "bound_by_height", f"The same {rows[0]['scenes']} crowded scenes at nine shelf heights",
-           ["Smallest closed set among the sampled motions of three rounds. Another seed gives the same number unless the text says otherwise."], rows, False)
+    axis.set_ylabel("Scenes")
+    legend(fig, axis)
+    finish(fig, plt, out, "bound_by_height", f"Size of the smallest closed set: the same {rows[0]['scenes']} crowded scenes at nine heights",
+           ["Among the sampled motions of three rounds. Opened scenes, from pairs that M7S had failed and pairs that it had solved."], rows, False)
 
 
 def plan_view(row, view, out, plt):

@@ -1,2 +1,2 @@
-test,new,old,pairs,scenes,level_pct,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,both_solve,time_ratio_both,relocations_new_minus_old_both,passes
-J1 whole method,JV8,M7X5,70,70,98.75,1,0,1.43,0.0,5.71,0.961,0.506,1.68,69,1.362,0.04,False
+test,new,old,pairs,scenes,level_pct,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,ratio_with_replay,ratio_with_replay_low,ratio_with_replay_high,both_solve,time_ratio_both,relocations_new_minus_old_both,passes
+J1 whole method,JV8,M7X5,70,70,98.75,1,0,1.43,0.0,5.71,0.961,0.506,1.68,1.002,0.598,1.539,69,1.362,0.04,False

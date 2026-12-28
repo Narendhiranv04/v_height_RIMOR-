@@ -17,7 +17,7 @@ its random path searches add no noise. Three rounds of IK starts, a limit of CPU
     six_twice   vacated, six relocations, one of which may be a repeat
 
 ``ghosts`` is no plan. It separates "there is no way to put it anywhere" from "what was put down is in the way later".
-Outcomes: found; exhausted (nothing left among the sampled motions); time.
+Outcomes: found; exhausted (the search ended without one, which does not mean that none exists: THEORY, proposition 12); time.
 """
 
 import argparse

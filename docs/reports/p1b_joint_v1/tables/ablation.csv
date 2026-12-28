@@ -1,5 +1,5 @@
-left_out,new,old,pairs,scenes,level_pct,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,both_solve,time_ratio_both,relocations_new_minus_old_both
-up to five relocations only,JV8,JV5,150,75,95,17,0,11.33,5.33,18.0,0.613,0.5,0.755,126,0.899,0.11
-the bound ignores the picks,JV8,JW8,150,75,95,1,0,0.67,0.0,2.0,0.867,0.762,0.968,142,0.839,0.01
-no cells that have become empty,JV8,J08,150,75,95,4,0,2.67,0.67,5.33,0.875,0.766,0.984,139,0.973,-0.05
-"new search, five relocations, against the old planner",JV5,M7X5,150,75,95,4,1,2.0,-1.33,6.0,0.898,0.801,0.99,122,0.813,0.06
+left_out,new,old,pairs,scenes,level_pct,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,ratio_with_replay,ratio_with_replay_low,ratio_with_replay_high,both_solve,time_ratio_both,relocations_new_minus_old_both
+up to five relocations only,JV8,JV5,150,75,95,17,0,11.33,5.33,18.0,0.613,0.5,0.755,0.677,0.575,0.802,126,0.899,0.11
+the bound ignores the picks,JV8,JW8,150,75,95,1,0,0.67,0.0,2.0,0.867,0.762,0.968,0.894,0.807,0.978,142,0.839,0.01
+no cells that have become empty,JV8,J08,150,75,95,4,0,2.67,0.67,5.33,0.875,0.766,0.984,0.904,0.814,0.992,139,0.973,-0.05
+"new search, five relocations, against the old planner",JV5,M7X5,150,75,95,4,1,2.0,-1.33,6.0,0.898,0.801,0.99,0.909,0.824,0.991,122,0.813,0.06

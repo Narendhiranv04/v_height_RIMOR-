@@ -106,3 +106,5 @@ Branch `hp-v4-matched-search`, from `hp-v3-obstruction`. 72 CPU-hours granted.
 |---|---|---|---|---|
 | P1B-0 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | motion table, diary of the search, height error, theory, long runs. Project 1B | `p1b-table-v1`: stop. `p1b-margin-v1`: trajectories go on, sequences dropped |
 | P1-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of 1A and 1B, read-only | findings handled, four small checks added: [review](../reports/P1_R_review.md) |
+| P1B-1 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | relaxations, search over arrangements, clearance against check. Project 1B, 2026-12-28 | `p1b-joint-v1`: four planned tests passed. `p1b-clearance-v1`: check dropped |
+| P1B-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of P1B-1, read-only | findings handled, two controls added: [review](../reports/P1B_R_review.md) |

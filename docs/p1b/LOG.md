@@ -7,9 +7,14 @@ Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log se
 - **Relaxations on the failed pairs**, one at a time, no executor. Repeats add little, vacated cells little, more relocations a lot.
 - **Method J built**: search over arrangements, bound from the clearance of the full arm at the given height. Development on opened pairs only: 9 of the first 12 failed pairs, 14 of 14 matched.
 - **Frozen:** [`p1b-joint-v1`](../protocols/p1b_joint_v1.md) and [`p1b-clearance-v1`](../protocols/p1b_clearance_v1.md), before the new scenes were opened.
-- **`p1b-joint-v1` done.** 150 new crowded pairs, 1,050 runs, no crash. All four planned tests pass: +13.3 points over M7X, +13.3 with the same choice of moves, +16.7 over a published order of search, +9.3 for the true height. [Report](../reports/p1b_joint_v1_report.md).
-- **Ablation, after the result:** the gain needs the search *and* more than five relocations. The picks in the bound, the part with the proposition, hardly matter.
-- **`p1b-clearance-v1` done.** Formally the check wins by 28 points. The cause is the fixed ready posture of the arm, too close to the board above at some heights for 13 mm. With 9 mm more distance no pair is lost and every plan survives ±8 mm. **The check is dropped.** [Report](../reports/p1b_clearance_v1_report.md).
+- **`p1b-joint-v1` done.** 150 new crowded pairs, 1,050 runs, no crash. All four planned tests pass: +13.3 points over M7X, +13.3 with the same choice of moves, +16.7 over my adaptation of a published idea, +9.3 for the true height. [Report](../reports/p1b_joint_v1_report.md).
+- **Ablation, after the result:** more than five relocations matter most. The picks in the bound, the part with the proposition, hardly matter.
+- **Independent review P1B-R.** Numbers confirmed. Proposition 12 was false for the program and is corrected. The comparison J2 was against slow listing, and J4 changed more than the height: two controls added, with their reading written down first.
+- **Controls done.** M7X with lazily drawn orders solves 134, JV8 143: +6.0 points [2.0, 10.7]. Height with separate layers: +8.7 [4.0, 14.0].
+- **Height and the scene:** in 63% of 30 scenes the size of the smallest closed set changes with the height, another seed changes it in 1 of 90 cases.
+- **`p1b-clearance-v1` done.** Formally the check wins by 28 points. The cause is the fixed ready posture of the arm, too close to the board above at some heights for 13 mm. With 9 mm more distance no pair is lost and every plan survives ±8 mm (60 easy scenes, exploratory). **The check is dropped.** [Report](../reports/p1b_clearance_v1_report.md).
+- **M7X unchanged** by the shared code: 16 of 16 opened pairs give the same sequences as before.
+- **Final revision:** simulator suites 191 + 25 tests, host suite 540 (91 need the simulator and are skipped there), all passed. CPU of this assignment on Project 1B: 18.5 of 32 h, failed and development runs included.
 
 ## 2026-12-27
 

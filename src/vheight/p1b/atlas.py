@@ -1,6 +1,7 @@
 """Does the height change what has to be moved? The bound of ``joint`` for one scene at many heights. Development scenes only.
 
     python -m vheight.p1b.atlas look --pairs PAIRS.jsonl --roots DIR --out FILE [--part K/N]      private output
+    python -m vheight.p1b.atlas again ... --heights 6 8        another IK seed at the 7th and 9th height, private output
     python -m vheight.p1b.atlas table --rows FILE ... --out FILE.csv
 
 At each height: the size of the smallest closed set of objects (relocations needed at least, for the sampled motions), all closed
@@ -67,19 +68,33 @@ def table(rows):
     return out
 
 
+CLASSES = (("0 to 2", 0, 2), ("3 or 4", 3, 4), ("5 or 6", 5, MOST))
+
+
 def by_height(rows):
-    """The bound at each height over all scenes. ``none``: no closed set among the sampled motions, which is no proof."""
+    """How large the smallest closed set is at each height. Ways around objects are looked for with sets of up to ``MOST``. A larger
+    set, or none, only says that nothing of that size was found."""
     out = []
     for i, h in enumerate(HEIGHTS):
         v = [r["heights"][i]["needed"] for r in rows]
-        found = [x for x in v if x is not None]
-        out.append({"h_m": h, "scenes": len(v), "mean": round(float(np.mean(found)), 2), "more_than_5": sum(x > 5 for x in found), "none": len(v) - len(found), "free_objects": round(float(np.mean([r["heights"][i]["free"].bit_count() for r in rows])), 2)})
+        v = [MOST + 1 if x is None or x > MOST else x for x in v]
+        out.append({"h_m": h, "scenes": len(v), "median": float(np.median(v)), **{name: sum(low <= x <= high for x in v) for name, low, high in CLASSES}, f"more than {MOST} or none found": sum(x > MOST for x in v),
+                    "free_objects_mean": round(float(np.mean([r["heights"][i]["free"].bit_count() for r in rows])), 2)})
     return out
+
+
+def seeds(rows, again):
+    """The same scene and height with another IK seed: does the size change?"""
+    first, size = {r["scene"]: r for r in rows}, lambda x: MOST + 1 if x["needed"] is None or x["needed"] > MOST else x["needed"]
+    pairs = {HEIGHTS[len(HEIGHTS) // 2]: [r["control"] for r in rows]}
+    for r in again:
+        pairs.setdefault(r["h"], []).append((first[r["scene"]]["heights"][HEIGHTS.index(r["h"])], r["look"]))
+    return [{"h_m": h, "scenes": len(v), "size_differs": sum(size(a) != size(b) for a, b in v), "no_common_smallest_set": sum(not set(a["sets"]) & set(b["sets"]) and min(size(a), size(b)) <= MOST for a, b in v)} for h, v in sorted(pairs.items())]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("look", "table"))
+    ap.add_argument("cmd", choices=("look", "again", "table"))
     ap.add_argument("--rows", type=Path, nargs="+")
     ap.add_argument("--pairs", type=Path)
     ap.add_argument("--roots", type=Path)
@@ -87,11 +102,15 @@ def main(argv=None):
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--count", type=int, default=40)
     ap.add_argument("--skip", type=int, default=0, help="scenes at the head of the list that are done already")
+    ap.add_argument("--heights", type=int, nargs="+", default=[6, 8], help="again: numbers of the heights that get another IK seed")
     a = ap.parse_args(argv)
     if a.cmd == "table":
         from .table import write
         rows = [json.loads(line) for f in a.rows for line in f.open()]
+        again = [r for r in rows if "look" in r]
+        rows = [r for r in rows if "look" not in r]
         write(a.out, table(rows))
+        write(a.out.with_name(a.out.stem + "_seeds.csv"), seeds(rows, again))
         write(a.out.with_name(a.out.stem + "_by_height.csv"), by_height(rows))
         return
     from ..hp import mounts
@@ -104,6 +123,11 @@ def main(argv=None):
     roots = list(dict.fromkeys(q["root_id"] for p in map(json.loads, a.pairs.open()) for q in (p["failed"], p["matched"])))[a.skip:a.count]
     for root in roots[k::n]:
         view = query_view(json.loads((a.roots / f"{root}.json").read_text()))
+        if a.cmd == "again":
+            for i in a.heights:
+                with a.out.open("a") as handle:
+                    handle.write(json.dumps({"scene": root, "h": HEIGHTS[i], "look": look(view, HEIGHTS[i], IK_SEED + 5)}) + "\n")
+            continue
         row = {"scene": root, "objects": len(view["objects"]) - 1, "heights": [look(view, h, IK_SEED) for h in HEIGHTS]}
         row["control"] = [row["heights"][len(HEIGHTS) // 2], look(view, HEIGHTS[len(HEIGHTS) // 2], IK_SEED + 5)]
         with a.out.open("a") as handle:
