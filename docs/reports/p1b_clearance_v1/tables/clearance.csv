@@ -1,0 +1,4 @@
+planner,pairs,solved,inside_pct,inside_minus_clearance,all_inside_pct,all_inside_minus_clearance,outside_pct,outside_minus_clearance,inside_pct_of_solved,mean_cpu_s,relocations_where_all_solve
+ordinary,60,60,98.8,"+28.7 [17.3, 40.8]",91.7,"+21.7 [8.3, 35.0]",85.4,"+17.9 [7.1, 29.2]",98.8,2.6,0.83
+clearance,60,42,70.0,"+0.0 [0.0, 0.0]",70.0,"+0.0 [0.0, 0.0]",67.5,"+0.0 [0.0, 0.0]",100.0,29.8,0.83
+checked,60,59,98.3,"+28.3 [16.7, 41.7]",98.3,"+28.3 [16.7, 41.7]",89.2,"+21.7 [10.8, 32.9]",100.0,7.5,0.83

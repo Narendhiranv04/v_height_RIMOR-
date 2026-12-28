@@ -76,6 +76,24 @@ def study(view, h):
     return out
 
 
+def smaller(view, h, extra):
+    """Exploratory, after the result: only the planner ``clearance``, with ``extra`` metres instead of ``CHECK``."""
+    with distance(extra):
+        r = solve(view, h)
+    works = {e: margin.shifted(view, h + e, r["trace"])["works"] for e in (*INSIDE, *OUTSIDE)} if r["solved"] else {}
+    return {"extra_mm": 1000 * extra, "solved": r["solved"], "cpu_s": r["first_solution_cpu_s"], "relocations": r["relocations"], "stop": r["stop_reason"], "stage": (r["failure"] or {}).get("stage"), "works": works}
+
+
+def curve(rows):
+    out = []
+    for mm in sorted({r["extra_mm"] for r in rows}):
+        some = [r for r in rows if r["extra_mm"] == mm]
+        share = lambda errors, f: round(100 * sum(f(bool(r["works"].get(str(e))) for e in errors) for r in some) / len(some), 1)
+        out.append({"extra_mm": mm, "pairs": len(some), "solved": sum(r["solved"] for r in some), "all_inside_pct": share(INSIDE, all), "inside_pct": round(share(INSIDE, sum) / len(INSIDE), 1),
+                    "outside_pct": round(share(OUTSIDE, sum) / len(OUTSIDE), 1), "mean_cpu_s": round(sum(r["cpu_s"] if r["solved"] else BUDGET for r in some) / len(some), 1)})
+    return out
+
+
 def table(rows, draws=10000):
     import numpy as np
     rng, out = np.random.default_rng(20261228), []
@@ -104,18 +122,20 @@ def table(rows, draws=10000):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("run", "table"))
+    ap.add_argument("cmd", choices=("run", "table", "smaller", "curve"))
     ap.add_argument("--rows", type=Path, nargs="+")
     ap.add_argument("--scenes", type=Path)
     ap.add_argument("--roots", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--pairs", type=int, default=60)
     ap.add_argument("--part", default="0/1")
+    ap.add_argument("--extra-mm", type=float, nargs="+", default=[2.5, 5.0])
     a = ap.parse_args(argv)
-    if a.cmd == "table":
+    if a.cmd in ("table", "curve"):
         from .table import write
-        result = table([json.loads(line) for f in a.rows for line in f.open()])
-        write(a.out / "clearance.csv", result)
+        rows = [json.loads(line) for f in a.rows for line in f.open()]
+        result = table(rows) if a.cmd == "table" else curve(rows)
+        write(a.out / ("clearance.csv" if a.cmd == "table" else "clearance_smaller.csv"), result)
         for r in result:
             print(r)
         return
@@ -127,6 +147,14 @@ def main(argv=None):
     k, n = map(int, a.part.split("/"))
     pairs = [(s["root_id"], s["heights"][0]) for s in map(json.loads, (a.scenes / "scenes.jsonl").open())][:a.pairs]
     done = {r["scene"] for r in map(json.loads, a.out.open())} if a.out.exists() else set()
+    if a.cmd == "smaller":
+        for i, (root, h) in enumerate(pairs):
+            if i % n == k:
+                view = query_view(json.loads((a.roots / f"{root}.json").read_text()))
+                for mm in a.extra_mm:
+                    with a.out.open("a") as handle:
+                        handle.write(json.dumps({"pair": i, "h": h, **smaller(view, h, mm / 1000)}) + "\n")
+        return
     for i, (root, h) in enumerate(pairs):
         if i % n == k and root not in done:
             view = query_view(json.loads((a.roots / f"{root}.json").read_text()))

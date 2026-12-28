@@ -2,6 +2,15 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1B_analytical_height_planning.md).
 
+## 2026-12-28
+
+- **Relaxations on the failed pairs**, one at a time, no executor. Repeats add little, vacated cells little, more relocations a lot.
+- **Method J built**: search over arrangements, bound from the clearance of the full arm at the given height. Development on opened pairs only: 9 of the first 12 failed pairs, 14 of 14 matched.
+- **Frozen:** [`p1b-joint-v1`](../protocols/p1b_joint_v1.md) and [`p1b-clearance-v1`](../protocols/p1b_clearance_v1.md), before the new scenes were opened.
+- **`p1b-joint-v1` done.** 150 new crowded pairs, 1,050 runs, no crash. All four planned tests pass: +13.3 points over M7X, +13.3 with the same choice of moves, +16.7 over a published order of search, +9.3 for the true height. [Report](../reports/p1b_joint_v1_report.md).
+- **Ablation, after the result:** the gain needs the search *and* more than five relocations. The picks in the bound, the part with the proposition, hardly matter.
+- **`p1b-clearance-v1` done.** Formally the check wins by 28 points. The cause is the fixed ready posture of the arm, too close to the board above at some heights for 13 mm. With 9 mm more distance no pair is lost and every plan survives ±8 mm. **The check is dropped.** [Report](../reports/p1b_clearance_v1_report.md).
+
 ## 2026-12-27
 
 - **Start of the separate branch** from the common history `54756c3`, with the shared hooks `52febf9`.

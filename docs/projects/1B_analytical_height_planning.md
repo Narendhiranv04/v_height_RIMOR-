@@ -1,6 +1,6 @@
 # Project 1B: analytical planning at a given shelf height
 
-Rearrangement with one fixed-base arm, side grasps and a shelf at a given height, without any learned part. State: 2026-12-27, after the first assignment on this branch. Evidence: [motion table](../reports/p1b_table_v1_report.md), [height error](../reports/p1b_margin_v1_report.md), [theory](../p1b/THEORY.md), [report v4](../reports/height_planning_v4_report.md), [v3](../reports/height_planning_v3_report.md), [v2](../reports/height_planning_v2_report.md), [v1](../reports/height_planning_v1_report.md).
+Rearrangement with one fixed-base arm, side grasps and a shelf at a given height, without any learned part. State: 2026-12-28, after the second assignment on this branch. Evidence: **[search over arrangements](../reports/p1b_joint_v1_report.md)**, [clearance or check](../reports/p1b_clearance_v1_report.md), [motion table](../reports/p1b_table_v1_report.md), [height error](../reports/p1b_margin_v1_report.md), [theory](../p1b/THEORY.md), [report v4](../reports/height_planning_v4_report.md), [v3](../reports/height_planning_v3_report.md), [v2](../reports/height_planning_v2_report.md), [v1](../reports/height_planning_v1_report.md).
 
 ## 1. What we understand
 
@@ -23,7 +23,8 @@ Two corrections to the first reading of "19 of 20":
 
 ## 2. What exists
 
-- **M7S / M7X**: computes for each motion which objects block it, and searches over these sets. Repairs a plan where it failed.
+- **JV8, the present method**: searches over arrangements with a bound from the arm at the given height. Up to eight relocations, places that have become empty may be used.
+- **M7S / M7X**, the previous one: computes for each motion which objects block it, and searches over these sets. Repairs a plan where it failed.
 - A lower bound on relocations that holds at every height: only hand and carried object, no arm.
 - Executor with free moves, contact checks and replay. Tools that follow postures through the heights (`tracks`, `intervals`, `mechanism`).
 
@@ -31,13 +32,16 @@ Two corrections to the first reading of "19 of 20":
 
 | Claim | Evidence | Strength |
 |---|---|---|
+| **Searching over arrangements with the closed-set bound solves more crowded scenes, in less time** | 143 against 123 of 150 new pairs, +13.3 points [5.3, 22.7], none lost, 0.55 of the time [0.42, 0.72] | strong, planned; scenes of my own generator |
+| The gain is the search, not the wider choice | +13.3 points against M7X with the same choice | strong, planned |
+| … also against a published order of search | +16.7 points [7.3, 27.7] | planned, **my adaptation** of that method |
+| **The search needs the geometry of the actual height** | +9.3 points [3.3, 16.7], mostly below 0.30 m | strong, planned |
 | The search is faster on crowded scenes with up to five relocations | 0.65 of the time [0.57, 0.73], +11.7 points solved; planned test, 166 new scenes | strong, against my own baselines only |
 | … and with up to three relocations | 0.98 [0.93, 1.04], 43 against 44 of 80 solved | **no gain** |
 | Contact and the true height work together | interaction 4.0 s [1.8, 6.2], 204 new scenes. Height alone saves nothing measurable, contact alone 2.3 s [0.2, 4.5] | strong for random layouts, nothing shown on the original generator |
 | Postures switch, sets stay | table above | repeated on other scenes with the same code and robot |
 | Switches explain the time saved by guidance at the true height | 5.7 s [−0.2, 12.1] | **refuted by the frozen rule**; the estimate has the predicted sign |
 | Switches decide which plans survive a change of 3 cm | plan from below works above the switch in 7 of 33 cases, in matched windows without a switch in 27 of 33 | clear, planned, on opened scenes, a third of them the scenes of the first finding |
-
 | A free table of the first-pass motions solves the failed crowded pairs | +1 of 52 over a new seed, 13 were needed | **stopped by the frozen rule** |
 | The guided search fails for lack of time | its first pass ends after 5 s (median); in the mean over pairs 52% of the sets have no complete order of picks and 36% no open cell with a route; 12 of 14 pairs stay unsolved with four times the budget | **not supported**, on opened pairs |
 | A check at ±10 mm makes plans survive millimetres of height error | a tolerant trajectory was found for 52 of 60 pairs, same relocations; failures within ±8 mm 26 → 7, within ±12 mm 33 → 14 | clear, planned, on opened scenes. **A larger clearance in planning was not compared** |
@@ -58,21 +62,24 @@ Two corrections to the first reading of "19 of 20":
 |---|---|---|
 | H1 | Motions of the arm alone, stored once with their height intervals, serve every scene and height | **not pursued**: nothing would be gained (H2) |
 | H2 | Such a library solves crowded pairs that now fail | **stopped by the frozen rule** for a table of first-pass motions. With *all* motions free in all passes 0 of 5 hard pairs were solved, so a denser table looks no better |
-| H3a | The same *trajectory* can be made to survive millimetres of height error, at no extra relocation | **supported**, exploratory |
+| H3a | The same *trajectory* can be made to survive millimetres of height error, at no extra relocation | true, but a larger distance to the shelf does the same at no cost: **a setting, not a contribution** |
 | H3b | Another *sequence* should be chosen to survive centimetres | **dropped** |
 | H4 | Intervals can be certified between sampled heights | open. A sufficient condition is written down ([theory](../p1b/THEORY.md)), the bound on the arm's motion that it needs was not computed. It also needs clearance, which this planner does not keep |
 | H5 | The structure holds for another arm with its elbow above the shelf | open |
-| H6 | In the failing pairs the bottleneck is where to put objects, not which ones to move | **holds for 37 of 52** by the criterion of the protocol: at most five objects have to leave, so places and routes are what is missing. 21 of them have no slack. 15 are out of reach with the motions found. *Next question:* does moving an object twice open them? |
+| H6 | In the failing pairs the bottleneck is where to put objects, not which ones to move | **holds for 37 of 52** by the criterion of the protocol: at most five objects have to leave, so places and routes are what is missing. 21 of them have no slack. 15 are out of reach with the motions found. *Answered since:* moving an object twice adds little, more relocations of other objects open most of them |
 
-## 6. Proposed method now: clearance as a quantity to choose
+## 6. The method now
 
-The motion library with height intervals, proposed here before, is **stopped**. What remains worth building is smaller:
+**Search over arrangements at the actual height** ([report](../reports/p1b_joint_v1_report.md), [theory](../p1b/THEORY.md)).
 
-- **Plan with a stated tolerance.** Input: how far off the shelf may be, in height, sideways, depth and tilt. Every free motion keeps that distance to the shelf where it can. Where it cannot, as in a grasp under a board, the planner says so and names the step.
-- **Order of repair:** other arm posture, other grasp, other route, other cell, another object. The data say that the first two are enough in most cases.
-- **Certificate per step:** clearance divided by the bound on the arm's motion per centimetre. This turns samples into an interval, once there is clearance to divide.
+- *State:* where every object stands. *Step:* one object to an empty cell, also one that another object has left.
+- *Geometry:* every motion of the full arm at the given height carries its clearance at all cells. What stops it can be looked up in any arrangement.
+- *Bound:* the smallest set of objects that has to leave before the target can go. *Order:* fewest relocations, then the smallest bound, then the most ways left open.
+- *Execution:* a refused step is closed in this arrangement and the search goes on.
 
-This is robust motion planning applied to rearrangement. It is useful engineering. **Its novelty is not established.**
+**What the ablation says.** It needs both, this search and more than five relocations. Vacated cells help a little. The refinement of the bound by the picks hardly matters. So the method can be made simpler.
+
+**Dropped:** the motion library, sequences chosen for a range of heights, moving one object twice as a remedy, and the check at the ends of the height tolerance. For tolerance, plan with 5 to 9 mm more distance to the shelf.
 
 ## 7. Closest work and novelty
 
@@ -90,23 +97,21 @@ Read for this question, in addition to the [earlier review](../reports/HP3_liter
 - **Known in general**: planning grasps and motions that tolerate pose uncertainty, for example [Berenson et al. 2009](https://personalrobotics.cs.washington.edu/publications//berenson2009tsruncertainty.pdf) (found by search, not read in full).
 - **Possibly new**: how minimal blocking sets change with a workspace parameter. CoAd and COVER make "certified regions" a crowded idea. The planner built on stored intervals, which I would have defended before, has no measured use.
 
-## 8. Next decisive experiment: clearance in planning against a check afterwards
+## 8. Next decisive experiment: another arm and another shelf
 
-*Question.* Is the check at ±10 mm worth anything once the planner simply keeps more distance to the shelf?
+*Question.* Are the two results, the gain of the search and the loss at a wrong height, facts about this arm in this shelf?
 
-- **Four planners**, same search for sequences, same clock: ordinary; check afterwards; clearance of 10 mm wherever a motion allows it; clearance and check.
-- **New scenes**, frozen protocol, 100 pairs. Errors in height, sideways, depth and tilt, drawn from a distribution that is fixed beforehand. **Best source: 20 repeated measurements of the real shelf.** Without them the result is a statement about simulation only.
-- *Main number:* share of drawn errors under which the unchanged plan works. *Costs:* CPU, relocations, robot time, pairs that are lost because no plan with clearance is found.
-- **Go on with the check** only if it beats clearance by 5 points or more. **Stop H3a as a research question** if clearance alone reaches 95% without losing pairs. Then it is a setting, not a contribution.
-- About 6 to 8 CPU-hours. It can reject the idea, which is why it comes first.
+- **One other arm** with a different elbow, on the same shelf, and **one other shelf** for the present arm: deeper, or boards closer together. Method and settings unchanged, nothing tuned.
+- **Planners:** M7X with five relocations, JV8, and the two controls of the height, JVS8 and JVN8. 100 new crowded pairs for each of the two conditions.
+- *Go on to a paper* if JV8 − M7X and JVS8 − JVN8 are both above 5 points with intervals above 0 in both conditions. *If the height control fails on the other arm*, the claim about height is one about the present arm and has to be written so.
+- *Cost:* 2 × 100 × 4 queries at 14 to 26 s, **about 4.5 CPU-hours**, and 3 for a pilot of the other arm. The mounting pose of the real robot is still needed before any hardware run.
 
-**Second, for the crowded scenes: a larger set of choices.** 37 of the 52 failed pairs need at most five objects to leave and still find no places. Let one object move twice, within the same limit of five moves. On these 37 opened pairs, about 2 CPU-hours. *Stop* if it solves fewer than 5 more than M7X does with the same time. This is also what would give Project 1A a choice that is worth learning.
-
-After these, whatever the outcome: a second arm (H5), a published planner as baseline, and one real shelf.
+**After it:** a published planner as released, on the same scenes. RSC8 is my adaptation, and reviewers will say so.
 
 ## 9. Could it be a paper of its own?
 
-**Not yet, and the way there has become narrower.** Two of the three routes named before are closed: the library, and the choice of sequences by height range. What stands is a tested, faster search against my own baselines, a clear description of what height does to blocking sets, a diagnosis of why crowded scenes fail, and a large sensitivity to millimetres with a simple repair. Together that is an experimental study of one arm and one shelf. For ICRA or RA-L it lacks a published baseline, a second robot or hardware, and one idea that is not obvious.
+**Closer than before, not there.** There is now one method with a planned, large gain on new scenes, a control that isolates the height, a published order of search as a comparison, and an ablation. Missing: a second arm or shelf, a planner as its authors released it, and hardware. The honest title is about searching with the reach of the arm at the actual height, not about a theory of height.
+
 
 ## Log
 

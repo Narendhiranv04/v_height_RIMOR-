@@ -67,6 +67,16 @@ def table(rows):
     return out
 
 
+def by_height(rows):
+    """The bound at each height over all scenes. ``none``: no closed set among the sampled motions, which is no proof."""
+    out = []
+    for i, h in enumerate(HEIGHTS):
+        v = [r["heights"][i]["needed"] for r in rows]
+        found = [x for x in v if x is not None]
+        out.append({"h_m": h, "scenes": len(v), "mean": round(float(np.mean(found)), 2), "more_than_5": sum(x > 5 for x in found), "none": len(v) - len(found), "free_objects": round(float(np.mean([r["heights"][i]["free"].bit_count() for r in rows])), 2)})
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("look", "table"))
@@ -76,10 +86,13 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--count", type=int, default=40)
+    ap.add_argument("--skip", type=int, default=0, help="scenes at the head of the list that are done already")
     a = ap.parse_args(argv)
     if a.cmd == "table":
         from .table import write
-        write(a.out, table([json.loads(line) for f in a.rows for line in f.open()]))
+        rows = [json.loads(line) for f in a.rows for line in f.open()]
+        write(a.out, table(rows))
+        write(a.out.with_name(a.out.stem + "_by_height.csv"), by_height(rows))
         return
     from ..hp import mounts
     from ..hp.motion import warm
@@ -88,7 +101,7 @@ def main(argv=None):
     mounts.select("floor_cabinet")
     warm()
     k, n = map(int, a.part.split("/"))
-    roots = list(dict.fromkeys(q["root_id"] for p in map(json.loads, a.pairs.open()) for q in (p["failed"], p["matched"])))[:a.count]
+    roots = list(dict.fromkeys(q["root_id"] for p in map(json.loads, a.pairs.open()) for q in (p["failed"], p["matched"])))[a.skip:a.count]
     for root in roots[k::n]:
         view = query_view(json.loads((a.roots / f"{root}.json").read_text()))
         row = {"scene": root, "objects": len(view["objects"]) - 1, "heights": [look(view, h, IK_SEED) for h in HEIGHTS]}

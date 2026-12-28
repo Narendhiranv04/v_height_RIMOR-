@@ -1,0 +1,10 @@
+test,new,old,pairs,scenes,level_pct,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,both_solve,time_ratio_both,relocations_new_minus_old_both,passes
+J1 whole method,JV8,M7X5,150,75,98.75,20,0,13.33,5.33,22.67,0.55,0.421,0.718,123,0.774,0.16,True
+"J2 search, same domain",JV8,XV8,150,75,98.75,20,0,13.33,5.66,22.0,0.568,0.442,0.745,123,0.833,0.02,True
+J3 published search,JV8,RSC8,150,75,98.75,25,0,16.67,7.33,27.67,0.428,0.339,0.546,118,0.467,-0.12,True
+J4 height in the search,JVS8,JVN8,150,75,98.75,15,1,9.33,3.33,16.67,0.577,0.448,0.734,127,0.688,-0.17,True
+domain alone,XV8,M7X5,150,75,95,6,6,0.0,-5.33,5.33,0.968,0.843,1.097,117,0.941,0.1,
+against the older method,JV8,M6G5,150,75,95,45,0,30.0,20.67,40.0,0.344,0.278,0.425,98,0.472,0.01,
+all that the height gives,JV8,JVN8,150,75,95,15,0,10.0,5.33,15.33,0.562,0.471,0.661,128,0.7,-0.17,
+grasps and postures told,JV8,JVS8,150,75,95,1,0,0.67,0.0,2.0,0.974,0.893,1.057,142,1.013,0.0,
+published search against the old planner,RSC8,M7X5,150,75,95,6,11,-3.33,-9.33,2.0,1.286,1.147,1.467,112,1.595,0.21,

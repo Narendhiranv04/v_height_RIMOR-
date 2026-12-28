@@ -179,6 +179,7 @@ class Joint(Stream):
     closed in the arrangement in which it failed, and the search goes on. When nothing is left, more IK starts are drawn."""
 
     silent = False                                   # no hints for the executor
+    plain = False                                    # ablation: the bound counts what stops the target and forgets the picks
 
     def __init__(self, view, fields, seed, grammar=Grammar()):
         self.fields, self.grammar, self.seed, self.limit = fields, grammar, seed, grammar.moves
@@ -220,6 +221,13 @@ class Joint(Stream):
         f.chains.patient, f.layer.n_random = number > 1, N_RANDOM
         f.new_starts([n for n in f._picks if f._picks[n]], f.layer.ik_seed + 1000 * number)
         self._ways, self._stack, self._shut, self._tables = [], None, set(), {}
+
+    def smallest(self, ways, picks, limit):
+        """The set on which the bound rests."""
+        if not self.plain:
+            return closed(ways, picks, limit)
+        least = min(ways, key=lambda b: (b.bit_count(), b), default=None)
+        return least if least is not None and least.bit_count() <= limit else None
 
     # -- what stops what
 
@@ -273,9 +281,9 @@ class Joint(Stream):
         s.picks = [self.sets(o, c, s.where) if self.may_move(s, o) else [] for o, c in enumerate(s.where)]
         while True:
             masks = [minimal(b for b, *_ in p) for p in s.picks]
-            least = closed(s.ways, masks, limit)
-            if least is None:
-                return None
+            least = self.smallest(s.ways, masks, limit)
+            if least is None or self.plain:
+                return least
             gone, left, changed = 0, least, False
             while left:
                 free = [q for q in bits(left) if any(not b & ~gone for b in masks[q])]
@@ -417,7 +425,7 @@ class Joint(Stream):
             if after <= 0:                                     # no moved object may move again after this step
                 sets = [[] if s.moved >> q & 1 else p for q, p in enumerate(sets)]
             masks = [minimal(b for b, *_ in p) for p in sets]
-            least = closed(ways, masks, limit)
+            least = self.smallest(ways, masks, limit)
             if least is None:
                 self.counters["dropped_by_bound"] += 1
                 continue
@@ -439,7 +447,7 @@ class Joint(Stream):
                     masks2 = [masks[q] if not sets[q] else minimal(b for b, *_ in self.sets(q, s.where[q], where)) for q in range(len(where))]
                     if after > 0:
                         masks2[o] = [0]                        # it may be moved again: assume that nothing stops that
-                    more = closed(ways2, masks2, limit)
+                    more = self.smallest(ways2, masks2, limit)
                     if more is None:
                         self.counters["dropped_by_bound"] += 1
                         continue
@@ -457,6 +465,8 @@ class Joint(Stream):
         """Quick test: does the closed set stay closed with an object that asks for ``room`` on cell ``c``?"""
         if not any(not b & ~least for b, m in zip(ways, self.way_margins[:, c] >= room) if m):
             return False
+        if self.plain:
+            return True
         sets = {q: [b for b, m in zip(bs, margins[:, c] >= room) if m] for q, (margins, bs) in tables.items()}
         gone, left = 0, least
         while left:

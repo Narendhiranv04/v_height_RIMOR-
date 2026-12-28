@@ -7,6 +7,7 @@
     RSC              the search from the last action backwards after Stilman et al. (``reverse``), every object at most once
     JVN              JV that searches with the geometry of a shelf at 0.55 m, whatever the height: the control for the height
     JVS              JV at the true height, but it tells the executor no grasps and postures, like JVN: the partner of that control
+    JW               JV with a weaker bound: the objects that stop the target, whether they can be picked or not (ablation)
     JF, JFR          JV, JVR that may also put objects midway between cells (``fine``)
     J..              the search over arrangements (``joint``). J0: grammar of M7X. V: vacated cells. R: one repeated relocation
 
@@ -22,7 +23,7 @@ from ..hp.shadow import NUMBER
 from ..hp.streams import TARGET
 from .fine import between
 
-VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JF": (True, 0), "JFR": (True, 1)}
+VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1)}
 FINE = ("JF", "JFR")
 SIMPLE = {"XV": "M7X", "SV": "M7S"}
 LIMITED = tuple(m + str(k) for m in ("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS) for k in (5, 6, 7, 8))
@@ -97,7 +98,7 @@ def parts(what):
         def make(view, fields, seed, max_moves, **_):
             if what != "JVN":
                 made = search(view, fields, seed, Grammar(max_moves, vacated, repeats))
-                made.silent = what == "JVS"
+                made.silent, made.plain = what == "JVS", what == "JW"
                 return made
             layer = use.Planned(view, heights.NOMINAL, fields.layer.clock, fields.layer.ik_seed, True)
             use.tune(layer.env)

@@ -18,6 +18,7 @@ METHODS = (OLDER, OLD, DOMAIN, PUBLISHED, NOHEIGHT, SILENT, MAIN)
 # name, new, old, planned?
 TESTS = (("J1 whole method", MAIN, OLD, True), ("J2 search, same domain", MAIN, DOMAIN, True), ("J3 published search", MAIN, PUBLISHED, True), ("J4 height in the search", SILENT, NOHEIGHT, True),
          ("domain alone", DOMAIN, OLD, False), ("against the older method", MAIN, OLDER, False), ("all that the height gives", MAIN, NOHEIGHT, False), ("grasps and postures told", MAIN, SILENT, False), ("published search against the old planner", PUBLISHED, OLD, False))
+ABLATION = (("up to five relocations only", "JV5"), ("the bound ignores the picks", "JW8"), ("no cells that have become empty", "J08"))      # exploratory, after the result
 BANDS = ((.15, .30), (.30, .47), (.47, .63), (.63, .6801))
 
 
@@ -63,6 +64,14 @@ def tests(pairs, methods):
     return out
 
 
+def ablation(pairs, methods):
+    """What the whole method loses without one of its parts."""
+    if OLD not in methods or MAIN not in methods:
+        return []
+    out = [{"left_out": name, "new": MAIN, "old": m, **compare(pairs, list(pairs), MAIN, m, 95)} for name, m in ABLATION if m in methods]
+    return out + ([{"left_out": "new search, five relocations, against the old planner", "new": "JV5", "old": OLD, **compare(pairs, list(pairs), "JV5", OLD, 95)}] if "JV5" in methods else [])
+
+
 def groups(pairs):
     out = {"all": list(pairs)}
     for low, high in BANDS:
@@ -106,7 +115,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     pairs = complete((json.loads(line) for f in a.rows for line in f.open()), a.methods)
     a.out.mkdir(parents=True, exist_ok=True)
-    for name, rows in (("tests", tests(pairs, a.methods)), ("summary", summary(pairs, a.methods)), ("lengths", lengths(pairs, a.methods)), ("curve", curve(pairs, a.methods))):
+    for name, rows in (("tests", tests(pairs, a.methods)), ("summary", summary(pairs, a.methods)), ("lengths", lengths(pairs, a.methods)), ("curve", curve(pairs, a.methods)), ("ablation", ablation(pairs, a.methods))):
         if rows:
             write(a.out / f"{name}.csv", rows)
         for r in rows:
