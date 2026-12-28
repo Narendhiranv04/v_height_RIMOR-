@@ -2,6 +2,16 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1A_height_conditioned_rimor.md).
 
+## 2026-12-28
+
+- **Oracle** ([`p1a-oracle-v1`](../protocols/p1a_oracle_v1.md)): 160 crowded pairs, a perfect choice of objects, order and places saves M7X 15% of the time and wins 3 pairs. Below the limit: learning inside the geometric planner is closed.
+- **Smallest architectural change:** a table of the arm per shelf height, added to RIMOR's X and Y with seven fitted numbers. No motion during the search, no retraining. Sequences up to five by RIMOR's own composition.
+- **Frozen:** [`p1a-table-v1`](../protocols/p1a_table_v1.md). Amendment 1 on the CPU limit, before any outcome was read.
+- **Result:** T1 +6.2 [−0.4, 13.1], T2 (height) 0.0 [−4.0, 4.0], T3 (learning) +1.8 [−2.7, 6.3]. None passes. **Height-conditioned RIMOR is not warranted.**
+- **Why the height vanishes in the table** was looked at afterwards: best posture per cell and direction blocks nearly the same cells at every height.
+- **Control added after the result was read:** the same crowded pairs with at most three relocations.
+- [Research document](RESEARCH.md) written. Next step proposed, no training: find out where exact geometry becomes expensive.
+
 ## 2026-12-27
 
 - **Start of the separate branch** from the common history `54756c3`, with the shared hooks `52febf9`. The private modules live in the worktree and are ignored by Git.

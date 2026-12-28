@@ -1,0 +1,10 @@
+test,arms,group,pairs,scenes,level_pct,first,first_low,first_high,solved,solved_low,solved_high,time,time_low,time_high,passes
+T1,TB - TA,all,224,210,98.75,6.2,-0.4,13.1,1.8,-1.8,5.5,-1.0,-2.0,-0.1,False
+T2,TB - TN,outside,152,146,98.75,0.0,-4.0,4.0,0.0,-2.6,2.6,-0.1,-1.0,0.8,False
+T3,TB - TD,all,224,210,98.75,1.8,-2.7,6.3,2.2,-1.4,6.2,-0.4,-1.4,0.5,False
+T4,TB - M7X,all,224,210,98.75,-38.8,-47.3,-30.3,-37.1,-45.8,-28.5,12.9,10.4,15.4,
+beside T3,TM - TG,all,224,210,95,4.0,0.0,8.0,1.8,-0.9,4.6,0.0,-0.8,0.8,
+control of T2,TB - TN,nominal,72,72,95,1.4,0.0,4.2,0.0,-4.2,4.2,-0.3,-1.3,0.5,
+"destinations, table scores",TG - TD,all,224,210,95,2.7,-1.3,6.8,3.6,-0.5,7.9,-1.2,-2.5,0.1,
+"destinations, both scores",TM - TB,all,224,210,95,4.9,0.9,9.2,3.1,-0.9,7.3,-0.8,-2.1,0.5,
+no network and online geometry,TG - M7X,all,224,210,95,-37.9,-44.3,-31.4,-35.7,-42.5,-28.9,12.1,10.1,14.0,

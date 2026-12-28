@@ -1,6 +1,6 @@
 # The next learning experiment of Project 1A: design, and the condition for starting it
 
-**Status: designed, not started.** 2026-12-27. Evidence: [first study](../reports/rimor_height_v1_report.md) and [`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md). RIMOR's internals are left out here.
+**Status: closed on 2026-12-28.** The oracle of section 2 was run: +1.9 points and 0.85 of the time, where 10 points or 0.80 were asked ([report](../reports/p1a_oracle_v1_report.md)). The training is not started. The text below is the design as it was. 2026-12-27. Evidence: [first study](../reports/rimor_height_v1_report.md) and [`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md). RIMOR's internals are left out here.
 
 **Recommendation: do not start the training of 30 to 40 CPU-hours that was proposed before.** It would train an order of RIMOR's choices, and that is not where most of the time is lost. The reasons follow, then the experiment that could still be decisive, and the cheap test that has to come first.
 

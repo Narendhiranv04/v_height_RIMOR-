@@ -1,6 +1,6 @@
 # Project 1A: height-conditioned RIMOR
 
-How can RIMOR, a learned system for rearrangement on one shelf height, work at any height the arm can use? State: 2026-12-27, after the first assignment on this branch. Evidence: [two repairs and a diagnosis](../reports/p1a_cheap_v1_report.md), [design of the learning experiment](../p1a/LEARNING_EXPERIMENT.md), [first study](../reports/rimor_height_v1_report.md), protocol [`rimor-hr-v1`](../protocols/rimor_height_v1.md).
+How can RIMOR, a learned system for rearrangement on one shelf height, work at any height the arm can use? State: 2026-12-28, after the second assignment. **Start with the short [research document](../p1a/RESEARCH.md)**: it has the current architecture, formulation, decision and next experiment. This page keeps the longer history. Evidence: [RIMOR with a height table](../reports/p1a_table_v1_report.md), [oracle](../reports/p1a_oracle_v1_report.md), [two repairs and a diagnosis](../reports/p1a_cheap_v1_report.md), [design of the learning experiment](../p1a/LEARNING_EXPERIMENT.md), [first study](../reports/rimor_height_v1_report.md), protocol [`rimor-hr-v1`](../protocols/rimor_height_v1.md).
 
 RIMOR proposes relocations with learned networks and judges them by two estimates (X: the moves can be executed; Y: the target can then be moved). It was trained at 0.55 m. **It does not see the shelf height.** Its code and networks are private; this page keeps to what the results need.
 
@@ -14,6 +14,10 @@ RIMOR proposes relocations with learned networks and judges them by two estimate
 6. **Learned guidance has little to save.** A perfect order of candidates would save M7X 11% of its time on ordinary and 4% on crowded scenes.
 7. **On crowded scenes RIMOR's destinations are rarely the first obstacle** (1 of 120 pairs, 10 if five objects could move). In 69 more than three objects stand in every *straight* carry of the target, in 32 the objects cannot be carried. At least 14 of the 69 can be solved with three relocations by going around.
 8. **Retraining helps the networks alone by about 7 points, once the threshold for "nothing has to move" is set again.** The gain comes from the new labels. A gain from the height input is not shown (+2.5 [−1.6, 6.5]).
+
+9. **A table of the arm at every height does not make RIMOR height-aware in a useful way.** It adds 6.2 points of first plans [−0.4, 13.1], and the same table at 0.55 m adds as much. Learned scores on top of the table: +1.8 [−2.7, 6.3].
+10. **RIMOR's search is cheap, its wrong proposals are not.** 2 s against 4 s of search, but 20 s against 4.5 s of motion planning afterwards.
+11. **A perfect choice inside M7X saves 15% of the time** and 1.9 points. That closes learning inside the geometric planner here.
 
 ## 2. What exists
 
@@ -80,7 +84,7 @@ RIMOR's proposals (frozen): destinations     ──► keep those that leave the
 | | Hypothesis | State |
 |---|---|---|
 | A1 | Networks can use the height if the decision whether anything has to move is tuned again | **answered for this recipe**: the threshold helps, the height input does not measurably (+2.5 [−1.6, 6.5]; −0.7 with a perfect decision) |
-| A2 | Learned choice of objects and cells helps in crowded scenes, if trained there | **unlikely**. Only an order of executable alternatives is left as a candidate, under a condition that is tested without training |
+| A2 | Learned choice of objects and cells helps in crowded scenes, if trained there | **closed inside M7X** by the oracle. Before that: unlikely. Only an order of executable alternatives is left as a candidate, under a condition that is tested without training |
 | A3 | The proposals should be conditioned on blocking sets instead of the scene alone | not a goal of its own: geometry computes the sets anyway, and destinations are hardly ever the obstacle |
 | A4 | Learning helps where geometry is uncertain: noisy poses, unknown shapes, hidden objects | open, outside the present simulation |
 | A5 | Learned guidance of the *motion planning* saves more than guidance of the choice | open. Most time is spent there. Project 1B found that a free table of all first-pass motions solves only one more failed crowded pair than a new seed. With all motions free in all passes, none of five hard pairs was solved. So the gain would be time, not solutions |
@@ -102,14 +106,7 @@ Searched on 2026-12-27; abstracts and parts of the papers. PIGINet, Xu and Dries
 
 ## 8. Next decisive experiment
 
-The training of 30 to 40 CPU-hours that stood here is **withdrawn**. The [new design](../p1a/LEARNING_EXPERIMENT.md) starts with a test that needs no training:
-
-**The oracle.** Take crowded pairs that M7X fails in 94 s and solves in a longer run. Give M7X the right objects, then also the right order, then also the right cells, for free. No network can do better than that.
-
-- *Design the training in detail only* if the oracle solves at least 10 points more pairs, or needs at most 0.80 of the time.
-- *Otherwise* learning the choices is closed for this problem, and 1A is written up as the study in section 9.
-
-6 to 10 CPU-hours. **It can go either way**: on solved pairs a pass is out of reach (about 2 points), on time the estimate is 0.77 to 0.80. In two late pairs, knowing the *set* of objects was enough: 31 s instead of 105 s.
+The oracle that stood here was run and missed its limit ([report](../reports/p1a_oracle_v1_report.md)). The next step is no training either: **measure where exact geometry becomes expensive**, with more objects and finer places ([research document, section 9](../p1a/RESEARCH.md)). About 11 CPU-hours. Without such a range 1A stops as a method.
 
 ## 9. Could it be a paper of its own?
 
@@ -121,3 +118,4 @@ The training of 30 to 40 CPU-hours that stood here is **withdrawn**. The [new de
 - **2026-12-27**: split from Project 1B.
 - **2026-12-27**: independent [review](../reports/HP4_R_review.md). Claim "19 of 21 from the geometric search" replaced, kill criteria separated.
 - **2026-12-27**, first assignment on this branch ([`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md)): fewest relocations first dropped, height input dropped for this recipe, opportunity for learning measured, large training not recommended.
+- **2026-12-28**, second assignment: oracle missed its limit, RIMOR with a height table fails its three planned tests, height-conditioned RIMOR not warranted. [Research document](../p1a/RESEARCH.md) written.
