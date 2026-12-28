@@ -47,3 +47,5 @@ The first 120 pairs in launch order of `hard` (crowded, 9 to 12 other objects, a
 **Expectation, written before the run.** T1 passes, +10 to +25 points. T2 +3 to +10. T3 is open. *(One remark on RIMOR's networks was taken out here before publication.)* TB stays behind M7X in first plans on crowded scenes.
 
 **Cost.** 240 × 7 queries, at most 6 CPU h. Stop at 6.5.
+
+**Amendment 1, 2026-12-28, 13:43, while the run was going on.** Only the count of finished queries and their CPU had been read, no outcome. A query costs 32 s on average instead of the assumed 26. The cap is raised from 6.5 to 9 CPU h. If it is reached, the pairs are cut in launch order: only pairs that all seven arms finished are analysed.
