@@ -66,6 +66,31 @@ class Plane(unittest.TestCase):
             self.assertEqual(sorted(cuts(cover, (0, 0), (13, 13), 2)), sorted(w for w in want if w.bit_count() <= 2))
 
 
+class LazyOrders(unittest.TestCase):
+    def test_same_orders_as_the_full_list(self):
+        from types import SimpleNamespace
+        from vheight.p1b.grammar import Orders
+        rng = random.Random(8)
+        for _ in range(200):
+            names, table = [f"o{k}" for k in range(5)], {}
+            start = dict.fromkeys(["t0", *names, "z"], 0)
+            free = lambda n, where: [0] * table.setdefault((n, frozenset(where)), rng.choice((0, 1, 2, 3, 3)))
+            search = SimpleNamespace(fields=SimpleNamespace(start=start, layer=SimpleNamespace(clock=SimpleNamespace(check=lambda: None))), _free_picks=free, counters={"actions": 0})
+            full = []
+            for order in permutations(names):
+                n = [len(free(o, {q: 0 for q in start if q != o and q not in order[:k]})) for k, o in enumerate(order)]
+                if all(n):
+                    full.append((-min(n), order))
+            some = Orders(search, names, 100)
+            self.assertEqual(list(some), [o for _, o in sorted(full)])
+            self.assertEqual(list(some), [o for _, o in sorted(full)])       # a second round starts again
+            search.counters["actions"] = 0
+            for k, _ in enumerate(some):
+                search.counters["actions"] += 60
+            if len(full) > 1:
+                self.assertEqual(k, 1)
+
+
 class Rules(unittest.TestCase):
     view = {"initial_cells": {"t0": [2, 2], "a": [0, 0], "b": [0, 1]}, "goal": [5, 5]}
 

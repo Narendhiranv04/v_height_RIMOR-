@@ -4,9 +4,13 @@
 
     M7S, M7X, M6G    as in the fourth study: cells that are empty at the start, every object at most once
     X..  (XV)        the search of M7X, on cells that have become empty as well: the simplest wider domain
+    XL               XV with its orders drawn one by one, best first, and only while the questions of the round last. Same choices in the
+                     same order as XV, without listing 8! orders first (control added after the independent review)
     RSC              the search from the last action backwards after Stilman et al. (``reverse``), every object at most once
     JVN              JV that searches with the geometry of a shelf at 0.55 m, whatever the height: the control for the height
     JVS              JV at the true height, but it tells the executor no grasps and postures, like JVN: the partner of that control
+    JVT              JVS with a layer of its own at the true height, as JVN has one at 0.55 m: nothing computed is shared with the
+                     executor (control added after the independent review)
     JW               JV with a weaker bound: the objects that stop the target, whether they can be picked or not (ablation)
     JF, JFR          JV, JVR that may also put objects midway between cells (``fine``)
     J..              the search over arrangements (``joint``). J0: grammar of M7X. V: vacated cells. R: one repeated relocation
@@ -16,6 +20,7 @@ the sequence are replaced, by a walk through the arrangements.
 """
 
 from contextlib import contextmanager
+from heapq import heappop, heappush
 import sys
 
 from ..hp import heights, plan, runner
@@ -23,9 +28,10 @@ from ..hp.shadow import NUMBER
 from ..hp.streams import TARGET
 from .fine import between
 
-VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1)}
+VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JVT": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1)}
 FINE = ("JF", "JFR")
-SIMPLE = {"XV": "M7X", "SV": "M7S"}
+SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X"}
+APART = {"JVN": lambda h: heights.NOMINAL, "JVT": lambda h: h}                  # height of the geometry in a layer of its own
 LIMITED = tuple(m + str(k) for m in ("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS) for k in (5, 6, 7, 8))
 
 
@@ -76,6 +82,53 @@ def simple(base):
     return Vacated
 
 
+class Orders:
+    """The orders of ``Search.orders``, in the same order, found when they are asked for. Best first over beginnings: the fewest free
+    picks of a beginning can only fall when it grows. Ends when the round has asked all its questions, after which ``_place`` would
+    look at the other orders without being able to try a cell."""
+
+    def __init__(self, search, subset, questions):
+        self.search, self.subset, self.questions = search, tuple(subset), questions
+        self.found, self.heap, self.free = [], [(-10 ** 9, ())], {}
+
+    def _more(self):
+        s = self.search
+        while self.heap:
+            s.fields.layer.clock.check()
+            worst, order = heappop(self.heap)
+            if len(order) == len(self.subset):
+                self.found.append(order)
+                return True
+            gone = frozenset(order)
+            for name in self.subset:
+                if name in gone:
+                    continue
+                if (gone, name) not in self.free:
+                    self.free[gone, name] = len(s._free_picks(name, {o: c for o, c in s.fields.start.items() if o != name and o not in gone}))
+                if self.free[gone, name]:
+                    heappush(self.heap, (max(worst, -self.free[gone, name]), (*order, name)))
+        return False
+
+    def __iter__(self):
+        asked, k = self.search.counters["actions"], 0
+        while (k < len(self.found) or self._more()) and self.search.counters["actions"] - asked < self.questions:
+            yield self.found[k]
+            k += 1
+
+
+def lazy(base):
+    from ..hp.obstruct import QUERIES
+
+    class Lazy(simple(base)):
+        def _place(self, subset, number, dead=()):
+            self._number = number
+            return super()._place(subset, number, dead)
+
+        def orders(self, subset):
+            return Orders(self, subset, QUERIES * (self._number + 1))
+    return Lazy
+
+
 def parts(what):
     """The ``use`` of ``plan.solve`` for a variant."""
     from .joint import Grammar, Joint, PlacedMotion, Places
@@ -90,22 +143,22 @@ def parts(what):
 
     use.replay = replay
     if what in SIMPLE:
-        use.Search = simple(use.Search)
+        use.Search = (lazy if what == "XL" else simple)(use.Search)
     else:
         use.Planned, use.Fields = PlacedMotion, Places
         search = Reverse if what == "RSC" else Joint
 
         def make(view, fields, seed, max_moves, **_):
-            if what != "JVN":
+            if what not in APART:
                 made = search(view, fields, seed, Grammar(max_moves, vacated, repeats))
                 made.silent, made.plain = what == "JVS", what == "JW"
                 return made
-            layer = use.Planned(view, heights.NOMINAL, fields.layer.clock, fields.layer.ik_seed, True)
+            layer = use.Planned(view, APART[what](fields.layer.h), fields.layer.clock, fields.layer.ik_seed, True)
             use.tune(layer.env)
             layer.smoothing, layer.footprint_first = fields.layer.smoothing, fields.layer.footprint_first
             layer.fields = use.Fields(view, layer)
             made = search(view, layer.fields, seed, Grammar(max_moves, vacated, repeats))
-            made.silent = True                                # its postures are those of another height
+            made.silent = True                                # its postures are not the executor's
             return made
 
         use.Search = make

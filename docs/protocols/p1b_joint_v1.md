@@ -54,3 +54,8 @@ Also reported: relocations and robot time where both solve; how many solved pair
 More relocations mean a longer robot motion. That is a price, and it is reported. One robot, one shelf, full-height columns, side grasps, simulation only.
 
 Cap: 15 CPU h.
+
+**Addition 1, 2026-12-28, 22:13, after all planned results and after the independent review.** Two controls that the review asked for, on the same 150 pairs, seed and budget. Exploratory. The planned tests stay as they are.
+
+- **XL8** is XV8 with its orders of objects drawn one at a time, best first, instead of listing all of them. Same choices, same order. *Reading:* if JV8 no longer beats XL8 by 5 points with a 95% interval above 0, J2 was about slow listing and not about searching over arrangements.
+- **JVT8** is JVS8 with a geometry layer of its own at the true height, as JVN8 has one at 0.55 m. *Reading:* JVT8 − JVN8 replaces JVS8 − JVN8 as the effect of the height. If its interval includes 0, the claim about height is withdrawn.
