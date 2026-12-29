@@ -23,3 +23,5 @@ If the generator cannot place 24 objects, the largest number that it can place i
 3. a gain of the whole run is plausible: replacing the search by the judging, at the success rate that RIMOR's plans have here, would shorten the mean time to a verified plan.
 
 Otherwise the recipe "RIMOR with height, trained on this shelf" is closed.
+
+*2026-12-30, before publication: one sentence about the frozen networks was reworded for privacy. No condition, measure or rule was changed.*
