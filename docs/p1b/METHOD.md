@@ -1,0 +1,44 @@
+# The method on one page
+
+Project 1B, `p1b-final-v1`. Status of each part and the numbers: [report](../reports/p1b_final_v1_report.md). Proofs and counterexamples: [theory](THEORY.md). Prior work: [contributions](../literature/p1b_contributions.md).
+
+**Problem.** Fixed robot base, one shelf at a real height *h* above the floor, objects on 6 × 6 cells, one target and its goal cell inside the shelf. Find a motion that brings the target there. Order of value: a verified plan within the time, few relocations of other objects, short robot time. The height is an input. It is never chosen.
+
+**Assumptions.** Known geometry of arm, shelf and objects; full-height columns; side grasps; one hand direction per carry; every other object moves at most once, inside the shelf; at most 8 relocations; 10 mm margin in every check. Without a plan the answer is *unknown*.
+
+```
+PLAN(scene, h, budget)
+  best ← none;  most ← 8
+  repeat until the budget is used up (or six rounds bring nothing and there is no plan):
+     draw IK starts for the arm at height h                                     # nothing is reused from another height
+     straight ways of the target; ways around every smallest set of objects that opens the plane, up to `most` objects
+     for limit = 1 .. most:                                                     # after the first plan only `limit = most`
+        best-first over arrangements, key = moves made + κ(arrangement):
+           pop a step (object o to cell c); compute its arm motion now          # lazy
+           refused → closed in this arrangement for this round
+           drop successors with moves + κ > limit                               # κ from clearance look-ups, no motion
+           but if only the place c makes κ too large (o shuts known ways there) → put off     [rerouting]
+           target free → EXECUTE the whole sequence with one start per grasp and a motion for every step
+              verified by a second run of the checker → best ← plan;  most ← its relocations − 1   [tightening]
+        when nothing else is left: for a step that was put off, which sets of ≤ limit − moves objects
+           still have to go in the plane?  none → stays out this round (proposition 14)
+           else ask the arm for a way around for at most 4 of them; found → step comes back        [rerouting]
+  return best
+```
+
+**κ(arrangement)** is the size of the smallest set of objects that contains everything in the way of one known target motion *and* can be picked empty one after another. For known motions it never exceeds the relocations that are left (proposition 8). It is computed from the distance of the whole arm to every cell, stored once per motion, so another arrangement costs a comparison and no collision check.
+
+**What always holds.** (1) Every returned plan was executed and checked twice at the exact *h*. (2) Later plans have strictly fewer relocations, a plan is never lost (proposition 13). (3) A step is given up for good within a round only if the plane rules it out for the sampled picks (proposition 14). **What does not hold:** completeness, optimality, infeasibility. The number of relocations is an upper bound.
+
+**Cost.** Per round: IK and one clearance field per sampled motion. Per arrangement: comparisons of (motions × objects), a best-first search over closed sets, exponential in the number of relocations in the worst case. Per hand direction one minimum constraint removal on the plane, NP-hard in general, small here (≤ 12 objects, ≤ 8 relocations).
+
+| Part that was kept | Closest prior work | Why it is needed | Evidence |
+|---|---|---|---|
+@PARTS@
+
+**Command.**
+
+```
+python -m vheight.p1b.cli --scene SCENE.json --height 0.43 --budget 93.72 --trace plan.json
+python -m vheight.p1b.cli --scene SCENE.json --height 0.43 --replay plan.json
+```

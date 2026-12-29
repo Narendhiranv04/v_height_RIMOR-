@@ -41,6 +41,20 @@ class OneRun(unittest.TestCase):
         self.assertEqual(F.first(F.split(row(cpu=20.0), second)), 50.0)     # the first ended by itself
         self.assertEqual(F.best(F.split(row((3, 20.0)), second)), 3)
 
+    def test_second_method_in_the_time_that_is_left(self):
+        r = F.then(row((5, 10.0), cpu=11.0), row((5, 4.0), (3, 60.0), cpu=60.0))
+        self.assertEqual([(i["relocations"], i["confirmed_cpu_s"]) for i in r["incumbents"]], [(5, 10.0), (3, 71.0)])
+        self.assertEqual(F.best(F.then(row(cpu=50.0), row((2, 50.0), cpu=50.0))), None)      # out of time
+
+
+class Changes(unittest.TestCase):
+    def test_a_height_without_a_set_is_no_change_of_a_number(self):
+        from vheight.p1b.atlas import changes
+        x = lambda n, *sets: {"needed": n, "sets": list(sets)}
+        heights, seeds = changes([{"looks": [[x(2, 3), x(2, 3)], [x(3, 7), x(3, 7)]]}, {"looks": [[x(1, 1), x(1, 1)], [x(None), x(2, 5)]]}])
+        self.assertEqual((heights["comparisons"], heights["a_set_on_both_sides"], heights["missing_on_one_side"], heights["size_differs"]), (4, 3, 1, 3))
+        self.assertEqual((seeds["comparisons"], seeds["a_set_on_both_sides"], seeds["missing_on_one_side"], seeds["size_differs"]), (4, 3, 1, 0))
+
 
 class Comparison(unittest.TestCase):
     def test_no_plan_is_worse_than_any_plan(self):
@@ -50,6 +64,15 @@ class Comparison(unittest.TestCase):
         self.assertEqual((out["won"], out["lost"], out["shorter"], out["equal"], out["longer"]), (1, 0, 1, 1, 1))
         self.assertEqual(out["better_minus_worse"], 25.0)
         self.assertEqual(out["points"], 25.0)
+
+    def test_equal_effort_stops_both_at_the_thriftier_run(self):
+        a, b = row((4, 10.0), (2, 50.0)), row((4, 10.0), (3, 30.0))
+        for r, checks, total in ((a, (10, 90), 100), (b, (10, 60), 80)):
+            r["counters"] = {"work": {"transfers_tested": total}}
+            for i, n in zip(r["incumbents"], checks):
+                i["checks"] = n
+        p = {("a", .2): {"N": a, "O": b}}
+        self.assertEqual(F.equal_effort(F.Sample(p, p), "N", "O")["better_minus_worse"], -100.0)      # the plan with 2 came after 80 checks
 
     def test_intervals_resample_scenes(self):
         """Ten heights of one scene are one observation: the interval cannot be narrower than with one."""

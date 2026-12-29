@@ -62,6 +62,16 @@ def split(first_row, second_row, share=.5, t=BUDGET):
     return {**second_row, "incumbents": [{**i, "confirmed_cpu_s": spent + i["confirmed_cpu_s"]} for i in second_row["incumbents"]], "cpu_s": spent + second_row["cpu_s"]}
 
 
+def then(first_row, second_row, t=BUDGET):
+    """The first method until it ends, the second one in the time that is left. The better plan counts."""
+    out, low = list(first_row["incumbents"]), min([i["relocations"] for i in first_row["incumbents"]], default=None)
+    for i in second_row["incumbents"]:
+        if low is None or i["relocations"] < low:
+            low = i["relocations"]
+            out.append({**i, "confirmed_cpu_s": first_row["cpu_s"] + i["confirmed_cpu_s"]})
+    return {**first_row, "incumbents": out, "cpu_s": min(first_row["cpu_s"] + second_row["cpu_s"], t)}
+
+
 # --------------------------------------------------------------------------------- comparisons
 
 
@@ -85,6 +95,21 @@ class Sample:
     def ratio(self, a, b, level=95):
         x = (self.weight @ a) / (self.weight @ b)
         return [round(float(v), 3) for v in (np.mean(a) / np.mean(b), *np.percentile(x, [50 - level / 2, 50 + level / 2]))]
+
+
+def equal_effort(sample, new, old, level=95):
+    """Better minus worse when both may use only as many motion checks as the thriftier of the two used in the whole run."""
+    def upto(row, n):
+        found = [i["relocations"] for i in row["incumbents"] if i["checks"] <= n and i["confirmed_cpu_s"] <= BUDGET]
+        return min(found) if found else 99
+    p, q = [], []
+    for k in sample.keys:
+        a, b = sample.pairs[k][new], sample.pairs[k][old]
+        n = min(r["counters"]["work"]["transfers_tested"] for r in (a, b))
+        p.append(upto(a, n)), q.append(upto(b, n))
+    p, q = np.array(p), np.array(q)
+    out = {"new": new, "old": old, "pairs": len(p), "level_pct": level, "better": int((p < q).sum()), "worse": int((p > q).sum())}
+    return out | dict(zip(("better_minus_worse", "better_low", "better_high"), sample.points(p < q, p > q, level)))
 
 
 def compare(sample, new, old, level=95):
@@ -170,9 +195,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rows", type=Path, nargs="+", required=True)
     ap.add_argument("--compare", nargs="+", default=[], metavar="NEW:OLD", help="on the pairs that both have")
+    ap.add_argument("--effort", nargs="*", default=[], metavar="NEW:OLD", help="at an equal number of motion checks")
+    ap.add_argument("--level", type=float, default=95)
     ap.add_argument("--describe", nargs="*", default=[], help="methods, on the pairs that all of them have")
     ap.add_argument("--repeat", nargs="*", default=[], metavar="NAME=METHOD:SEEDS", help="JV8 with seeds 0 to SEEDS-1 one after another")
     ap.add_argument("--split", nargs="*", default=[], metavar="NAME=FIRST:SECOND", help="half of the budget each")
+    ap.add_argument("--then", nargs="*", default=[], metavar="NAME=FIRST:SECOND", help="the second one when the first has ended")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--tag", default="")
     a = ap.parse_args(argv)
@@ -183,25 +211,31 @@ def main(argv=None):
             rows = [v.get(method + (f"/{s}" if s else "")) for s in range(int(n))]
             if all(rows):
                 v[name] = repeated(rows)
-    for text in a.split:
-        name, (one, two) = text.split("=")[0], text.split("=")[1].split(":")
-        for v in pairs.values():
-            if one in v and two in v:
-                v[name] = split(v[one], v[two])
+    for texts, way in ((a.split, split), (a.then, then)):
+        for text in texts:
+            name, (one, two) = text.split("=")[0], text.split("=")[1].split(":")
+            for v in pairs.values():
+                if one in v and two in v:
+                    v[name] = way(v[one], v[two])
     a.out.mkdir(parents=True, exist_ok=True)
     out = []
     for text in a.compare:
         new, old = text.split(":")
         keys = [k for k, v in pairs.items() if new in v and old in v]
         for g, some in groups(pairs, keys).items():
-            out.append({"group": g, **compare(Sample(pairs, some), new, old)})
+            out.append({"group": g, **compare(Sample(pairs, some), new, old, a.level)})
+    effort = []
+    for text in a.effort:
+        new, old = text.split(":")
+        effort.append(equal_effort(Sample(pairs, [k for k, v in pairs.items() if new in v and old in v]), new, old, a.level))
+        print("equal effort", effort[-1])
     keys = [k for k, v in pairs.items() if all(m in v for m in a.describe)]
     lines = [describe([pairs[k][m] for k in some], m, g) for g, some in groups(pairs, keys).items() for m in a.describe] if a.describe else []
     curve = [{"t_s": t, "method": m, "pairs": len(keys), **{f"within_{k}": int(sum(within(pairs[x][m], k, t) for x in keys)) for k in LIMITS},
               "relocations_9_if_none": round(float(np.mean([9 if best(pairs[x][m], t) is None else best(pairs[x][m], t) for x in keys])), 3)}
              for m in a.describe for t in (*range(4, 93, 2), BUDGET)]
     lengths = [{"method": m, "none": sum(best(pairs[k][m]) is None for k in keys), **{f"K={n}": Counter(best(pairs[k][m]) for k in keys)[n] for n in range(9)}} for m in a.describe]
-    for name, rows in (("compare", out), ("summary", lines), ("curve", curve), ("lengths", lengths)):
+    for name, rows in (("compare", out), ("summary", lines), ("curve", curve), ("lengths", lengths), ("effort", effort)):
         if rows:
             write(a.out / f"{name}{a.tag}.csv", rows)
     for r in out:

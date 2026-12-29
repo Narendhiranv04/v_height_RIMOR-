@@ -4,6 +4,9 @@
     python -m vheight.p1b.atlas again ... --heights 6 8        another IK seed at the 7th and 9th height, private output
     python -m vheight.p1b.atlas table --rows FILE ... --out FILE.csv
 
+    python -m vheight.p1b.atlas frozen --pairs FROZEN/crowded/scenes.jsonl --roots DIR --out FILE  the two heights of a frozen scene, two IK seeds each
+    python -m vheight.p1b.atlas changes --rows FILE ... --out FILE.csv
+
 At each height: the size of the smallest closed set of objects (relocations needed at least, for the sampled motions), all closed
 sets of that size, who can be picked at once, and which first steps keep the bound within K = 6. IK starts of three rounds count, so
 that a difference between heights is less likely an accident of sampling. The same height with another IK seed is the control.
@@ -92,9 +95,23 @@ def seeds(rows, again):
     return [{"h_m": h, "scenes": len(v), "size_differs": sum(size(a) != size(b) for a, b in v), "no_common_smallest_set": sum(not set(a["sets"]) & set(b["sets"]) and min(size(a), size(b)) <= MOST for a, b in v)} for h, v in sorted(pairs.items())]
 
 
+def changes(rows):
+    """Between the two heights of a scene, and between two IK seeds at one height. A height without any smallest set (no motion, or no
+    way to free one) is counted on its own: it is no change of a number."""
+    out = []
+    for name, pairs in (("two heights", [(r["looks"][0][k], r["looks"][1][k]) for r in rows for k in (0, 1)]), ("two IK seeds at one height", [tuple(v) for r in rows for v in r["looks"]])):
+        size = lambda x: x["needed"]
+        both = [(a, b) for a, b in pairs if size(a) is not None and size(b) is not None]
+        n = max(len(both), 1)
+        out.append({"compared": name, "scenes": len(rows), "comparisons": len(pairs), "a_set_on_both_sides": len(both), "missing_on_one_side": sum((size(a) is None) != (size(b) is None) for a, b in pairs),
+                    "missing_on_both_sides": sum(size(a) is None and size(b) is None for a, b in pairs), "size_differs": sum(size(a) != size(b) for a, b in both), "size_differs_pct": round(100 * sum(size(a) != size(b) for a, b in both) / n, 1),
+                    "mean_abs_difference": round(sum(abs(size(a) - size(b)) for a, b in both) / n, 2), "no_common_smallest_set": sum(not set(a["sets"]) & set(b["sets"]) for a, b in both)})
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("look", "again", "table"))
+    ap.add_argument("cmd", choices=("look", "again", "table", "frozen", "changes"))
     ap.add_argument("--rows", type=Path, nargs="+")
     ap.add_argument("--pairs", type=Path)
     ap.add_argument("--roots", type=Path)
@@ -113,6 +130,10 @@ def main(argv=None):
         write(a.out.with_name(a.out.stem + "_seeds.csv"), seeds(rows, again))
         write(a.out.with_name(a.out.stem + "_by_height.csv"), by_height(rows))
         return
+    if a.cmd == "changes":
+        from .table import write
+        write(a.out, changes([json.loads(line) for f in a.rows for line in f.open()]))
+        return
     from ..hp import mounts
     from ..hp.motion import warm
     from ..hp.plan import IK_SEED
@@ -120,6 +141,13 @@ def main(argv=None):
     mounts.select("floor_cabinet")
     warm()
     k, n = map(int, a.part.split("/"))
+    if a.cmd == "frozen":
+        for scene in [json.loads(line) for line in a.pairs.open()][:a.count][k::n]:
+            view = query_view(json.loads((a.roots / f"{scene['root_id']}.json").read_text()))
+            row = {"scene": scene["root_id"], "objects": scene["n_objects"], "at": scene["heights"], "looks": [[look(view, h, IK_SEED + d) for d in (0, 5)] for h in scene["heights"]]}
+            with a.out.open("a") as handle:
+                handle.write(json.dumps(row) + "\n")
+        return
     roots = list(dict.fromkeys(q["root_id"] for p in map(json.loads, a.pairs.open()) for q in (p["failed"], p["matched"])))[a.skip:a.count]
     for root in roots[k::n]:
         view = query_view(json.loads((a.roots / f"{root}.json").read_text()))

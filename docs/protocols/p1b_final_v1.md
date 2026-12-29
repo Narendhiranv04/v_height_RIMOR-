@@ -19,10 +19,11 @@ All: same arm, grasps, motion routines, executor, replay, collision margin of 10
 | JW8 | JV8 whose bound only counts what stops the target | what the picks in the bound give |
 | JVT8, JVN8 | JV8 with a geometry layer of its own for the search: at the true height, and at 0.55 m whatever the height is. The executor always has the true height | what the *true height in the search* gives |
 | **JA8** | JV8, then the ordinary restart: new samples, one relocation less, until the time is up | textbook way to use the rest of the time |
-| **JD8** | JA8, and steps that were cut only because the *known* ways of the target were shut are asked again | **the one addition under test** |
+| **JD8** | JA8, and steps that were cut only because the *place* of the moved object shuts the ways known so far are asked again | **the one addition under test** |
 | JDr8 | JD8 that asks for the same number of ways around *random* sets | is it the dependency, or more effort? |
-| RV8 | JV8 started again with seeds 1, 2, ... until the time is up, composed from single runs | another way to use the time |
-| SP8 | JV5 for half of the time, then JV8 | another way to use the time |
+| **JX8** | JV8, then XL8 in the time that is left, composed from their runs; the better plan counts | **strongest simple rival for the rest of the time**, chosen on development pairs |
+| RV8 | JV8 started again with seeds 1, 2, ... until the time is up or six runs are used, composed | another way to use the time |
+| SP8 | JV5 for half of the time, then JV8, composed | another way to use the time |
 | PS8 | [PDDLStream](https://github.com/caelan/pddlstream), focused algorithm, on our motion routines | released general planner from outside |
 
 *What differs between JV8 and XL8, and what does not.* Same grammar (8 relocations, vacated cells, each object once), same motions, clearance fields, IK starts, cells, executor. XL8 fixes a set, then an order, then places. JV8 decides object and place together, and gets ways of the target around objects that were moved. So H1 compares two searches, not one line of code.
@@ -38,18 +39,19 @@ Own salt `rimor-p1b-final-v1`. Checked against all layouts of earlier studies. H
 | transfer | 24 with 9–10, 24 with 11–12 | one, bands in turn | 48 |
 | held-out family | 48 of the upstream generator that were built to need four or five relocations at 0.55 m | 0.55 m and one other band | 96 |
 
-SHA-256 of the private lists: @HASHES@
+SHA-256 of the private lists: crowded `e373f863425e4fe3…`, easy `2e5f9a7e767c150b…`, transfer `2bad3e2639e79c1f…`, held-out `700d0686570ac041…` (first 16 digits).
 
 ## Runs
 
 | Block | Pairs | Methods | Seeds |
 |---|---|---|---|
-| A | crowded, 240 | JV8, XL8, JA8, JD8, JVT8, JVN8 | 0 |
-| B | first 120 of the frozen order | M7X5, JV5, JW8, JDr8 | 0 |
-| C | the same 120 | JV8 (first plan) with seeds 1 to 5; XL8, JVT8, JVN8 with seed 1 | |
-| D | first 60 | JA8, JD8 with seed 1 | |
-| E | easy | JV8, JD8, XL8, M7X5 | 0 |
-| F | first 48 crowded | PS8 | 0 |
+| A | crowded, 240 | JV8, XL8, JA8, JD8, JDr8, JVT8, JVN8 | 0 |
+| B | first 120 of the frozen order | M7X5, JV5, JW8 | 0 |
+| C | the same 120 | JV8, XL8, JVT8, JVN8 | 1 |
+| D | first 60 | JA8, JD8 with seed 1; JV8 with seeds 2 to 5 | |
+| E | easy | JV8, JD8, XL8, M7X5, PS8 | 0 |
+| F | first 60 crowded | PS8 | 0 |
+| K | first 60 crowded scenes | smallest blocking sets at both heights, two IK seeds, no planning | |
 | G | transfer, unchanged shelf / inner height 0.35 instead of 0.60 m / Panda arm | JV8, XL8, JA8, JD8 (Panda and low roof: JV8, XL8, JD8) | 0 |
 | H | held-out family | JV8, XL8, JA8, JD8 | 0 |
 
@@ -62,6 +64,7 @@ The frozen order is a hash order, so "the first 120" are not chosen by anything.
 - *Time* is **all-in**: CPU seconds from the query to the end of the verification of a plan. The endpoint of the earlier studies (plan found before 93.72 s, verification not charged) is reported next to it.
 - *Solved:* a verified plan by 93.72 s. *Capped time:* time of the first plan, 93.72 s without one.
 - *Better / worse:* fewer / more relocations at 93.72 s, "no plan" is worse than any plan. All pairs count.
+- H1 is repeated with seed 1, H2 as well.
 - Also: solved and within 3, 5, 8 relocations at 5, 10, 20, 40, 93.72 s; shorter / equal / longer where both solve; robot time; CPU, wall time, memory, proposals, motion checks, failures by stage.
 - A run without a plan is UNKNOWN or, if the search ran dry, DOMAIN_EXHAUSTED for its samples. Never infeasible.
 
@@ -73,12 +76,12 @@ Scenes are resampled (10,000 draws), 98.75% intervals because there are four tes
 |---|---|---|
 | **H1, primary** | JV8 against XL8, 240 pairs | lower end of the difference in solved pairs above −2.5 points, **and** ratio of mean capped time at most 0.80 with upper end below 1 |
 | H2 | JVT8 against JVN8, 240 pairs | at least 5 points more solved, lower end above 0 |
-| H3a | JA8 against @RIVAL@ | better minus worse at least 5 points, lower end above 0, and lower end for solved pairs above −2.5 |
+| H3a | JA8 against JX8, 240 pairs | better minus worse at least 5 points, lower end above 0, and lower end for solved pairs above −2.5 |
 | H3b | JD8 against JA8, 240 pairs | the same three conditions |
 
-**Default planner.** JD8 if H3a and H3b pass. JA8 if only H3a passes. Otherwise JV8. A loss of coverage beyond the margin rules a method out whatever its plans look like. If H1 fails, the claim "searching over arrangements is better than sets, orders, places" is withdrawn.
+**Default planner.** JD8 if H3b passes. Otherwise JA8, unless JX8 is better than JA8 with an interval that excludes 0; then JX8. H3a decides whether the restart may be called *better* than running a second planner. A loss of coverage beyond the margin rules a method out whatever its plans look like. If H1 fails, the claim "searching over arrangements is better than sets, orders, places" is withdrawn. JV8 stays what it is: the same method, ended at its first plan.
 
-**Credit.** JD8's gain is credited to the *dependency* only if JD8 against JDr8 (120 pairs, better minus worse) has a lower end above 0 at 95%. Otherwise it is a gain of extra effort, and the report says so.
+**Credit.** JD8's gain is credited to the *dependency* only if JD8 against JDr8 (240 pairs, better minus worse) has a lower end above 0 at 95%. Otherwise it is a gain of extra effort, and the report says so.
 
 *JA8 and JD8 cannot be longer than JV8* on the same samples ([proposition 13](../p1b/THEORY.md)). So these two comparisons are reported as sizes, not as tests.
 
@@ -88,11 +91,38 @@ Scenes are resampled (10,000 draws), 98.75% intervals because there are four tes
 
 ## What was known before
 
-@KNOWN@
+On 48 **opened** crowded pairs of [`p1b-joint-v1`](p1b_joint_v1.md), seed 0, all-in times:
+
+| | Solved | At most 3 / 5 relocations | Mean relocations, 9 without a plan | against JV8: better / worse |
+|---|---|---|---|---|
+| JV8 | 46 | 23 / 38 | 3.71 | |
+| XL8 | 43 | 26 / 35 | 3.83 | 8 / 9 |
+| RV8 (six seeds) | 46 | 23 / 38 | 3.69 | 1 / 0 |
+| JX8 | 46 | 26 / 38 | 3.50 | |
+| JA8 | 46 | 27 / 40 | 3.42 | 12 / 0 |
+| JDr8 | 46 | 27 / 40 | 3.38 | 13 / 0 |
+| JD8 | 46 | 27 / 40 | 3.33 | 15 / 0 |
+
+- JA8 against JX8: 5 better, 1 worse. JD8 against JA8: 4 better, 0 worse. JD8 against JDr8: 2 better, 0 worse.
+- XL8 finds short plans early, JV8 solves more. So "JV8 and then XL8" is a strong and simple rival, stronger than other seeds.
+- *Dropped in development:* slow postures of the target from the start (JTA8: same as JA8 on 32 pairs); slow postures everywhere from the start (longer times for the first plan).
+- Opened pairs that JV8 does not solve (7 of 150) stay unsolved with 300 s, with ten relocations, and with another seed.
+- H1 and H2 on all 150 opened pairs: +6.0 and +8.7 points, time ratios 0.72 and 0.66.
+- PDDLStream on seven opened pairs: 4 solved (1, 1, 2, 5 relocations; 8 to 61 s), 3 not. Two of its planners give the same; `ff-astar2` is used.
 
 ## Power and cost
 
-@POWER@
+Resampled from opened pairs, 120 scenes with two heights, 98.75% intervals. H1 0.96, H2 0.98, H3a 0.66, H3b 0.90. The credit test JD8 against JDr8: about 0.3. So a missing difference there says little, and is then reported as open.
+
+| Block | CPU h | Block | CPU h |
+|---|---|---|---|
+| A | 25 | F, K | 1.6 |
+| B | 2.6 | G | 6.4 |
+| C | 2.8 | H | 5.8 |
+| D | 4.0 | tests, checks, review | 5 |
+| E | 1.9 | **sum** | **55** |
+
+Spent before: 7.6 h. Three processes at a time: about 18 hours. Hard cap for Project 1 as a whole: 96 CPU h. If time runs short, blocks are cut from the end of this list: H, G, D, C.
 
 **Limits known now.** One shelf type, full-height columns, side grasps from the front, simulation only. Each object moves at most once. The checker works with a 10 mm margin that is not a statement about a real robot.
 
