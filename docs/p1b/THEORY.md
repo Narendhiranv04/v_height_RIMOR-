@@ -121,22 +121,27 @@ This is almost trivial. That the number of pieces is *small* is an observation f
 
 **Setting.** As for method J, no repeats. A plan with *K* relocations is known. Two ways to go on are compared: *tightening* (JA8), which searches again for at most *K* − 1 with more IK starts, and *rerouting* (JD8), which also brings back steps that JV8 dropped only because every *known* way of the target was shut by a relocated object.
 
-**Proposition 13 (a verified plan is never lost).** With the same samples and no time limit, both methods return the plan of JV8 first, and each later plan has strictly fewer relocations. So at any time at which JV8 has ended, neither is longer than JV8. ∎ (Until the first plan the program is the same. Afterwards only plans below the bound are proposed, and only verified ones are kept.)
+**Proposition 13 (a verified plan is never lost).** (i) In every run of JA8 or JD8 each plan has strictly fewer relocations than the one before. (ii) With the same samples the first plan of **JA8** is that of JV8, found after the same work. So at any time at which JV8 has ended, JA8 is not longer. ∎ (Only sequences below the bound are proposed, only verified ones are kept, and JA8 is the same program until its first plan.)
 
-*This makes the comparison "tightening against JV8" one-sided by construction.* It can only show how much is gained, never that the idea is better than another use of the same time. The fair rivals are JV8 started again with other seeds, and a smaller problem first. *No such order holds between JA8 and JD8*: rerouting spends time that tightening uses for more samples.
+*This makes "JA8 against JV8" one-sided by construction.* It can only show how much is gained, never that the idea is better than another use of the same time.
+
+*(ii) does not hold for JD8* (corrected after the [review P1B-FR](../reports/P1B_FR_review.md); an earlier version claimed it). JD8 asks cut steps again from its second round on, **also while it has no plan yet**. If JV8 finds its first plan in the first round, JD8 has the same one. Otherwise JD8 may find another one earlier, a longer one, or run out of time.
+  - *In the study:* the first plans differ in 6 of 240 pairs. In five of them only JD8 has a plan, in one only JV8.
+  - *Counterexample without any time limit* (stub arm, now a test): a way of the target that is found only by slow postures. JV8 finds nothing in two rounds and then a plan with 0 relocations. JD8 has a plan with 3 in its second round.
 
 **Proposition 14 (when a dropped step may stay out).** Take an arrangement *W* with moved objects *D*, which do not move again. Let *P* be a finite set of picks, for the target and for the others. Every carry keeps one hand direction. Call a set *U* of objects outside *D* *sufficient* if
 
 1. for some target pick of *P* everything that stops it is in *U*, and *in the plane* the hand with the target gets from start to goal in the direction of this pick past everything but *U*,
 2. *U* can be ordered so that each object has a pick in *P* that is stopped only by objects before it.
 
-If no sufficient set has at most *r* objects, then no continuation from *W* with at most *r* relocations exists that uses picks of *P*, **whatever routes the arm could follow**.
+If no sufficient set has at most *r* objects, then no continuation from *W* with at most *r* relocations exists that uses picks of *P*, **whatever routes the arm could follow**, in the plane as it is modelled: with its gap of 6 mm and on its grid of 5 mm.
 
 *Proof.* Let *U* be the objects that a continuation still moves. By proposition 8 they can be ordered as in 2. The last carry of the target passes everything that did not move, so its hand route in the plane is free of all objects but *U*: 1 holds. Where *U* stands afterwards can only add obstacles. So *U* is sufficient, and |*U*| ≤ *r*. ∎
 
 - *Compared with the bound of proposition 8:* that one is about target **motions** computed so far, this one about all routes in the plane. The sampled part is only the picks. This is the error of proposition 12, repaired for routes and not for picks.
 - *Still not infeasibility.* Another IK start can give a pick with a smaller blocking set. The plane is a grid of 5 mm. So "ruled out" lasts until new picks are drawn.
-- *The other direction gives no plan.* A sufficient set only says which objects to take away before the arm is asked for a way. The program asks for at most four sets per arrangement, so a way may be missed.
+- *The other direction gives no plan.* A sufficient set only says which objects to take away before the arm is asked for a way. The program asks for at most four sets per arrangement and remembers a failure for the round, so a way may be missed.
+- *Not every step that is dropped is covered.* Only steps that were put off because of their *place* are asked again. The program also drops all steps of an object if the bound over the known ways is too large before a place is chosen, if the sampled motions fail, or if the executor refuses. These are heuristic cuts.
 
 **Counterexample that led to it** (from the review of `p1b-joint-v1`, kept as a permanent test). Two objects have to leave, and the only cell that both reach closes the straight ways of the target but not a way around. JV8 drops the step and finds a longer plan or none. Rerouting asks for the way around and finds the plan.
 

@@ -22,13 +22,14 @@ PLAN(scene, h, budget)
               verified by a second run of the checker → best ← plan;  most ← its relocations − 1   [tightening]
         when nothing else is left: for a step that was put off, which sets of ≤ limit − moves objects
            still have to go in the plane?  none → stays out this round (proposition 14)
-           else ask the arm for a way around for at most 4 of them; found → step comes back        [rerouting]
+           else ask the arm for a way around for at most 4 of them; found → step comes back,
+                                                                   not found → stays out this round [rerouting]
   return best
 ```
 
 **κ(arrangement)** is the size of the smallest set of objects that contains everything in the way of one known target motion *and* can be picked empty one after another. For known motions it never exceeds the relocations that are left (proposition 8). It is computed from the distance of the whole arm to every cell, stored once per motion, so another arrangement costs a comparison and no collision check.
 
-**What always holds.** (1) Every returned plan was executed and checked twice at the exact *h*. (2) Later plans have strictly fewer relocations, a plan is never lost (proposition 13). (3) A step is given up for good within a round only if the plane rules it out for the sampled picks (proposition 14). **What does not hold:** completeness, optimality, infeasibility. The number of relocations is an upper bound.
+**What always holds.** (1) Every returned plan was executed and checked twice at the exact *h*. (2) Later plans have strictly fewer relocations, a plan is never lost (proposition 13). (3) A step that was put off is called *ruled out* only if the plane, as modelled, rules it out for the sampled picks (proposition 14). **What does not hold:** completeness, optimality, infeasibility. Steps are also dropped for the round by the bound over the known ways, by failed samples and by the executor. The number of relocations is an upper bound.
 
 **When it ends.** At the budget, or as soon as the plane alone shows that no plan has fewer relocations at any height (proposition 2). In the study this early end was switched off, so that all methods used the same time.
 
@@ -38,8 +39,8 @@ PLAN(scene, h, budget)
 |---|---|---|---|
 | Search over arrangements: object and place decided together, lazy motions | arrangement-space search (Krontiris and Bekris; Wang, Miao, Bekris), LazySP | fixing sets, orders and places first fails on full shelves | +10.0 points solved [4.8, 15.8], 0.71 of the time (H1) |
 | κ as bound and order, with picks | relaxed plans with geometry (FFRob), minimum constraint removal (Hauser) | without the picks: −5 points, a third more time | JW8; proposition 8 |
-| Up to 8 relocations | none, a setting | 20 of 120 pairs are solved only with more than 5 | JV5: −16.7 points [9.6, 24.6] |
-| Geometry of the whole arm at the exact *h*, in the search | every planner with a model | at 0.55 m instead: −9.2 points, −30 on low, full shelves | JVN8 (H2) |
+| Up to 8 relocations | none, a setting | 20 of 120 pairs are solved with the limit 8 and not with 5, in the same time | JV5: −16.7 points [9.6, 24.6] |
+| Geometry of the whole arm at the exact *h*, in the search | every planner with a model | at 0.55 m instead: −9.2 points, −18 on low shelves [8, 30] | JVN8 (H2) |
 | Restart with one relocation less and new samples | Richter, Thayer, Ruml 2010 | a first plan is often too long | 44 of 222 plans shorter, better than a second planner (H3a); proposition 13 |
 | Cut steps are asked again | PDDLStream, LazySP keep an optimistic estimate | the bound knows only the ways found so far | 16 of 221 shorter, 5 more solved, 1 lost (H3b). **Which** sets are asked has no proven effect (JDr8); proposition 14 |
 

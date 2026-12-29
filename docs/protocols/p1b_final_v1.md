@@ -131,3 +131,14 @@ Changes after this commit are added below with date and reason. Nothing above is
 **Addition 1, 2026-12-30, 03:45, after all planned results were read.** Is the effect of the height (H2) a fact about this arm in this shelf? JVT8 and JVN8 on the 48 transfer pairs, with the same shelf, the lower inner height, and the Panda arm. Seed 0, everything else as above, about 2 CPU h. Exploratory. *Reading, written before the run:* the direction is repeated in a condition if the 95% interval of the time ratio is below 1. Solved pairs are reported, but 48 pairs cannot show a difference of 9 points reliably.
 
 **Note on block C.** It was ended from outside after 391 of 480 runs (signal 15) and continued with the missing 89 runs after block K.
+
+*Correction:* addition 1 was committed at 03:41, the time 03:45 in its heading is wrong.
+
+**Correction of a sentence above, found by the review [P1B-FR](../reports/P1B_FR_review.md).** "JA8 and JD8 cannot be longer than JV8" is right for JA8 only. JD8 can have another first plan ([proposition 13](../p1b/THEORY.md)). No test used the sentence.
+
+**Addition 2, 2026-12-30, 04:20, after the review and before its runs.** The review is right that JX8 did not use its time: it stopped after 40 CPU s on average, because both of its parts end at their first plan. So H3a compared "going on" with "stopping". Two rivals that *do* use the whole time, on the same 240 pairs, seed 0:
+
+- **XA8:** XL8 that goes on after its first plan like JA8, with new samples and one relocation less, until the time is over.
+- **JXA8:** JV8 until its first plan, then XA8 for a shorter one, in one run. What JV8 has computed is free for it.
+
+*Reading, written before the run.* The restart JA8 is called better than a second planner **at equal time** only if JA8 − JXA8, better minus worse, has a 95% interval above 0. JD8 stays the default unless JXA8 or XA8 is better than JD8 with an interval that excludes 0. In that case the better one becomes the recommendation, and it is reported as found after the fact. Exploratory, about 12.5 CPU h. (Six opened development pairs were run first, only to see that both run correctly.)

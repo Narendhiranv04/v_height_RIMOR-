@@ -51,7 +51,15 @@ class SmallScenes(unittest.TestCase):
             self.assertEqual(lengths, sorted(set(lengths), reverse=True))
             self.assertTrue(all(k >= best for k in lengths))
 
+    def test_rerouting_may_find_another_first_plan_when_postures_come_late(self):
+        """Review P1B-FR: the first plan of JD is not always that of JV. Here it is a longer one, found a round earlier. JA keeps JV's."""
+        view = scene(32, 12)
+        late = {(m["id"], 90.) for m in view["objects"]}
+        first = {kind: [k for k, *_ in run(kind, view, [45., 90.], late=late, most=3000)[0]] for kind in (Joint, Tightening, Rerouting)}
+        self.assertEqual((first[Joint], first[Tightening], first[Rerouting]), ([0], [0], [3, 0]))
+
     def test_first_plan_is_that_of_joint(self):
+        """If there is one in the first round."""
         for seed in (2, 3, 5, 7):
             view, azimuths = scene(seed, 10), random.Random(seed).sample(EIGHT, 2)
             old, new = run(Joint, view, azimuths)[0], run(Rerouting, view, azimuths, most=30)[0]
