@@ -132,7 +132,7 @@ Slow postures of the target from the start; slow postures everywhere from the st
 
 ## Deviations and limits
 
-- The block with the second seed was ended from outside at 21:08 on 2026-12-29 (signal 15, cause unknown, it also hit jobs of another project). The runner continued with the 140 missing runs later. No finished run was lost or repeated.
+- The block with the second seed was ended from outside at 21:08 on 2026-12-29 (signal 15, cause unknown, it also hit jobs of another project). The runner continued with the 89 missing runs later. No finished run was lost or repeated.
 - Before the freeze some short tests shared a core with a paused diagnosis.
 - RV8 uses at most six runs. In 29 of 60 pairs these fill the time.
 - One shelf, columns, side grasps from the front, 6 × 6 cells, each object moves once, simulation only. The checker's margin of 10 mm is not a statement about hardware.

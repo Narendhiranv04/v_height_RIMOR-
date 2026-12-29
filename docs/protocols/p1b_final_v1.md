@@ -130,4 +130,4 @@ Changes after this commit are added below with date and reason. Nothing above is
 
 **Addition 1, 2026-12-30, 03:45, after all planned results were read.** Is the effect of the height (H2) a fact about this arm in this shelf? JVT8 and JVN8 on the 48 transfer pairs, with the same shelf, the lower inner height, and the Panda arm. Seed 0, everything else as above, about 2 CPU h. Exploratory. *Reading, written before the run:* the direction is repeated in a condition if the 95% interval of the time ratio is below 1. Solved pairs are reported, but 48 pairs cannot show a difference of 9 points reliably.
 
-**Note on block C.** It was ended from outside after 340 of 480 runs (signal 15) and continued with the missing runs after block K.
+**Note on block C.** It was ended from outside after 391 of 480 runs (signal 15) and continued with the missing 89 runs after block K.
