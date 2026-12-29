@@ -450,10 +450,14 @@ class Joint(Stream):
                     more = self.smallest(ways2, masks2, limit)
                     if more is None:
                         self.counters["dropped_by_bound"] += 1
+                        self.shut(s, o, c, least, -round(float(open_), 3))
                         continue
                     size = more.bit_count()
                 out.append((size, -round(float(open_), 3), o, c))
         return out
+
+    def shut(self, s, o, c, least, share):
+        """A step was dropped because of the cell alone. Of interest to ``anytime``."""
 
     def sets_all(self, q, cell, where, bit):
         """As ``sets``, one mask per row of the table; rows that the target stops hold a bit that no object has."""

@@ -116,3 +116,30 @@ This is almost trivial. That the number of pieces is *small* is an observation f
 **Counterexample: best first by the bound alone does not find the best plan.** κ after a step does not see that a cell which leaves everything open now takes the last place of a later object. Two objects *a*, *b*; *b* only fits on cell 1, *a* on 1 and 2. Putting *a* on 1 has the same κ as on 2. So the order has no guarantee, only the end of the search says something (proposition 12).
 
 **What the bound is in planning terms.** κ(*W*) is the length of an *optimal delete-relaxed plan* (h⁺): facts of the form "this place is free" are only ever added, "this place is taken" is never added. Relaxed plans with geometric reachability in the preconditions are known: FFRob ([Garrett, Lozano-Pérez, Kaelbling](https://arxiv.org/abs/1608.01335)) extracts one greedily as a heuristic, describes the relaxation as removing an object from the world when it is first picked up, and notes that the shortest one is NP-hard to find. So **neither the relaxation nor its use to order a search is new.** What is different here: the shortest one is computed exactly, which is cheap for at most 12 objects and 8 relocations, it is used as a bound to *prune*, it is read from the full arm's clearance at the actual shelf height, and it can be looked up for an object on any cell without another collision check.
+
+## After the first plan, and steps that were cut off too early (2026-12-29)
+
+**Setting.** As for method J, no repeats. A plan with *K* relocations is known. Two ways to go on are compared: *tightening* (JA8), which searches again for at most *K* − 1 with more IK starts, and *rerouting* (JD8), which also brings back steps that JV8 dropped only because every *known* way of the target was shut by a relocated object.
+
+**Proposition 13 (a verified plan is never lost).** With the same samples and no time limit, both methods return the plan of JV8 first, and each later plan has strictly fewer relocations. So at any time at which JV8 has ended, neither is longer than JV8. ∎ (Until the first plan the program is the same. Afterwards only plans below the bound are proposed, and only verified ones are kept.)
+
+*This makes the comparison "tightening against JV8" one-sided by construction.* It can only show how much is gained, never that the idea is better than another use of the same time. The fair rivals are JV8 started again with other seeds, and a smaller problem first. *No such order holds between JA8 and JD8*: rerouting spends time that tightening uses for more samples.
+
+**Proposition 14 (when a dropped step may stay out).** Take an arrangement *W* with moved objects *D*, which do not move again. Let *P* be a finite set of picks, for the target and for the others. Every carry keeps one hand direction. Call a set *U* of objects outside *D* *sufficient* if
+
+1. for some target pick of *P* everything that stops it is in *U*, and *in the plane* the hand with the target gets from start to goal in the direction of this pick past everything but *U*,
+2. *U* can be ordered so that each object has a pick in *P* that is stopped only by objects before it.
+
+If no sufficient set has at most *r* objects, then no continuation from *W* with at most *r* relocations exists that uses picks of *P*, **whatever routes the arm could follow**.
+
+*Proof.* Let *U* be the objects that a continuation still moves. By proposition 8 they can be ordered as in 2. The last carry of the target passes everything that did not move, so its hand route in the plane is free of all objects but *U*: 1 holds. Where *U* stands afterwards can only add obstacles. So *U* is sufficient, and |*U*| ≤ *r*. ∎
+
+- *Compared with the bound of proposition 8:* that one is about target **motions** computed so far, this one about all routes in the plane. The sampled part is only the picks. This is the error of proposition 12, repaired for routes and not for picks.
+- *Still not infeasibility.* Another IK start can give a pick with a smaller blocking set. The plane is a grid of 5 mm. So "ruled out" lasts until new picks are drawn.
+- *The other direction gives no plan.* A sufficient set only says which objects to take away before the arm is asked for a way. The program asks for at most four sets per arrangement, so a way may be missed.
+
+**Counterexample that led to it** (from the review of `p1b-joint-v1`, kept as a permanent test). Two objects have to leave, and the only cell that both reach closes the straight ways of the target but not a way around. JV8 drops the step and finds a longer plan or none. Rerouting asks for the way around and finds the plan.
+
+**Exhaustive check.** With a stub arm and all picks given, 146 small scenes can be searched completely. JV8 misses the best known length in 3, tightening alone repairs 0 of them, rerouting 3.
+
+**Cost.** One arrangement needs at most one minimum constraint removal in the plane per hand direction, on the regions of a 5 mm grid, exponential in *r* in the worst case (*r* ≤ 7, at most 12 objects), and at most four routes with their arm motions. Results are kept per arrangement and *r*.

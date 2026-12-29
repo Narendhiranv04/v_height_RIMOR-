@@ -13,6 +13,12 @@
                      executor (control added after the independent review)
     JW               JV with a weaker bound: the objects that stop the target, whether they can be picked or not (ablation)
     JF, JFR          JV, JVR that may also put objects midway between cells (``fine``)
+    JT, JP           JV that asks the slow postures of the target, or of everything, from the start (development)
+    JA, JAn          JV that goes on after its first plan: new samples, one relocation less (``anytime``). JAn: slow postures late, as in JV
+    JTA, JTD         JA and JD that ask the slow postures of the target from the start, as JT
+    JDr, JTDr        JD, JTD whose ways are asked around sets of objects drawn at random (ablation)
+    JD               JA that also asks for ways of the target around what was put down, where the bound had dropped a step
+    PS               PDDLStream as released, on the same motions (``external``; needs a checkout of it)
     J..              the search over arrangements (``joint``). J0: grammar of M7X. V: vacated cells. R: one repeated relocation
 
 The number of relocations comes from ``--max-moves``, or from a digit after the name: JV8, M7X5. A plan is checked by the replay of the first study. Only the rules about
@@ -26,9 +32,12 @@ import sys
 from ..hp import heights, plan, runner
 from ..hp.shadow import NUMBER
 from ..hp.streams import TARGET
+from . import arms
 from .fine import between
 
-VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JVT": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1)}
+VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JVT": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1),
+            "JT": (True, 0), "JP": (True, 0), "JA": (True, 0), "JAn": (True, 0), "JD": (True, 0), "JTA": (True, 0), "JTD": (True, 0), "JDr": (True, 0), "JTDr": (True, 0), "PS": (True, 0)}
+ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr")
 FINE = ("JF", "JFR")
 SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X"}
 APART = {"JVN": lambda h: heights.NOMINAL, "JVT": lambda h: h}                  # height of the geometry in a layer of its own
@@ -131,6 +140,7 @@ def lazy(base):
 
 def parts(what):
     """The ``use`` of ``plan.solve`` for a variant."""
+    from .anytime import Guessing, Rerouting, Tightening
     from .joint import Grammar, Joint, PlacedMotion, Places
     from .reverse import Reverse
     use = plan.parts()
@@ -146,12 +156,22 @@ def parts(what):
         use.Search = (lazy if what == "XL" else simple)(use.Search)
     else:
         use.Planned, use.Fields = PlacedMotion, Places
-        search = Reverse if what == "RSC" else Joint
+        search = Reverse if what == "RSC" else Rerouting if what in ("JD", "JTD") else Guessing if what in ("JDr", "JTDr") else Tightening if what in ANYTIME else Joint
+        if what == "PS":
+            from .external import FamilyClock, PDDLStream
+            use.Clock, search = FamilyClock, PDDLStream
+        if what in ANYTIME:
+            use.fewest = lambda *_: 0                          # nothing is proved, the search goes on until the budget is spent
 
         def make(view, fields, seed, max_moves, **_):
             if what not in APART:
                 made = search(view, fields, seed, Grammar(max_moves, vacated, repeats))
                 made.silent, made.plain = what == "JVS", what == "JW"
+                made.patient = what != "JAn"
+                if what in ("JT", "JTA", "JTD", "JTDr"):
+                    fields.unhurried.add(TARGET)
+                if what == "JP":
+                    fields.chains.patient = True
                 return made
             layer = use.Planned(view, APART[what](fields.layer.h), fields.layer.clock, fields.layer.ik_seed, True)
             use.tune(layer.env)
@@ -173,6 +193,8 @@ def split(name):
 def work(item, ctx):
     what, most = split(item["what"])
     item = {**item, "what": what, **({"max_moves": most} if most else {})}
+    if what in ANYTIME:
+        item["first_only"] = False                             # ``--first-only`` is meant for the others: these end with the budget
     if what not in VARIANTS and what not in SIMPLE:
         row, trace = runner.work(item, ctx)
     else:
@@ -187,4 +209,5 @@ def name_of(what, most):
 
 
 if __name__ == "__main__":
+    arms.select()                                              # another arm, if VHEIGHT_ARM names one
     sys.exit(runner.main(function=work, methods=("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS, *LIMITED)))

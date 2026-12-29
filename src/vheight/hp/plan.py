@@ -226,7 +226,8 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         best = {"summary": summary, "trace": trace}
         incumbents.append({"cpu_s": found, "confirmed_cpu_s": clock.spent(), "guidance_cpu_s": guidance(),
                            "relocations": summary["relocations"], "duration_s": summary["duration_s"],
-                           "sequence": summary["sequence"], "source": source, "replay_cpu_s": took})
+                           "sequence": summary["sequence"], "source": source, "replay_cpu_s": took,
+                           "checks": getattr(getattr(layer, "fields", None), "counters", {}).get("moves", 0)})
         return True
 
     try:
