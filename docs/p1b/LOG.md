@@ -2,6 +2,15 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1B_analytical_height_planning.md).
 
+## 2026-12-29 and 30
+
+- **Diagnosis on opened pairs.** 30 of 143 plans of JV8 are longer than a plan known from any run: 19 because a posture was sampled late, 7 or 8 because the bound had cut a step too early, 3 never found again. The reviewer's counterexample is a permanent test.
+- **Candidates.** JA8 (restart with one relocation less), JD8 (cut steps are asked again). Strongest simple rival on opened pairs: JV8 and then XL8. Slow postures from the start: no gain, dropped.
+- **Mounting checked in the simulator:** the base plate is 0.12 m above the floor and the base does not move with the shelf. 0.434 m above the base plate is 0.554 m above the floor.
+- **Frozen:** [`p1b-final-v1`](../protocols/p1b_final_v1.md), before the 264 new scenes were planned on.
+- **Done.** All four planned tests pass. The choice of the sets gets no credit. The older search is faster on the held-out family. [Report](../reports/p1b_final_v1_report.md), [method](METHOD.md).
+- **Corrected:** the picks in the bound do matter (+5 points), against the earlier ablation.
+
 ## 2026-12-28
 
 - **Relaxations on the failed pairs**, one at a time, no executor. Repeats add little, vacated cells little, more relocations a lot.

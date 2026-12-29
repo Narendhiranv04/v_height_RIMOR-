@@ -118,7 +118,7 @@ def transfer(tables, out, plt):
     axis.set_ylabel("Pairs with a verified plan")
     axis.grid(axis="y", color=GRID, lw=.8)
     fig.legend(*axis.get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(.005, 1 - .36 / 4.4), ncol=3, frameon=False, fontsize=8.5, handlelength=1.2)
-    finish(fig, plt, out, "transfer", "Another shelf, another arm, another family of scenes", ["One thing is changed at a time against \"same shelf\". The held-out family comes from the upstream generator."], rows, False)
+    finish(fig, plt, out, "transfer", "Another shelf, another arm, another family of scenes", ["Low roof and Panda arm: the scenes and heights of \"same shelf\", one thing changed. The held-out family comes from the upstream generator."], rows, False)
 
 
 def main(argv=None):

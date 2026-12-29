@@ -4,7 +4,7 @@ Research planning for **pose-conditioned rearrangement planning in confined shel
 
 ## Current state
 
-Since 2026-12-27 there are **two independent projects**: [1A, height-conditioned RIMOR](docs/projects/1A_height_conditioned_rimor.md) and [1B, analytical planning without learning](docs/projects/1B_analytical_height_planning.md). How they relate: [docs/projects](docs/projects/README.md). Latest results: [RIMOR study](docs/reports/rimor_height_v1_report.md), [search over arrangements](docs/reports/p1b_joint_v1_report.md). The rest of this page describes the start of the project.
+Since 2026-12-27 there are **two independent projects**: [1A, height-conditioned RIMOR](docs/projects/1A_height_conditioned_rimor.md) and [1B, analytical planning without learning](docs/projects/1B_analytical_height_planning.md). How they relate: [docs/projects](docs/projects/README.md). Latest results: [RIMOR study](docs/reports/rimor_height_v1_report.md), [final study of the planner, 1B](docs/reports/p1b_final_v1_report.md) with its [method on one page](docs/p1b/METHOD.md). The rest of this page describes the start of the project.
 
 ## Start here
 

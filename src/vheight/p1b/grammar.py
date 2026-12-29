@@ -138,8 +138,9 @@ def lazy(base):
     return Lazy
 
 
-def parts(what):
-    """The ``use`` of ``plan.solve`` for a variant."""
+def parts(what, prove=False):
+    """The ``use`` of ``plan.solve`` for a variant. ``prove``: a method that goes on after its first plan ends as soon as the plane
+    shows that no plan has fewer relocations (``planar.fewest``). In comparisons it is off, so that all of them use the same time."""
     from .anytime import Guessing, Rerouting, Tightening
     from .joint import Grammar, Joint, PlacedMotion, Places
     from .reverse import Reverse
@@ -160,8 +161,8 @@ def parts(what):
         if what == "PS":
             from .external import FamilyClock, PDDLStream
             use.Clock, search = FamilyClock, PDDLStream
-        if what in ANYTIME:
-            use.fewest = lambda *_: 0                          # nothing is proved, the search goes on until the budget is spent
+        if what in ANYTIME and not prove:
+            use.fewest = lambda *_: 0
 
         def make(view, fields, seed, max_moves, **_):
             if what not in APART:

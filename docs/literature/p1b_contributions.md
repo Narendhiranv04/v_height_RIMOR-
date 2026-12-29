@@ -13,4 +13,6 @@
 
 **Others looked at.** [Stilman et al. 2007](https://www.ri.cmu.edu/pub_files/pub4/stilman_michael_2007_1/stilman_michael_2007_1.pdf): backward search with swept volumes, adapted as RSC8 earlier. [REAP](https://arxiv.org/abs/2610.23973) (2026): learned preconditions, no code link found on this day. [MO-SeGMan](https://arxiv.org/abs/2511.01476) (2025): the paper names a project page for code, no repository was linked there on this day. [Grasp-conditioned dependency graphs](https://github.com/wanhaoniu/GCDG) (2026): code is released, but it takes blocking objects *out of the scene* and learns from images, so it solves another task. **PDDLStream** is released, general and runs here: it is the external comparison.
 
+**What the tests did to these claims** ([report](../reports/p1b_final_v1_report.md)): against XL8 the search stands on full shelves and not on easy ones. JW8 loses 5 points, so the picks matter. The restart beats a second planner and other seeds. Asking cut steps again helps, but random sets do as well by the frozen rule, so **no credit for the dependency**. The effect of the height stands with a second seed.
+
 **Consequence.** No single mechanism is new. What can be claimed is the combination, how much each part gives on fresh scenes, and the size of the effect of the shelf height.

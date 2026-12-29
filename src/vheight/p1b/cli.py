@@ -7,6 +7,7 @@
 ``--budget``  CPU seconds. The first plan is kept, the rest of the time goes into plans with fewer relocations. ``--first`` ends with it.
 ``--trace``   the whole robot motion. ``--replay`` executes a stored one again from the start of the scene.
 
+Ends before the budget if the plane alone shows that no plan has fewer relocations, at any height.
 Prints every verified plan with its time. "No plan" is UNKNOWN, never infeasible. Needs the simulator and the source checkout.
 """
 
@@ -47,7 +48,7 @@ def main(argv=None):
         print("Replay", f"reproduces {check['class']}" if check["valid"] else f"does not hold: {check['problems']}")
         return 0 if check["valid"] else 1
     from ..hp.plan import solve
-    result = solve(view, a.height, a.budget, a.seed, "M7X", ceiling_relaxed=True, max_moves=a.max_moves, first_only=a.first, use=grammar.parts(a.method))
+    result = solve(view, a.height, a.budget, a.seed, "M7X", ceiling_relaxed=True, max_moves=a.max_moves, first_only=a.first, use=grammar.parts(a.method, prove=True))
     trace, result["method"] = result.pop("trace"), a.method + str(a.max_moves)
     print(describe(result))
     for i in result["incumbents"]:

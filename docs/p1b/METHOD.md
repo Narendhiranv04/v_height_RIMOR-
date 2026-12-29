@@ -30,11 +30,18 @@ PLAN(scene, h, budget)
 
 **What always holds.** (1) Every returned plan was executed and checked twice at the exact *h*. (2) Later plans have strictly fewer relocations, a plan is never lost (proposition 13). (3) A step is given up for good within a round only if the plane rules it out for the sampled picks (proposition 14). **What does not hold:** completeness, optimality, infeasibility. The number of relocations is an upper bound.
 
+**When it ends.** At the budget, or as soon as the plane alone shows that no plan has fewer relocations at any height (proposition 2). In the study this early end was switched off, so that all methods used the same time.
+
 **Cost.** Per round: IK and one clearance field per sampled motion. Per arrangement: comparisons of (motions × objects), a best-first search over closed sets, exponential in the number of relocations in the worst case. Per hand direction one minimum constraint removal on the plane, NP-hard in general, small here (≤ 12 objects, ≤ 8 relocations).
 
 | Part that was kept | Closest prior work | Why it is needed | Evidence |
 |---|---|---|---|
-@PARTS@
+| Search over arrangements: object and place decided together, lazy motions | arrangement-space search (Krontiris and Bekris; Wang, Miao, Bekris), LazySP | fixing sets, orders and places first fails on full shelves | +10.0 points solved [4.8, 15.8], 0.71 of the time (H1) |
+| κ as bound and order, with picks | relaxed plans with geometry (FFRob), minimum constraint removal (Hauser) | without the picks: −5 points, a third more time | JW8; proposition 8 |
+| Up to 8 relocations | none, a setting | 20 of 120 pairs are solved only with more than 5 | JV5: −16.7 points [9.6, 24.6] |
+| Geometry of the whole arm at the exact *h*, in the search | every planner with a model | at 0.55 m instead: −9.2 points, −30 on low, full shelves | JVN8 (H2) |
+| Restart with one relocation less and new samples | Richter, Thayer, Ruml 2010 | a first plan is often too long | 44 of 222 plans shorter, better than a second planner (H3a); proposition 13 |
+| Cut steps are asked again | PDDLStream, LazySP keep an optimistic estimate | the bound knows only the ways found so far | 16 of 221 shorter, 5 more solved, 1 lost (H3b). **Which** sets are asked has no proven effect (JDr8); proposition 14 |
 
 **Command.**
 
