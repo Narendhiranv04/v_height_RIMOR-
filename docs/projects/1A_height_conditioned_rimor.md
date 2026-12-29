@@ -1,6 +1,6 @@
 # Project 1A: height-conditioned RIMOR
 
-How can RIMOR, a learned system for rearrangement on one shelf height, work at any height the arm can use? State: 2026-12-28, after the second assignment. **Start with the short [research document](../p1a/RESEARCH.md)**: it has the current architecture, formulation, decision and next experiment. This page keeps the longer history. Evidence: [RIMOR with a height table](../reports/p1a_table_v1_report.md), [oracle](../reports/p1a_oracle_v1_report.md), [two repairs and a diagnosis](../reports/p1a_cheap_v1_report.md), [design of the learning experiment](../p1a/LEARNING_EXPERIMENT.md), [first study](../reports/rimor_height_v1_report.md), protocol [`rimor-hr-v1`](../protocols/rimor_height_v1.md).
+How can RIMOR, a learned system for rearrangement on one shelf height, work at any height the arm can use? State: 2026-12-30, **closed as a method** ([last study](../reports/p1a_scale_v1_report.md)). **Start with the short [research document](../p1a/RESEARCH.md)**: it has the current architecture, formulation, decision and next experiment. This page keeps the longer history. Evidence: [RIMOR with a height table](../reports/p1a_table_v1_report.md), [oracle](../reports/p1a_oracle_v1_report.md), [two repairs and a diagnosis](../reports/p1a_cheap_v1_report.md), [design of the learning experiment](../p1a/LEARNING_EXPERIMENT.md), [first study](../reports/rimor_height_v1_report.md), protocol [`rimor-hr-v1`](../protocols/rimor_height_v1.md).
 
 RIMOR proposes relocations with learned networks and judges them by two estimates (X: the moves can be executed; Y: the target can then be moved). It was trained at 0.55 m. **It does not see the shelf height.** Its code and networks are private; this page keeps to what the results need.
 
@@ -104,9 +104,9 @@ Searched on 2026-12-27; abstracts and parts of the papers. PIGINet, Xu and Dries
 - **Possibly new**: a measured answer to *where* a changed workspace has to enter a trained rearrangement system, with the controls that separate height, geometry and learning.
 - **Not new**: learned order with geometric checks. The search over blocking sets belongs to Project 1B.
 
-## 8. Next decisive experiment
+## 8. The last experiment
 
-The oracle that stood here was run and missed its limit ([report](../reports/p1a_oracle_v1_report.md)). The next step is no training either: **a pilot below one CPU-hour** that asks whether there is a condition, with more objects and finer places, in which exact geometry is expensive and judging by networks still cheap ([research document, section 9](../p1a/RESEARCH.md)). Without it 1A stops as a method.
+Done: [more objects](../reports/p1a_scale_v1_report.md). Where the networks can be used, none of their plans is executable, and better geometry removes the cost that they were meant to save. No training is recommended.
 
 ## 9. Could it be a paper of its own?
 
@@ -119,3 +119,4 @@ The oracle that stood here was run and missed its limit ([report](../reports/p1a
 - **2026-12-27**: independent [review](../reports/HP4_R_review.md). Claim "19 of 21 from the geometric search" replaced, kill criteria separated.
 - **2026-12-27**, first assignment on this branch ([`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md)): fewest relocations first dropped, height input dropped for this recipe, opportunity for learning measured, large training not recommended.
 - **2026-12-28**, second assignment: oracle missed its limit, RIMOR with a height table fails its three planned tests, height-conditioned RIMOR not warranted. [Research document](../p1a/RESEARCH.md) written. Independent [review](../reports/P1A_R_review.md): two choices of ours worked against the hypothesis. Repaired, tested again, same answer.
+- **2026-12-30**, [`p1a-scale-v1`](../reports/p1a_scale_v1_report.md): 1A ends as a method.

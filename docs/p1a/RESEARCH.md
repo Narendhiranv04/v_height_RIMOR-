@@ -1,6 +1,6 @@
 # Project 1A in one document: should RIMOR be extended to any shelf height, and how?
 
-State: 2026-12-28. Lead: Claude Opus 5.6. RIMOR's code, networks and inner workings are private. This page describes them only as far as an argument needs it.
+State: 2026-12-30, **closed as a method** ([last study](../reports/p1a_scale_v1_report.md)). Lead: Claude Opus 5.6. RIMOR's code, networks and inner workings are private. This page describes them only as far as an argument needs it.
 
 ## 1. Original objective
 
@@ -114,15 +114,9 @@ This is a statement about cheap tables, not about height as such. Project 1B, on
 4. **Is more training justified?** No.
 5. **What would be a paper?** Not a method. A study "when does learned feasibility pay, if the workspace changes?" could be one. It needs a released learned baseline besides RIMOR, a second robot or shelf type, and a condition in which geometry is expensive.
 
-## 9. Next decisive experiment: a pilot, does such a condition exist?
+## 9. The last experiment, done: more objects
 
-Learning can only pay where exact geometry costs more than a wrong proposal, *and* where judging by networks stays cheap. Both sides grow with the number of objects. **Measure both, on few scenes, without training.**
-
-- *Conditions:* 12, 18 and 24 objects on a larger shelf, places at 1× and 2× the resolution. First check how much of that shelf the arm reaches at all.
-- *Geometry:* search time and first plans of Project 1B's newest planner, 5 pairs per condition, 94 CPU s each at most.
-- *Learning:* only the time to judge candidates at each size. The quality of RIMOR's networks on another shelf is not a fair question, they were made for this one.
-- *Go on* only if in some condition geometry needs more than 30 s of search **and** judging by networks takes less than a third of that. Then a learned model for that shelf is worth designing, with its data and cost. **Otherwise 1A ends as a method**, and what remains is the negative result.
-- *Cost:* 6 conditions × 5 pairs × at most 94 s, **below 1 CPU-hour**, plus the larger shelf in the scene generator. No GPU, no hardware.
+The question was whether exact geometry becomes expensive somewhere while judging by networks stays cheap ([protocol](../protocols/p1a_scale_v1.md), [report](../reports/p1a_scale_v1_report.md)). With 12 objects M7X searches 37 s and judging takes 4 s, but none of RIMOR's plans is executable (0 of 5 scenes, M7X 3 of 5), and Project 1B's newer search needs only 6 s. Fuller scenes, a larger shelf and a finer grid cannot be given to the frozen networks. **So 1A ends as a method.** It would be opened again by a condition with more than 30 s of exact search in which a learned proposer finds executable first plans about as often as geometry.
 
 ## Privacy
 

@@ -2,6 +2,10 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1A_height_conditioned_rimor.md).
 
+## 2026-12-30
+
+- **`p1a-scale-v1` done.** 15 new scenes with 12, 18, 24 objects. The networks can be applied to the first group only and solve 0 of 5. A larger shelf and a finer grid are not representable. **1A is closed as a method**, no training. CPU: 0.41 h. GPU: none.
+
 ## 2026-12-28
 
 - **Oracle** ([`p1a-oracle-v1`](../protocols/p1a_oracle_v1.md)): 160 crowded pairs, a perfect choice of objects, order and places saves M7X 15% of the time and wins 3 pairs. Below the limit: learning inside the geometric planner is closed.
