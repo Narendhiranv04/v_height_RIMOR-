@@ -106,7 +106,7 @@ Searched on 2026-12-27; abstracts and parts of the papers. PIGINet, Xu and Dries
 
 ## 8. The last experiment
 
-Done: [more objects](../reports/p1a_scale_v1_report.md). Where the networks can be used, none of their plans is executable, and better geometry removes the cost that they were meant to save. No training is recommended.
+Done: [more objects](../reports/p1a_scale_v1_report.md). Where the networks can be used, none of the plans tried is executable, with or without the height table (corrected after an audit: the first runs had left the table out), and better geometry removes the cost that they were meant to save. No training is recommended.
 
 ## 9. Could it be a paper of its own?
 
@@ -119,4 +119,4 @@ Done: [more objects](../reports/p1a_scale_v1_report.md). Where the networks can 
 - **2026-12-27**: independent [review](../reports/HP4_R_review.md). Claim "19 of 21 from the geometric search" replaced, kill criteria separated.
 - **2026-12-27**, first assignment on this branch ([`p1a-cheap-v1`](../reports/p1a_cheap_v1_report.md)): fewest relocations first dropped, height input dropped for this recipe, opportunity for learning measured, large training not recommended.
 - **2026-12-28**, second assignment: oracle missed its limit, RIMOR with a height table fails its three planned tests, height-conditioned RIMOR not warranted. [Research document](../p1a/RESEARCH.md) written. Independent [review](../reports/P1A_R_review.md): two choices of ours worked against the hypothesis. Repaired, tested again, same answer.
-- **2026-12-30**, [`p1a-scale-v1`](../reports/p1a_scale_v1_report.md): 1A ends as a method.
+- **2026-12-30**, [`p1a-scale-v1`](../reports/p1a_scale_v1_report.md): 1A ends as a method. The same day an audit found the table missing in the learned arm; the intended arm was run and gives the same answer.

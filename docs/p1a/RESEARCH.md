@@ -116,7 +116,7 @@ This is a statement about cheap tables, not about height as such. Project 1B, on
 
 ## 9. The last experiment, done: more objects
 
-The question was whether exact geometry becomes expensive somewhere while judging by networks stays cheap ([protocol](../protocols/p1a_scale_v1.md), [report](../reports/p1a_scale_v1_report.md)). With 12 objects M7X searches 37 s and judging takes 4 s, but none of RIMOR's plans is executable (0 of 5 scenes, M7X 3 of 5), and Project 1B's newer search needs only 6 s. Fuller scenes, a larger shelf and a finer grid cannot be given to the frozen networks. **So 1A ends as a method.** It would be opened again by a condition with more than 30 s of exact search in which a learned proposer finds executable first plans about as often as geometry.
+The question was whether exact geometry becomes expensive somewhere while judging by networks stays cheap ([protocol](../protocols/p1a_scale_v1.md), [report](../reports/p1a_scale_v1_report.md)). With 12 objects M7X searches 37 s and judging by networks and table takes 9 s, but none of the plans that were tried is executable (0 of 5 scenes with both, with the networks alone and with the table alone; M7X 3 of 5), and Project 1B's newer search needs only 6 s. Fuller scenes, a larger shelf and a finer grid cannot be given to the frozen networks. **So 1A ends as a method.** It would be opened again by a condition with more than 30 s of exact search in which a learned proposer finds executable first plans about as often as geometry.
 
 ## Privacy
 

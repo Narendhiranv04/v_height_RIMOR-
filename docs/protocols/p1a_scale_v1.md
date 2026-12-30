@@ -24,4 +24,6 @@ If the generator cannot place 24 objects, the largest number that it can place i
 
 Otherwise the recipe "RIMOR with height, trained on this shelf" is closed.
 
+*2026-12-30, after the audit:* "TA2" above is a mistake. TA2 is RIMOR's networks alone; the version with the table, which the sentence describes, is **TB2**. The 15 runs were made with TA2. TB2, and the table alone (TD2) as control, were run afterwards on the five scenes with 12 objects, everything else as above. Condition, measure and rule are the same.
+
 *2026-12-30, before publication: one sentence about the frozen networks was reworded for privacy. No condition, measure or rule was changed.*

@@ -4,6 +4,7 @@ Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log se
 
 ## 2026-12-30
 
+- **Correction to `p1a-scale-v1`.** The learned arm had been run without its table and was labelled as if it had one. The intended arm and the table alone were run on the same five scenes with 12 objects: 0 of 5 each. The ten runs with 18 and 24 objects are unsupported inputs, no failures. 1A stays closed. CPU: 0.26 h.
 - **`p1a-scale-v1` done.** 15 new scenes with 12, 18, 24 objects. The networks can be applied to the first group only and solve 0 of 5. A larger shelf and a finer grid are not representable. **1A is closed as a method**, no training. CPU: 0.41 h. GPU: none.
 
 ## 2026-12-28
