@@ -225,11 +225,12 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         if not (check["valid"] and check["class"] == summary["class"] == FREE):
             rejected += 1
             return False
-        if in_time and clock.spent() > budget_s:
+        now = clock.spent()                            # read once: in time or late, not both
+        if in_time and now > budget_s:
             late = summary["relocations"]
         else:
             best = {"summary": summary, "trace": trace}
-        incumbents.append({"cpu_s": found, "confirmed_cpu_s": clock.spent(), "guidance_cpu_s": guidance(),
+        incumbents.append({"cpu_s": found, "confirmed_cpu_s": now, "guidance_cpu_s": guidance(),
                            "relocations": summary["relocations"], "duration_s": summary["duration_s"],
                            "sequence": summary["sequence"], "source": source, "replay_cpu_s": took,
                            "checks": getattr(getattr(layer, "fields", None), "counters", {}).get("moves", 0)})

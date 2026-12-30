@@ -40,7 +40,7 @@ def refusals(log):
     n = sum(x["what"] == "attempt" for x in log)
     bad = [k for k, x in enumerate([x for x in log if x["what"] == "attempt"]) if not x["solved"]]
     causes = [cause(k, log) for k in bad]
-    same = Counter((name, stage, o) for name, stage, still, _ in causes for o in still)
+    same = Counter((name, stage, o) for name, stage, still, gone in causes if len(still | gone) <= 3 for o in still)     # a longer list names candidates, not the obstacle
     most = max(same.values(), default=0)
     return {"proposals": n, "refused": len(bad), "target_step": sum(c[0] == TARGET for c in causes), "stages": Counter(c[1] for c in causes), "only_unmoved": sum(bool(c[2]) and not c[3] for c in causes),
             "with_moved": sum(bool(c[3]) for c in causes), "nobody_named": sum(not c[2] and not c[3] for c in causes), "most_by_one_unmoved": most, "repeats_one": len(bad) >= 3 and most >= len(bad) / 2}
@@ -68,7 +68,18 @@ def disagreement(foci):
         n, m = done.shape
         history.append(np.mean([(done[a] != done[b]).mean() for a in range(n) for b in range(a)]))
         samples.append(np.mean([(done[:, a] != done[:, b]).mean() for a in range(m) for b in range(a)]))
-    return round(100 * float(np.mean(history)), 1), round(100 * float(np.mean(samples)), 1)
+    both = [np.mean([d[a, r] != d[b, q] for a in range(len(d)) for b in range(a) for r in range(d.shape[1]) for q in range(d.shape[1]) if r != q]) for d in
+            (np.array([[r["done"] for r in h["tries"][:5]] for h in x["histories"][:x["reached"]]], float) for x in foci)]
+    return tuple(round(100 * float(np.mean(v)), 1) for v in (history, samples, both))
+
+
+def with_corrections(foci, draws=1000, seed=0):
+    """The screening once more with the states of S2 and S2m, which are the same arrangement too. Scenes that pass, and how many would by
+    chance: (mean, 95th percentile). Added after the review; the protocol screens reached histories only."""
+    rng, blocks = np.random.default_rng(seed), [(x["root_id"], np.array([[r["done"] for r in h["tries"][:5]] for h in x["histories"]])) for x in foci]
+    ok = lambda d: d.mean(1).max() >= .8 and d.mean(1).min() <= .2
+    chance = [len({s for s, d in blocks if ok(rng.permuted(d, axis=0))}) for _ in range(draws)]
+    return len({s for s, d in blocks if ok(d)}), round(float(np.mean(chance)), 1), int(np.percentile(chance, 95))
 
 
 def judged(x):
@@ -182,7 +193,10 @@ def main(argv=None):
     print("foci", len(foci), "with two histories", len(use), "with three", sum(r["reached"] >= 3 for r in lines), "| tried", sum(r["tried"] for r in lines), "reached", sum(r["reached"] for r in lines))
     print("screened", sum(r["screened"] for _, r in use), "by chance", round(by_chance([x for x, _ in use]), 3), "| differ", sum(r["differs"] for _, r in use), "scenes", scenes("differs"),
           "| better than recorded", scenes("better_than_recorded"), "worse", scenes("worse_than_recorded"), "| recoveries in scenes", scenes("recovers"))
-    print("two attempts end differently, pct: (other history, other samples)", disagreement([x for x, _ in use]))
+    print("two attempts end differently, pct: (other history, other samples, both)", disagreement([x for x, _ in use]))
+    print("scenes that pass the screening with the corrected states too, by chance (mean, 95th percentile)", with_corrections([x for x, _ in use]))
+    kinds = Counter(h["kind"] for x in foci for h in x["histories"][1:x["reached"]])
+    print("reached", dict(kinds), "not reached", dict(Counter(e["kind"] for x in foci for e in x["excluded"] if not e["kind"].startswith("S"))), "| situations with two moves or more and no other order", sum(len(x["path"]) > 1 and all(h["kind"] != "other order" for h in x["histories"]) for x in foci), "of", sum(len(x["path"]) > 1 for x in foci))
     print("mixed histories", sum(r["mixed"] for _, r in use), "of", sum(r["reached"] for _, r in use), "| model differs", sum(r["model_differs"] for _, r in use))
     print("excluded", Counter((e["kind"], e.get("stage") or "same state") for x in foci for e in x["excluded"]).most_common())
     for _, r in use:

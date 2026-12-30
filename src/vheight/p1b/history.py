@@ -628,6 +628,7 @@ def main(argv=None):
     ap.add_argument("--roots", type=Path)
     ap.add_argument("--kinds", nargs="+", default=["S0"], choices=KINDS)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--repeats", type=int, default=5, help="bench: 10 for the second look at two pairs, after the review")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--cap-h", type=float, default=1., help="no new job after so many CPU hours of this process and its children")
     a = ap.parse_args(argv)
@@ -668,7 +669,7 @@ def main(argv=None):
             def call():
                 bench, goal = Bench(view, p["h"]), [TARGET, list(view["goal"])]
                 todo = [{**f, "root_id": p["root_id"], "h": p["h"], "group": p.get("group"), "next": [*f["after"], goal][0], "rest": [*f["after"], goal][1:]} for f in p["foci"]]
-                return [focus(bench, f) for f in todo]
+                return [focus(bench, f, a.repeats) for f in todo]
             out = forked(call, ())
         dump(str(base) + ".json.gz", out)
         print(time.strftime("%H:%M:%S"), number, kind or "bench", out["error"] if isinstance(out, dict) else "ok", flush=True)

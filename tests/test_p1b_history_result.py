@@ -15,8 +15,8 @@ def focus(*done, reached=None, kinds=None):
 
 class Foci(unittest.TestCase):
     def test_disagreement(self):
-        self.assertEqual(r.disagreement([focus([1] * 5, [0] * 5)]), (100., 0.))
-        self.assertEqual(r.disagreement([focus([1, 1, 0, 0, 0], [1, 1, 0, 0, 0])]), (0., 60.))
+        self.assertEqual(r.disagreement([focus([1] * 5, [0] * 5)]), (100., 0., 100.))
+        self.assertEqual(r.disagreement([focus([1, 1, 0, 0, 0], [1, 1, 0, 0, 0])]), (0., 60., 60.))
 
     def test_chance(self):
         self.assertEqual(r.by_chance([focus([1] * 5, [1] * 5)], draws=20), 0)
@@ -27,6 +27,10 @@ class Foci(unittest.TestCase):
         line = r.judged(x)
         self.assertEqual((line["better_than_recorded"], line["worse_than_recorded"], line["S2"], line["best"], line["other_direction_best"]), (True, False, (10, 10), (10, 10), (10, 10)))
         self.assertEqual(r.spread(x), 1.)
+
+    def test_screening_with_the_corrected_states(self):
+        x = focus([0] * 5, [0] * 5, [1] * 5, reached=2, kinds=["recorded", "other direction", "S2"])
+        self.assertEqual(r.with_corrections([x], draws=50)[0], 1)
 
 
 class Whole(unittest.TestCase):

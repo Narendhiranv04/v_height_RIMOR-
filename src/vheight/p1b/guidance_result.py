@@ -59,6 +59,15 @@ def over_time(sample):
     return out
 
 
+def curve(sample, step=2):
+    """Share of pairs with a verified plan by each second, for the figure."""
+    out = []
+    for m in ARMS:
+        at = sample.values(m, lambda r: min((i["confirmed_cpu_s"] for i in r["incumbents"]), default=np.inf))
+        out += [{"method": m, "cpu_s": t, "solved_pct": round(100 * float((at <= t).mean()), 2)} for t in (*range(0, 93, step), BUDGET)]
+    return out
+
+
 def lengths(sample):
     """How many pairs have a best plan of each number of relocations."""
     out = []
@@ -149,6 +158,7 @@ def main(argv=None):
     print(both[-1])
     write(a.out / "difference_of_differences.csv", both)
     write(a.out / "over_time.csv", over_time(sample))
+    write(a.out / "curve.csv", curve(sample))
     write(a.out / "relocations.csv", lengths(sample))
     split = groups(pairs, keys)
     write(a.out / "summary.csv", [describe([pairs[k][m] for k in v], m, g) for g, v in split.items() for m in ARMS])

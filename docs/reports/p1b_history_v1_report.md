@@ -1,14 +1,14 @@
 # `p1b-history-v1`: does it matter how an arrangement was reached?
 
-Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_history_v1.md), frozen before the outcomes. A pilot on opened scenes that were chosen because they are difficult. Its shares do not describe shelves in general.
+Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_history_v1.md), frozen before the outcomes. A pilot on opened scenes that were chosen because they are difficult. Its shares do not describe shelves in general. Corrected after an [independent review](P1B_HR_review.md).
 
-**Answer.** Yes, it can. In one scene a few millimetres decide between 0 of 10 and 10 of 10. But this happens too rarely, and two simple things repair it as well. The rule asked for three such scenes and for two in which the planner misses a better plan by it; there is **one, and none**: with another random seed JD8 finds that plan itself. No planner that keeps physical histories apart is built.
+**Answer.** Yes, it can. In one scene a few millimetres decide between 0 of 10 and 10 of 10. But under the rule that was fixed before it is not worth a method, and simple things repair it as well. The rule asked for three such scenes and for two in which the planner misses a better plan by it; there is **one, and none**: with another random seed JD8 finds that plan itself. No planner that keeps physical histories apart is built. The pilot does **not** show that histories hardly matter.
 
 ![One arrangement, two histories](p1b_history_v1/figures/same_arrangement.png)
 
 ## The strongest example, against our own planner
 
-Shelf at 0.58 m, 11 other objects, seven relocations, then the target. JD8 proposed this arrangement. The two objects beside the target had been put down by a hand that came from the side, and stood 3.7 mm too far towards the target. The gap was 33.5 mm. No way out for the hand: 0 of 10 attempts with other samples. JD8 then closed the arrangement for the target (M2), whatever the hand directions. It found another plan with **8** relocations.
+Shelf at 0.58 m, 11 other objects, seven relocations, then the target. JD8 proposed this arrangement. Two objects beside the target had been put down by a hand that came obliquely, and stood 3.7 and 2.9 mm too far towards the target's side. The gap was 33.5 mm. No way out for the hand: 0 of 10 attempts with other samples. JD8 then closed the arrangement for the target (M2), whatever the hand directions. It found another plan with **8** relocations.
 
 The same order with other hand directions leaves 37.1 mm: 10 of 10 attempts, and a verified plan with **7**. Starting from the ready posture of the arm changes nothing, so it is the places and not the arm.
 
@@ -16,7 +16,7 @@ So "one state per arrangement" is wrong as a statement about this robot, and in 
 
 ## Part 1: what is refused at all
 
-| Pairs | | Solved | Proposals | Refused | in the step of the target | only objects that never moved | a moved object too | no object |
+| Pairs | | Solved | Proposals | Refused | in the step of the target | named: only objects that never moved | named: a moved object too | no object |
 |---|---|---|---|---|---|---|---|---|
 | missed | 14 | 0 | 31 | 31 | 30 | 1 | 0 | 30 |
 | refused | 12 | 12 | 77 | 60 | 29 | 20 | 35 | 5 |
@@ -24,9 +24,9 @@ So "one state per arrangement" is wrong as a statement about this robot, and in 
 | ordinary | 10 | 10 | 12 | 0 | | | | |
 
 - **Misses are not refusals.** 12 of the 14 pairs without a plan have no refused proposal at all: the search finds nothing to propose. Nothing about histories can help there.
-- **The case with 30 refusals** (0.42 m) is one local cause in 30 arrangements: while the target is carried, a finger pad touches the *roof of the shelf*, by 0.04 to 0.63 mm in all 38 executions. No object is involved, so splitting states would only repeat it.
-- 9 of the 12 pairs with most refusals repeat one obstacle that never moved.
-- In the whole study JD8 had 48 of 240 pairs with any refusal. 25 of them had more than one.
+- **The case with 30 refusals** (0.42 m) is one local cause in 30 arrangements: while the target is carried, a finger pad touches the *roof of the shelf*, by 0.04 to 0.63 mm in all 30 refusals. No object is named. *But see part 2: it is not hopeless, and JD8 lost this pair.*
+- For a free motion or a carry, the executor names up to 12 *possible* obstacles. Where it names at most three, 2 of the 12 pairs repeat one obstacle that never moved. The table cannot say more.
+- In the whole study JD8 had 47 of 240 pairs with any refusal. 24 of them had more than one.
 
 ## Part 2: same arrangement, other history
 
@@ -41,7 +41,10 @@ So "one state per arrangement" is wrong as a statement about this robot, and in 
 | Two attempts end differently: other *history*, same samples | 12.5% |
 | Better plan after the alternative was put back | 1 scene (8 → 7) against the runs with seed 0; **0** when JD8 with seed 1 counts too, as the protocol says |
 
-- So there is a real effect in perhaps four of 32 scenes, mostly a matter of degree. New samples change more than a new history. JD8 already draws new samples in every round.
+- **A lower bound.** S2 and S2m of part 3 are the same arrangement with other places too. With them, 7 of 32 scenes pass the screening; shuffling gives 3.4, 95th percentile 5. In one more scene (0.64 m) both corrections do 5 of 5 where the recorded state does 0 of 10. The constant correction also *harms*: 1 of 5 against 5 of 5 in two scenes.
+- **A lost pair.** In the case with 30 refusals another order does the step in 3 of 5 attempts, in all three situations (they share samples). The recorded histories do it in 1 of 30. Both give a verified plan with **3 relocations, for a pair in which JD8 has none.** 3 of 5 is below the threshold, so the rule does not count it. AGAIN
+- New samples change the end of an attempt at least as much as a new history, in this small sample: the difference has an interval over scenes of about −3 to 15 points. Both together: 25.2%. JD8 draws new samples in every round.
+- **What the design could not see.** Other orders were drawn at random, and 21 of 329 could be carried out. 43 of 58 situations with two moves or more got no other order at all. Orders that JD8 had offered itself and merged were not used on purpose. So the pilot speaks about *hand directions* (112 of 133 other histories) and hardly about orders.
 - *Height:* the four scenes stand at 0.30–0.63 m. Of the 27 situations with two histories on low and high shelves none passed the screening. Too few to call it an effect of the height.
 - *The model:* in 34 of 192 histories the planner's model gives another answer for the real distances than for the cell centres. This is changed prediction, not changed outcome.
 
@@ -59,9 +62,9 @@ Same seed and time as JD8. *Better* and *worse* in relocations, no plan is worst
 | H, S4 and orders kept apart | 0 | 2 / 0 | 0 |
 | JD8 with seed 1, noise | not run | **6 / 0** | 0 |
 
-- **H is S4.** Same number of relocations in all 26 pairs. Keeping orders apart adds nothing to repeating the put-down.
+- **H is S4 here.** Same number of relocations in all 26 pairs. But H tried another order only three times, all in one pair. So keeping orders apart is almost untested, not refuted.
 - **Another seed is worth more than any correction:** 6 of 12 better, none worse. The pairs were chosen by what went wrong with seed 0, so most of this is chance that evens out. The same holds for all gains in this table.
-- In the example S2, S2m, S3, S4 and H all find the plan with 7.
+- In the example S2, S2m, S3, S4 and H all find the plan with 7. S1 finds no plan at all.
 - More room for everything (S1) is the only one that solves missed pairs, and it loses twice as many.
 
 ## Rule
@@ -70,9 +73,9 @@ Same seed and time as JD8. *Better* and *worse* in relocations, no plan is worst
 |---|---|---|
 | reproducible differences in 3 scenes, more than by shuffling | 1 | no |
 | better plans in 2 scenes | 0 (1 without seed 1) | no |
-| in one of them every simple correction misses it | all five find it | no |
+| in one of them every simple correction misses it | four of five find it | no |
 
-**Stop.** There were enough comparisons, so this is a negative result and not an open one, for these scenes, this simulator and this arm. The corrections S2 and S4 are not put into JD8 either: at most 2 of 240 pairs would gain, and these pairs were seen.
+**Stop.** There were enough comparisons for the rule, so by it this is a negative result: *not worth a method*. For histories that differ in hand directions, for these scenes, this simulator and this arm. For other orders it is open. The corrections S2 and S4 are not put into JD8 either: at most 2 of 240 pairs would gain, and these pairs were seen.
 
 ## Limits
 
@@ -80,6 +83,7 @@ Same seed and time as JD8. *Better* and *worse* in relocations, no plan is worst
 - "Reached" depends on our motion routines. Histories that they cannot find are missing.
 - The median of the correction comes from the same study as these pairs. That favours S2.
 - The seed of JD8 was not repeated on missed pairs, to save time.
+- The pairs were chosen by what went wrong with seed 0. That favours every variant, so it does not explain the negative.
 - The budget of 10 CPU hours up to this decision was kept: 8.7, all of stage 1 and of this pilot included, with 0.3 for the preparation of the next study.
 
 **Files.** [refusals](p1b_history_v1/refusals.csv), [situations](p1b_history_v1/foci.csv), [whole runs](p1b_history_v1/whole_runs.csv). Code: `src/vheight/p1b/history.py`, `history_result.py`, tests `test_p1b_history*.py`. Commands stand in the head of these files. Scenes and rows are private.
