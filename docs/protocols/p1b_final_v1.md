@@ -144,3 +144,14 @@ Changes after this commit are added below with date and reason. Nothing above is
 *Reading, written before the run.* The restart JA8 is called better than a second planner **at equal time** only if JA8 − JXA8, better minus worse, has a 95% interval above 0. JD8 stays the default unless JXA8 or XA8 is better than JD8 with an interval that excludes 0. In that case the better one becomes the recommendation, and it is reported as found after the fact. Exploratory, about 12.5 CPU h. (Six opened development pairs were run first, only to see that both run correctly.)
 
 *Result:* JA8 − JXA8 is −2.9 [−6.7, 0.4], so JA8 is not called better. JD8 − JXA8 is +5.4 [2.1, 9.2] and JD8 − XA8 +15.8 [10.4, 21.7], so JD8 stays the default. Addition 1: repeated with the Panda arm, not in the same shelf and not with the low inner height.
+
+**Correction to the comparison of JV8 and XL8, found by the second review, P1B-FR2.** The list of differences near the top of this page is incomplete. XL8, and with it JX8, XA8 and the second half of JXA8, hands *random sequences made without geometry* to the executor, after every empty round and as every fifth proposal. This is a rule of the older planner. None of these sequences ever gave a plan. XL8 spent 4 CPU s per pair on them, 21 s in the pairs that only JV8 solves. JXA8 also gives up before the time is over in 12 of its 18 open pairs.
+
+**Addition 3, 2026-12-30, 10:34, after the second review and before its runs.** The strongest version of the rivals that I can build from the same parts, seed 0, everything else as above:
+
+- **XC8:** XL8 without random sequences. It never gives up before the time is over.
+- **JXC8:** JV8 until its first plan, *or until it gives up*, then XC8 for the rest of the time, with one relocation less if there is a plan.
+
+XC8 and JXC8 on the 240 crowded pairs, XC8 also on the 48 pairs of each transfer condition and the 96 held-out pairs. About 10 CPU h.
+
+*Reading, written before the run.* (1) The result against XC8 is reported next to H1 and, where it is smaller, is the one that is quoted as the answer. "Searching over arrangements is better" stays only if the difference in solved pairs has a 95% interval above 0 **and** the time ratio one below 1. (2) "JD8 is better than the best simple rival at equal time" stays only if JD8 − JXC8, better minus worse, has a 95% interval above 0. If the interval contains 0, JD8 stays the default by the planned rule and the claim is withdrawn. If JXC8 is better with an interval that excludes 0, it becomes the default. (3) For each transfer condition the same as (1).

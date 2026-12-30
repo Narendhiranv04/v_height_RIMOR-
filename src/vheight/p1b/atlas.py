@@ -102,7 +102,7 @@ def changes(rows):
     out = []
     for name, pairs in (("two heights", [(r["looks"][0][k], r["looks"][1][k]) for r in rows for k in (0, 1)]), ("two IK seeds at one height", [tuple(v) for r in rows for v in r["looks"]])):
         size = lambda x: None if x["needed"] is None else min(x["needed"], MOST + 1)
-        scenes = lambda differ: len({r["scene"] for r, (a, b) in zip([r for r in rows for _ in (0, 1)], pairs) if size(a) is not None and size(b) is not None and differ(a, b)})
+        scenes = lambda differ: len({i // 2 for i, (a, b) in enumerate(pairs) if size(a) is not None and size(b) is not None and differ(a, b)})
         both = [(a, b) for a, b in pairs if size(a) is not None and size(b) is not None]
         n = max(len(both), 1)
         out.append({"compared": name, "scenes": len(rows), "comparisons": len(pairs), "a_set_on_both_sides": len(both), "missing_on_one_side": sum((size(a) is None) != (size(b) is None) for a, b in pairs),

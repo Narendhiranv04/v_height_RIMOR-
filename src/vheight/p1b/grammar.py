@@ -8,6 +8,8 @@
                      same order as XV, without listing 8! orders first (control added after the independent review)
     XA               XL that goes on after its first plan, as JA does: new samples, one relocation less, until the time is over
     JXA              JV until its first plan, then XA for a shorter one: two planners that use all of the time (both after review P1B-FR)
+    XC, JXC          XL and JXA without the random sequences that M7 hands to the executor now and then, and without giving up before the
+                     time is over; JXC also hands over when JV gives up without a plan (after review P1B-FR2)
     RSC              the search from the last action backwards after Stilman et al. (``reverse``), every object at most once
     JVN              JV that searches with the geometry of a shelf at 0.55 m, whatever the height: the control for the height
     JVS              JV at the true height, but it tells the executor no grasps and postures, like JVN: the partner of that control
@@ -38,10 +40,10 @@ from . import arms
 from .fine import between
 
 VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JVT": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1),
-            "JT": (True, 0), "JP": (True, 0), "JA": (True, 0), "JAn": (True, 0), "JD": (True, 0), "JTA": (True, 0), "JTD": (True, 0), "JDr": (True, 0), "JTDr": (True, 0), "PS": (True, 0), "JXA": (True, 0)}
-ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA")
+            "JT": (True, 0), "JP": (True, 0), "JA": (True, 0), "JAn": (True, 0), "JD": (True, 0), "JTA": (True, 0), "JTD": (True, 0), "JDr": (True, 0), "JTDr": (True, 0), "PS": (True, 0), "JXA": (True, 0), "JXC": (True, 0)}
+ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA", "JXC")
 FINE = ("JF", "JFR")
-SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X", "XA": "M7X"}
+SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X", "XA": "M7X", "XC": "M7X"}
 APART = {"JVN": lambda h: heights.NOMINAL, "JVT": lambda h: h}                  # height of the geometry in a layer of its own
 LIMITED = tuple(m + str(k) for m in ("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS) for k in (5, 6, 7, 8))
 
@@ -157,14 +159,29 @@ def going(base):
     return Going
 
 
-class Relay:
-    """``first`` until it has a plan, then ``begin()``, on the same fields: what the first one computed is free for the second."""
+def plain(base):
+    """The lazy search with its own proposals only. It never gives up: an empty round is followed by one with new samples."""
+    class Plain(going(base)):
+        improving = True
 
-    def __init__(self, first, begin):
-        self.now, self.before, self.begin, self.most = first, None, begin, first.limit
+        def _unguided(self):
+            self.asked = 0
+    return Plain
+
+
+class Relay:
+    """``first`` until it has a plan, then ``begin()``, on the same fields: what the first one computed is free for the second.
+    ``rounds``: hand over as well after so many empty rounds."""
+
+    def __init__(self, first, begin, rounds=None):
+        self.now, self.before, self.begin, self.most, self.rounds, self.empty = first, None, begin, first.limit, rounds, 0
 
     def next(self):
-        if self.before is None and self.limit < self.most:
+        if self.before is None:
+            item = self.now.next() if self.limit == self.most else None
+            self.empty = 0 if item else self.empty + 1
+            if item or self.limit == self.most and self.empty != self.rounds:
+                return item
             limit, self.before = self.limit, self.now
             self.now.fields.chains.patient = False
             self.now = self.begin()
@@ -200,11 +217,11 @@ def parts(what, prove=False):
 
     use.replay = replay
     if what in SIMPLE:
-        use.Search = {"XL": lazy, "XA": going}.get(what, simple)(use.Search)
+        use.Search = {"XL": lazy, "XA": going, "XC": plain}.get(what, simple)(use.Search)
         if what == "XA" and not prove:
             use.fewest = lambda *_: 0
     else:
-        second, use.Planned, use.Fields = going(use.Search), PlacedMotion, Places
+        second, use.Planned, use.Fields = (plain if what == "JXC" else going)(use.Search), PlacedMotion, Places
         search = Reverse if what == "RSC" else Rerouting if what in ("JD", "JTD") else Guessing if what in ("JDr", "JTDr") else Tightening if what in ANYTIME else Joint
         if what == "PS":
             from .external import FamilyClock, PDDLStream
@@ -213,8 +230,9 @@ def parts(what, prove=False):
             use.fewest = lambda *_: 0
 
         def make(view, fields, seed, max_moves, **options):
-            if what == "JXA":
-                return Relay(Joint(view, fields, seed, Grammar(max_moves, vacated, repeats)), lambda: second(view, fields, seed, max_moves, **options))
+            if what in ("JXA", "JXC"):
+                return Relay(Joint(view, fields, seed, Grammar(max_moves, vacated, repeats)), lambda: second(view, fields, seed, max_moves, **options),
+                             plan.EMPTY_PASSES if what == "JXC" else None)
             if what not in APART:
                 made = search(view, fields, seed, Grammar(max_moves, vacated, repeats))
                 made.silent, made.plain = what == "JVS", what == "JW"

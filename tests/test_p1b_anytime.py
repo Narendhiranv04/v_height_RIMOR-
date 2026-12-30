@@ -2,9 +2,11 @@
 
 import random
 import unittest
+from types import SimpleNamespace
 
 from stub_arm import EIGHT, fewest, run, scene
 from vheight.p1b.anytime import Guessing, Rerouting, Tightening
+from vheight.p1b.grammar import Relay, plain
 from vheight.p1b.joint import Joint
 
 
@@ -75,6 +77,36 @@ class SmallScenes(unittest.TestCase):
             shorter += len(lengths) > 1
             self.assertEqual(lengths, sorted(set(lengths), reverse=True))
         self.assertGreater(shorter, 0)
+
+
+
+class Relays(unittest.TestCase):
+    """Two planners one after the other: when the second begins, and with which limit."""
+
+    class Listed:
+        def __init__(self, items, limit=8):
+            self.items, self.limit, self.fields, self.passes, self.counters = list(items), limit, SimpleNamespace(chains=SimpleNamespace(patient=True)), 0, {"cpu_s": 1.}
+
+        def next(self):
+            return self.items.pop(0)
+
+    def test_second_begins_after_the_first_plan_with_its_limit(self):
+        first, second = self.Listed([None, "a", "never"]), self.Listed(["b"])
+        r = Relay(first, lambda: second)
+        self.assertEqual([r.next(), r.next()], [None, "a"])
+        r.limit = 4                                                   # what the solver does after a plan with five
+        self.assertEqual((r.next(), second.limit, first.items, first.fields.chains.patient), ("b", 4, ["never"], False))
+        self.assertEqual(r.counters["cpu_s"], 2.)
+
+    def test_second_begins_when_the_first_gives_up(self):
+        r = Relay(self.Listed([None, "a", None, None, "never"]), lambda: self.Listed(["b"]), rounds=2)
+        self.assertEqual([r.next() for _ in range(4)], [None, "a", None, "b"])
+        r = Relay(self.Listed([None] * 6), lambda: None)
+        self.assertEqual([r.next() for _ in range(6)], [None] * 6)
+
+    def test_no_random_sequences(self):
+        from vheight.hp.obstruct import Search
+        self.assertIsNone(plain(Search)._unguided(SimpleNamespace(asked=3)))
 
 
 if __name__ == "__main__":

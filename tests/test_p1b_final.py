@@ -54,6 +54,13 @@ class Changes(unittest.TestCase):
         heights, seeds = changes([{"looks": [[x(2, 3), x(2, 3)], [x(3, 7), x(3, 7)]]}, {"looks": [[x(1, 1), x(1, 1)], [x(None), x(2, 5)]]}])
         self.assertEqual((heights["comparisons"], heights["a_set_on_both_sides"], heights["missing_on_one_side"], heights["size_differs"]), (4, 3, 1, 3))
         self.assertEqual((seeds["comparisons"], seeds["a_set_on_both_sides"], seeds["missing_on_one_side"], seeds["size_differs"]), (4, 3, 1, 0))
+        self.assertEqual((heights["scenes_size_differs"], heights["scenes_no_common_smallest_set"], seeds["scenes_size_differs"]), (2, 2, 0))
+
+    def test_sizes_above_the_largest_set_asked_for_are_one_class(self):
+        from vheight.p1b.atlas import MOST, changes
+        x = lambda n: {"needed": n, "sets": [1]}
+        heights, _ = changes([{"looks": [[x(MOST + 2), x(MOST)], [x(MOST + 4), x(MOST + 3)]]}])
+        self.assertEqual((heights["size_differs"], heights["mean_abs_difference"], heights["scenes_size_differs"]), (1, .5, 1))
 
 
 class Comparison(unittest.TestCase):
