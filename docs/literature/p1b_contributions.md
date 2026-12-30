@@ -16,3 +16,24 @@
 **What the tests did to these claims** ([report](../reports/p1b_final_v1_report.md)): against the strongest version of the older order (XC8) the search stands on full shelves and not on easy ones. JW8 loses 5 points, so the picks matter. The restart beats other seeds, but is worse than a second planner that gets the same time (JXC8: −3.8 [−7.5, −0.4]). Asking cut steps again helps (H3b). With it the whole planner is ahead of that rival, +4.6 [1.7, 7.9]. Whether it matters *which* sets are asked is unresolved, so **no credit for the dependency**. The effect of the height stands with a second seed and with another arm model, but was not clear on 48 other scenes of the same shelf.
 
 **Consequence.** No single mechanism is new. What can be claimed is the combination, how much each part gives on fresh scenes, and the size of the effect of the shelf height.
+
+## The closest published special planner: Wang, Miao and Bekris
+
+*Added 2026-12-30. [Efficient and High-quality Prehensile Rearrangement in Cluttered and Confined Spaces](https://arxiv.org/abs/2110.02814) (ICRA 2022), read in full; its [follow-up with lazy evaluation](https://arxiv.org/abs/2203.10379), read in full. Not ported and not run, so nothing here says which one is faster.*
+
+| | Wang, Miao, Bekris | Project 1B |
+|---|---|---|
+| Goal | **every** object has a given goal: arrangement α_I to α_F | **only the target** has one. The others may stand anywhere afterwards |
+| What has to be found | an order, and buffers if no order is enough | which objects move at all, where to, in which order |
+| Measure | success, time, number of extra (buffer) moves | few relocations of others, at the given height |
+| Moves per object | any number (perturbations through buffers inside the shelf) | one |
+| State | which objects are at their goals (monotone), arrangements in the outer tree | the arrangement |
+| Motion | one roadmap of the arm, made offline for one workspace, each edge labelled with the object positions that it hits | sampled motions at the height of the query, distance of the arm to every cell |
+| Another shelf height | not studied. The labels belong to one placement of shelf and arm, so they would have to be made again | the input |
+| Guarantee | the monotone solver is complete if the motion planner is | none |
+| Reported | 7 to 10 equal cylinders, 3 minutes; follow-up up to 16 | 9 to 12 others, 93.72 s |
+
+- **Not the same problem in either direction.** Theirs with one goal and free ends for the others is not defined: their search needs α_F. One could call it for many guessed α_F, but then the guess is the hard part. Ours cannot sort a shelf.
+- **What we share.** One state per arrangement, whatever led there. That loses nothing if objects stand exactly at their goals and motion planning is complete, the setting of their completeness result. With real put-downs and sampled motions this is an assumption. [`p1b-history-v1`](../reports/p1b_history_v1_report.md) measures how far it holds here.
+- **Labelled edges** are the closest relative of our clearance fields. A roadmap per height would be a fair way to give their planner the height, at the price of the offline work per height ([an earlier study](../protocols/p1b_table_v1.md) found that such a table did not pay here).
+- **For a paper at IROS** a reviewer will ask for this comparison. The honest version is their search with our motions, and α_F chosen by our bound. That is a study of its own.

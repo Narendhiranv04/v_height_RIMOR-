@@ -1,0 +1,15 @@
+object,history,from_centre_x_mm,from_centre_y_mm
+o00,search,2.7,-2.9
+o08,search,3.5,-3.7
+o01,search,3.6,-1.7
+o03,search,3.0,1.0
+o07,search,3.2,1.5
+o06,search,1.7,0.2
+o09,search,4.7,5.0
+o00,other directions,2.8,-1.1
+o08,other directions,0.8,0.0
+o01,other directions,-0.7,0.1
+o03,other directions,2.0,-1.1
+o07,other directions,3.2,1.6
+o06,other directions,0.8,0.2
+o09,other directions,4.5,4.9

@@ -78,3 +78,7 @@ Fewer than 15 foci with at least three reached histories: *inconclusive*, not ne
 **Height.** For scenes with a focus at both heights: differences per height, descriptive only.
 
 **Cost.** Logged runs 1.2 CPU h. Part 2 is timed on three pairs, then the number of foci per pair is fixed (three, two or one) so that it stays below 3.5 h. Part 3 the rest. Cap for all stages up to the decision: 10 CPU h. What is missing at the cap is *not run*.
+
+## Dated additions
+
+- 2026-12-30, 16:50. Part 2 was timed on the first three pairs (all *ordinary*): 81–100 CPU s per focus. 63 foci exist in 45 of the 56 pairs (11 *missed* pairs have none), projected 1.7–2.5 CPU h. So up to **three** foci per pair, the most allowed.

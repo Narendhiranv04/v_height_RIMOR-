@@ -15,6 +15,7 @@
     JVS              JV at the true height, but it tells the executor no grasps and postures, like JVN: the partner of that control
     JVT              JVS with a layer of its own at the true height, as JVN has one at 0.55 m: nothing computed is shared with the
                      executor (control added after the independent review)
+    JDT, JDN         JD that searches in a layer of its own, at the true height and at 0.55 m; JXT, JXN the same for JXC (``p1b-guidance-v1``)
     JW               JV with a weaker bound: the objects that stop the target, whether they can be picked or not (ablation)
     JF, JFR          JV, JVR that may also put objects midway between cells (``fine``)
     JT, JP           JV that asks the slow postures of the target, or of everything, from the start (development)
@@ -40,11 +41,13 @@ from . import arms
 from .fine import between
 
 VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JVT": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1),
-            "JT": (True, 0), "JP": (True, 0), "JA": (True, 0), "JAn": (True, 0), "JD": (True, 0), "JTA": (True, 0), "JTD": (True, 0), "JDr": (True, 0), "JTDr": (True, 0), "PS": (True, 0), "JXA": (True, 0), "JXC": (True, 0)}
-ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA", "JXC")
+            "JT": (True, 0), "JP": (True, 0), "JA": (True, 0), "JAn": (True, 0), "JD": (True, 0), "JTA": (True, 0), "JTD": (True, 0), "JDr": (True, 0), "JTDr": (True, 0), "PS": (True, 0), "JXA": (True, 0), "JXC": (True, 0),
+            "JDT": (True, 0), "JDN": (True, 0), "JXT": (True, 0), "JXN": (True, 0)}
+ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA", "JXC", "JDT", "JDN", "JXT", "JXN")
 FINE = ("JF", "JFR")
 SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X", "XA": "M7X", "XC": "M7X"}
-APART = {"JVN": lambda h: heights.NOMINAL, "JVT": lambda h: h}                  # height of the geometry in a layer of its own
+_AT = lambda h: h, lambda h: heights.NOMINAL
+APART = {"JVT": _AT[0], "JVN": _AT[1], "JDT": _AT[0], "JDN": _AT[1], "JXT": _AT[0], "JXN": _AT[1]}      # height of the geometry in a layer of its own
 LIMITED = tuple(m + str(k) for m in ("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS) for k in (5, 6, 7, 8))
 
 
@@ -173,6 +176,8 @@ class Relay:
     """``first`` until it has a plan, then ``begin()``, on the same fields: what the first one computed is free for the second.
     ``rounds``: hand over as well after so many empty rounds."""
 
+    silent = False                                   # no hints for the executor
+
     def __init__(self, first, begin, rounds=None):
         self.now, self.before, self.begin, self.most, self.rounds, self.empty = first, None, begin, first.limit, rounds, 0
 
@@ -192,7 +197,7 @@ class Relay:
         self.now.tell(source, report)
 
     limit = property(lambda self: self.now.limit, lambda self, value: setattr(self.now, "limit", value))
-    hints = property(lambda self: getattr(self.now, "hints", None))
+    hints = property(lambda self: None if self.silent else getattr(self.now, "hints", None))
     passes = property(lambda self: self.now.passes)
 
     @property
@@ -221,18 +226,20 @@ def parts(what, prove=False):
         if what == "XA" and not prove:
             use.fewest = lambda *_: 0
     else:
-        second, use.Planned, use.Fields = (plain if what == "JXC" else going)(use.Search), PlacedMotion, Places
-        search = Reverse if what == "RSC" else Rerouting if what in ("JD", "JTD") else Guessing if what in ("JDr", "JTDr") else Tightening if what in ANYTIME else Joint
+        second, use.Planned, use.Fields = (plain if what in ("JXC", "JXT", "JXN") else going)(use.Search), PlacedMotion, Places
+        search = Reverse if what == "RSC" else Rerouting if what in ("JD", "JTD", "JDT", "JDN") else Guessing if what in ("JDr", "JTDr") else Tightening if what in ANYTIME else Joint
         if what == "PS":
             from .external import FamilyClock, PDDLStream
             use.Clock, search = FamilyClock, PDDLStream
         if what in ANYTIME and not prove:
             use.fewest = lambda *_: 0
 
+        def relay(view, fields, seed, max_moves, rounds, **options):
+            return Relay(Joint(view, fields, seed, Grammar(max_moves, vacated, repeats)), lambda: second(view, fields, seed, max_moves, **options), rounds)
+
         def make(view, fields, seed, max_moves, **options):
             if what in ("JXA", "JXC"):
-                return Relay(Joint(view, fields, seed, Grammar(max_moves, vacated, repeats)), lambda: second(view, fields, seed, max_moves, **options),
-                             plan.EMPTY_PASSES if what == "JXC" else None)
+                return relay(view, fields, seed, max_moves, plan.EMPTY_PASSES if what == "JXC" else None, **options)
             if what not in APART:
                 made = search(view, fields, seed, Grammar(max_moves, vacated, repeats))
                 made.silent, made.plain = what == "JVS", what == "JW"
@@ -246,7 +253,7 @@ def parts(what, prove=False):
             use.tune(layer.env)
             layer.smoothing, layer.footprint_first = fields.layer.smoothing, fields.layer.footprint_first
             layer.fields = use.Fields(view, layer)
-            made = search(view, layer.fields, seed, Grammar(max_moves, vacated, repeats))
+            made = relay(view, layer.fields, seed, max_moves, plan.EMPTY_PASSES, **options) if what in ("JXT", "JXN") else search(view, layer.fields, seed, Grammar(max_moves, vacated, repeats))
             made.silent = True                                # its postures are not the executor's
             return made
 

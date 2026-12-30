@@ -33,19 +33,19 @@ def dense(n):
     return "11-12" if n > 10 else "9-10"
 
 
-def ranks(rows):
+def ranks(rows, salt=SALT):
     """{scene: rank in hash order among the scenes of its build}, and the build of each."""
     out, groups = {}, {}
     for e in rows:
         groups.setdefault(e["name"], []).append(e["scene_hash"])
     for name, scenes in groups.items():
-        for k, s in enumerate(sorted(scenes, key=lambda s: sha256(f"{SALT}|rank|{s}".encode()).hexdigest())):
+        for k, s in enumerate(sorted(scenes, key=lambda s: sha256(f"{salt}|rank|{s}".encode()).hexdigest())):
             out[s] = name, k
     return out
 
 
-def draw(track, scene, rank):
-    rng = random.Random(sha256(f"{SALT}|{track}|{scene}".encode()).hexdigest())
+def draw(track, scene, rank, salt=SALT):
+    rng = random.Random(sha256(f"{salt}|{track}|{scene}".encode()).hexdigest())
     if track == "held":
         low = rng.choice([b for b in BANDS if b != "nominal"])
         return [heights.NOMINAL, round(rng.uniform(*BANDS[low]), 4)]
@@ -57,9 +57,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--build", required=True)
     ap.add_argument("--frozen", required=True)
+    ap.add_argument("--salt", default=SALT, help="a study of its own has a salt of its own")
     a = ap.parse_args(argv)
-    at = ranks([e for e in ledger_rows(a.build) if e["accepted"]])
-    print(json.dumps(freeze(a.build, a.frozen, SALT, TRACKS, lambda track, scene, _: draw(track, scene, at[scene][1]),
+    at = ranks([e for e in ledger_rows(a.build) if e["accepted"]], a.salt)
+    print(json.dumps(freeze(a.build, a.frozen, a.salt, TRACKS, lambda track, scene, _: draw(track, scene, at[scene][1], a.salt),
                             lambda track, s: at[s["scene_hash"]][0].startswith(KINDS[track])), indent=1, sort_keys=True))
 
 

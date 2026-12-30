@@ -5,6 +5,7 @@
     python -m vheight.p1b.atlas table --rows FILE ... --out FILE.csv
 
     python -m vheight.p1b.atlas frozen --pairs FROZEN/crowded/scenes.jsonl --roots DIR --out FILE  the two heights of a frozen scene, two IK seeds each
+                                                                                                  --nominal: at 0.55 m as well
     python -m vheight.p1b.atlas changes --rows FILE ... --out FILE.csv
 
 At each height: the size of the smallest closed set of objects (relocations needed at least, for the sampled motions), all closed
@@ -122,6 +123,9 @@ def main(argv=None):
     ap.add_argument("--part", default="0/1")
     ap.add_argument("--count", type=int, default=40)
     ap.add_argument("--skip", type=int, default=0, help="scenes at the head of the list that are done already")
+    ap.add_argument("--nominal", action="store_true", help="frozen: the sets at 0.55 m too, for what guidance at the wrong height believes")
+    ap.add_argument("--only-nominal", action="store_true")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 5], help="frozen: IK seeds, added to the one of the planner")
     ap.add_argument("--heights", type=int, nargs="+", default=[6, 8], help="again: numbers of the heights that get another IK seed")
     a = ap.parse_args(argv)
     if a.cmd == "table":
@@ -138,6 +142,7 @@ def main(argv=None):
         write(a.out, changes([json.loads(line) for f in a.rows for line in f.open()]))
         return
     from ..hp import mounts
+    from ..hp.heights import NOMINAL
     from ..hp.motion import warm
     from ..hp.plan import IK_SEED
     from ..hv.bank import query_view
@@ -147,7 +152,9 @@ def main(argv=None):
     if a.cmd == "frozen":
         for scene in [json.loads(line) for line in a.pairs.open()][:a.count][k::n]:
             view = query_view(json.loads((a.roots / f"{scene['root_id']}.json").read_text()))
-            row = {"scene": scene["root_id"], "objects": scene["n_objects"], "at": scene["heights"], "looks": [[look(view, h, IK_SEED + d) for d in (0, 5)] for h in scene["heights"]]}
+            row = {"scene": scene["root_id"], "objects": scene["n_objects"], "at": scene["heights"], "looks": [[look(view, h, IK_SEED + d) for d in a.seeds] for h in ([] if a.only_nominal else scene["heights"])]}
+            if a.nominal or a.only_nominal:
+                row["nominal"] = [look(view, NOMINAL, IK_SEED + d) for d in a.seeds]
             with a.out.open("a") as handle:
                 handle.write(json.dumps(row) + "\n")
         return
