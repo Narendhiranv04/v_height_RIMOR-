@@ -110,3 +110,4 @@ Branch `hp-v4-matched-search`, from `hp-v3-obstruction`. 72 CPU-hours granted.
 | P1A-R | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of P1A-1, read-only | findings handled, two repairs tested again: [review](../reports/P1A_R_review.md) |
 | P1A-2 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | last pilot: more objects. Project 1A, 2026-12-29 to 30 | `p1a-scale-v1`: rule not met, 1A closed as a method |
 | P1A-3 | Opus 5.6 High | claudeAgent / claude-opus-5-6 / high requested (lead thread) | audit of `p1a-scale-v1`: intended arm and control on the five matched scenes. Project 1A, 2026-12-30 | 0 of 5 for both, label and numbers corrected, 1A closed |
+| P1B-HR | Opus 5.6 Medium | claudeAgent / claude-opus-5-6 / medium requested (delegated thread) | independent review of the correction P1A-3 (with work of Project 1B), read-only, own code | ACCEPT |

@@ -2,7 +2,7 @@
 
 Project 1A, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1a_scale_v1.md), committed before the scenes were planned on. 15 new scenes, one height each, 30 runs and 10 more after an audit. **Five scenes per condition show orders of magnitude, no rates.**
 
-> **Correction, 2026-12-30.** The first version of this page called the learned arm "RIMOR with the table". An audit of the raw rows found that the runs had used RIMOR's networks **alone** (TA2, no table was read). The arm that the protocol meant (TB2, networks and table) was then run on the same five scenes with the same limits, with the table alone (TD2) as control. Both solve **0 of 5** as well. The decision does not change, the numbers for judging do.
+> **Correction, 2026-12-30.** The first version of this page called the learned arm "RIMOR with the table". An audit of the raw rows found that the runs had used RIMOR's networks **alone** (TA2, no table was read). The arm that the protocol meant (TB2, networks and table) was then run on the same five scenes with the same limits, with the table alone (TD2) as control. Both solve **0 of 5** as well. The decision does not change, the numbers for judging do. An independent review (P1B-HR, Opus 5.6 Medium, read-only) recomputed the ten runs and accepted this correction.
 
 ## Answer
 
