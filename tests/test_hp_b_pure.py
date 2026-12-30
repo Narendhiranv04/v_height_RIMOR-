@@ -257,6 +257,46 @@ class SolveTests(unittest.TestCase):
         self.assertEqual((result["solved"], result["stop_reason"], result["failure"]["evidence"]),
                          (False, "budget", "UNKNOWN"))
 
+    def scripted(self, ends, **options):
+        """A run on a clock that only the replays move: the k-th one ends at ``ends[k]``."""
+        class Hand:
+            now = 0.
+            __init__ = lambda self, budget_s: setattr(self, "budget_s", budget_s)
+            spent = lambda self: Hand.now
+            left = lambda self: self.budget_s - Hand.now
+
+            def check(self):
+                if Hand.now >= self.budget_s:
+                    raise clock.Deadline("hand")
+        parts, at = world(Rules(["o00"])), iter(ends)
+        parts.Clock = Hand
+
+        def replay(v, h, t, max_moves):
+            Hand.now = next(at)
+            return {"valid": True, "class": FREE}
+        parts.replay = replay
+        return plan.solve(view(), .5, 10, 0, "M5", use=parts, **options)
+
+    def test_in_time_a_plan_verified_late_is_not_the_result(self):
+        r = self.scripted([12.], in_time=True)
+        self.assertEqual((r["solved"], r["trace"], r["relocations"], r["duration_s"], r["first_solution_cpu_s"], r["stop_reason"]), (False, None, None, None, None, "budget"))
+        self.assertEqual((len(r["incumbents"]), r["late"], r["failure"]["evidence"]), (1, r["incumbents"][0]["relocations"], "UNKNOWN"))
+        self.assertTrue(self.scripted([12.])["solved"])                  # frozen protocols: unchanged
+
+    def test_in_time_the_timely_plan_stays_after_a_late_one(self):
+        full = self.scripted([4., 5., 6., 7.], in_time=True)
+        self.assertGreater(len(full["incumbents"]), 1)
+        self.assertIsNone(full["late"])
+        r = self.scripted([4., 12.], in_time=True)
+        one, two = r["incumbents"]
+        self.assertGreater(one["relocations"], two["relocations"])
+        self.assertEqual((r["solved"], r["relocations"], r["sequence"], r["duration_s"]), (True, one["relocations"], one["sequence"], one["duration_s"]))
+        self.assertEqual((r["late"], r["best_cpu_s"], r["stop_reason"]), (two["relocations"], one["cpu_s"], "budget"))
+        self.assertEqual(self.scripted([4., 12.])["relocations"], two["relocations"])
+
+    def test_in_time_a_replay_that_ends_with_the_budget_counts(self):
+        self.assertTrue(self.scripted([10.], in_time=True)["solved"])
+
     def test_rejected_replay_is_no_solution(self):
         result = plan.solve(view(), .5, .05, 0, "M4", use=world(Rules(["o00"]), work=.001, valid=False))
         self.assertFalse(result["solved"])

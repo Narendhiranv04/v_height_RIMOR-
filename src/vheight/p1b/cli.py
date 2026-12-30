@@ -8,7 +8,8 @@
 ``--trace``   the whole robot motion. ``--replay`` executes a stored one again from the start of the scene.
 
 Ends before the budget if the plane alone shows that no plan has fewer relocations, at any height.
-Prints every verified plan with its time. "No plan" is UNKNOWN, never infeasible. Needs the simulator and the source checkout.
+Prints every verified plan with its time. A plan counts, is written and gives exit status 0 only if its verification ended within the
+budget. The program itself may return a little later, because a verification that has begun is not cut short. "No plan" is UNKNOWN, never infeasible. Needs the simulator and the source checkout.
 """
 
 import argparse
@@ -48,11 +49,12 @@ def main(argv=None):
         print("Replay", f"reproduces {check['class']}" if check["valid"] else f"does not hold: {check['problems']}")
         return 0 if check["valid"] else 1
     from ..hp.plan import solve
-    result = solve(view, a.height, a.budget, a.seed, "M7X", ceiling_relaxed=True, max_moves=a.max_moves, first_only=a.first, use=grammar.parts(a.method, prove=True))
+    result = solve(view, a.height, a.budget, a.seed, "M7X", ceiling_relaxed=True, max_moves=a.max_moves, first_only=a.first, in_time=True, use=grammar.parts(a.method, prove=True))
     trace, result["method"] = result.pop("trace"), a.method + str(a.max_moves)
     print(describe(result))
     for i in result["incumbents"]:
-        print(f"  verified after {i['confirmed_cpu_s']:.1f} s: {i['relocations']} relocation(s), {i['duration_s']:.1f} s of motion")
+        print(f"  verified after {i['confirmed_cpu_s']:.1f} s: {i['relocations']} relocation(s), {i['duration_s']:.1f} s of motion" + (", too late, not used" if i["confirmed_cpu_s"] > a.budget else ""))
+    print(f"  returned after {result['cpu_s']:.1f} CPU s")
     if a.trace and trace:
         Path(a.trace).write_text(json.dumps(trace))
     if a.json:

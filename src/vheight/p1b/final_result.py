@@ -4,6 +4,8 @@
 
 A run is a list of verified plans with the time of each. ``best(row, t)`` is the fewest relocations verified by time t, None if there is
 no plan. Everything below follows from it. No plan by time t counts as the whole time t. Intervals resample scenes, not pairs or seeds.
+The plan that counts for a run (``plan_at``) is one plan: its relocations, robot time and sequence belong together. A plan verified
+after t is no result, also if it is the last one of the run and its trace the only one that was stored (corrected 2026-12-30).
 The *old endpoint* (plan found before 93.72 s, its replay not charged) is kept next to it for the comparison with earlier studies.
 """
 
@@ -22,9 +24,25 @@ DENSITIES = (("9-10", 9, 10), ("11-12", 11, 12))
 # ------------------------------------------------------------------------------------ one run
 
 
+def plan_at(row, t=BUDGET):
+    """The plan that the run has by time t: verified by then, fewest relocations, then shortest motion, then first. None without one."""
+    return min((i for i in row["incumbents"] if i["confirmed_cpu_s"] <= t), key=lambda i: (i["relocations"], i.get("duration_s", 0.), i["confirmed_cpu_s"]), default=None)
+
+
 def best(row, t=BUDGET):
-    found = [i["relocations"] for i in row["incumbents"] if i["confirmed_cpu_s"] <= t]
-    return min(found) if found else None
+    plan = plan_at(row, t)
+    return None if plan is None else plan["relocations"]
+
+
+def robot_s(row, t=BUDGET):
+    plan = plan_at(row, t)
+    return None if plan is None else plan["duration_s"]
+
+
+def stored_trace(row, t=BUDGET):
+    """Is the stored trace that of the plan that counts? "none", "in time", or "late plan stored" (the trace of the timely one is lost)."""
+    plan = plan_at(row, t)
+    return "none" if plan is None else "in time" if plan is row["incumbents"][-1] else "late plan stored"
 
 
 def first(row, t=BUDGET):
@@ -32,12 +50,27 @@ def first(row, t=BUDGET):
 
 
 def old_time(row):
-    return min(row["first_solution_cpu_s"], BUDGET) if row["solved"] else BUDGET
+    """Endpoint of the earlier studies: the first plan was *found*, whenever its replay ended."""
+    return min([i["cpu_s"] for i in row["incumbents"]] + [BUDGET])
+
+
+def old_solved(row):
+    return any(i["cpu_s"] <= BUDGET for i in row["incumbents"])
 
 
 def within(row, k, t=BUDGET):
     found = best(row, t)
     return float(found is not None and found <= k)
+
+
+def later(plan, by):
+    return {**plan, "confirmed_cpu_s": by + plan["confirmed_cpu_s"], "cpu_s": by + plan.get("cpu_s", plan["confirmed_cpu_s"])}
+
+
+def composed(row, plans, cpu_s):
+    """A policy made of several runs. What was not measured for it (memory, wall time, counters) is left out, not copied from one part."""
+    return {**{k: row[k] for k in ("root_id", "h", "n_objects", "seed", "method") if k in row}, "incumbents": plans, "solved": bool(plans), "cpu_s": cpu_s,
+            "composed": True, "stop_reason": "composed", "counters": {}, "candidates": []}
 
 
 def repeated(rows, t=BUDGET):
@@ -47,19 +80,19 @@ def repeated(rows, t=BUDGET):
         for i in r["incumbents"]:
             if low is None or i["relocations"] < low:
                 low = i["relocations"]
-                out.append({**i, "confirmed_cpu_s": spent + i["confirmed_cpu_s"]})
+                out.append(later(i, spent))
         spent += r["cpu_s"]
         if spent >= t:
             break
-    return {**rows[0], "incumbents": out, "cpu_s": spent, "enough": spent >= t}
+    return {**composed(rows[0], out, spent), "enough": spent >= t}
 
 
 def split(first_row, second_row, share=.5, t=BUDGET):
     """The first ``share`` of the budget for one method, the rest for the other one, if the first has no plan by then."""
     if best(first_row, share * t) is not None:
-        return {**first_row, "incumbents": [i for i in first_row["incumbents"] if i["confirmed_cpu_s"] <= share * t]}
+        return composed(first_row, [i for i in first_row["incumbents"] if i["confirmed_cpu_s"] <= share * t], min(first_row["cpu_s"], share * t))
     spent = min(first_row["cpu_s"], share * t)
-    return {**second_row, "incumbents": [{**i, "confirmed_cpu_s": spent + i["confirmed_cpu_s"]} for i in second_row["incumbents"]], "cpu_s": spent + second_row["cpu_s"]}
+    return composed(second_row, [later(i, spent) for i in second_row["incumbents"]], min(spent + second_row["cpu_s"], t))
 
 
 def then(first_row, second_row, t=BUDGET):
@@ -68,8 +101,8 @@ def then(first_row, second_row, t=BUDGET):
     for i in second_row["incumbents"]:
         if low is None or i["relocations"] < low:
             low = i["relocations"]
-            out.append({**i, "confirmed_cpu_s": first_row["cpu_s"] + i["confirmed_cpu_s"]})
-    return {**first_row, "incumbents": out, "cpu_s": min(first_row["cpu_s"] + second_row["cpu_s"], t)}
+            out.append(later(i, first_row["cpu_s"]))
+    return composed(first_row, out, min(first_row["cpu_s"] + second_row["cpu_s"], t))
 
 
 # --------------------------------------------------------------------------------- comparisons
@@ -123,7 +156,7 @@ def compare(sample, new, old, level=95):
            "won": int((a > b).sum()), "lost": int((a < b).sum())}
     row |= dict(zip(("points", "points_low", "points_high"), sample.points(a, b, level)))
     row |= dict(zip(("time_ratio", "ratio_low", "ratio_high"), sample.ratio(get(new, first), get(old, first), level)))
-    a5, b5 = get(new, lambda r: bool(r["solved"])), get(old, lambda r: bool(r["solved"]))
+    a5, b5 = get(new, old_solved), get(old, old_solved)
     row |= dict(zip(("old_endpoint_points", "old_endpoint_low", "old_endpoint_high"), sample.points(a5, b5, level)))
     row |= dict(zip(("old_endpoint_ratio", "old_endpoint_ratio_low", "old_endpoint_ratio_high"), sample.ratio(get(new, old_time), get(old, old_time), level)))
     row |= {"both": int(both.sum()), "shorter": int((p < q)[both].sum()), "equal": int((p == q)[both].sum()), "longer": int((p > q)[both].sum())}
@@ -132,7 +165,7 @@ def compare(sample, new, old, level=95):
         row |= dict(zip((f"within_{k}_points", f"within_{k}_low", f"within_{k}_high"), sample.points(get(new, lambda r: within(r, k)), get(old, lambda r: within(r, k)), level)))
     row |= {"relocations_new_minus_old_both": None, "robot_s_new_minus_old_both": None}
     if both.any():
-        t, u = [np.array([sample.pairs[k][m]["duration_s"] for k in sample.keys if best(sample.pairs[k][new]) is not None and best(sample.pairs[k][old]) is not None]) for m in (new, old)]
+        t, u = [np.array([robot_s(sample.pairs[k][m]) for k in sample.keys if best(sample.pairs[k][new]) is not None and best(sample.pairs[k][old]) is not None]) for m in (new, old)]
         row |= {"relocations_new_minus_old_both": round(float((p - q)[both].mean()), 3), "robot_s_new_minus_old_both": round(float((t - u).mean()), 1)}
     return row
 
@@ -146,15 +179,19 @@ def describe(rows, method, group):
         out[f"within_{k}"] = int(sum(within(r, k) for r in rows))
     good = [r for r in rows if best(r) is not None]
     c = lambda r, *k: _dig(r["counters"], k)
-    out |= {"old_endpoint_solved": sum(bool(r["solved"]) for r in rows), "first_plan_s": np.mean([first(r) for r in rows]), "cpu_s": np.mean([r["cpu_s"] for r in rows]),
+    measured = not any(r.get("composed") for r in rows)
+    out |= {"old_endpoint_solved": sum(map(old_solved, rows)), "first_plan_s": np.mean([first(r) for r in rows]), "cpu_s": np.mean([r["cpu_s"] for r in rows]),
             "wall_s": np.mean([r.get("wall_s") or np.nan for r in rows]), "peak_rss_mb": max((r.get("peak_rss_kib") or 0) for r in rows) / 1024,
             "search_s": np.mean([c(r, "guidance", "cpu_s") for r in rows]), "replay_s": np.mean([c(r, "replay_cpu_s") for r in rows]),
-            "relocations": np.mean([best(r) for r in good]) if good else None, "robot_s": np.mean([r["duration_s"] for r in good]) if good else None,
+            "relocations": np.mean([best(r) for r in good]) if good else None, "robot_s": np.mean([robot_s(r) for r in good]) if good else None,
             "proposed": np.mean([len(r["candidates"]) for r in rows]), "refused": np.mean([sum(not e.get("solved") for e in r["candidates"]) for r in rows]),
             "motion_checks": np.mean([c(r, "work", "transfers_tested") for r in rows]), "arm_chains": np.mean([c(r, "work", "chains") for r in rows]), "free_moves": np.mean([c(r, "layer", "free_moves") for r in rows]),
-            "ended_without_plan": sum(r["stop_reason"] == "stream_empty" for r in rows), "budget_without_plan": sum(r["stop_reason"] == "budget" and not r["solved"] for r in rows),
+            "ended_without_plan": sum(r["stop_reason"] == "stream_empty" for r in rows), "budget_without_plan": sum(r["stop_reason"] not in ("stream_empty", "EXCEPTION", "INVALID_START") and best(r) is None for r in rows),
+            "late_plan_stored": sum(stored_trace(r) == "late plan stored" for r in rows), "only_a_late_plan": sum(bool(r["incumbents"]) and best(r) is None for r in rows),
             "crashed": sum(r["stop_reason"] == "EXCEPTION" for r in rows), "invalid_start": sum(r["stop_reason"] == "INVALID_START" for r in rows)}
     assert n
+    if not measured:                                       # a composed policy has no such measurement of its own
+        out |= {k: None for k in ("wall_s", "peak_rss_mb", "search_s", "replay_s", "proposed", "refused", "motion_checks", "arm_chains", "free_moves", "ended_without_plan", "budget_without_plan", "late_plan_stored", "crashed", "invalid_start")}
     return {k: round(float(v), 2) if isinstance(v, (float, np.floating)) else v for k, v in out.items()}
 
 

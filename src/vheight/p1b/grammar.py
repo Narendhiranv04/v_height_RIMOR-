@@ -268,7 +268,7 @@ def work(item, ctx):
         row, trace = runner.work(item, ctx)
     else:
         with between(what in FINE):
-            row, trace = runner.work(item, ctx, SIMPLE.get(what, "M7X"), use=parts(what))
+            row, trace = runner.work(item, ctx, SIMPLE.get(what, "M7X"), use=parts(what), in_time=True)
     row["method"] = name_of(what, most)
     return row, trace
 

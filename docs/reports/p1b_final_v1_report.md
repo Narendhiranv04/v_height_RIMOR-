@@ -1,6 +1,6 @@
 # Report `p1b-final-v1`: the planner for any usable shelf height
 
-Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_final_v1.md), frozen before the scenes were planned on. [Method on one page](../p1b/METHOD.md), [theory](../p1b/THEORY.md), [prior work](../literature/p1b_contributions.md). All numbers come from the [tables](p1b_final_v1/tables). Simulation only.
+Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_final_v1.md), frozen before the scenes were planned on. [Method on one page](../p1b/METHOD.md), [theory](../p1b/THEORY.md), [prior work](../literature/p1b_contributions.md). All numbers come from the [tables](p1b_final_v1/tables). Simulation only. *Corrected on 2026-12-30 after an [audit](p1b_audit_v1_report.md): robot times and the count of placements. Solved pairs, relocations and planning times did not change.*
 
 ## Answer
 
@@ -126,7 +126,7 @@ JD8 against JXC8: 8 plans shorter, 1 longer, 5 more pairs solved, 1 lost. So wha
 | robot time of solved pairs (s) | 75 | 76 | 75 | 81 | 71 |
 | largest memory (MB) | 646 | 621 | 589 | 511 | 434 |
 
-*Robot time is not comparable between columns with different solved pairs.* Where both solve, JD8's motions are 6.4 s shorter than JV8's.
+*Robot time is not comparable between columns with different solved pairs.* Where both solve, JD8's motions are 6.3 s shorter than JV8's.
 
 - **After 40 s most of the benefit is there.** Mean relocations with 9 for no plan: 4.67 at 20 s, 4.03 at 40 s, 3.83 at 60 s, 3.67 at 93.72 s.
 - **A first plan alone costs 20 s.** `--first` ends there. This is JD8 up to its first plan, in 234 of 240 pairs the plan of JV8.
@@ -167,7 +167,7 @@ Slow postures of the target from the start; slow postures everywhere from the st
 - The block with the second seed was ended from outside at 21:08 on 2026-12-29 (signal 15, cause unknown, it also hit jobs of another project). The runner continued with the 89 missing runs later. No finished run was lost or repeated.
 - Before the freeze some short tests shared a core with a paused diagnosis.
 - RV8 uses at most six runs. In 29 of 60 pairs these fill the time.
-- **Objects are put down less exactly than the search assumes:** 5.0 mm off the cell centre in the median, 77% of 979 more than the 3 mm that it allows, mostly backwards along the hand. Plans are valid all the same, because the executor works with the real places. It may cause refused plans; this was not tested. Modelling the shift is the first improvement that I would try.
+- **Objects are put down less exactly than the search assumes:** the target 6.3 mm off the cell centre in the median, always backwards along the hand, the other objects 4.6 mm, 69% of them more than the 3 mm that it allows (970 placements). Plans are valid all the same, because the executor works with the real places. It may cause refused plans; this was not tested. Modelling the shift is the first improvement that I would try.
 - One shelf, columns, side grasps from the front, 6 × 6 cells, each object moves once, simulation only. The checker's margin of 10 mm is not a statement about hardware.
 - The rows name the shipped copy of the code, not a commit. The link is the hash of the package: `337289e8158c7a68…` for the planned blocks and addition 1 (commit `7e7588a`), `c85fac93992e37b6…` for XA8 and JXA8 (`c18df33`), `49357f4b55c729ba…` for XC8 and JXC8 (`d263055`). Later changes concern figures, tables and texts.
 - One group wrote methods, protocol and analysis. The [independent review](P1B_FR_review.md) recalculated the main numbers from the raw rows: they agree. It found that H3a was read too strongly, that proposition 13 is false for JD8, and eleven smaller faults. A [second one](P1B_FR2_review.md) checked the runs added since, replayed 12 difficult plans in the simulator without contact, and found the random sequences in XL8 and the shift of placed objects. XC8 and JXC8 were run after it and were not reviewed.

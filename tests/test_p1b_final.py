@@ -8,9 +8,18 @@ import numpy as np
 from vheight.p1b import final_freeze, final_result as F
 
 
+def timed(*plans, **k):
+    """``plans``: (verified at, relocations, robot seconds), as in the audit."""
+    r = row(*[(n, t) for t, n, _ in plans], **k)
+    for i, (_, _, s) in zip(r["incumbents"], plans):
+        i["duration_s"] = float(s)
+    r["duration_s"] = float(plans[-1][2]) if plans else None            # a stored row describes its last plan
+    return r
+
+
 def row(*plans, cpu=None, root="a", h=.2, n=9, method="X", solved=None):
     """``plans``: (relocations, verified at)."""
-    inc = [{"relocations": k, "confirmed_cpu_s": t, "cpu_s": t - 1} for k, t in plans]
+    inc = [{"relocations": k, "confirmed_cpu_s": t, "cpu_s": t - 1, "duration_s": 50.0} for k, t in plans]
     return {"root_id": root, "h": h, "n_objects": n, "method": method, "seed": 0, "incumbents": inc, "solved": bool(plans) if solved is None else solved, "first_solution_cpu_s": plans[0][1] - 1 if plans else None,
             "cpu_s": cpu if cpu is not None else (plans[-1][1] if plans else 60.0), "duration_s": 50.0 if plans else None, "candidates": [], "counters": {}, "stop_reason": "budget"}
 
@@ -45,6 +54,89 @@ class OneRun(unittest.TestCase):
         r = F.then(row((5, 10.0), cpu=11.0), row((5, 4.0), (3, 60.0), cpu=60.0))
         self.assertEqual([(i["relocations"], i["confirmed_cpu_s"]) for i in r["incumbents"]], [(5, 10.0), (3, 71.0)])
         self.assertEqual(F.best(F.then(row(cpu=50.0), row((2, 50.0), cpu=50.0))), None)      # out of time
+
+
+class PlanThatCounts(unittest.TestCase):
+    """Relocations, robot time and trace of a run belong to one plan that was verified in time (audit of 2026-12-30)."""
+
+    def both(self, r, t=F.BUDGET):
+        return F.best(r, t), F.robot_s(r, t), F.stored_trace(r, t)
+
+    def test_a_late_shorter_plan_gives_neither_its_length_nor_its_motion(self):
+        r = timed((20, 5, 90), (95, 3, 60))
+        self.assertEqual(self.both(r), (5, 90.0, "late plan stored"))
+        self.assertEqual(self.both(r, 96), (3, 60.0, "in time"))
+        line = F.describe([r], "X", "all")
+        self.assertEqual((line["relocations"], line["robot_s"], line["late_plan_stored"], line["only_a_late_plan"]), (5.0, 90.0, 1, 0))
+        k = ("a", .2)
+        self.assertEqual(F.compare(F.Sample({k: {"N": r, "O": timed((20, 5, 90))}}, [k]), "N", "O")["robot_s_new_minus_old_both"], 0.0)
+
+    def test_only_a_late_plan_is_no_plan(self):
+        r = timed((95, 3, 60))
+        self.assertEqual((self.both(r), F.first(r)), ((None, None, "none"), F.BUDGET))
+        line = F.describe([r], "X", "all")
+        self.assertEqual((line["only_a_late_plan"], line["budget_without_plan"], line["old_endpoint_solved"], line["robot_s"]), (1, 1, 0, None))
+        r["incumbents"][0]["cpu_s"] = 93.0                                # found in time, verified late: only the old endpoint counts it
+        self.assertEqual((F.old_solved(r), F.best(r)), (True, None))
+
+    def test_exactly_on_time_counts(self):
+        self.assertEqual(self.both(timed((F.BUDGET, 4, 70))), (4, 70.0, "in time"))
+        self.assertEqual(self.both(timed((np.nextafter(F.BUDGET, 100), 4, 70))), (None, None, "none"))
+
+    def test_zero_relocations_is_a_plan(self):
+        r = timed((5, 0, 20))
+        self.assertEqual((self.both(r), F.within(r, 3)), ((0, 20.0, "in time"), 1.0))
+
+    def test_no_solution(self):
+        self.assertEqual((self.both(timed()), F.first(timed())), ((None, None, "none"), F.BUDGET))
+
+    def test_equal_relocations_take_the_shorter_motion_in_time(self):
+        self.assertEqual(self.both(timed((10, 4, 80), (30, 4, 70), (95, 4, 50))), (4, 70.0, "late plan stored"))
+        self.assertEqual(F.first(timed((10, 4, 80), (30, 4, 70))), 10)
+
+    def test_composed_policies_carry_the_motion_of_the_plan_that_counts(self):
+        a, b = timed((10, 5, 90), cpu=20.0), timed((60, 4, 75), (80, 2, 40), cpu=80.0)
+        self.assertEqual((F.best(F.then(a, b)), F.robot_s(F.then(a, b))), (4, 75.0))                # 80 s, and 100 s is late
+        self.assertEqual(F.robot_s(F.split(a, b)), 90.0)
+        self.assertEqual((F.best(F.split(timed(cpu=60.0), b)), F.robot_s(F.split(timed(cpu=20.0), b))), (None, 75.0))
+        self.assertEqual(F.robot_s(F.repeated([a, b])), 75.0)
+
+    def test_composed_policies_report_no_measurement_of_one_part(self):
+        a = timed((10, 5, 90), cpu=20.0)
+        a["peak_rss_kib"] = 9999
+        line = F.describe([F.then(a, a)], "X", "all")
+        self.assertIsNone(line["peak_rss_mb"])
+        self.assertIsNone(line["motion_checks"])
+
+
+class CommandLine(unittest.TestCase):
+    """Exit status and files of ``p1b.cli`` for a plan verified in time and for one verified late. The planner is a stub."""
+
+    def run_cli(self, result):
+        import contextlib, io, json, tempfile
+        from pathlib import Path
+        from unittest import mock
+        from vheight.hp import mounts, plan
+        from vheight.p1b import arms, cli, grammar
+        seen = {}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cli, "read_view", return_value={}), mock.patch.object(arms, "select"), \
+                mock.patch.object(mounts, "select"), mock.patch.object(grammar, "parts"), mock.patch.object(cli, "describe", return_value=""), \
+                mock.patch.object(plan, "solve", side_effect=lambda *a, **k: seen.update(k) or dict(result)), contextlib.redirect_stdout(io.StringIO()) as out:
+            code = cli.main(["--scene", "x", "--height", ".4", "--trace", d + "/t.json", "--json", d + "/r.json"])
+            trace = json.loads(Path(d, "t.json").read_text()) if Path(d, "t.json").exists() else None
+            stored = json.loads(Path(d, "r.json").read_text())
+        self.assertIs(seen["in_time"], True)
+        self.assertNotIn("trace", stored)
+        return code, trace, out.getvalue()
+
+    def test_status_and_trace(self):
+        r = timed((20, 5, 90), (95, 3, 60))
+        code, trace, text = self.run_cli({**r, "cpu_s": 95.0, "solved": True, "relocations": 5, "trace": {"steps": "of the timely plan"}})
+        self.assertEqual((code, trace), (0, {"steps": "of the timely plan"}))
+        self.assertEqual(text.count("too late, not used"), 1)
+        self.assertIn("returned after 95.0 CPU s", text)
+        code, trace, _ = self.run_cli({**timed((95, 3, 60)), "cpu_s": 95.0, "solved": False, "trace": None})
+        self.assertEqual((code, trace), (1, None))
 
 
 class Changes(unittest.TestCase):

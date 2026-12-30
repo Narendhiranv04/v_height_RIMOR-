@@ -192,13 +192,15 @@ def progress(report):
 
 
 def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_moves=MAX_MOVES, rank_subsets=False,
-          rank_cells=False, ceiling_relaxed=False, polish=False, allow_untested=False, first_only=False, use=None):
+          rank_cells=False, ceiling_relaxed=False, polish=False, allow_untested=False, first_only=False, in_time=False, use=None):
     """Best plan found for ``view`` at shelf height ``h`` (metres) within ``budget_s`` CPU seconds.
 
     ``record`` is the frozen decision (M1) or bank (M2) and is refused for the other methods.
     The replay that confirms a plan is charged. A plan found before the deadline is confirmed even if
     that runs past it (``replay_cpu_s`` and ``cpu_s`` show by how much). ``first_only`` ends with the first
-    confirmed plan instead of looking for a shorter one.
+    confirmed plan instead of looking for a shorter one. ``in_time``: a plan whose replay ends after the budget is listed in
+    ``incumbents`` and ``late`` but is not the result: solved, sequence, times and trace belong to the best plan verified in time.
+    Without it (the frozen protocols) such a plan is the result.
     """
     use = use or parts()
     h = heights.check(h, allow_untested, ceiling_relaxed)
@@ -208,14 +210,14 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
     clock = getattr(use, "Clock", Clock)(budget_s)                  # a project may count its time in another way
     best, incumbents, candidates, furthest = None, [], [], None
     executor = stream = hypo = layer = None
-    replay_cpu, rejected, stop = 0.0, 0, None
+    replay_cpu, rejected, stop, late = 0.0, 0, None, None
 
     def guidance():
         return hypo.counters["cpu_s"] if hypo else 0.0
 
     def confirm(source):
         """Replay the present run from scratch; make it the incumbent if it gives the same class."""
-        nonlocal best, replay_cpu, rejected
+        nonlocal best, replay_cpu, rejected, late
         summary, trace, found = run.summary(), run.trace(), clock.spent()
         check = use.replay(view, h, trace, max_moves=max_moves)
         took = clock.spent() - found
@@ -223,7 +225,10 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
         if not (check["valid"] and check["class"] == summary["class"] == FREE):
             rejected += 1
             return False
-        best = {"summary": summary, "trace": trace}
+        if in_time and clock.spent() > budget_s:
+            late = summary["relocations"]
+        else:
+            best = {"summary": summary, "trace": trace}
         incumbents.append({"cpu_s": found, "confirmed_cpu_s": clock.spent(), "guidance_cpu_s": guidance(),
                            "relocations": summary["relocations"], "duration_s": summary["duration_s"],
                            "sequence": summary["sequence"], "source": source, "replay_cpu_s": took,
@@ -292,12 +297,14 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             elif not confirm(source):
                 entry["replayed"] = False
                 executor.reject_last()
+            elif late is not None:
+                stop = "budget"
             else:
                 stream.limit, after = best["summary"]["relocations"] - 1, 0
                 stop = "direct_solution" if stream.limit < 0 else "first_plan" if first_only else None
                 if method in (*FIELDS, *LEARNED) and not stop and best["summary"]["relocations"] <= use.fewest(view, max_moves):
                     stop = "proved_fewest"             # nothing shorter exists at any height (planar.fewest)
-        if polish and best:
+        if polish and best and late is None:
             shorten(executor, best, confirm)
     except Deadline:
         stop = stop or "budget"
@@ -307,6 +314,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
                 "guidance": dict(hypo.counters) if hypo else {}, "stream": dict(getattr(stream, "counters", {})),
                 "guidance_layer": dict(hypo.layer.counters) if hypo and hasattr(hypo, "layer") else {},
                 "passes": stream.passes if stream else 0, "work": work([layer, getattr(hypo, "layer", None)])}
+    kept = [i for i in incumbents if i["confirmed_cpu_s"] <= budget_s] if in_time else incumbents
     failure = None
     if not best:
         failure = {**{k: v for k, v in (furthest or {"stage": "start" if stop == "INVALID_START" else "none",
@@ -318,8 +326,8 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             "ranking": {"subsets": rank_subsets, "cells": rank_cells}, "ceiling_relaxed": ceiling_relaxed,
             "solved": best is not None, "class": summary.get("class"), "sequence": summary.get("sequence"),
             "relocations": summary.get("relocations"), "duration_s": summary.get("duration_s"),
-            "first_solution_cpu_s": incumbents[0]["cpu_s"] if incumbents else None,
-            "best_cpu_s": incumbents[-1]["cpu_s"] if incumbents else None, "incumbents": incumbents,
+            "first_solution_cpu_s": kept[0]["cpu_s"] if kept else None,
+            "best_cpu_s": kept[-1]["cpu_s"] if kept else None, "incumbents": incumbents, **({"in_time": True, "late": late} if in_time else {}),
             "cpu_s": clock.spent(), "stop_reason": stop, "failure": failure, "counters": counters,
             "candidates": candidates, "trace": best["trace"] if best else None}
 

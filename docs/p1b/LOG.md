@@ -2,6 +2,10 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1B_analytical_height_planning.md).
 
+## 2026-12-30, after the final study
+
+- **Audit** of the final study from the raw rows. A plan verified too late gave its motion and trace to the plan that counted. Corrected in tables, command line and planner. Robot times change by at most 3.6 s, nothing else does. 979 placements = 970 that count + 9 of late plans. [Audit](../reports/p1b_audit_v1_report.md).
+
 ## 2026-12-29 and 30
 
 - **Diagnosis on opened pairs.** 30 of 143 plans of JV8 are longer than a plan known from any run: 19 because a posture was sampled late, 7 or 8 because the bound had cut a step too early, 3 never found again. The reviewer's counterexample is a permanent test.
