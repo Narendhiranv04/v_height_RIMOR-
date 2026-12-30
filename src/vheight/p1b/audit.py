@@ -145,7 +145,7 @@ def places(rows, folder, method, deadline=DEADLINE):
         for n, s in enumerate(steps):
             at = np.array(s["after"]["objects"][s["object"]][:2]) - MIDDLE - CELL * (np.array(s["dest"]) - 2.5)
             a = np.radians(s["azimuth"])
-            u = np.array([np.cos(a), np.sin(a)])
+            u = -np.array([np.cos(a), np.sin(a)])                  # the approach: the azimuth of a grasp says where the hand comes from
             later = [x["after"]["objects"][s["object"]][:2] for x in steps[n + 1:]]
             shift = max((float(np.hypot(*(np.array(p) - s["after"]["objects"][s["object"]][:2]))) for p in later), default=0.)
             out.append({"trace": kind, "what": "target" if n == len(steps) - 1 else "other", "off_mm": 1000 * float(np.hypot(*at)), "along_mm": 1000 * float(at @ u),

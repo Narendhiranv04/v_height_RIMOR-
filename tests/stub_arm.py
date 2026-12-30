@@ -32,7 +32,7 @@ except ImportError:                                               # host without
     sys.modules.update({"scipy": scipy, "scipy.ndimage": scipy.ndimage})
 
 from vheight.hp.clock import Deadline
-from vheight.hp.obstruct import Move, Pick
+from vheight.hp.obstruct import Move, Pick, slack
 from vheight.hp.planar import Planar, cell_xy
 from vheight.hp.shadow import CELLS, NUMBER
 from vheight.p1b import joint
@@ -71,6 +71,7 @@ class Fields(joint.Places):
         self.view, self.layer = view, Layer(view, azimuths, most)
         self.env, self.planar, self.goal = self.layer.env, Planar(view), tuple(view["goal"])
         self.radius, self.start = self.planar.radius, {n: NUMBER[tuple(c)] for n, c in view["initial_cells"].items()}
+        self.slack = slack(self.start)
         self._maps, self._picks, self._grasps, self._moves, self._routes, self._templates = {}, {}, {}, {}, {}, {}
         self._hands, self._asked, self._enter, self._solved = {}, {}, {}, {}
         self.counters, self.unhurried, self.scalar, self.entry = {"picks": 0, "moves": 0, "routes": 0}, set(), False, False
@@ -132,7 +133,7 @@ def fewest(view, azimuths, most, **options):
     return None
 
 
-def run(kind, view, azimuths, moves=3, most=10 ** 9, accept=lambda path: True, **options):
+def run(kind, view, azimuths, moves=3, most=10 ** 9, accept=lambda path: True, depth=lambda path: 0, **options):
     """What ``plan.solve`` does with a stream, without an executor: [(relocations, questions so far), ...]."""
     fields = Fields(view, azimuths, most=most, **options)
     stream, found = kind(view, fields, 0, joint.Grammar(moves, True, 0)), []
@@ -145,7 +146,7 @@ def run(kind, view, azimuths, moves=3, most=10 ** 9, accept=lambda path: True, *
                 continue
             sequence, source = item
             good = accept(sequence)
-            stream.tell(source, {"solved": True} if good else {"solved": False, "needs": "ik", "depth": 0})
+            stream.tell(source, {"solved": True} if good else {"solved": False, "needs": "ik", "depth": depth(sequence)})
             if good:
                 found.append((len(sequence), most - fields.layer.clock.left, sequence))
                 stream.limit = len(sequence) - 1

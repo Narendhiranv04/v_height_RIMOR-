@@ -190,6 +190,7 @@ class Joint(Stream):
             fields.restrict(n, grammar.moves - 1)              # what has left before it, at most
         fields.restrict(TARGET, grammar.moves)
         self.r = np.array([fields.radius[n] for n in self.objects])
+        self.slack, self.nth = np.stack([fields.slack[n] for n in self.objects]) if self.objects else np.zeros((0, len(CENTRES))), np.arange(len(self.objects))
         self.start = tuple(fields.start[n] for n in self.objects)
         self.goal, self.from_ = NUMBER[tuple(fields.goal)], fields.start[TARGET]
         self.passes, self.hints, self.counters, self.exhausted = 0, None, Counter(cpu_s=0.0), False
@@ -233,7 +234,7 @@ class Joint(Stream):
 
     def need(self, where):
         """Room that each object asks for: a moved one a little more, it stands a little beside its cell centre."""
-        return self.r + PLACED * (np.array(where) != self.start)
+        return self.r + self.slack[self.nth, list(where)]
 
     def blockers(self, margins, where):
         """[mask of the objects that stop it] per motion."""
@@ -301,15 +302,15 @@ class Joint(Stream):
 
     def mask(self, name, azimuth, other, cell):
         """[grid]: may the centre of ``name`` in the hand not be here because ``other`` stands on ``cell``?"""
-        base, moved = name.partition("@")[0], cell != self.fields.start[other]
-        key = base, azimuth, other, cell, moved
+        base, more = name.partition("@")[0], self.fields.slack[other][cell]
+        key = base, azimuth, other, cell, more
         if key not in self._masks:
             f = self.fields
             if (base, azimuth) not in f._templates:
                 step = PITCH / RES * np.arange(-(GRID - 1), GRID)
                 f._templates[base, azimuth] = f._outline(base, azimuth, np.stack(np.meshgrid(step, step, indexing="ij"), -1)) - GAP
             r, c = NODE[cell]
-            self._masks[key] = f._templates[base, azimuth][r:r + GRID, c:c + GRID][::-1, ::-1] < f.radius[other] + PLACED * moved
+            self._masks[key] = f._templates[base, azimuth][r:r + GRID, c:c + GRID][::-1, ::-1] < f.radius[other] + more
         return self._masks[key]
 
     def reach(self, name, azimuth, at, where, but):
@@ -435,13 +436,13 @@ class Joint(Stream):
             cells = [c for c in self.cells(s, o) if reached[c]]
             if not cells:
                 continue
-            room = self.r[o] + PLACED
+            room = self.r[o] + np.where(self.slack[o] > 0, self.slack[o], PLACED)
             tables = {q: (self.table(q, s.where[q])[0], self.sets_all(q, s.where[q], s.where, bit)) for q in bits(least)}
             groups = [self.way_margins[[not b & ~least for b in ways]], *(m[[not b & ~least for b in bs]] for m, bs in tables.values())]
-            share = np.mean([(g[:, cells] >= room).mean(0) if len(g) else np.zeros(len(cells)) for g in groups], 0)
+            share = np.mean([(g[:, cells] >= room[cells]).mean(0) if len(g) else np.zeros(len(cells)) for g in groups], 0)
             for c, open_ in zip(cells, share):
                 size = least.bit_count()
-                if not self.keeps(least, ways, tables, c, room):
+                if not self.keeps(least, ways, tables, c, room[c]):
                     where = tuple(c if k == o else d for k, d in enumerate(s.where))
                     ways2 = self.blockers(self.way_margins, where)
                     masks2 = [masks[q] if not sets[q] else minimal(b for b, *_ in self.sets(q, s.where[q], where)) for q in range(len(where))]
@@ -579,6 +580,10 @@ class Joint(Stream):
                 return
             if self._report["needs"] != "path":
                 break
-        steps, k = self.steps_of(s.path), self._report["depth"]
-        self._shut.add(steps[k] if k < len(steps) else (TARGET, s.where))
+        self.close(s, self._report["depth"])
         self.counters["closed_by_executor"] += 1
+
+    def close(self, s, k):
+        """The executor refused step ``k`` of this plan. Closed for every way to reach the arrangement (tested in ``history``)."""
+        steps = self.steps_of(s.path)
+        self._shut.add(steps[k] if k < len(steps) else (TARGET, s.where))

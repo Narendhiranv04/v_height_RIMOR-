@@ -185,6 +185,11 @@ class Move:
         return self.pick.grasp["id"], self.pick.branch
 
 
+def slack(start, much=PLACED):
+    """{name: [cell]} how far from the centre of a cell an object may stand. Nothing at its start, whose place is known."""
+    return {n: np.where(np.arange(len(CENTRES)) == c, 0., much) for n, c in start.items()}
+
+
 class Fields:
     def __init__(self, view, layer):
         self.view, self.layer, self.env = view, layer, layer.env
@@ -198,6 +203,7 @@ class Fields:
         self._enter, self._solved = {}, {}
         self.unhurried = set()                         # M7P: objects whose slow postures are asked as well
         self.scalar = False                            # M7S: carry, lower and retreat one by one with the source's own chain
+        self.slack = slack(self.start)
         self.entry = True                              # reason about the free move that leads to a pick (off: M7E)
 
     # -- numbers
@@ -205,7 +211,7 @@ class Fields:
     def obstructed(self, margin, where):
         """Does any object of ``where`` {name: cell number} stop a motion with this field? A moved object counts as
         a little larger, because it is put down a little beside its cell centre."""
-        return any(margin[c] < self.radius[o] + (PLACED if c != self.start[o] else 0) for o, c in where.items())
+        return any(margin[c] < self.radius[o] + self.slack[o][c] for o, c in where.items())
 
     def blockers(self, margin, where=None):
         return frozenset(o for o, c in (where or self.start).items() if margin[c] < self.radius[o])

@@ -69,7 +69,7 @@ class Audit(unittest.TestCase):
             count, out = audit.places([a, b, run("c", "X")], d, "X")
         self.assertEqual((count["put_downs_counts_other"], count["put_downs_late_instead_of_timely_other"], count["put_downs_lost_other"], count["put_downs_wanted_other"]), (2, 3, 5, 7))
         self.assertEqual((count["runs_without_trace"], count["trace_used_twice"]), (1, 0))
-        self.assertAlmostEqual(out[0]["along_mm"], -4)
+        self.assertAlmostEqual(out[0]["along_mm"], 4)              # the hand comes from +x, the object ends 4 mm further along the approach
 
 
 if __name__ == "__main__":

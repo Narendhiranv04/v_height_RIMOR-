@@ -51,14 +51,15 @@ A run lists its verified plans. Those verified after 93.72 s were correctly igno
 | counted instead, from the late plans of these pairs | 2 | 7 | 9 |
 | published | | | **979** = 970 + 9 |
 
-No trace is missing on disk, used twice, or fails its hash. Distribution over the 970, in millimetres from the cell centre ([table](p1b_audit_v1/placements.csv)), *along* = in the direction in which the hand points:
+No trace is missing on disk, used twice, or fails its hash. Distribution over the 970, in millimetres from the cell centre ([table](p1b_audit_v1/placements.csv)), *along* = in the direction in which the hand approaches, positive = too deep:
 
 | | n | Distance: median [5%, 95%], max | More than 3 mm | Along: mean, median [5%, 95%] | Across: largest |
 |---|---|---|---|---|---|
-| targets | 224 | 6.3 [3.6, 10.3], 11.9 | 100% | −6.6, −6.3 [−10.3, −3.6] | 0.6 |
-| other objects | 746 | 4.6 [0.4, 8.9], 27.0 | 69% | −2.4, −3.7 [−8.1, 6.8] | 1.3 |
+| targets | 224 | 6.3 [3.6, 10.3], 11.9 | 100% | +6.6, +6.3 [3.6, 10.3] | 0.6 |
+| other objects | 746 | 4.6 [0.4, 8.9], 27.0 | 69% | +2.4, +3.7 [−6.8, 8.1] | 1.3 |
 
-- The error lies along the hand. For targets it has one sign. For other objects 23% end in front of the centre, so **one constant cannot correct both**.
+- The error lies along the hand. For targets it has one sign: they end up too deep. For other objects 23% end not deep enough, so **one constant cannot correct both**.
+- **Correction of a direction.** Report, theory and the second review said "backwards along the hand". It is the other way round: the stored azimuth says where the hand comes *from*. Objects end up further along the approach.
 - After an object was put down, nothing later in the plan moves it by more than 0.05 mm.
 
 ## Project 1A
