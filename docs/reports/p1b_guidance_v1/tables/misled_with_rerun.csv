@@ -1,0 +1,7 @@
+new,old,heights,other_sets_pairs,other_sets_better,other_sets_worse,common_set_pairs,common_set_better,common_set_worse,left_out,difference,difference_low,difference_high,within,within_low,within_high
+JDT8,JDN8,all,42,20,1,126,15,2,0,34.9,15.2,54.0,31.0,10.9,50.0
+JXT8,JXN8,all,42,18,2,126,14,1,0,27.8,10.3,45.4,23.9,4.9,42.3
+JDT8,JXT8,all,42,2,0,126,1,1,0,4.8,-0.8,11.9,4.5,-1.9,12.1
+JDT8,JDN8,outside 0.47-0.63 m,38,20,1,88,14,1,0,35.2,13.5,55.5,35.2,13.0,55.4
+JXT8,JXN8,outside 0.47-0.63 m,38,18,2,88,13,1,0,28.5,8.9,48.0,27.7,6.4,47.6
+JDT8,JXT8,outside 0.47-0.63 m,38,2,0,88,1,0,0,4.1,-2.2,11.9,4.6,-2.7,13.1

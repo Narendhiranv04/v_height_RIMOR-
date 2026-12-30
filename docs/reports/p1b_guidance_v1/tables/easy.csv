@@ -1,0 +1,5 @@
+group,method,pairs,solved_5s,solved_10s,solved_20s,solved_40s,solved_93.72s,within_3,within_5,within_8,old_endpoint_solved,first_plan_s,cpu_s,wall_s,peak_rss_mb,search_s,replay_s,relocations,robot_s,proposed,refused,motion_checks,arm_chains,free_moves,ended_without_plan,budget_without_plan,late_plan_stored,only_a_late_plan,crashed,invalid_start
+easy,JDT8,12,8,12,12,12,12,12,12,12,12,4.04,40.47,40.48,700.28,36.97,1.15,0.67,29.19,1.08,0.0,0.0,50.25,7.5,0,0,0,0,0,0
+easy,JDN8,12,8,10,10,11,12,11,12,12,12,10.56,40.51,40.52,724.1,26.49,1.01,0.83,30.79,15.83,14.83,0.0,85.58,18.33,0,0,0,0,0,0
+easy,JXT8,12,8,12,12,12,12,12,12,12,12,4.04,40.47,40.48,558.73,36.91,1.14,0.67,29.07,1.08,0.0,0.0,50.75,7.5,0,0,0,0,0,0
+easy,JXN8,12,8,10,10,11,12,11,12,12,12,10.56,40.49,40.5,696.52,26.05,1.01,0.83,30.79,15.5,14.5,0.0,89.58,17.08,0,0,0,0,0,0

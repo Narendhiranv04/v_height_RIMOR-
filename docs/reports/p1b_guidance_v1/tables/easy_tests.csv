@@ -1,0 +1,3 @@
+group,new,old,pairs,scenes,level_pct,solved_new,solved_old,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,old_endpoint_points,old_endpoint_low,old_endpoint_high,old_endpoint_ratio,old_endpoint_ratio_low,old_endpoint_ratio_high,both,shorter,equal,longer,better_minus_worse,better_low,better_high,within_3_points,within_3_low,within_3_high,within_5_points,within_5_low,within_5_high,relocations_new_minus_old_both,robot_s_new_minus_old_both
+easy,JDT8,JDN8,12,12,95,12,12,0,0,0.0,0.0,0.0,0.383,0.214,0.995,0.0,0.0,0.0,0.315,0.168,0.992,12,1,11,0,8.33,0.0,25.0,8.33,0.0,25.0,0.0,0.0,0.0,-0.167,-1.6
+easy,JXT8,JXN8,12,12,95,12,12,0,0,0.0,0.0,0.0,0.382,0.213,0.992,0.0,0.0,0.0,0.315,0.168,0.989,12,1,11,0,8.33,0.0,25.0,8.33,0.0,25.0,0.0,0.0,0.0,-0.167,-1.7

@@ -42,7 +42,8 @@ So "one state per arrangement" is wrong as a statement about this robot, and in 
 | Better plan after the alternative was put back | 1 scene (8 → 7) against the runs with seed 0; **0** when JD8 with seed 1 counts too, as the protocol says |
 
 - **A lower bound.** S2 and S2m of part 3 are the same arrangement with other places too. With them, 7 of 32 scenes pass the screening; shuffling gives 3.4, 95th percentile 5. In one more scene (0.64 m) both corrections do 5 of 5 where the recorded state does 0 of 10. The constant correction also *harms*: 1 of 5 against 5 of 5 in two scenes.
-- **A lost pair.** In the case with 30 refusals another order does the step in 3 of 5 attempts, in all three situations (they share samples). The recorded histories do it in 1 of 30. Both give a verified plan with **3 relocations, for a pair in which JD8 has none.** 3 of 5 is below the threshold, so the rule does not count it. AGAIN
+- **A lost pair.** In the case with 30 refusals another order does the step in 3 of 5 attempts, in all three situations (they share samples). The recorded histories do it in 1 of 30. Both give a verified plan with **3 relocations, for a pair in which JD8 has none.** 3 of 5 is below the threshold, so the rule does not count it.
+- **Second look, asked for by the review and made after the rule was applied** (10 repeats, new samples, 0.16 CPU h). *The lost pair:* the other order does the step in 5, 4 and 5 of 10 attempts, the recorded one in 0, 1 and 0. So a real difference, but not a sure step. And JD8 with seed 1 or 2 solves this pair by itself (seed 1: 5 relocations at 31 s, 3 at 53 s). It was lost by the draw of samples, not by the merging alone. *The scene at 0.64 m:* both corrections 10 of 10, the recorded state 0 of 10, in both situations. Millimetres decide here as well, but the plans have 7 relocations, as many as JD8 already had. So two scenes show a sure difference by places, one of them through a history. The rule still fails.
 - New samples change the end of an attempt at least as much as a new history, in this small sample: the difference has an interval over scenes of about −3 to 15 points. Both together: 25.2%. JD8 draws new samples in every round.
 - **What the design could not see.** Other orders were drawn at random, and 21 of 329 could be carried out. 43 of 58 situations with two moves or more got no other order at all. Orders that JD8 had offered itself and merged were not used on purpose. So the pilot speaks about *hand directions* (112 of 133 other histories) and hardly about orders.
 - *Height:* the four scenes stand at 0.30–0.63 m. Of the 27 situations with two histories on low and high shelves none passed the screening. Too few to call it an effect of the height.
@@ -82,7 +83,7 @@ Same seed and time as JD8. *Better* and *worse* in relocations, no plan is worst
 - One gripper, equal friction, no noise in the simulator. A real hand would place worse and not repeatably.
 - "Reached" depends on our motion routines. Histories that they cannot find are missing.
 - The median of the correction comes from the same study as these pairs. That favours S2.
-- The seed of JD8 was not repeated on missed pairs, to save time.
+- The seed of JD8 was not repeated on missed pairs, to save time. The one exception is the pair of the second look, and there another seed solved it.
 - The pairs were chosen by what went wrong with seed 0. That favours every variant, so it does not explain the negative.
 - The budget of 10 CPU hours up to this decision was kept: 8.7, all of stage 1 and of this pilot included, with 0.3 for the preparation of the next study.
 

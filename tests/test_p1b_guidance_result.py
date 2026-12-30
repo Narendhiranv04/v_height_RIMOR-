@@ -64,6 +64,14 @@ class Sets(unittest.TestCase):
         out = g.misled(looks, pairs, draws=100)
         self.assertEqual((out["other_sets_pairs"], out["other_sets_better"], out["other_sets_worse"], out["common_set_pairs"], out["left_out"]), (4, 2, 1, 1, 1))
 
+    def test_directions(self):
+        """Too careful: 3 must leave at 0.55 m and 1 at h. Too bold: the reverse. No known set counts as the largest size."""
+        look = lambda n, *s: [{"needed": n, "sets": list(s)}]
+        looks = [{"scene": "a", "seeds": [5], "at": [.2, .5], "looks": [look(1, 1), look(3, 7)], "nominal": look(3, 7)}, {"scene": "b", "seeds": [5], "at": [.2, .5], "looks": [look(None), look(1, 2)], "nominal": look(1, 1)}]
+        pairs = study({("a", .2): (1, 3, 1, 1), ("a", .5): (3, 3, 3, 3), ("b", .2): (4, 3, 1, 1), ("b", .5): (1, 1, 1, 1)})
+        out = {r["picture_at_0.55"]: (r["pairs"], r["better"], r["worse"]) for r in g.directions(looks, pairs, draws=50) if r["part"] == "all"}
+        self.assertEqual(out, {"too careful": (1, 1, 0), "too bold": (1, 0, 1), "same size, other objects": (1, 0, 0), "same size, common set": (1, 0, 0)})
+
     def test_a_gradient_inside_bands_is_not_a_mechanism(self):
         """The benefit depends on the band alone and so do the sets: the raw difference is large, the one within bands is 0."""
         look = lambda *s: [{"needed": 1, "sets": list(s)}]

@@ -12,7 +12,7 @@
 
 | # | Finding | What was done |
 |---|---|---|
-| 1, high | "Splitting states would only repeat it" is contradicted by our own data: another order gives verified plans with 3 relocations in a pair that JD8 loses | sentence removed, result reported, second look with 10 repeats and other seeds |
+| 1, high | "Splitting states would only repeat it" is contradicted by our own data: another order gives verified plans with 3 relocations in a pair that JD8 loses | sentence removed, result reported. Second look with 10 repeats: 4–5 of 10 against 0–1 of 10; JD8 with seeds 1 and 2 solves the pair itself |
 | 2, high | "Four of 32 scenes" leaves out the corrected states. With them 7 of 32, 3.4 by chance. The constant correction also harms | added |
 | 3 | "All five corrections find it": S1 finds nothing | corrected |
 | 4 | "9 of 12 repeat one obstacle": the executor names candidates | 2 of 12, wording changed |

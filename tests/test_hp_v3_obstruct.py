@@ -7,7 +7,7 @@ import unittest
 
 import numpy as np
 
-from vheight.hp.obstruct import PLACED, Fields, Search, shortest
+from vheight.hp.obstruct import PLACED, Fields, Search, shortest, slack
 from vheight.hp.planar import AZIMUTHS, SLACK, Planar, Routes, cell_xy, fewest
 from vheight.hp.shadow import CELLS, CENTRES, NUMBER
 
@@ -25,6 +25,7 @@ def plane(view):
     f = Fields.__new__(Fields)
     f.view, f.planar, f.goal = view, Planar(view), tuple(view["goal"])
     f.radius, f.start = f.planar.radius, {n: NUMBER[tuple(c)] for n, c in view["initial_cells"].items()}
+    f.slack = slack(f.start)
     f._routes, f._templates, f._grasps, f.counters = {}, {}, {}, {"routes": 0}
     f.layer = SimpleNamespace(grasps=lambda n: {0: {"position": np.append(CENTRES[f.start[n]], .6)}})
     return f

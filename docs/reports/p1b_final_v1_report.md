@@ -1,6 +1,6 @@
 # Report `p1b-final-v1`: the planner for any usable shelf height
 
-Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_final_v1.md), frozen before the scenes were planned on. [Method on one page](../p1b/METHOD.md), [theory](../p1b/THEORY.md), [prior work](../literature/p1b_contributions.md). All numbers come from the [tables](p1b_final_v1/tables). Simulation only. *Corrected on 2026-12-30 after an [audit](p1b_audit_v1_report.md): robot times and the count of placements. Solved pairs, relocations and planning times did not change.*
+Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_final_v1.md), frozen before the scenes were planned on. [Method on one page](../p1b/METHOD.md), [theory](../p1b/THEORY.md), [prior work](../literature/p1b_contributions.md). All numbers come from the [tables](p1b_final_v1/tables). Simulation only. *Corrected on 2026-12-30 after an [audit](p1b_audit_v1_report.md): robot times and the count of placements. Solved pairs, relocations and planning times did not change.* **Later study, 2026-12-31 ([report](p1b_guidance_v1_report.md)): on 168 new pairs the lead of JD8 over JXC8 did not repeat (+1.2 [−1.2, 3.6]), the effect of the true height did (+19.6 [12.5, 27.4]).**
 
 ## Answer
 

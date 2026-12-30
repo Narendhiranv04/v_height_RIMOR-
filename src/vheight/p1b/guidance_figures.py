@@ -63,7 +63,7 @@ def by_sets(tables, out, plt):
     axis.set(yticks=[], xlim=(-28, max(top + 26, 40)), xlabel="Share of the group, percent. Right: the first one has the better plan. Left: the second one")
     axis.grid(axis="x", color=GRID, lw=.8)
     axis.spines["left"].set_visible(False)
-    finish(fig, plt, out, "by_sets", "The height matters where it changes which objects have to leave", ["Groups from geometry alone: smallest sets of objects that have to leave, at 0.55 m and at the true height. Numbers: pairs."], lines, False)
+    finish(fig, plt, out, "by_sets", "The gain is largest where the height changes which objects have to leave", ["Groups from geometry alone: smallest sets of objects that have to leave, at 0.55 m and at the true height. Numbers: pairs."], lines, False)
 
 
 def pick_example(looks, pairs):

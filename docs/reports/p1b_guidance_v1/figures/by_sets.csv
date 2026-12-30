@@ -1,0 +1,7 @@
+new,old,group,pairs,better,worse
+JDT8,JDN8,other_sets,42,21,1
+JDT8,JDN8,common_set,126,15,2
+JXT8,JXN8,other_sets,42,18,2
+JXT8,JXN8,common_set,126,14,1
+JDT8,JXT8,other_sets,42,2,0
+JDT8,JXT8,common_set,126,1,1

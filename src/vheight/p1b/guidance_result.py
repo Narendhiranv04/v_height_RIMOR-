@@ -136,6 +136,48 @@ def misled(looks, pairs, new="JDT8", old="JDN8", draws=10000, seed=0, away=False
     return out
 
 
+def directions(looks, pairs, new="JDT8", old="JDN8", draws=10000, seed=0):
+    """Thought of AFTER the results of ``p1b-guidance-v1`` were seen. Is 0.55 m too careful (its smallest set is larger than the one at h),
+    too bold (smaller), or as large, with a common set or with other objects? ``refused``: proposals that the executor refused, median.
+    Last line: too careful minus too bold, averaged over band x density like in ``misled``."""
+    size = lambda v: MOST + 1 if v["needed"] is None else min(v["needed"], MOST + 1)
+    rows = []
+    for x in looks:
+        for h, v in zip(x["at"], x["looks"]):
+            r, true, usual = pairs.get((x["scene"], h)), v[own(x)], x["nominal"][own(x)]
+            if r is None or new not in r or old not in r or true["needed"] is None and usual["needed"] is None:
+                continue
+            d = size(true) - size(usual)
+            kind = "too careful" if d < 0 else "too bold" if d > 0 else "same size, common set" if set(true["sets"]) & set(usual["sets"]) else "same size, other objects"
+            refused = [sum(not c.get("solved") for c in r[m].get("candidates") or []) for m in (new, old)]
+            cell = next(i for i, (_, lo, hi) in enumerate(BANDS) if lo <= h < hi) * 2 + (r[new]["n_objects"] > 10)
+            rows.append((x["scene"], kind, int(np.sign(number(r[old]) - number(r[new]))), *refused, cell))
+    out = []
+    for kind in ("too careful", "too bold", "same size, other objects", "same size, common set"):
+        p = [r for r in rows if r[1] == kind]
+        for part, q in (("all", p), ("first one better", [r for r in p if r[2] > 0])):
+            out.append({"new": new, "old": old, "picture_at_0.55": kind, "part": part, "pairs": len(q), "better": sum(r[2] > 0 for r in q), "worse": sum(r[2] < 0 for r in q),
+                        "refused_new_median": float(np.median([r[3] for r in q])) if q else "", "refused_old_median": float(np.median([r[4] for r in q])) if q else "", "pairs_with_refusal_old": sum(r[4] > 0 for r in q)})
+    names = np.unique([r[0] for r in rows], return_inverse=True)[1]
+    s, cell = np.array([r[2] for r in rows], float), np.array([r[5] for r in rows])
+    a, b = (np.array([r[1] == k for r in rows]) for k in ("too careful", "too bold"))
+    rng = np.random.default_rng(seed)
+    w = np.stack([np.bincount(rng.integers(0, names.max() + 1, names.max() + 1), minlength=names.max() + 1) for _ in range(draws)])[:, names].astype(float)
+
+    def within(w):
+        top = low = 0.
+        for c in set(cell):
+            na, nb = (w * (a & (cell == c))).sum(1), (w * (b & (cell == c))).sum(1)
+            k = np.where((na > 0) & (nb > 0), na * nb / np.maximum(na + nb, 1), 0)
+            top = top + k * ((w * s * (a & (cell == c))).sum(1) / np.maximum(na, 1) - (w * s * (b & (cell == c))).sum(1) / np.maximum(nb, 1))
+            low = low + k
+        return 100 * top / np.where(low > 0, low, np.nan)
+
+    lo, hi = np.nanpercentile(within(w), [2.5, 97.5])
+    print(new, old, "too careful minus too bold, inside band x density:", round(float(within(np.ones((1, len(s))))[0]), 1), round(float(lo), 1), round(float(hi), 1))
+    return out
+
+
 def main(argv=None):
     from .table import write
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -178,6 +220,7 @@ def main(argv=None):
             print(line)
         write(a.out / "sets_and_relocations.csv", m1)
         write(a.out / "misled.csv", m2)
+        write(a.out / "directions.csv", [line for c in CONTRASTS[:2] for line in directions(looks, pairs, *c)])
 
 
 if __name__ == "__main__":

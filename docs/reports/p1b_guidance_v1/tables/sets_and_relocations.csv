@@ -1,0 +1,6 @@
+method,scenes,set_size_changes,relocations_change,both_change,same_direction,opposite,relocations_change_without_set_size,no_common_set,no_common_set_and_relocations_change,rank_correlation,low,high,left_out
+best of all arms,79,20,26,15,14,1,11,22,16,0.59,0.35,0.78,no plan:5
+JDT8,78,20,28,15,14,1,13,22,16,0.56,0.33,0.75,no plan:6
+JDN8,69,16,15,7,5,2,8,17,7,0.22,-0.12,0.52,no plan:15
+JXT8,77,20,26,15,14,1,11,22,16,0.57,0.32,0.76,no plan:7
+JXN8,70,17,16,8,6,2,8,18,8,0.27,-0.05,0.57,no plan:14

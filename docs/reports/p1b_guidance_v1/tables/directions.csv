@@ -1,0 +1,17 @@
+new,old,picture_at_0.55,part,pairs,better,worse,refused_new_median,refused_old_median,pairs_with_refusal_old
+JDT8,JDN8,too careful,all,21,16,1,0.0,2.0,16
+JDT8,JDN8,too careful,first one better,16,16,0,0.0,2.0,12
+JDT8,JDN8,too bold,all,19,4,0,0.0,15.0,13
+JDT8,JDN8,too bold,first one better,4,4,0,1.5,55.0,3
+JDT8,JDN8,"same size, other objects",all,2,1,0,0.5,12.0,1
+JDT8,JDN8,"same size, other objects",first one better,1,1,0,0.0,24.0,1
+JDT8,JDN8,"same size, common set",all,126,15,2,0.0,0.0,53
+JDT8,JDN8,"same size, common set",first one better,15,15,0,0.0,23.0,12
+JXT8,JXN8,too careful,all,21,14,2,0.0,2.0,16
+JXT8,JXN8,too careful,first one better,14,14,0,0.0,1.5,10
+JXT8,JXN8,too bold,all,19,3,0,0.0,40.0,14
+JXT8,JXN8,too bold,first one better,3,3,0,2.0,81.0,3
+JXT8,JXN8,"same size, other objects",all,2,1,0,0.5,12.0,1
+JXT8,JXN8,"same size, other objects",first one better,1,1,0,0.0,24.0,1
+JXT8,JXN8,"same size, common set",all,126,14,1,0.0,0.0,49
+JXT8,JXN8,"same size, common set",first one better,14,14,0,0.0,22.0,11

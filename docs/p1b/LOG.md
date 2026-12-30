@@ -2,7 +2,12 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1B_analytical_height_planning.md).
 
-## 2026-12-30, after the final study
+## 2026-12-30 and 31, after the final study
+
+- **Study of the height, [`p1b-guidance-v1`](../protocols/p1b_guidance_v1.md), done.** 168 new pairs. True height against 0.55 m in the search of JD8: +19.6 points better minus worse [12.5, 27.4], 162 against 149 solved. Largest where other objects have to leave. JD8 and JXC8 are equal here. [Report](../reports/p1b_guidance_v1_report.md).
+- **Seen on the way:** a picture that is too careful costs more than one that is too bold, in both studies. Not planned, and mixed with the height band.
+- **Fault of the executor** found by one crash in 672 runs: an old entry in the queue dropped a state that had been made again. Repaired, permanent test.
+- **History pilot, [`p1b-history-v1`](../protocols/p1b_history_v1.md): stopped by its rule.** One sure example, against our own planner, which another seed finds as well. [Report](../reports/p1b_history_v1_report.md), [independent review](../reports/P1B_HR_review.md).
 
 - **Audit** of the final study from the raw rows. A plan verified too late gave its motion and trace to the plan that counted. Corrected in tables, command line and planner. Robot times change by at most 3.6 s, nothing else does. 979 placements = 970 that count + 9 of late plans. [Audit](../reports/p1b_audit_v1_report.md).
 

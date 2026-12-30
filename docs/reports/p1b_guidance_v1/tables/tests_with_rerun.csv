@@ -1,0 +1,5 @@
+verdict,group,new,old,pairs,scenes,level_pct,solved_new,solved_old,won,lost,points,points_low,points_high,time_ratio,ratio_low,ratio_high,old_endpoint_points,old_endpoint_low,old_endpoint_high,old_endpoint_ratio,old_endpoint_ratio_low,old_endpoint_ratio_high,both,shorter,equal,longer,better_minus_worse,better_low,better_high,within_3_points,within_3_low,within_3_high,within_5_points,within_5_low,within_5_high,relocations_new_minus_old_both,robot_s_new_minus_old_both
+the height matters for the decisions,all,JDT8,JDN8,168,84,95,162,150,13,1,7.14,2.98,11.9,0.689,0.593,0.799,6.55,2.38,11.31,0.641,0.536,0.763,149,22,125,2,19.05,11.9,26.19,5.36,1.79,9.52,4.76,0.6,9.52,-0.168,-3.2
+,all,JXT8,JXN8,168,84,95,161,150,12,1,6.55,2.38,10.71,0.693,0.596,0.804,5.95,1.79,10.12,0.646,0.539,0.77,149,20,127,2,17.26,11.31,23.81,5.36,1.79,9.52,5.36,1.19,10.12,-0.161,-3.4
+,all,JDT8,JXT8,168,84,95,162,161,1,0,0.6,0.0,1.79,0.995,0.983,1.001,0.6,0.0,1.79,0.991,0.972,1.001,161,2,158,1,1.19,-1.19,3.57,0.0,0.0,0.0,0.0,-1.79,1.79,-0.012,0.1
+,all,JDN8,JXN8,168,84,95,150,150,0,0,0.0,0.0,0.0,1.0,1.0,1.001,0.0,0.0,0.0,1.0,1.0,1.001,150,1,149,0,0.6,0.0,1.79,0.0,0.0,0.0,0.6,0.0,1.79,-0.007,-0.1

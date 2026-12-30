@@ -1,0 +1,9 @@
+new,old,picture_at_0.55,part,pairs,better,worse,refused_new_median,refused_old_median,pairs_with_refusal_old
+JVT8,JVN8,too careful,all,22,13,1,0.0,2.5,16
+JVT8,JVN8,too careful,first one better,13,13,0,0.0,1.0,8
+JVT8,JVN8,too bold,all,18,4,0,0.0,15.5,18
+JVT8,JVN8,too bold,first one better,4,4,0,0.5,45.0,4
+JVT8,JVN8,"same size, other objects",all,6,3,0,0.0,11.5,5
+JVT8,JVN8,"same size, other objects",first one better,3,3,0,3.0,25.0,3
+JVT8,JVN8,"same size, common set",all,74,9,5,0.0,0.0,21
+JVT8,JVN8,"same size, common set",first one better,9,9,0,0.0,8.0,5
