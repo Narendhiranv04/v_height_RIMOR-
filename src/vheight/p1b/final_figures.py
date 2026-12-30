@@ -12,7 +12,7 @@ from .figures import apart
 
 # colour belongs to the method in every figure
 STYLE = {"JD8": ("JD8, also asks for new ways around", "#6a4ce2"), "JA8": ("JA8, restart with one relocation less", "#00917a"), "JV8": ("JV8, stops at the first plan", "#257de0"),
-         "XL8": ("XL8, sets then orders then places", "#f47230"), "JX8": ("JX8, JV8 and then XL8", "#b23a8a"), "PS8": ("PS8, PDDLStream", "#7a5a00")}
+         "XL8": ("XL8, sets then orders then places", "#f47230"), "JXA8": ("JXA8, JV8, then XL8 until the end", "#b23a8a"), "PS8": ("PS8, PDDLStream", "#7a5a00")}
 TRUE, FIXED = ("search at the true height", "#257de0"), ("search at 0.55 m", "#f47230")
 
 

@@ -10,6 +10,8 @@ Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log se
 - **Frozen:** [`p1b-final-v1`](../protocols/p1b_final_v1.md), before the 264 new scenes were planned on.
 - **Done.** All four planned tests pass. The choice of the sets gets no credit. The older search is faster on the held-out family. [Report](../reports/p1b_final_v1_report.md), [method](METHOD.md).
 - **Corrected:** the picks in the bound do matter (+5 points), against the earlier ablation.
+- **Independent review P1B-FR.** All main numbers agree. H3a was not at equal time, proposition 13 is false for JD8 (small constructed case, now a test), several sentences too strong. [Review and handling](../reports/P1B_FR_review.md).
+- **After the review.** Two rivals that use all of the time: the restart is not better than a second planner, JD8 still is. The height control on 48 other scenes: clear with the Panda arm, not in the same shelf and not under the low roof.
 
 ## 2026-12-28
 

@@ -1,3 +1,3 @@
-compared,scenes,comparisons,a_set_on_both_sides,missing_on_one_side,missing_on_both_sides,size_differs,size_differs_pct,mean_abs_difference,no_common_smallest_set
-two heights,60,120,120,0,0,54,45.0,0.75,60
-two IK seeds at one height,60,120,120,0,0,0,0.0,0.0,0
+compared,scenes,comparisons,a_set_on_both_sides,missing_on_one_side,missing_on_both_sides,size_differs,size_differs_pct,mean_abs_difference,no_common_smallest_set,scenes_size_differs,scenes_no_common_smallest_set
+two heights,60,120,120,0,0,52,43.3,0.65,60,26,30
+two IK seeds at one height,60,120,120,0,0,0,0.0,0.0,0,0,0

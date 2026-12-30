@@ -23,8 +23,8 @@ Two corrections to the first reading of "19 of 20":
 
 ## 2. What exists
 
-- **JD8, the present method**: JV8, and after its first plan it goes on for plans with fewer relocations. Command: `python -m vheight.p1b.cli`.
-- **JV8**, its first half: searches over arrangements with a bound from the arm at the given height. Up to eight relocations, places that have become empty may be used.
+- **JD8, the present method**: searches like JV8, asks cut steps again, and goes on after its first plan for plans with fewer relocations. Command: `python -m vheight.p1b.cli`.
+- **JV8**, its core: searches over arrangements with a bound from the arm at the given height. Up to eight relocations, places that have become empty may be used.
 - **M7S / M7X**, the previous one: computes for each motion which objects block it, and searches over these sets. Repairs a plan where it failed.
 - A lower bound on relocations that holds at every height: only hand and carried object, no arm.
 - Executor with free moves, contact checks and replay. Tools that follow postures through the heights (`tracks`, `intervals`, `mechanism`).
@@ -33,7 +33,7 @@ Two corrections to the first reading of "19 of 20":
 
 | Claim | Evidence | Strength |
 |---|---|---|
-| **Final study, 240 new crowded pairs, all four planned tests passed** ([report](../reports/p1b_final_v1_report.md)): search over arrangements +10.0 points [4.8, 15.8] over the strongest simple rival, true height +9.2 [4.2, 15.0], restart +8.3 better − worse [1.7, 15.0] over a second planner, cut steps asked again +8.3 [3.3, 13.8] | same order with a lower inner height and a Panda arm (48 pairs each) | strong, planned; my own generator and rivals, except PDDLStream |
+| **Final study, 240 new crowded pairs, all four planned tests passed** ([report](../reports/p1b_final_v1_report.md)): search over arrangements +10.0 points [4.8, 15.8] over the strongest simple rival, true height +9.2 [4.2, 15.0], restart +8.3 better − worse [1.7, 15.0] over a second planner that stops early (**not** over one that uses all of the time: −2.9 [−6.7, 0.4]), cut steps asked again +8.3 [3.3, 13.8] | same order in solved pairs with a lower inner height, and with a Panda arm that carries the gripper of the xArm7 (48 pairs each) | strong, planned; my own generator and rivals, except PDDLStream in my formulation |
 | On shelves with 4 to 7 other objects (held-out family) the older search is faster | time 1.18 [1.07, 1.29], everybody solves all 96 | planned track |
 | **Searching over arrangements with the closed-set bound solves more crowded scenes, in less time** | 143 against 123 of 150 new pairs, +13.3 points [5.3, 22.7], none lost, 0.55 of the time [0.42, 0.72] | strong, planned; scenes of my own generator |
 | About half of it is the search over arrangements | +6.0 points [2.0, 10.7] and 0.67 of the time against M7X with eight relocations and lazily drawn orders. That repaired M7X gains 7.3 [2.7, 12.7] itself. With five relocations the new search gives +2.0 [−1.3, 6.0] | exploratory controls, after the review |
@@ -75,7 +75,7 @@ Two corrections to the first reading of "19 of 20":
 
 **[One page](../p1b/METHOD.md)**: search over arrangements at the actual height, bounded by the smallest set of objects that has to leave, first plan in about 20 CPU s, then plans with fewer relocations until the time is used up.
 
-**What the ablations say.** More than five relocations bring most of the coverage. The picks in the bound give 5 points (an earlier, smaller ablation had missed this). Going on after the first plan gives most of the quality. Asking cut steps again adds a little, and which sets are asked is not shown to matter.
+**What the ablations say.** More than five relocations bring most of the coverage. The picks in the bound give 5 points (an earlier, smaller ablation had missed this). Going on after the first plan gives most of the quality, by a restart or by the older search alike. Asking cut steps again adds a little. Whether it matters which sets are asked is unresolved.
 
 **Dropped:** the motion library, sequences chosen for a range of heights, moving one object twice as a remedy, the check at the ends of the height tolerance, repeated seeds, slow postures from the start. For tolerance, plan with 5 to 9 mm more distance to the shelf (60 easy scenes, exploratory).
 
@@ -97,11 +97,11 @@ Read for this question, in addition to the [earlier review](../reports/HP3_liter
 
 ## 8. Next decisive experiment: hardware geometry
 
-The question that stood here, another arm and another shelf, is answered for the search, not yet for the height control. What is missing now cannot be computed: **the measured mounting of the real robot, and a run of about 20 plans on it**. Before that: JVT8 against JVN8 with the Panda arm (48 pairs, below 1 CPU-hour), and a stronger lower bound, because plans are 2.2 relocations above the present one on average and nobody knows how much of this is real.
+The question that stood here, another arm and another shelf, is answered for the search. What is missing now cannot be computed: **the measured mounting of the real robot, and a run of about 20 plans on it**. The height control was added with 48 other pairs: clear with the Panda arm (0.74 of the time [0.56, 0.96]), not clear in the same shelf (0.94 [0.76, 1.15]) and under a low roof (0.92 [0.77, 1.11]). So the effect of the height needs a larger sample of scenes before it carries a paper. Also open: a stronger lower bound, because plans are 2.2 relocations above the present one on average and nobody knows how much of this is real.
 
 ## 9. Could it be a paper of its own?
 
-**As a benchmark and systems paper, close. As a methods paper, no**, because no single part is new ([contributions](../literature/p1b_contributions.md)). The strongest statement is about the effect of the height on what has to be moved. See the last section of the [final report](../reports/p1b_final_v1_report.md).
+**As a benchmark and systems paper, close. As a methods paper, no**, because no single part is new ([contributions](../literature/p1b_contributions.md)). The strongest statement is about the effect of the height, and that effect was smaller on a second set of scenes. See the last section of the [final report](../reports/p1b_final_v1_report.md).
 
 
 ## Log
@@ -110,4 +110,4 @@ The question that stood here, another arm and another shelf, is answered for the
 - **2026-12-27**, v4: matched software, planned test passed. Mechanism test refuted by its frozen rule.
 - **2026-12-27**, split from 1A. Finding on posture switches repeated on 32 recorded scenes, wording corrected from "IK" to "posture, mostly ended by contact with the shelf". Independent [review](../reports/HP4_R_review.md): omitted result with three relocations added, explanation of the failures withdrawn. The stop of stand-alone geometry written into the v4 protocol is lifted by the owner's decision.
 - **2026-12-27**, first assignment on this branch: library stopped (`p1b-table-v1`), failures explained, trajectories that tolerate millimetres supported and sequences for centimetres dropped (`p1b-margin-v1`). Details: [log](../p1b/LOG.md).
-- **2026-12-29 to 30**, final study [`p1b-final-v1`](../protocols/p1b_final_v1.md): default planner JD8, tests passed, held-out family shows where the older search is better.
+- **2026-12-29 to 30**, final study [`p1b-final-v1`](../protocols/p1b_final_v1.md): default planner JD8, tests passed, held-out family shows where the older search is better. Independent [review](../reports/P1B_FR_review.md): one test was not at equal time, one proposition false for JD8. Added: rivals that use all of the time (JD8 stays ahead, +5.4 [2.1, 9.2]) and the height control on other scenes (weaker there).

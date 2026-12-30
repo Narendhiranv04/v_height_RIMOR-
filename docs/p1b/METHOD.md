@@ -40,9 +40,9 @@ PLAN(scene, h, budget)
 | Search over arrangements: object and place decided together, lazy motions | arrangement-space search (Krontiris and Bekris; Wang, Miao, Bekris), LazySP | fixing sets, orders and places first fails on full shelves | +10.0 points solved [4.8, 15.8], 0.71 of the time (H1) |
 | κ as bound and order, with picks | relaxed plans with geometry (FFRob), minimum constraint removal (Hauser) | without the picks: −5 points, a third more time | JW8; proposition 8 |
 | Up to 8 relocations | none, a setting | 20 of 120 pairs are solved with the limit 8 and not with 5, in the same time | JV5: −16.7 points [9.6, 24.6] |
-| Geometry of the whole arm at the exact *h*, in the search | every planner with a model | at 0.55 m instead: −9.2 points, −18 on low shelves [8, 30] | JVN8 (H2) |
-| Restart with one relocation less and new samples | Richter, Thayer, Ruml 2010 | a first plan is often too long | 44 of 222 plans shorter, better than a second planner (H3a); proposition 13 |
-| Cut steps are asked again | PDDLStream, LazySP keep an optimistic estimate | the bound knows only the ways found so far | 16 of 221 shorter, 5 more solved, 1 lost (H3b). **Which** sets are asked has no proven effect (JDr8); proposition 14 |
+| Geometry of the whole arm at the exact *h*, in the search | every planner with a model | at 0.55 m instead: −9.2 points, −18 on low shelves [8, 30]; smaller on 48 other scenes | JVN8 (H2), addition 1 |
+| Restart with one relocation less and new samples | Richter, Thayer, Ruml 2010 | a first plan is often too long | 44 of 222 plans shorter than the first; better than other seeds, **not** better than a second planner with the same time (JXA8); proposition 13 |
+| Cut steps are asked again | PDDLStream, LazySP keep an optimistic estimate | the bound knows only the ways found so far | 16 of 221 shorter, 5 more solved, 1 lost (H3b); +5.4 [2.1, 9.2] against JXA8. **Which** sets are asked has no proven effect (JDr8); proposition 14 |
 
 **Command.**
 

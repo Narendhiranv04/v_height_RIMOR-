@@ -97,15 +97,18 @@ def seeds(rows, again):
 
 def changes(rows):
     """Between the two heights of a scene, and between two IK seeds at one height. A height without any smallest set (no motion, or no
-    way to free one) is counted on its own: it is no change of a number."""
+    way to free one) is counted on its own: it is no change of a number. Ways around objects are looked for with sets of up to ``MOST``,
+    so a larger size is only known to be larger and all of them are one class. A scene differs if it does with one of its IK seeds."""
     out = []
     for name, pairs in (("two heights", [(r["looks"][0][k], r["looks"][1][k]) for r in rows for k in (0, 1)]), ("two IK seeds at one height", [tuple(v) for r in rows for v in r["looks"]])):
-        size = lambda x: x["needed"]
+        size = lambda x: None if x["needed"] is None else min(x["needed"], MOST + 1)
+        scenes = lambda differ: len({r["scene"] for r, (a, b) in zip([r for r in rows for _ in (0, 1)], pairs) if size(a) is not None and size(b) is not None and differ(a, b)})
         both = [(a, b) for a, b in pairs if size(a) is not None and size(b) is not None]
         n = max(len(both), 1)
         out.append({"compared": name, "scenes": len(rows), "comparisons": len(pairs), "a_set_on_both_sides": len(both), "missing_on_one_side": sum((size(a) is None) != (size(b) is None) for a, b in pairs),
                     "missing_on_both_sides": sum(size(a) is None and size(b) is None for a, b in pairs), "size_differs": sum(size(a) != size(b) for a, b in both), "size_differs_pct": round(100 * sum(size(a) != size(b) for a, b in both) / n, 1),
-                    "mean_abs_difference": round(sum(abs(size(a) - size(b)) for a, b in both) / n, 2), "no_common_smallest_set": sum(not set(a["sets"]) & set(b["sets"]) for a, b in both)})
+                    "mean_abs_difference": round(sum(abs(size(a) - size(b)) for a, b in both) / n, 2), "no_common_smallest_set": sum(not set(a["sets"]) & set(b["sets"]) for a, b in both),
+                    "scenes_size_differs": scenes(lambda a, b: size(a) != size(b)), "scenes_no_common_smallest_set": scenes(lambda a, b: not set(a["sets"]) & set(b["sets"]))})
     return out
 
 
