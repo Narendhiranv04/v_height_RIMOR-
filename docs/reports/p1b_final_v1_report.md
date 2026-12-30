@@ -6,9 +6,11 @@ Project 1B, 2026-12-30. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_final
 
 **Default planner: JD8.** It searches over arrangements with the arm's geometry at the actual height, returns its first plan after 21 CPU s (mean, open pairs counted with the full time), and uses the rest of the 93.72 s to look for plans with fewer relocations. On 240 new crowded pairs (scene and height) it finds a verified plan in 226, and moves at most three objects in 136.
 
-- All four planned tests pass. **One of them, H3a, means less than it seems:** the rival did not use its time. Against a rival that does, the restart is not better.
-- **No part is a new idea by itself.** Using the rest of the time at all gives more than the one part that we added, and that part at least partly repairs an error of our own bound.
-- A search that assumes 0.55 m instead of the true height loses 9 points of solved pairs, and 18 points on low shelves [8, 30]. A second seed on the same scenes repeats this. **48 other scenes do not repeat it clearly**, so the size of the effect depends on the scenes.
+- **All four planned tests pass, but two of them were easier than they looked.** Two independent reviews found that my rivals wasted time. I built the strongest versions that the same parts allow and ran them on the same pairs. The answers below are against those.
+- **Searching over arrangements** solves 222 pairs, the older order "sets, orders, places" 203: +7.9 points [3.8, 12.5], in 0.74 of the time [0.67, 0.83]. The gain is on full shelves.
+- **At equal time** JD8 is ahead of the best simple rival by a small margin: +4.6 points better − worse [1.7, 7.9]. The plain restart is not; it is *behind* a second planner.
+- **The true height.** A search that assumes 0.55 m loses 9 points of solved pairs, and 18 points on low shelves [8, 30]. A second seed on the same scenes repeats this. **48 other scenes do not repeat it clearly**, so the size of the effect depends on the scenes.
+- **No part is a new idea by itself**, and the one that we added at least partly repairs an error of our own bound.
 
 ![Coverage and quality against time](p1b_final_v1/figures/over_time.png)
 
@@ -25,19 +27,24 @@ Scenes resampled, 98.75% intervals, time with verification.
 
 *Better − worse* counts pairs with fewer against pairs with more relocations at 93.72 s; no plan is the worst. With the endpoint of the earlier studies (plan found before 93.72 s, verification not charged) H1 is +9.6 and 0.65, H2 +8.3 and 0.64.
 
-**H3a was not a comparison at equal time.** The review found it. JX8 stops after 40 CPU s on average, JA8 after 88. If JA8 is stopped when JX8 has stopped, better − worse is −4.6 [−11.2, 2.1] (98.75%). So two rivals that use *all* of the time were added after the review, with their reading written down first ([addition 2](../protocols/p1b_final_v1.md), exploratory, 95%):
+### The same questions against stronger rivals
 
-| 240 pairs, 93.72 s for both | Solved | Better − worse (points) | |
-|---|---|---|---|
-| JA8 − JXA8 (JV8 until its first plan, then XL8 until the end) | 222 / 222 | −2.9 [−6.7, 0.4] | the restart is **not** better than a second planner |
-| **JD8 − JXA8** | 226 / 222 | **+5.4 [2.1, 9.2]** | JD8 stays the default |
-| JD8 − XA8 (XL8 that goes on until the end) | 226 / 199 | +15.8 [10.4, 21.7] | |
+Added after the reviews, each time with the reading written down before the runs ([additions 2 and 3](../protocols/p1b_final_v1.md)). Exploratory, 95% intervals.
 
-What counts is to go on at all. The two simple ways to do so are not told apart. Only with cut steps asked again is the present search ahead of the best simple rival, by a small margin: shorter in 10 pairs, longer in 1, 5 more solved and 1 lost.
+- *H1:* XL8 hands random sequences to the executor now and then, a rule of the older planner. None of 6,485 gave a plan. **XC8** is XL8 without them.
+- *H3a:* JX8 ends after 40 CPU s on average, JA8 after 88. **JXC8** is JV8 until its first plan or until it gives up, then XC8 to the end, with one relocation less.
+
+| 240 pairs | Solved | Difference (points) | Ratio of capped time | Better − worse (points) | Reading |
+|---|---|---|---|---|---|
+| **JV8 − XC8** | 222 / 203 | **+7.9 [3.8, 12.5]** | **0.74 [0.67, 0.83]** | +5.4 [−2.1, 12.9] | H1 stands, smaller |
+| **JD8 − JXC8** | 226 / 222 | +1.7 [0.0, 3.8] | 0.98 [0.93, 1.02] | **+4.6 [1.7, 7.9]** | JD8 stays the default |
+| JA8 − JXC8 | 222 / 222 | 0 | 1.01 | −3.8 [−7.5, −0.4] | the restart is worse than a second planner |
+
+JD8 against JXC8: 8 plans shorter, 1 longer, 5 more pairs solved, 1 lost. So what counts most is to go on at all, and asking cut steps again puts the present search ahead by little. With the first, weaker pair of rivals (JXA8, XA8) the results are the same in direction, table `equal_time`.
 
 **Second seed, 120 pairs:** H1 +11.7 [4.9, 19.5], H2 +7.5 [1.6, 14.5]. **60 pairs, 95%:** JA8 − JV8 +23.3 [13.3, 33.9], JD8 − JA8 +8.3 [1.7, 15.9].
 
-**What H1 does not say.** It compares two programs at 93.72 s. In all 26 pairs that only JV8 solves, XL8 ran out of time. XL8 also asks for slow postures of the target earlier, and hands the executor 28 plans per pair, of which 27 are refused. JV8's *first* plans are not shorter: where both solve, 17 are shorter and 27 longer than those of XL8, and with at most three relocations it solves 108 pairs against 120. It is ahead on full shelves (11–12 others: +18.3 points) and not measurably with 9–10 (+1.7 [−2.5, 5.8]).
+**What H1 does not say.** It compares two programs at 93.72 s: XC8 has not ended in the 21 pairs that only JV8 solves. XC8 also asks for slow postures of the target earlier. JV8's *first* plans are not shorter: where both solve, 21 are shorter and 27 longer than those of XC8, and with at most three relocations it solves 108 pairs against 120. It is ahead on full shelves (11–12 others: +14.2 points [6.7, 22.5]) and not measurably with 9–10 (+1.7 [−1.7, 5.0]). The second seed was run against XL8 only.
 
 ## Where the gains come from
 
@@ -53,7 +60,7 @@ What counts is to go on at all. The two simple ways to do so are not told apart.
 - **The credit rule fails.** JD8 is not better than the same method with random sets by the rule of the protocol (lower end must be above 0; it is 0.0). At an equal number of motion checks the difference is +2.5 [0.4, 5.0]. So the gain belongs to *asking cut steps again*, not to *which* sets are asked. The power for this test was low (about 0.3).
 - **The control is not a perfect twin.** JDr8 draws sets of the *largest* allowed size and does not ask whether they can leave. It finds more new ways (18 against 13 per pair) and rules out fewer steps (185 against 855). The result means *unresolved*, not "random sets do as well".
 - **The part repairs, at least partly, our own error.** JV8 cuts a step if the ways known so far are shut ([proposition 12](../p1b/THEORY.md)). In 7 of the 16 pairs in which JD8 is shorter than JA8, XL8, which has no such cut, had a plan as short.
-- **JD8 is not "JV8 and then more".** It asks cut steps again from its second pass on, also before it has a plan. So its first plan differs from that of JV8 in 6 of 240 pairs: 5 that JV8 leaves open, and one that JD8 loses. In three of the five JA8 had given up early, after six empty passes. Without these five pairs JD8 is still shorter than JA8 in 16 and longer in 1.
+- **JD8 is not "JV8 and then more".** It asks cut steps again from its second pass on, also before it has a plan. So its first plan differs from that of JV8 in 6 of 240 pairs: 5 that JV8 leaves open, and one that JD8 loses. In three of the five JA8 had given up early, after six empty passes. Where both solve, JD8 is shorter than JA8 in 16 pairs and longer in none.
 - **Correction to `p1b-joint-v1`.** There the picks in the bound "hardly mattered". Here they give 5 points and a quarter of the time.
 - **Other ways to use the time are weaker.** JV8 with up to six seeds improves 1 of 60 plans. Half of the time for five relocations and half for eight solves 108 of 120.
 
@@ -76,22 +83,24 @@ What counts is to go on at all. The two simple ways to do so are not told apart.
 - High shelves are hard for both: 47 of 60 at the true height, against 58 or 59 in the other bands. 9 of the 14 pairs that JD8 leaves open are above 0.63 m.
 - Near 0.55 m the two should agree, but the band reaches from 0.47 to 0.63 m. JVN8 is right only in its middle.
 
-**What the height changes in the problem itself.** For 60 scenes at their two heights, without planning, *for the sampled motions*: the smallest set of objects that has to leave has another **size** in 26 of 60 scenes, and there is no **common** smallest set in 30 of 60. Over all comparisons the sizes differ by 0.65 objects. Sets above six objects count as one class, because ways around were looked for with up to six. Another IK seed at the same height changes nothing in 120 of 120. The sampling is saturated here, so this shows that the difference is no noise, not 120 separate confirmations.
+**What the height changes in the problem itself.** For 60 scenes at their two heights, without planning, *for the sampled motions*: the smallest set of objects that has to leave has another **size** in 26 of 60 scenes, and there is no **common** smallest set in 30 of 60. Over all comparisons the sizes differ by 0.65 objects. Sets above six objects count as one class, because ways around were looked for with up to six. Another IK seed at the same height changes no size and leaves a common smallest set in 120 of 120. The sampling is saturated here, so this shows that the difference is no noise, not 120 separate confirmations.
 
 ## Transfer
 
 ![Transfer](p1b_final_v1/figures/transfer.png)
 
-| Condition | Pairs | JD8 | JV8 | XL8 | JV8 − XL8 solved (95%) | JD8 − JV8 better − worse (95%) |
-|---|---|---|---|---|---|---|
-| same shelf, new scenes | 48 | 44 | 44 | 40 | +8.3 [2.1, 16.7] | +18.8 [8.3, 31.3] |
-| inner height 0.35 instead of 0.60 m | 48 | 42 | 42 | 38 | +8.3 [2.1, 16.7] | +25.0 [12.5, 37.5] |
-| Panda arm with the gripper of the xArm7 | 48 | 44 | 44 | 37 | +14.6 [6.3, 25.0] | +16.7 [6.3, 27.1] |
-| held-out family of the upstream generator, 4 to 7 others | 96 | 96 | 96 | 96 | 0, **time 1.18 [1.07, 1.29]** | +13.5 [7.3, 19.8] |
-| 3 to 8 other objects | 48 | 48 | 48 | 47 | +2.1 [0.0, 6.3] | +6.3 [0.0, 14.6] |
+| Condition | Pairs | JD8 | JV8 | XC8 | JV8 − XC8 solved (95%) | … ratio of capped time | JD8 − JV8 better − worse (95%) |
+|---|---|---|---|---|---|---|---|
+| same shelf, new scenes | 48 | 44 | 44 | 41 | +6.3 [0.0, 14.6] | 0.80 [0.67, 0.95] | +18.8 [8.3, 31.3] |
+| inner height 0.35 instead of 0.60 m | 48 | 42 | 42 | 41 | +2.1 [0.0, 6.3] | 0.85 [0.73, 0.99] | +25.0 [12.5, 37.5] |
+| Panda arm with the gripper of the xArm7 | 48 | 44 | 44 | 41 | +6.3 [0.0, 14.6] | 0.83 [0.69, 1.01] | +16.7 [6.3, 27.1] |
+| held-out family of the upstream generator, 4 to 7 others | 96 | 96 | 96 | 96 | 0 | **1.19 [1.09, 1.30]** | +13.5 [7.3, 19.8] |
 
-- In solved pairs and time, the order of the methods stays with another inner height and another arm. For the *length* of the plans it does not show: JV8 − XL8, better minus worse, is 0.0 [−12.5, 12.5] with the low roof and +10.4 [−6.3, 25.0] with the Panda. The first three rows use the same 48 scenes, so they are not three independent confirmations.
-- **On the held-out family the older search is faster**, and its first plans are shorter in 8 pairs and never longer. These shelves hold only 4 to 7 other objects and everybody solves them. JD8 ends with shorter plans than XL8 in 5 pairs, longer in none, but needs the whole time for it.
+*3 to 8 other objects, 48 pairs: JD8 48, JV8 48, XL8 47.*
+
+- **Against the stronger rival the gain in solved pairs is not established in any transfer condition**: always in the same direction, but every interval begins at 0. In time it is, in two of three. Against XL8 as planned it was +8.3, +8.3 and +14.6 points, so much of that was the handicap of XL8. The first three rows use the same 48 scenes, so they are not three independent confirmations.
+- *Length of the plans:* JV8's first plans are longer than those of XC8 with the low roof (better − worse −14.6 [−27.1, −2.1]). JD8, which uses all of the time, is ahead of XC8's first plans in all three conditions.
+- **On the held-out family the older search is faster**, and its first plans are shorter in 8 pairs and never longer. These shelves hold only 4 to 7 other objects and everybody solves them. JD8 ends with shorter plans than XC8 in 5 pairs, longer in none, but needs the whole time for it.
 - **The effect of the height is less stable than the main study suggests** ([addition 1](../protocols/p1b_final_v1.md), exploratory, its reading was written before the runs). The search at the true height (JVT8) against the search at 0.55 m (JVN8), on the same 48 scenes:
 
   | | Solved | Ratio of capped time (95%) | Better − worse (95%) | Direction repeated? |
@@ -100,22 +109,22 @@ What counts is to go on at all. The two simple ways to do so are not told apart.
   | inner height 0.35 m | 40 / 38 | 0.92 [0.77, 1.11] | +4.2 [−10.4, 18.8] | **no** |
   | Panda arm | 43 / 37 | 0.74 [0.56, 0.96] | +27.1 [10.4, 43.8] | yes |
 
-  All ratios are below 1, but in the same shelf the effect is clearly smaller than on the 240 pairs (0.68). I have no explanation other than the scenes. All 288 pairs of this shelf together give +7.6 points [4.1, 11.5] and 0.72 of the time [0.65, 0.78]; this pools a planned with a later sample.
+  All ratios are below 1, but in the same shelf the effect on time and on solved pairs is clearly smaller than on the 240 pairs (the ratios differ by a factor of 1.37 [1.09, 1.72]). In *better − worse* it is not smaller (+12.5 against +15.0). I have no explanation other than the scenes. All 288 pairs of this shelf together give +7.6 points [4.1, 11.5] and 0.72 of the time [0.65, 0.78]; this pools a planned with a later sample.
 - The Panda is a second arm model. It keeps our gripper, because the grasps are defined for it. **It is not a second complete robot.**
 
 **A planner from outside.** [PDDLStream](https://github.com/caelan/pddlstream) as released, focused algorithm, on our motion routines: 15 of 60 crowded pairs against 56, 44 of 48 easy pairs against 48. Where both solve, its plans are never shorter. It gets the same motions, and the ways of the target around every smallest set of objects, but not our bound κ. In 41 of the 45 open pairs it ends before it proposes a plan. So what is measured is *our formulation* of the problem in PDDLStream, with one setting chosen on seven pairs, at this budget. It is no judgement of that system or of general planners.
 
 ## Costs and failures
 
-| 240 crowded pairs, mean per pair | JD8 | JA8 | JV8 | XL8 |
-|---|---|---|---|---|
-| first plan, capped (CPU s) | 20.6 | 21.2 | 21.2 | 30.1 |
-| whole run (CPU s, wall time is the same) | 88.9 | 88.2 | 19.7 | 30.2 |
-| of this: search / verification | 73.7 / 4.0 | 74.4 / 3.7 | 8.2 / 3.1 | 16.4 / 2.4 |
-| motion checks | 2,526 | 2,574 | 327 | 502 |
-| proposals / refused by the executor | 1.8 / 0.6 | 1.7 / 0.6 | 1.3 / 0.4 | 28 / 27 |
-| robot time of solved pairs (s) | 75 | 76 | 81 | 70 |
-| largest memory (MB) | 646 | 621 | 511 | 644 |
+| 240 crowded pairs, mean per pair | JD8 | JA8 | JXC8 | JV8 | XC8 |
+|---|---|---|---|---|---|
+| first plan, capped (CPU s) | 20.6 | 21.2 | 21.1 | 21.2 | 28.6 |
+| whole run (CPU s, wall time is the same) | 88.9 | 88.2 | 89.7 | 19.7 | 28.6 |
+| of this: search / verification | 73.7 / 4.0 | 74.4 / 3.7 | 75.4 / 3.8 | 8.2 / 3.1 | 18.4 / 2.5 |
+| motion checks | 2,526 | 2,574 | 906 | 327 | 516 |
+| proposals / refused by the executor | 1.8 / 0.6 | 1.7 / 0.6 | 1.7 / 0.5 | 1.3 / 0.4 | 1.2 / 0.4 |
+| robot time of solved pairs (s) | 75 | 76 | 75 | 81 | 71 |
+| largest memory (MB) | 646 | 621 | 589 | 511 | 434 |
 
 *Robot time is not comparable between columns with different solved pairs.* Where both solve, JD8's motions are 6.4 s shorter than JV8's.
 
@@ -136,17 +145,17 @@ Slow postures of the target from the start; slow postures everywhere from the st
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Searching over arrangements solves more crowded pairs, sooner, than fixing sets, orders and places | **confirmed** for 11–12 others; not on easier shelves | H1, second seed, two transfer conditions |
-| It gives shorter first plans | **refuted** | 27 longer, 17 shorter |
+| Searching over arrangements solves more crowded pairs, sooner, than fixing sets, orders and places | **confirmed** for 11–12 others; not on easier shelves | JV8 − XC8, H1, second seed (against XL8). In the transfer conditions the direction only |
+| It gives shorter first plans | **refuted** | against XC8 27 longer, 21 shorter |
 | The search gains from the true height | **confirmed** by the planned test, mostly on low shelves; its size varies between samples of scenes | H2, second seed; not clear on 48 other scenes, clear with the Panda |
 | The smallest set of objects that has to leave, for the sampled motions, depends on the height | exploratory | another size in 26 of 60 scenes, no common set in 30 |
 | Going on after the first plan gives shorter plans | **confirmed** | JA8 − JV8, H3a |
-| The restart is the best simple use of the time | **refuted** as stated: a second planner with the same time is as good or better. Better than other seeds and than splitting (exploratory) | JA8 − JXA8, tables `equal_time`, `repeat`, `parts` |
-| JD8 is better than the best simple rival at equal time | exploratory, reading fixed before the run | JD8 − JXA8 |
+| The restart is the best simple use of the time | **refuted**: a second planner with the same time is better. The restart is better than other seeds and than splitting (exploratory) | JA8 − JXC8, tables `strong`, `repeat`, `parts` |
+| JD8 is better than the best simple rival at equal time, by a small margin | exploratory, reading fixed before the runs | JD8 − JXC8, JD8 − JXA8 |
 | Asking cut steps again gives shorter plans | **confirmed** on crowded pairs; little on the held-out family (2 of 96) | H3b, second seed |
 | … because the plane says *which* sets matter | **unresolved**, no credit | JD8 − JDr8 |
-| The gain in solved pairs carries over to another inner height, and to the Panda arm with our gripper | supported, 48 pairs each | transfer |
-| It is always the best choice | **refuted** | held-out family: XL8 faster |
+| The gain in solved pairs carries over to another inner height, and to the Panda arm with our gripper | **not established** against XC8; same direction, less time in two of three conditions | transfer, 48 pairs each |
+| It is always the best choice | **refuted** | held-out family: the older search is faster |
 | Plans are optimal, or an open pair has none | **not claimed** | proposition 14 and its limits |
 
 ## Is it a methods paper?
@@ -158,10 +167,13 @@ Slow postures of the target from the start; slow postures everywhere from the st
 - The block with the second seed was ended from outside at 21:08 on 2026-12-29 (signal 15, cause unknown, it also hit jobs of another project). The runner continued with the 89 missing runs later. No finished run was lost or repeated.
 - Before the freeze some short tests shared a core with a paused diagnosis.
 - RV8 uses at most six runs. In 29 of 60 pairs these fill the time.
+- **Objects are put down less exactly than the search assumes:** 5.0 mm off the cell centre in the median, 77% of 979 more than the 3 mm that it allows, mostly backwards along the hand. Plans are valid all the same, because the executor works with the real places. It may cause refused plans; this was not tested. Modelling the shift is the first improvement that I would try.
 - One shelf, columns, side grasps from the front, 6 × 6 cells, each object moves once, simulation only. The checker's margin of 10 mm is not a statement about hardware.
-- The rows name the shipped copy of the code, not a commit. The link is the hash of the package, `337289e8158c7a68…`, which is that of the frozen commit `7e7588a`.
-- One group wrote methods, protocol and analysis. The [independent review](P1B_FR_review.md) recalculated the main numbers from the raw rows: they agree. It found that H3a was read too strongly, that proposition 13 is false for JD8, and eleven smaller faults. All are corrected here.
+- The rows name the shipped copy of the code, not a commit. The link is the hash of the package: `337289e8158c7a68…` for the planned blocks and addition 1 (commit `7e7588a`), `c85fac93992e37b6…` for XA8 and JXA8 (`c18df33`), `49357f4b55c729ba…` for XC8 and JXC8 (`d263055`). Later changes concern figures, tables and texts.
+- One group wrote methods, protocol and analysis. The [independent review](P1B_FR_review.md) recalculated the main numbers from the raw rows: they agree. It found that H3a was read too strongly, that proposition 13 is false for JD8, and eleven smaller faults. A [second one](P1B_FR2_review.md) checked the runs added since, replayed 12 difficult plans in the simulator without contact, and found the random sequences in XL8 and the shift of placed objects. XC8 and JXC8 were run after it and were not reviewed.
 
-**Cost.** @COST@
+**Cost.** 81.0 CPU h for this project and 0.4 h for Project 1A, together 81.4 of the 96 h allowed, failed and development runs, tests and replays on the server included. Host tests and the scripts of the reviewers ran on a laptop and were not metered, by estimate below 1 h. No GPU, at most three workers at a time on the server.
+
+**Tests of the final code.** Simulator suites 191 + 47, host suite 562 (87 need the simulator and are skipped there), all passed. The command line gives the plans of the study on 8 of 8 pairs, and all 8 replays are contact-free.
 
 **Run it.** See [the method page](../p1b/METHOD.md). Tables: `python -m vheight.p1b.final_result`, figures: `python -m vheight.p1b.final_figures`. Raw rows and scenes are private.

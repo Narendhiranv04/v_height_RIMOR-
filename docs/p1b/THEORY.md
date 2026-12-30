@@ -85,6 +85,8 @@ This is almost trivial. That the number of pieces is *small* is an observation f
 
 *M* is the set of motions that have been computed so far, for picks and for the target. All statements below are about *M* and the cells of the grid, never about the continuous problem.
 
+**Moved objects stand on the cell centre here, in the simulation they do not quite.** The search allows 3 mm around the centre. In the 226 plans of JD8 in the final study, 979 objects were put down 5.0 mm off the centre in the median, 77% of them more than 3 mm and one 27 mm. The shift is systematic, about 4 mm backwards along the hand (found by the review P1B-FR2). So propositions 8, 12 and 14 are statements about the *modelled* places. Objects that have not moved stand where the model says, and the lower bound of proposition 2 only uses those. Returned plans are not affected: the executor plans and checks from the real places.
+
 **Proposition 8 (closed sets bound the relocations that are left).** For arrangement *W* call *U* closed if some target motion in *M* is stopped only by objects of *U*, and *U* has an order in which every object has a pick in *M* that is stopped only by objects of *U* before it. Let κ(*W*) be the size of the smallest closed set. Every plan from *W* that uses motions of *M* has at least κ(*W*) relocations, whatever cells it uses and however often it moves an object.
 
 *Proof.* Let *U* be the objects that the plan moves at least once. At the first pick of an object *o* of *U*, everything that has not moved yet stands where it stands in *W*. The pick is free, so what stops it in *W* has moved before, and is in *U*. Ordering *U* by first picks gives the order. The last motion of the target is free, so what stops it in *W* has moved. So *U* is closed, and the plan has at least |*U*| relocations. ∎
@@ -134,7 +136,7 @@ This is almost trivial. That the number of pieces is *small* is an observation f
 1. for some target pick of *P* everything that stops it is in *U*, and *in the plane* the hand with the target gets from start to goal in the direction of this pick past everything but *U*,
 2. *U* can be ordered so that each object has a pick in *P* that is stopped only by objects before it.
 
-If no sufficient set has at most *r* objects, then no continuation from *W* with at most *r* relocations exists that uses picks of *P*, **whatever routes the arm could follow**, in the plane as it is modelled: with its gap of 6 mm and on its grid of 5 mm.
+If no sufficient set has at most *r* objects, then no continuation from *W* with at most *r* relocations exists that uses picks of *P*, **whatever routes the arm could follow**, in the plane as it is modelled: with its gap of 6 mm, on its grid of 5 mm, and with moved objects within 3 mm of their cell centre.
 
 *Proof.* Let *U* be the objects that a continuation still moves. By proposition 8 they can be ordered as in 2. The last carry of the target passes everything that did not move, so its hand route in the plane is free of all objects but *U*: 1 holds. Where *U* stands afterwards can only add obstacles. So *U* is sufficient, and |*U*| ≤ *r*. ∎
 

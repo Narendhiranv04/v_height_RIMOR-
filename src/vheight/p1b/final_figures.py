@@ -12,7 +12,7 @@ from .figures import apart
 
 # colour belongs to the method in every figure
 STYLE = {"JD8": ("JD8, also asks for new ways around", "#6a4ce2"), "JA8": ("JA8, restart with one relocation less", "#00917a"), "JV8": ("JV8, stops at the first plan", "#257de0"),
-         "XL8": ("XL8, sets then orders then places", "#f47230"), "JXA8": ("JXA8, JV8, then XL8 until the end", "#b23a8a"), "PS8": ("PS8, PDDLStream", "#7a5a00")}
+         "XC8": ("XC8, sets then orders then places", "#f47230"), "JXC8": ("JXC8, JV8 and then XC8", "#b23a8a"), "PS8": ("PS8, PDDLStream", "#7a5a00")}
 TRUE, FIXED = ("search at the true height", "#257de0"), ("search at 0.55 m", "#f47230")
 
 
@@ -99,7 +99,7 @@ def lengths(tables, out, plt):
 def transfer(tables, out, plt):
     """Solved pairs per condition. One panel per condition, the same methods."""
     rows = read(tables / "transfer.csv")
-    conditions, methods = list(dict.fromkeys(r["condition"] for r in rows)), [m for m in ("JD8", "JA8", "JV8", "XL8", "PS8") if any(r["method"] == m for r in rows)]
+    conditions, methods = list(dict.fromkeys(r["condition"] for r in rows)), [m for m in ("JD8", "JA8", "JV8", "XC8", "PS8") if any(r["method"] == m for r in rows)]
     fig, axis = plt.subplots(figsize=(10.0, 4.4))
     fig.subplots_adjust(left=.07, right=.985, top=.76, bottom=.20)
     for i, c in enumerate(conditions):

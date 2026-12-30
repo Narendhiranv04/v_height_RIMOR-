@@ -12,6 +12,9 @@ Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log se
 - **Corrected:** the picks in the bound do matter (+5 points), against the earlier ablation.
 - **Independent review P1B-FR.** All main numbers agree. H3a was not at equal time, proposition 13 is false for JD8 (small constructed case, now a test), several sentences too strong. [Review and handling](../reports/P1B_FR_review.md).
 - **After the review.** Two rivals that use all of the time: the restart is not better than a second planner, JD8 still is. The height control on 48 other scenes: clear with the Panda arm, not in the same shelf and not under the low roof.
+- **Second review P1B-FR2**, with 12 difficult plans replayed in the simulator: numbers and replays hold. Found: XL8 wastes time on random sequences, JXA8 gives up early, placed objects stand 5 mm off the cell centre and not within 3.
+- **Strongest rivals XC8 and JXC8.** Search over arrangements +7.9 points (was +10.0), JD8 at equal time +4.6 (was +5.4), the plain restart is worse than a second planner. In the transfer conditions the gain in solved pairs is not established.
+- **Final revision:** simulator suites 191 + 47 tests, host suite 562 (87 skipped), all passed. CPU: 81.4 of 96 h with Project 1A.
 
 ## 2026-12-28
 

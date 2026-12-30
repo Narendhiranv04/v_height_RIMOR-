@@ -33,8 +33,8 @@ Two corrections to the first reading of "19 of 20":
 
 | Claim | Evidence | Strength |
 |---|---|---|
-| **Final study, 240 new crowded pairs, all four planned tests passed** ([report](../reports/p1b_final_v1_report.md)): search over arrangements +10.0 points [4.8, 15.8] over the strongest simple rival, true height +9.2 [4.2, 15.0], restart +8.3 better − worse [1.7, 15.0] over a second planner that stops early (**not** over one that uses all of the time: −2.9 [−6.7, 0.4]), cut steps asked again +8.3 [3.3, 13.8] | same order in solved pairs with a lower inner height, and with a Panda arm that carries the gripper of the xArm7 (48 pairs each) | strong, planned; my own generator and rivals, except PDDLStream in my formulation |
-| On shelves with 4 to 7 other objects (held-out family) the older search is faster | time 1.18 [1.07, 1.29], everybody solves all 96 | planned track |
+| **Final study, 240 new crowded pairs, all four planned tests passed** ([report](../reports/p1b_final_v1_report.md)): search over arrangements +10.0 points [4.8, 15.8] over the older order (against its strongest version, built after the reviews: **+7.9 [3.8, 12.5]**), true height +9.2 [4.2, 15.0], restart +8.3 better − worse [1.7, 15.0] over a second planner that stops early (**not** over one that uses all of the time: −3.8 [−7.5, −0.4]; the default JD8 is ahead of that one, +4.6 [1.7, 7.9]), cut steps asked again +8.3 [3.3, 13.8] | With a lower inner height, and with a Panda arm that carries the gripper of the xArm7, the direction is the same, but the gain in solved pairs over the strongest version is not established (48 pairs each). **The effect of the true height was not clear on 48 other scenes of the same shelf** (0.94 of the time [0.76, 1.15]) | strong, planned; my own generator and rivals, except PDDLStream in my formulation |
+| On shelves with 4 to 7 other objects (held-out family) the older search is faster | time 1.19 [1.09, 1.30], everybody solves all 96 | planned track |
 | **Searching over arrangements with the closed-set bound solves more crowded scenes, in less time** | 143 against 123 of 150 new pairs, +13.3 points [5.3, 22.7], none lost, 0.55 of the time [0.42, 0.72] | strong, planned; scenes of my own generator |
 | About half of it is the search over arrangements | +6.0 points [2.0, 10.7] and 0.67 of the time against M7X with eight relocations and lazily drawn orders. That repaired M7X gains 7.3 [2.7, 12.7] itself. With five relocations the new search gives +2.0 [−1.3, 6.0] | exploratory controls, after the review |
 | … also against a published idea, in my adaptation | +16.7 points [7.3, 27.7] | planned |
@@ -55,8 +55,8 @@ Two corrections to the first reading of "19 of 20":
 1. **A trivial method may be enough.** Copying the smallest sets from the nearest of a few stored heights was 94 to 98% right, and better than an earlier reasoning over intervals (84 to 96%, 24 scenes), which missed postures between its samples. A map with so few pieces is easy to copy. Any interval method must beat this.
 2. **Faster geometry has little left to give.** Where M7S solves a crowded pair, guidance takes 4.2 of 14.5 s. If it cost nothing and the same pairs were solved, the capped mean would fall only from 26.9 to 23.3 s. A gain must come from the 52 pairs that fail. *Tested since: it is one pair.*
 3. **One query has one height.** Knowledge about other heights is worth nothing for it, unless it was computed beforehand or the height is uncertain.
-4. Baselines are my own. REAP and other published planners were not run.
-5. One arm, one shelf, columns of full height, unmeasured mounting, no hardware.
+4. Baselines are my own, except PDDLStream, and there the formulation is mine. REAP and other specialised planners were not run.
+5. The mechanism was studied with one arm in one shelf. The search was also tested with a lower inner height and a second arm model. Columns of full height, unmeasured mounting, no hardware.
 6. "Piecewise constant with few pieces" is almost trivial as a theorem. The number of pieces is an observation, not a law.
 
 ## 5. Hypotheses
@@ -68,14 +68,14 @@ Two corrections to the first reading of "19 of 20":
 | H3a | The same *trajectory* can be made to survive millimetres of height error, at no extra relocation | true, but a larger distance to the shelf did the same at no cost on 60 easy scenes (exploratory): **treated as a setting, not a contribution** |
 | H3b | Another *sequence* should be chosen to survive centimetres | **dropped** |
 | H4 | Intervals can be certified between sampled heights | open. A sufficient condition is written down ([theory](../p1b/THEORY.md)), the bound on the arm's motion that it needs was not computed. It also needs clearance, which this planner does not keep |
-| H5 | The structure holds for another arm with its elbow above the shelf | open |
+| H5 | The structure (postures switch, sets stay) holds for another arm with its elbow above the shelf | open. Only the *search* was tested with the Panda arm |
 | H6 | In the failing pairs the bottleneck is where to put objects, not which ones to move | **holds for 37 of 52** by the criterion of the protocol: at most five objects have to leave, so places and routes are what is missing. 21 of them have no slack. 15 are out of reach with the motions found. *Answered since:* moving an object twice adds little, more relocations of other objects open most of them |
 
 ## 6. The method now
 
 **[One page](../p1b/METHOD.md)**: search over arrangements at the actual height, bounded by the smallest set of objects that has to leave, first plan in about 20 CPU s, then plans with fewer relocations until the time is used up.
 
-**What the ablations say.** More than five relocations bring most of the coverage. The picks in the bound give 5 points (an earlier, smaller ablation had missed this). Going on after the first plan gives most of the quality, by a restart or by the older search alike. Asking cut steps again adds a little. Whether it matters which sets are asked is unresolved.
+**What the ablations say.** More than five relocations bring most of the coverage. The picks in the bound give 5 points (an earlier, smaller ablation had missed this). Going on after the first plan gives most of the quality. The older search uses that time better than a plain restart does. Asking cut steps again adds a little. Whether it matters which sets are asked is unresolved.
 
 **Dropped:** the motion library, sequences chosen for a range of heights, moving one object twice as a remedy, the check at the ends of the height tolerance, repeated seeds, slow postures from the start. For tolerance, plan with 5 to 9 mm more distance to the shelf (60 easy scenes, exploratory).
 
@@ -110,4 +110,4 @@ The question that stood here, another arm and another shelf, is answered for the
 - **2026-12-27**, v4: matched software, planned test passed. Mechanism test refuted by its frozen rule.
 - **2026-12-27**, split from 1A. Finding on posture switches repeated on 32 recorded scenes, wording corrected from "IK" to "posture, mostly ended by contact with the shelf". Independent [review](../reports/HP4_R_review.md): omitted result with three relocations added, explanation of the failures withdrawn. The stop of stand-alone geometry written into the v4 protocol is lifted by the owner's decision.
 - **2026-12-27**, first assignment on this branch: library stopped (`p1b-table-v1`), failures explained, trajectories that tolerate millimetres supported and sequences for centimetres dropped (`p1b-margin-v1`). Details: [log](../p1b/LOG.md).
-- **2026-12-29 to 30**, final study [`p1b-final-v1`](../protocols/p1b_final_v1.md): default planner JD8, tests passed, held-out family shows where the older search is better. Independent [review](../reports/P1B_FR_review.md): one test was not at equal time, one proposition false for JD8. Added: rivals that use all of the time (JD8 stays ahead, +5.4 [2.1, 9.2]) and the height control on other scenes (weaker there).
+- **2026-12-29 to 30**, final study [`p1b-final-v1`](../protocols/p1b_final_v1.md): default planner JD8, tests passed, held-out family shows where the older search is better. Two independent reviews ([first](../reports/P1B_FR_review.md), [second](../reports/P1B_FR2_review.md)): one test was not at equal time, the rivals wasted time, one proposition was false for JD8. Stronger rivals added: the results stand and are smaller. The height control on other scenes is weaker there.

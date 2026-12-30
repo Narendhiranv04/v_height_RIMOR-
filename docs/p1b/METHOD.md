@@ -29,7 +29,7 @@ PLAN(scene, h, budget)
 
 **κ(arrangement)** is the size of the smallest set of objects that contains everything in the way of one known target motion *and* can be picked empty one after another. For known motions it never exceeds the relocations that are left (proposition 8). It is computed from the distance of the whole arm to every cell, stored once per motion, so another arrangement costs a comparison and no collision check.
 
-**What always holds.** (1) Every returned plan was executed and checked twice at the exact *h*. (2) Later plans have strictly fewer relocations, a plan is never lost (proposition 13). (3) A step that was put off is called *ruled out* only if the plane, as modelled, rules it out for the sampled picks (proposition 14). **What does not hold:** completeness, optimality, infeasibility. Steps are also dropped for the round by the bound over the known ways, by failed samples and by the executor. The number of relocations is an upper bound.
+**What always holds.** (1) Every returned plan was executed and checked twice at the exact *h*. (2) Later plans have strictly fewer relocations, a plan is never lost (proposition 13). (3) A step that was put off is called *ruled out* only if the plane, as modelled, rules it out for the sampled picks (proposition 14). **What does not hold:** completeness, optimality, infeasibility. Steps are also dropped for the round by the bound over the known ways, by failed samples and by the executor. The search takes moved objects to stand within 3 mm of the cell centre. Really it is 5 mm in the median, so κ and the plane are statements about the model. The executor uses the real places. The number of relocations is an upper bound.
 
 **When it ends.** At the budget, or as soon as the plane alone shows that no plan has fewer relocations at any height (proposition 2). In the study this early end was switched off, so that all methods used the same time.
 
@@ -37,12 +37,12 @@ PLAN(scene, h, budget)
 
 | Part that was kept | Closest prior work | Why it is needed | Evidence |
 |---|---|---|---|
-| Search over arrangements: object and place decided together, lazy motions | arrangement-space search (Krontiris and Bekris; Wang, Miao, Bekris), LazySP | fixing sets, orders and places first fails on full shelves | +10.0 points solved [4.8, 15.8], 0.71 of the time (H1) |
+| Search over arrangements: object and place decided together, lazy motions | arrangement-space search (Krontiris and Bekris; Wang, Miao, Bekris), LazySP | fixing sets, orders and places first fails on full shelves | +7.9 points solved [3.8, 12.5], 0.74 of the time, against the strongest version of that order (XC8); planned test against XL8 +10.0 (H1) |
 | κ as bound and order, with picks | relaxed plans with geometry (FFRob), minimum constraint removal (Hauser) | without the picks: −5 points, a third more time | JW8; proposition 8 |
 | Up to 8 relocations | none, a setting | 20 of 120 pairs are solved with the limit 8 and not with 5, in the same time | JV5: −16.7 points [9.6, 24.6] |
 | Geometry of the whole arm at the exact *h*, in the search | every planner with a model | at 0.55 m instead: −9.2 points, −18 on low shelves [8, 30]; smaller on 48 other scenes | JVN8 (H2), addition 1 |
-| Restart with one relocation less and new samples | Richter, Thayer, Ruml 2010 | a first plan is often too long | 44 of 222 plans shorter than the first; better than other seeds, **not** better than a second planner with the same time (JXA8); proposition 13 |
-| Cut steps are asked again | PDDLStream, LazySP keep an optimistic estimate | the bound knows only the ways found so far | 16 of 221 shorter, 5 more solved, 1 lost (H3b); +5.4 [2.1, 9.2] against JXA8. **Which** sets are asked has no proven effect (JDr8); proposition 14 |
+| Restart with one relocation less and new samples | Richter, Thayer, Ruml 2010 | a first plan is often too long | 44 of 222 plans shorter than the first; better than other seeds, *worse* than a second planner with the same time (JXC8: −3.8 [−7.5, −0.4]). It is kept because the next part needs it; proposition 13 |
+| Cut steps are asked again | PDDLStream, LazySP keep an optimistic estimate | the bound knows only the ways found so far | 16 of 221 shorter, 5 more solved, 1 lost (H3b). With it the whole is ahead of JXC8, +4.6 [1.7, 7.9]. **Which** sets are asked has no proven effect (JDr8); proposition 14 |
 
 **Command.**
 

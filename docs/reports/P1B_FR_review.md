@@ -8,7 +8,7 @@
 
 | | Finding | Handling |
 |---|---|---|
-| 1 | **H3a was no comparison at equal time.** JX8 stopped after 40.4 CPU s on average, JA8 after 88.2. If JA8 is stopped when JX8 has stopped, better − worse is −4.6 [−11.2, 2.1] | Text corrected. JXA8 and XA8, which use all of the time, were written, their reading fixed, and run on the same 240 pairs: JA8 − JXA8 −2.9 [−6.7, 0.4], so the claim about the restart was withdrawn. JD8 − JXA8 +5.4 [2.1, 9.2], so the default stays |
+| 1 | **H3a was no comparison at equal time.** JX8 stopped after 40.4 CPU s on average, JA8 after 88.2. If JA8 is stopped when JX8 has stopped, better − worse is −4.6 [−11.2, 2.1] | Text corrected. JXA8 and XA8, which use all of the time, were written, their reading fixed, and run on the same 240 pairs: JA8 − JXA8 −2.9 [−6.7, 0.4], so the claim about the restart was withdrawn. JD8 − JXA8 +5.4 [2.1, 9.2], so the default stays. The [second review](P1B_FR2_review.md) found these rivals still handicapped; stronger ones followed, with the same outcome |
 | 2 | **Proposition 13 is false for JD8.** It asks cut steps again also before the first plan. 6 of 240 first plans differ from those of JV8, one pair is lost. A small constructed case gives 3 relocations instead of 0 without any time limit | [Theory](../p1b/THEORY.md) corrected: the proposition holds for JA8. The case is a permanent test. Protocol, method page and report corrected |
 | 3 | The method page said that steps are given up only if the plane rules them out. They are also dropped by the bound over known ways, by failed samples and by the executor. Proposition 14 itself could not be broken in 13,832 answers | Method page and pseudocode corrected, 6 mm gap and 5 mm grid named in the theory |
 | 4 | The text on PDDLStream was unfair: it does get ways around blocking sets, it lacks the bound. 41 of 45 open pairs ended before a first proposal | Rewritten. No statement about general planners is left |
@@ -45,4 +45,4 @@
 
 Small differences at the ends of intervals are bootstrap noise.
 
-The changes after the review, with the runs of additions 1 and 2, were not reviewed again by this agent.
+The changes after this review, with additions 1 and 2, were checked by a [second one](P1B_FR2_review.md).
