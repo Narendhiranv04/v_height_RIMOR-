@@ -90,7 +90,19 @@ A reading that fits: if the search is too bold, the executor refuses, and the se
 
 ## Replays
 
-REPLAYS
+Eight stored plans of the study, executed again in a new simulation with the final code. All reproduce their verdict with a deviation of 0.
+
+| | Height | Search | Relocations |
+|---|---|---|---|
+| easy (2) | 0.35, 0.68 m | true height | 0, 3 |
+| difficult (2) | 0.67, 0.65 m | true height | 8, 8 |
+| rescued, no plan with 0.55 m (2) | 0.17, 0.29 m | true height | 2, 7 |
+| lost, no plan with the true height (1) | 0.19 m | 0.55 m | 5 |
+| 0.55 m has the shorter plan (1) | 0.50 m | 0.55 m | 4 |
+
+*Negative controls:* the same joints at a shelf 3 cm higher or lower are refused in 8 of 8 (the grasp is wrong). Plans with one relocation left out are refused in 37 of 37, mostly because the next motion does not start where the arm is, so this second control says little about contacts.
+
+*The command as a user runs it,* final code, three of these pairs: 8, 2 and 5 relocations, all replayed. The last one is the **lost pair**: JD8 as it is used solves it after 16 s. It was lost by JDT8's own random starts.
 
 ## Cost
 
