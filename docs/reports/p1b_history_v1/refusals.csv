@@ -1,0 +1,5 @@
+group,pairs,solved,proposals,refused,target_step,only_unmoved,with_moved,nobody_named,repeats_one,stages
+missed,14,0,31,31,30,1,0,30,0,contact:30 free_move:1
+refused,12,12,77,60,29,20,35,5,9,free_move:46 carry_route:9 carry:3 contact:2
+matched,20,20,37,9,7,2,4,3,1,free_move:5 contact:3 carry_route:1
+ordinary,10,10,12,0,0,0,0,0,0,

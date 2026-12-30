@@ -25,7 +25,7 @@ class Guidance(unittest.TestCase):
         plan.parts()
         warm()
         names = sorted(p.stem for p in Path(ROOTS).glob("*.json"))
-        cls.view = min((view_of(ROOTS, n) for n in names[:40]), key=lambda v: (abs(len(v["objects"]) - 7), v["root_id"]))   # some work, and plans within seconds
+        cls.view = min((view_of(ROOTS, n) for n in names[:40]), key=lambda v: abs(len(v["objects"]) - 7))    # some work, and plans within seconds
 
     def asked(self, what, h, most=6):
         """The first proposals of the search, all refused, and the layers it was built with."""
@@ -52,6 +52,8 @@ class Guidance(unittest.TestCase):
         now = getattr(stream, "now", stream)
         self.assertIsNot(now.fields, layer.fields)
         self.assertIsNot(now.fields.layer.env, layer.env)
+        self.assertEqual(now.fields.layer.ik_seed, layer.ik_seed + 500)            # agreement by equal samples would look like an effect of the height
+        self.assertEqual(use.empty_passes, float("inf"))
         self.assertEqual((layer.h, layer.fields.layer.h), (h, h))
         self.assertEqual(sum(map(len, layer.fields._picks.values())), 0)       # nothing was computed in the executor's layer
         return out, now.fields.layer.h

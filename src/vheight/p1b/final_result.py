@@ -204,13 +204,20 @@ def _dig(d, keys):
 # --------------------------------------------------------------------------------------- input
 
 
+def lines(path):
+    with Path(path).open() as handle:
+        yield from handle
+
+
 def load(files):
     """{(root, h): {name: row}}. The name is the method, with the seed behind it if it is not 0."""
     pairs = {}
     for f in files:
-        for line in Path(f).open():
+        for line in lines(f):
             r = json.loads(line)
             if "solved" in r:
+                for k, v in (("incumbents", []), ("candidates", []), ("counters", {}), ("cpu_s", r.get("process_cpu_s") or 0.)):
+                    r.setdefault(k, v)                     # a crash has none of them: it counts as no plan
                 name = r["method"] + (f"/{r['seed']}" if r["seed"] else "")
                 if name in pairs.setdefault((r["root_id"], r["h"]), {}):
                     raise ValueError(f"Two rows of {name} for one pair")

@@ -281,7 +281,7 @@ def solve(view, h, budget_s=93.72, seed=0, method="M4", *, record=None, max_move
             if item is None:
                 empty, after = empty + 1, after + bool(best)
                 stop = ("shorter_passes_over" if after >= PASSES_AFTER else None) if best else \
-                    "stream_empty" if empty >= EMPTY_PASSES else None
+                    "stream_empty" if empty >= getattr(use, "empty_passes", EMPTY_PASSES) else None
                 if method in (*FIELDS, *LEARNED) and not best and not stop and stream.passes == 1 and use.fewest(view, max_moves) > max_moves:
                     stop = "proved_none"
                 continue

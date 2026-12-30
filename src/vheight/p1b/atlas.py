@@ -152,7 +152,7 @@ def main(argv=None):
     if a.cmd == "frozen":
         for scene in [json.loads(line) for line in a.pairs.open()][:a.count][k::n]:
             view = query_view(json.loads((a.roots / f"{scene['root_id']}.json").read_text()))
-            row = {"scene": scene["root_id"], "objects": scene["n_objects"], "at": scene["heights"], "looks": [[look(view, h, IK_SEED + d) for d in a.seeds] for h in ([] if a.only_nominal else scene["heights"])]}
+            row = {"scene": scene["root_id"], "seeds": a.seeds, "objects": scene["n_objects"], "at": scene["heights"], "looks": [[look(view, h, IK_SEED + d) for d in a.seeds] for h in ([] if a.only_nominal else scene["heights"])]}
             if a.nominal or a.only_nominal:
                 row["nominal"] = [look(view, NOMINAL, IK_SEED + d) for d in a.seeds]
             with a.out.open("a") as handle:

@@ -1,0 +1,15 @@
+variant,group,pairs,solved,solved_jd8,better,same,worse,gained_plans,lost_plans
+S1,missed,14,2,0,2,12,0,2,0
+S1,refused,12,8,12,2,4,6,0,4
+S2,missed,14,0,0,0,14,0,0,0
+S2,refused,12,12,12,2,10,0,0,0
+S2m,missed,14,0,0,0,14,0,0,0
+S2m,refused,12,12,12,1,10,1,0,0
+S3,missed,14,0,0,0,14,0,0,0
+S3,refused,12,11,12,3,8,1,0,1
+S4,missed,14,0,0,0,14,0,0,0
+S4,refused,12,12,12,2,10,0,0,0
+H,missed,14,0,0,0,14,0,0,0
+H,refused,12,12,12,2,10,0,0,0
+"JD8, seed 1",missed,0,0,0,0,0,0,0,0
+"JD8, seed 1",refused,12,12,12,6,6,0,0,0

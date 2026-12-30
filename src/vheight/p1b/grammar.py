@@ -46,6 +46,7 @@ VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1
 ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA", "JXC", "JDT", "JDN", "JXT", "JXN")
 FINE = ("JF", "JFR")
 SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X", "XA": "M7X", "XC": "M7X"}
+GUIDANCE = ("JDT", "JDN", "JXT", "JXN")              # samples of their own in the search, and they do not give up before the time is over
 _AT = lambda h: h, lambda h: heights.NOMINAL
 APART = {"JVT": _AT[0], "JVN": _AT[1], "JDT": _AT[0], "JDN": _AT[1], "JXT": _AT[0], "JXN": _AT[1]}      # height of the geometry in a layer of its own
 LIMITED = tuple(m + str(k) for m in ("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS) for k in (5, 6, 7, 8))
@@ -233,6 +234,8 @@ def parts(what, prove=False):
             use.Clock, search = FamilyClock, PDDLStream
         if what in ANYTIME and not prove:
             use.fewest = lambda *_: 0
+        if what in GUIDANCE:
+            use.empty_passes = float("inf")
 
         def relay(view, fields, seed, max_moves, rounds, **options):
             return Relay(Joint(view, fields, seed, Grammar(max_moves, vacated, repeats)), lambda: second(view, fields, seed, max_moves, **options), rounds)
@@ -249,7 +252,7 @@ def parts(what, prove=False):
                 if what == "JP":
                     fields.chains.patient = True
                 return made
-            layer = use.Planned(view, APART[what](fields.layer.h), fields.layer.clock, fields.layer.ik_seed, True)
+            layer = use.Planned(view, APART[what](fields.layer.h), fields.layer.clock, fields.layer.ik_seed + (500 if what in GUIDANCE else 0), True)
             use.tune(layer.env)
             layer.smoothing, layer.footprint_first = fields.layer.smoothing, fields.layer.footprint_first
             layer.fields = use.Fields(view, layer)

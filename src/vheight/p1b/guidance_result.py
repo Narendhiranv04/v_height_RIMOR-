@@ -14,12 +14,17 @@ import numpy as np
 
 from . import link
 from .atlas import MOST
-from .final_result import BUDGET, Sample, best, compare, describe, groups, load, plan_at, stored_trace
+from .final_result import BANDS, BUDGET, Sample, best, compare, describe, groups, load, plan_at, stored_trace
 
 ARMS = ("JDT8", "JDN8", "JXT8", "JXN8")
 CONTRASTS = (("JDT8", "JDN8"), ("JXT8", "JXN8"), ("JDT8", "JXT8"), ("JDN8", "JXN8"))
 TIMES, USEFUL, MARGIN, NONE = (10, 20, 40, 60, BUDGET), 5., -2.5, 99
 number = lambda row, t=BUDGET: NONE if best(row, t) is None else best(row, t)
+
+
+def own(look):
+    """Which of the looks has IK starts that no planner used: seed +5."""
+    return look.get("seeds", [0, 5]).index(5)
 
 
 def scores(sample, new, old, t=BUDGET):
@@ -67,7 +72,7 @@ def sets_and_relocations(looks, pairs, method=None):
     """M1: change of the smallest set and of the fewest relocations between the two heights of a scene. ``method`` None: best of all arms."""
     found, left = [], Counter()
     for x in looks:
-        a, b = (v[0] for v in x["looks"])
+        a, b = (v[own(x)] for v in x["looks"])
         rows = [pairs.get((x["scene"], h)) for h in x["at"]]
         if None in rows:
             left["not run"] += 1
@@ -82,27 +87,44 @@ def sets_and_relocations(looks, pairs, method=None):
     return {"method": method or "best of all arms", **link.summary(found), "left_out": " ".join(f"{k}:{n}" for k, n in left.items())}
 
 
-def misled(looks, pairs, new="JDT8", old="JDN8", draws=10000, seed=0):
+def misled(looks, pairs, new="JDT8", old="JDN8", draws=10000, seed=0, away=False):
     """M2: does the true height help more where no smallest set at 0.55 m is one at the true height? A pair without a set at one of the
-    two heights belongs to the misled ones if the other has a set, and is left out if none has."""
+    two heights belongs to the misled ones if the other has a set, and is left out if none has. ``away``: only pairs outside 0.47-0.63 m.
+    ``within``: the same difference inside each band of heights and density, because both the sets and the benefit may just grow with the
+    distance from 0.55 m or with the number of objects. Cells are weighted by n1 n0 / (n1 + n0); a cell with one group has no say."""
     rows, left = [], 0
     for x in looks:
         for h, v in zip(x["at"], x["looks"]):
-            r, true, usual = pairs.get((x["scene"], h)), v[0], x["nominal"][0]
+            if away and .47 <= h < .63:
+                continue
+            r, true, usual = pairs.get((x["scene"], h)), v[own(x)], x["nominal"][own(x)]
             if r is None or true["needed"] is None and usual["needed"] is None:
                 left += 1
                 continue
-            a, b = number(r[new]), number(r[old])
-            rows.append((x["scene"], not set(true["sets"]) & set(usual["sets"]), int(np.sign(b - a))))
+            cell = next(i for i, (_, lo, hi) in enumerate(BANDS) if lo <= h < hi) * 2 + (r[new]["n_objects"] > 10)
+            rows.append((x["scene"], not set(true["sets"]) & set(usual["sets"]), int(np.sign(number(r[old]) - number(r[new]))), cell))
     names = np.unique([r[0] for r in rows], return_inverse=True)[1]
-    bad, s, rng = np.array([r[1] for r in rows]), np.array([r[2] for r in rows], float), np.random.default_rng(seed)
+    bad, s, cell = np.array([r[1] for r in rows]), np.array([r[2] for r in rows], float), np.array([r[3] for r in rows])
+    rng = np.random.default_rng(seed)
     w = np.stack([np.bincount(rng.integers(0, names.max() + 1, names.max() + 1), minlength=names.max() + 1) for _ in range(draws)])[:, names].astype(float)
-    mean = lambda w, m: 100 * (w * s * m).sum(-1) / np.maximum((w * m).sum(-1), 1e-9)
-    one = np.ones(len(s))
-    low, high = np.percentile(mean(w, bad) - mean(w, ~bad), [2.5, 97.5])
+    one = np.ones((1, len(s)))
+
+    def gap(w, m=True):
+        n1, n0 = (w * (bad & m)).sum(1), (w * (~bad & m)).sum(1)
+        with np.errstate(all="ignore"):
+            return 100 * ((w * s * (bad & m)).sum(1) / n1 - (w * s * (~bad & m)).sum(1) / n0), np.where((n1 > 0) & (n0 > 0), n1 * n0 / np.maximum(n1 + n0, 1), 0)
+
+    def within(w):
+        parts = [gap(w, cell == c) for c in sorted(set(cell))]
+        total = sum(k for _, k in parts)
+        return sum(np.where(k > 0, np.nan_to_num(g), 0) * k for g, k in parts) / np.where(total > 0, total, np.nan)
+
     part = lambda m: {"pairs": int(m.sum()), "better": int((s[m] > 0).sum()), "worse": int((s[m] < 0).sum())}
-    return {"new": new, "old": old, **{f"other_sets_{k}": v for k, v in part(bad).items()}, **{f"common_set_{k}": v for k, v in part(~bad).items()}, "left_out": left,
-            "other_sets_points": round(float(mean(one, bad)), 1), "common_set_points": round(float(mean(one, ~bad)), 1), "difference": round(float(mean(one, bad) - mean(one, ~bad)), 1), "low": round(float(low), 1), "high": round(float(high), 1)}
+    out = {"new": new, "old": old, "heights": "outside 0.47-0.63 m" if away else "all", **{f"other_sets_{k}": v for k, v in part(bad).items()}, **{f"common_set_{k}": v for k, v in part(~bad).items()}, "left_out": left}
+    for name, f in (("difference", lambda w: gap(w)[0]), ("within", within)):
+        low, high = np.nanpercentile(f(w), [2.5, 97.5]) if bad.any() and not bad.all() else (np.nan, np.nan)
+        out |= {k: None if np.isnan(v) else round(float(v), 1) for k, v in ((name, f(one)[0]), (name + "_low", low), (name + "_high", high))}
+    return out
 
 
 def main(argv=None):
@@ -132,7 +154,7 @@ def main(argv=None):
     write(a.out / "summary.csv", [describe([pairs[k][m] for k in v], m, g) for g, v in split.items() for m in ARMS])
     write(a.out / "by_group.csv", [{"group": g, **compare(Sample(pairs, v), *c)} for g, v in split.items() if g != "all" for c in CONTRASTS[:2]])
     rows = [pairs[k][m] for k in keys for m in ARMS]
-    print("traces", Counter(stored_trace(r) for r in rows), "| stop", Counter(r["stop_reason"] for r in rows), "| replays that failed", sum(r["counters"].get("replay_failed", 0) for r in rows), "| CPU h", round(sum(r["cpu_s"] for r in rows) / 3600, 2))
+    print("traces", Counter(stored_trace(r) for r in rows), "| stop", Counter(r["stop_reason"] for r in rows), "| replays that failed", sum(r["counters"].get("replay_rejected", 0) for r in rows), "| CPU h", round(sum(r["cpu_s"] for r in rows) / 3600, 2))
     if a.easy:
         more = load(a.easy)
         k2 = [k for k, p in more.items() if set(ARMS) <= set(p)]
@@ -141,7 +163,7 @@ def main(argv=None):
     if a.looks:
         looks = [json.loads(line) for f in a.looks for line in open(f)]
         m1 = [sets_and_relocations(looks, {k: pairs[k] for k in keys}, m) for m in (None, *ARMS)]
-        m2 = [misled(looks, {k: pairs[k] for k in keys}, *c) for c in CONTRASTS[:2]]
+        m2 = [misled(looks, {k: pairs[k] for k in keys}, *c, away=away) for away in (False, True) for c in CONTRASTS[:3]]     # JDT8 against JXT8: both know the height
         for line in (m1[0], *m2):
             print(line)
         write(a.out / "sets_and_relocations.csv", m1)
