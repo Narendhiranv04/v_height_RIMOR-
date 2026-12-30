@@ -353,6 +353,19 @@ class ExecutorTests(unittest.TestCase):
         report = executor.attempt([])
         self.assertEqual((report["solved"], report["stage"], report["needs"]), (False, "contact", "exec"))
 
+    def test_an_old_entry_does_not_drop_a_state_that_was_made_again(self):
+        """The queue of kept states names a step twice after its prefix was redone. Dropping the older entry must leave the newer state."""
+        executor, _, _ = self.executor(Rules(["o02"]))
+        limit, plan.MAX_STATES = plan.MAX_STATES, 1
+        try:
+            executor.attempt([("o00", [5, 5])])
+            edge = executor.edges[executor.root.key, "o00", (5, 5)]
+            edge.child = None                                       # what the executor does when it redoes a prefix
+            self.assertEqual(executor.attempt([("o00", [5, 5])])["depth"], 1)
+            self.assertIsNotNone(edge.child)
+        finally:
+            plan.MAX_STATES = limit
+
     def test_deterministic_failure_asks_for_ik(self):
         executor, layer, _ = self.executor(Rules(["o00"]))
         calls = []

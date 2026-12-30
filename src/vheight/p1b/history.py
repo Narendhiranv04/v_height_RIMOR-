@@ -208,8 +208,7 @@ class Measured(plan.Executor):
             record = self.run.do(made)
             self.counters["executions"] += 1
             if record["ok"] and record["contact_free"] and np.linalg.norm(off()) < np.linalg.norm(before):
-                edge.child = plan.State(self.run, edge, first.used)
-                self.live.append(edge)
+                self.keep(edge, first.used)
                 self.counters["corrected"] = self.counters.get("corrected", 0) + 1
         return None
 

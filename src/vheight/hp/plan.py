@@ -154,10 +154,7 @@ class Executor:
             used = plan["grasp_id"], plan["branch"]
             self.counters["executions"] += 1
             if record["ok"] and record["contact_free"]:
-                edge.child = State(self.run, edge, used)
-                self.live.append(edge)
-                if len(self.live) > MAX_STATES:
-                    self.live.popleft().child = None
+                self.keep(edge, used)
                 return None
             self.counters["executions_with_contact" if record["ok"] else "executions_failed"] += 1
             edge.avoid.add(used)
@@ -165,6 +162,16 @@ class Executor:
                         "kind": "contact" if record["ok"] else record["status"].split(":")[0],
                         "objects": record.get("displaced", [])})
         return ran
+
+    def keep(self, edge, used):
+        """The present state becomes the result of ``edge``. Only the newest ``MAX_STATES`` are kept. A step can be in the queue twice, if
+        its prefix was redone: an old entry must not drop the new state (it did until 2026-12-31, and ended one run with an error)."""
+        edge.child = State(self.run, edge, used)
+        self.live.append((edge, edge.child))
+        if len(self.live) > MAX_STATES:
+            old, child = self.live.popleft()
+            if old.child is child:
+                old.child = None
 
     def _hinted(self, name, cell, seed, edge):
         plan, failures = self.layer.plan(name, cell, self.hint, seed=seed, avoid=frozenset(edge.avoid))

@@ -216,7 +216,7 @@ def load(files):
         for line in lines(f):
             r = json.loads(line)
             if "solved" in r:
-                for k, v in (("incumbents", []), ("candidates", []), ("counters", {}), ("cpu_s", r.get("process_cpu_s") or 0.)):
+                for k, v in (("method", r.get("what")), ("incumbents", []), ("candidates", []), ("counters", {}), ("cpu_s", r.get("process_cpu_s") or 0.)):
                     r.setdefault(k, v)                     # a crash has none of them: it counts as no plan
                 name = r["method"] + (f"/{r['seed']}" if r["seed"] else "")
                 if name in pairs.setdefault((r["root_id"], r["h"]), {}):

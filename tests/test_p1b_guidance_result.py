@@ -50,7 +50,7 @@ class Crash(unittest.TestCase):
     def test_a_crash_is_no_plan(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "rows.jsonl"
-            f.write_text(json.dumps({"root_id": "a", "h": .2, "method": "JDT8", "seed": 0, "n_objects": 9, "solved": False, "stop_reason": "WORKER_EXIT", "process_cpu_s": None}) + "\n" + "".join(json.dumps({"root_id": "a", "h": .2, **row(2, method=m)} | {"solved": True}) + "\n" for m in g.ARMS[1:]))
+            f.write_text(json.dumps({"root_id": "a", "h": .2, "what": "JDT8", "seed": 0, "n_objects": 9, "solved": False, "stop_reason": "WORKER_EXIT", "process_cpu_s": None}) + "\n" + "".join(json.dumps({"root_id": "a", "h": .2, **row(2, method=m)} | {"solved": True}) + "\n" for m in g.ARMS[1:]))
             pairs = load([f])
         self.assertEqual(list(g.scores(Sample(pairs, pairs, draws=10), "JDT8", "JDN8")), [-1])
 
