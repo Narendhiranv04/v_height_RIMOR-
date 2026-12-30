@@ -21,4 +21,8 @@
 
 *Not checked by the reviewer:* the contact model of the simulator, our negative controls, the command line, costs, literature, novelty of the scenes, the test suites, the first tables of the history pilot.
 
-*For the record:* findings 1, 2, 3, 5 and 7 were checked again by the lead from the raw rows before they were used. The regression and the split of finding 4 are the reviewer's numbers alone.
+*For the record:* findings 1, 2, 3, 5 and 7 were checked again by the lead from the raw rows before they were used. The regression and the split of finding 4 were computed by the reviewers only.
+
+## Re-check of the corrections, P1B-GR2
+
+Another fresh thread, same model, own code. All numbers above confirmed, the regression as 33.7 [12.8, 52.6], the split as +50.5 [17, 79] and +13.1 [−5.5, 35]. Three wordings left, corrected as asked: "in both studies" was false for the longer plans, "inside band × density" and "side of 0.55 m" were missing.

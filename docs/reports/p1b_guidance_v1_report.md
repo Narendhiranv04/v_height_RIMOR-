@@ -52,21 +52,21 @@ For each pair the smallest sets of objects that have to leave were computed with
 | no smallest set in common | 42 | 21 | 1 |
 | at least one in common | 126 | 15 | 2 |
 
-- **M2 repeats.** Difference 37.3 points [18.2, 55.8], inside band × density 33.4 [13.5, 52.3]. **But these pairs are also harder:** all 6 pairs that the search at the true height fails are among the 42, its first plan takes 17 s there and 9 s elsewhere (medians), and it moves 4.1 against 2.7 objects. The control that was planned, two planners that both know the height, shows no gap (4.5 [−1.9, 12.1]), but these two differ in only 4 pairs at all, so it could hardly show one. The reviewer's regression, with distance from 0.55 m, number of objects and size of the set held fixed, leaves 34 points [14, 53]. So hardness alone does not explain it, and a cause is not proven.
-- **It comes mostly from one direction** (seen afterwards, computed by the reviewer): against pairs with a common set, pairs where 0.55 m asks for *too many* objects gain 50 points more [18, 78], those where it asks for too few 13 [−5, 35].
+- **M2 repeats.** Difference 37.3 points [18.2, 55.8], inside band × density 33.4 [13.5, 52.3]. **But these pairs are also harder:** all 6 pairs that the search at the true height fails are among the 42, its first plan takes 17 s there and 9 s elsewhere (medians, failures counted at the limit), and it moves 4.1 against 2.7 objects. The control that was planned, two planners that both know the height, shows no gap (4.5 [−1.9, 12.1]), but these two differ in only 4 pairs at all, so it could hardly show one. The reviewer's regression, with distance from 0.55 m, side of 0.55 m, number of objects and size of the set held fixed, leaves 34 points [14, 53]. So hardness alone does not explain it, and a cause is not proven.
+- **It comes mostly from one direction** (seen afterwards, computed by the reviewer): against pairs with a common set, pairs where 0.55 m asks for *too many* objects gain 50 points more [18, 78], those where it asks for too few 13 [−5, 35], both inside band × density.
 - **It is not the whole story.** 15 of the 36 gains happen although the same objects have to leave. Outside the nominal band these pairs also gain (14 better, 1 worse of 88). In the earlier data they had not (5 and 5 of 52). In 12 of the 15 the search at 0.55 m proposed steps that the executor refused at the real height (median 23 over the 15); among the equal pairs with a common set 39 of 109 have any refused step. A refusal is a failed attempt and no proof that the arm cannot do it.
 - **M1.** Same layout at two heights: the change of the smallest set and the change of the fewest relocations go the same way, rank correlation 0.59 [0.35, 0.78] on 79 scenes. For known motions this is expected. The line that would say more is that of the search that never saw the height: 0.22 [−0.12, 0.52], open.
 
 ![One layout at two heights](p1b_guidance_v1/figures/same_layout.png)
 
-**Seen only afterwards: a too careful picture gives longer plans, a too bold one no plan.** Not planned, so an observation and no test.
+**Seen only afterwards: where it costs something, a too careful picture gives longer plans and a too bold one no plan.** Not planned, so an observation and no test.
 
 | The smallest set at 0.55 m is … than at the true height | This study: better / worse | Earlier scenes (JV8's search) |
 |---|---|---|
 | **larger** (too careful) | **16 / 1 of 21** | **13 / 1 of 22** |
 | smaller (too bold) | 4 / 0 of 19 | 4 / 0 of 18 |
 
-Of the 16 gains over a too careful picture 13 are shorter plans and 3 are plans against none. All 4 gains over a too bold one are plans against none. Counted by lost plans alone, neither is worse (3 of 21, 4 of 19). A reading that fits: a too bold search is told by the executor, and either finds another plan or runs out of time. A too careful one never proposes the short plan, and nothing tells it. *Against it:* 0.55 m is too careful on low shelves (20 of 21 below 0.47 m) and too bold mostly on high ones (12 of 19 above 0.63 m), so this may be the height and not the direction. Inside band × density the difference is 53 points [−13, 100] here and 39 [3, 73] before: undecided. (Sizes above 6 count as one class.)
+Of the 16 gains over a too careful picture 13 are shorter plans and 3 are plans against none. All 4 gains over a too bold one are plans against none. Counted by lost plans alone, neither is worse (3 of 21, 4 of 19). In the earlier scenes the split is less clear: 6 of the 13 gains over a too careful picture were plans against none. A reading that fits: a too bold search is told by the executor, and either finds another plan or runs out of time. A too careful one never proposes the short plan, and nothing tells it. *Against it:* 0.55 m is too careful on low shelves (20 of 21 below 0.47 m) and too bold mostly on high ones (12 of 19 above 0.63 m), so this may be the height and not the direction. Inside band × density the difference is 53 points [−13, 100] here and 39 [3, 73] before: undecided. (Sizes above 6 count as one class.)
 
 ## Counterexamples
 
