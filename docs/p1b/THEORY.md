@@ -152,3 +152,40 @@ If no sufficient set has at most *r* objects, then no continuation from *W* with
 **Exhaustive check.** With a stub arm and all picks given, 146 small scenes can be searched completely. JV8 misses the best known length in 3, tightening alone repairs 0 of them, rerouting 3.
 
 **Cost.** One arrangement needs at most one minimum constraint removal in the plane per hand direction, on the regions of a 5 mm grid, exponential in *r* in the worst case (*r* ≤ 7, at most 12 objects), and at most four routes with their arm motions. Results are kept per arrangement and *r*.
+
+## Searching with a wrong picture, checking with the right one (2026-12-31)
+
+**Setting.** Written down before the runs of [`p1b-resolution-v1`](../protocols/p1b_resolution_v1.md). A *sequence* σ says which object goes to which cell, in which order. |σ| is its number of relocations. Let *S*(*g*) be the sequences that geometry *g* allows. The search believes in geometry *a*, the executor checks at the real *h*. An idealised planner proposes the sequences of *S*(*a*) one by one, shorter ones first, and ends with the first one in *S*(*h*). A refused sequence is not proposed again. This holds for any geometric parameter, the shelf height is one of them.
+
+- *Omissions*: *S*(*h*) \ *S*(*a*). Possible, but the search does not believe it. The picture is too careful there.
+- *Commissions*: *S*(*a*) \ *S*(*h*). Believed, but refused. The picture is too bold there.
+
+One wrong picture can have both.
+
+**Proposition 15 (what each error costs).**
+
+1. With unlimited time the plan has min{|σ| : σ ∈ *S*(*a*) ∩ *S*(*h*)} relocations. If this intersection is empty there is no plan, although *h* may allow one. So, *S*(*h*) given, the *loss of quality* depends on omissions only. It is zero exactly if *S*(*a*) contains one shortest sequence of *S*(*h*).
+2. The *number of refused proposals* is the number of commissions that come before the accepted plan in the order. Without commissions nothing is refused. With them, **omissions can raise the number**: they can remove the early plan, and then more commissions come first.
+3. Only omissions (*S*(*a*) ⊆ *S*(*h*)): nothing is ever refused. Nothing that happens in the run shows that a shorter plan exists, and more time does not find it.
+4. Only commissions (*S*(*h*) ⊆ *S*(*a*)): no loss with unlimited time. Every error is seen, and is paid for in time.
+
+*Proof.* The first accepted proposal is the shortest element of *S*(*a*) ∩ *S*(*h*). Taking commissions away from *S*(*a*) does not change this set, and *S*(*h*) is given, so only omissions matter. Refused proposals are elements of *S*(*a*) outside *S*(*h*). For the last part of 2 let *S*(*h*) hold σ₁ of length 1 and σ₃ of length 3, and let *c* of length 2 be a commission. With σ₁ in *S*(*a*) nothing is refused. Without it *c* is refused first. 3 and 4 are special cases. ∎
+
+**Proposition 16 (a loss that is forced).** Take a fixed set of motions at *a*, and let κ_a be the size of the smallest closed set at the start (proposition 8) for these motions. Every plan that uses only them has at least κ_a relocations. If a plan with *K* < κ_a exists at *h*, at least κ_a − *K* relocations are lost, whatever the time. ∎
+
+*In practice* κ_a comes from a separate look with IK starts of its own. The search samples more motions while it runs, so its own κ_a can be smaller. Tables therefore say "forced *according to the look*", and count the runs that did better than their κ_a.
+
+**None of this is new mathematics.** It is the known difference between optimistic and pessimistic descriptions ([angelic semantics](https://aima.eecs.berkeley.edu/~russell/papers/icaps07-hla.pdf), [admissible abstractions for task and motion planning](https://arxiv.org/abs/1806.00805)), and the reason why lazy planners assume that an unchecked motion works. And 15.3 and 16 say that a part of the asymmetry between the two errors is **there by construction** as soon as a planner searches in a model and checks its proposals in the real geometry. What has to be measured is
+
+- how often a height error of a given size makes an omission that matters. Proposition 15.1 asks for *one* surviving shortest sequence, so most errors may be harmless,
+- what commissions cost when the time is limited. Proposition 15.4 promises nothing then,
+- whether real runs behave like this at all.
+
+**Where the real program differs.** Time is limited. *S*(*a*) is known from samples, so the search at the true height has omissions too. The order is not strictly "shorter first" after the first plan. A refusal is not proof that *h* does not allow the sequence, and it closes a step only for a round.
+
+**Counterexamples to simple readings.**
+
+- *"Too bold is free."* Sequence σ₁ of length 1 is believed for 25 cells and refused for each. The true plan has length 2. If one refusal costs 4 s, the plan comes 100 s late: after the deadline.
+- *"A larger smallest set means only omissions."* At *h* object 1 blocks. At *a* objects 2 and 3 block and object 1 does not. The set at *a* is larger, and the sequence that moves only 2 and 3 is a commission. Sizes are a summary, not the inclusion of the propositions.
+- *"Equal sizes are harmless."* At *h* object 1 blocks, at *a* object 2. Sizes are equal, *S*(*a*) lacks the only shortest sequence.
+- *"A smaller error in the height is a smaller error in the decision."* By proposition 5 the sets are piecewise constant in *h*. An error of 1 mm across a switch can change them, an error of 10 cm inside a piece cannot. So there is no tolerance in centimetres that holds for every scene. Only an average over scenes can be measured.

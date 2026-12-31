@@ -23,7 +23,7 @@ HEIGHTS = [round(float(h), 3) for h in np.linspace(0.16, 0.67, 9)]
 MOST = 6
 
 
-def look(view, h, seed):
+def look(view, h, seed, rounds=3):
     from ..hp import plan
     from ..hp.clock import Clock
     from .joint import Grammar, Joint, PlacedMotion, Places, State, closed, minimal, peeled
@@ -33,7 +33,7 @@ def look(view, h, seed):
     s = Joint(view, f, 0, Grammar(MOST, True, 0))
     picks = {}
     ways = []
-    for number in range(3):                                   # rounds of IK starts, their motions kept together
+    for number in range(rounds):                              # rounds of IK starts, their motions kept together
         if number:
             s.more_starts(number)
         s.straight_ways()

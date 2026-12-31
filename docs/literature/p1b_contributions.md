@@ -37,3 +37,19 @@
 - **What we share.** One state per arrangement, whatever led there. That loses nothing if objects stand exactly at their goals and motion planning is complete, the setting of their completeness result. With real put-downs and sampled motions this is an assumption. [`p1b-history-v1`](../reports/p1b_history_v1_report.md) measures how far it holds here.
 - **Labelled edges** are the closest relative of our clearance fields. A roadmap per height would be a fair way to give their planner the height, at the price of the offline work per height ([an earlier study](../protocols/p1b_table_v1.md) found that such a table did not pay here).
 - **For a paper at IROS** a reviewer will ask for this comparison. The honest version is their search with our motions, and α_F chosen by our bound. That is a study of its own.
+
+## Planning with a wrong or coarse picture, checking with the right one
+
+*Added 2026-12-31, for [`p1b-resolution-v1`](../protocols/p1b_resolution_v1.md). "Read" as above. Found by search, so "not found" is weak evidence.*
+
+| Work | What it has already | What is left for us |
+|---|---|---|
+| [Ren, Kavraki, Hang 2022](https://arxiv.org/abs/2208.02312) (*read*): rearrangement with object models of 100% down to 1% of the faces, carried out on the originals | **The closest one.** Same question for the *shape of objects*, same split between a coarse model for planning and the exact one for execution. With few faces 15 to 17 of 20 succeed instead of 20 | pushing, objects in the open; replans from observations. No shelf, no arm in the way, no decision which objects move, no pairs with limits |
+| [Vega-Brown and Roy 2018](https://arxiv.org/abs/1806.00805), admissible abstractions for task and motion planning (*abstract, main definitions*) | when an abstraction keeps optimality: its costs must be bounds | our wrong height gives no bound on either side. We measure what is lost |
+| [Marthi, Russell, Wolfe 2007](https://aima.eecs.berkeley.edu/~russell/papers/icaps07-hla.pdf), optimistic and pessimistic descriptions (*abstract, definitions*) | **the asymmetry itself**: pessimistic pictures give plans that work and may be too long, optimistic ones have to be checked | how large it is in this problem, with a deadline |
+| [Value equivalence](https://arxiv.org/abs/2011.03506) (*abstract*) | a model needs to be right only where it changes decisions | the same idea, for a planner without learning. Our sets of objects that have to leave are such a summary |
+| [CMAX++](https://arxiv.org/abs/2009.09942), [planning with inaccurate models](https://arxiv.org/abs/2403.07638), [model deviation estimators](https://arxiv.org/abs/2206.05573) (*abstracts*) | the plan avoids places where the model was wrong, found out by executing | here the exact checker is available before execution, and refusals are only used to close a step |
+| [Styler and Simmons 2017](https://ojs.aaai.org/index.php/ICAPS/article/view/13858) (*abstract*) | plan coarse, switch to a finer model where needed | they choose among models for speed. Rounding the height saves nothing here |
+| [Lazy rearrangement in confined spaces](https://ojs.aaai.org/index.php/ICAPS/article/download/19824/19583/23837), and Wang, Miao, Bekris above | check late, repair | assume the exact shelf, given goals for all objects |
+
+**Consequence.** That planning with optimistic models needs checks and with pessimistic ones loses quality is textbook knowledge. **The asymmetry may not be sold as a discovery.** What I did not find: a measurement of how exact a *workspace dimension* must be for the choice of *which objects to move*, with every plan checked in the true geometry and limits on what is lost.

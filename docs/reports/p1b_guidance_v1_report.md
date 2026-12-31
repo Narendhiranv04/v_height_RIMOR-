@@ -2,7 +2,7 @@
 
 Project 1B, 2026-12-31. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_guidance_v1.md), frozen before anything was planned on these scenes. 84 new scenes at two heights each, 168 pairs of scene and height, simulation only. Corrected after an [independent review](P1B_GR_review.md).
 
-**Answer: yes, roughly.** Measured against a search that takes 0.55 m for every shelf, the simplest wrong assumption. Where the shelf was less than 8 cm from 0.55 m nothing was lost (1 better, 1 worse of 42 pairs), so nothing here says that the height has to be known *exactly*. Every arm executes and checks at the true height, so every returned plan is valid. The only difference is what the *search* believes. If it believes in 0.55 m, it ends with a worse plan or none in 36 of 168 pairs and with a better one in 3.
+**Answer: yes, roughly.** Measured against a search that takes 0.55 m for every shelf, the simplest wrong assumption. Where the shelf was less than 8 cm from 0.55 m nothing was lost (1 better, 1 worse of 42 pairs), so nothing here says that the height has to be known *exactly*. (*Added 2026-12-31:* nor is it a tolerance of 8 cm. With 1 and 1 of 42 pairs a loss of up to 8 points is not excluded, one-sided 95%. The question got [a study of its own](../protocols/p1b_resolution_v1.md).) Every arm executes and checks at the true height, so every returned plan is valid. The only difference is what the *search* believes. If it believes in 0.55 m, it ends with a worse plan or none in 36 of 168 pairs and with a better one in 3.
 
 | At 93.72 CPU s, true height against 0.55 m in the search | JD8 (**primary**) | JXC8 |
 |---|---|---|
@@ -28,7 +28,7 @@ Scenes resampled, 95%. The rule asked for at least 5 points with a lower end abo
 | JD8, true height | 7 | 25 | 42 | 27 | 31 | 11 | 14 | 3 | 2 | 6 |
 | JD8, 0.55 m | 5 | 25 | 36 | 26 | 31 | 11 | 9 | 4 | 2 | 19 |
 
-The intervals of all five times are above 0 ([table](p1b_guidance_v1/tables/over_time.csv)). We had asked whether JD8, which asks for ways around objects again and uses all of its time, repairs a wrong picture by itself. Not within this time: better minus worse stays flat. A part of the missing *plans* does come later, the gap is 19 solved pairs at 40 s and 13 at the end. Both planners lose about the same: the difference of the two effects is +2.4 points [−0.6, 6.0], open. They share the search for the first plan, so they are not two confirmations.
+The intervals of all five times are above 0 ([table](p1b_guidance_v1/tables/over_time.csv)). We had asked whether JD8, which asks for ways around objects again and uses all of its time, repairs a wrong picture by itself. Not within this time: better minus worse stays flat. A part of the missing *plans* does come later, the gap is 19 solved pairs at 40 s and 13 at the end. Both planners lose about the same: the difference of the two effects is +2.4 points [−0.6, 6.0], open. Until the first plan they do nearly the same (same first plan, or none, in 335 of 336 comparisons; the code lets them differ from the second round on, [corrected](../protocols/p1b_guidance_v1.md)), so they are not two confirmations.
 
 ## Where it matters
 

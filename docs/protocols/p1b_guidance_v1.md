@@ -24,6 +24,7 @@ All execute and verify at the true height, with the same executor, grasps, 10 mm
 - *Other IK starts than the executor.*° The search draws with seed +500 in all four arms. With equal seeds the true-height search would find the very postures that the executor finds again, and agreement by equal samples would pass for an effect of the height. So these arms are not exactly JVT8 and JVN8 with more time.
 - *No arm gives up early.*° JD8 normally ends after six empty rounds without a plan. A wrong picture may give empty rounds more often. Here all arms go on until the time is over.
 - *Limit of the second planner.*° JXC8 starts with the same first-plan search as JD8. The two differ only after the first plan. So JXT8 against JXN8 is no independent repetition, and the difference of the differences says only how the *rest of the time* reacts to the height.
+  *Correction of 2026-12-31, after the study:* "only after the first plan" is too strong. From its second round on JD8 asks cut steps again also while it has no plan, and after six empty rounds JXC8 hands over to its second search. So the two *can* differ before a first plan. They hardly did: the first plan (or none) is the same in 167 of 168 pairs with the true height and in 168 of 168 with 0.55 m. In the one other pair JD8 found a plan after 78 s and JXC8 none. No run or number changes.
 - JDT8 computes some geometry twice, so it is a little slower than JD8 as it is used. That costs both arms the same.
 
 ## Scenes

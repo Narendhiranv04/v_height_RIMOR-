@@ -16,6 +16,8 @@
     JVT              JVS with a layer of its own at the true height, as JVN has one at 0.55 m: nothing computed is shared with the
                      executor (control added after the independent review)
     JDT, JDN         JD that searches in a layer of its own, at the true height and at 0.55 m; JXT, JXN the same for JXC (``p1b-guidance-v1``)
+    JDH              JD that searches in a layer of its own at the height that the job names (``search_h``), the only thing that changes between the
+                     conditions of ``p1b-resolution-v1``. At the true height it is JDT, at 0.55 m JDN
     JW               JV with a weaker bound: the objects that stop the target, whether they can be picked or not (ablation)
     JF, JFR          JV, JVR that may also put objects midway between cells (``fine``)
     JT, JP           JV that asks the slow postures of the target, or of everything, from the start (development)
@@ -42,11 +44,11 @@ from .fine import between
 
 VARIANTS = {"J0": (False, 0), "JV": (True, 0), "JR": (False, 1), "JVR": (True, 1), "RSC": (True, 0), "JVN": (True, 0), "JVS": (True, 0), "JVT": (True, 0), "JW": (True, 0), "JF": (True, 0), "JFR": (True, 1),
             "JT": (True, 0), "JP": (True, 0), "JA": (True, 0), "JAn": (True, 0), "JD": (True, 0), "JTA": (True, 0), "JTD": (True, 0), "JDr": (True, 0), "JTDr": (True, 0), "PS": (True, 0), "JXA": (True, 0), "JXC": (True, 0),
-            "JDT": (True, 0), "JDN": (True, 0), "JXT": (True, 0), "JXN": (True, 0)}
-ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA", "JXC", "JDT", "JDN", "JXT", "JXN")
+            "JDT": (True, 0), "JDN": (True, 0), "JXT": (True, 0), "JXN": (True, 0), "JDH": (True, 0)}
+ANYTIME = ("JA", "JAn", "JD", "JTA", "JTD", "JDr", "JTDr", "XA", "JXA", "JXC", "JDT", "JDN", "JXT", "JXN", "JDH")
 FINE = ("JF", "JFR")
 SIMPLE = {"XV": "M7X", "SV": "M7S", "XL": "M7X", "XA": "M7X", "XC": "M7X"}
-GUIDANCE = ("JDT", "JDN", "JXT", "JXN")              # samples of their own in the search, and they do not give up before the time is over
+GUIDANCE = ("JDT", "JDN", "JXT", "JXN", "JDH")              # samples of their own in the search, and they do not give up before the time is over
 _AT = lambda h: h, lambda h: heights.NOMINAL
 APART = {"JVT": _AT[0], "JVN": _AT[1], "JDT": _AT[0], "JDN": _AT[1], "JXT": _AT[0], "JXN": _AT[1]}      # height of the geometry in a layer of its own
 LIMITED = tuple(m + str(k) for m in ("M6G", "M7S", "M7X", *SIMPLE, *VARIANTS) for k in (5, 6, 7, 8))
@@ -207,15 +209,19 @@ class Relay:
         return {**one, **self.now.counters, "cpu_s": one.get("cpu_s", 0.0) + self.now.counters["cpu_s"]}
 
 
-def parts(what, prove=False):
+def parts(what, prove=False, search_h=None):
     """The ``use`` of ``plan.solve`` for a variant. ``prove``: a method that goes on after its first plan ends as soon as the plane
-    shows that no plan has fewer relocations (``planar.fewest``). In comparisons it is off, so that all of them use the same time."""
+    shows that no plan has fewer relocations (``planar.fewest``). In comparisons it is off, so that all of them use the same time. ``search_h``: height of the geometry in the search
+    of JDH. It has no default, so that a job that forgot it cannot pass for the true height."""
     from .anytime import Guessing, Rerouting, Tightening
     from .joint import Grammar, Joint, PlacedMotion, Places
     from .reverse import Reverse
     use = plan.parts()
     source_replay = use.replay
     vacated, repeats = VARIANTS.get(what, (True, 0))
+    if (what == "JDH") != (search_h is not None):
+        raise ValueError("JDH needs the height of its search, no other method takes one")
+    apart = {**APART, "JDH": lambda h: float(search_h)}
 
     def replay(*args, **options):
         with rules(vacated, repeats):
@@ -228,7 +234,7 @@ def parts(what, prove=False):
             use.fewest = lambda *_: 0
     else:
         second, use.Planned, use.Fields = (plain if what in ("JXC", "JXT", "JXN") else going)(use.Search), PlacedMotion, Places
-        search = Reverse if what == "RSC" else Rerouting if what in ("JD", "JTD", "JDT", "JDN") else Guessing if what in ("JDr", "JTDr") else Tightening if what in ANYTIME else Joint
+        search = Reverse if what == "RSC" else Rerouting if what in ("JD", "JTD", "JDT", "JDN", "JDH") else Guessing if what in ("JDr", "JTDr") else Tightening if what in ANYTIME else Joint
         if what == "PS":
             from .external import FamilyClock, PDDLStream
             use.Clock, search = FamilyClock, PDDLStream
@@ -243,7 +249,7 @@ def parts(what, prove=False):
         def make(view, fields, seed, max_moves, **options):
             if what in ("JXA", "JXC"):
                 return relay(view, fields, seed, max_moves, plan.EMPTY_PASSES if what == "JXC" else None, **options)
-            if what not in APART:
+            if what not in apart:
                 made = search(view, fields, seed, Grammar(max_moves, vacated, repeats))
                 made.silent, made.plain = what == "JVS", what == "JW"
                 made.patient = what != "JAn"
@@ -252,16 +258,24 @@ def parts(what, prove=False):
                 if what == "JP":
                     fields.chains.patient = True
                 return made
-            layer = use.Planned(view, APART[what](fields.layer.h), fields.layer.clock, fields.layer.ik_seed + (500 if what in GUIDANCE else 0), True)
+            layer = use.Planned(view, apart[what](fields.layer.h), fields.layer.clock, fields.layer.ik_seed + (500 if what in GUIDANCE else 0), True)
             use.tune(layer.env)
             layer.smoothing, layer.footprint_first = fields.layer.smoothing, fields.layer.footprint_first
             layer.fields = use.Fields(view, layer)
+            use.layers = fields.layer, layer                   # for the audit of every run
             made = relay(view, layer.fields, seed, max_moves, plan.EMPTY_PASSES, **options) if what in ("JXT", "JXN") else search(view, layer.fields, seed, Grammar(max_moves, vacated, repeats))
             made.silent = True                                # its postures are not the executor's
             return made
 
         use.Search = make
     return use
+
+
+def separation(executor, search):
+    """What a run of a search with a layer of its own reports: the two heights, and whether anything computed is shared."""
+    kept = lambda x: {"simulator": x.env, "motions": x._arm_chains, "postures": x._solved, "fields": x.fields, "clearances": x.fields._maps, "picks": x.fields._picks}
+    a, b = kept(executor), kept(search)
+    return {"executor_h": executor.h, "search_h": search.h, "shared": [k for k in a if a[k] is b[k]], "ik_seeds": [executor.ik_seed, search.ik_seed]}
 
 
 def split(name):
@@ -278,7 +292,10 @@ def work(item, ctx):
         row, trace = runner.work(item, ctx)
     else:
         with between(what in FINE):
-            row, trace = runner.work(item, ctx, SIMPLE.get(what, "M7X"), use=parts(what), in_time=True)
+            use = parts(what, search_h=item.get("search_h"))
+            row, trace = runner.work(item, ctx, SIMPLE.get(what, "M7X"), use=use, in_time=True)
+            if hasattr(use, "layers"):
+                row["layers"] = separation(*use.layers)
     row["method"] = name_of(what, most)
     return row, trace
 

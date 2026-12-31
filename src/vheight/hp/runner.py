@@ -70,7 +70,8 @@ def file_sha(path):
 def job_key(job):
     return json.dumps([job["role"], job["root_id"], float(job["h"]), job["what"], int(job["seed"]),
                        float(job["budget_s"]), bool(job["ceiling_relaxed"]),
-                       *([job["max_moves"]] if "max_moves" in job else []), *(["first"] if job.get("first_only") else [])], separators=(",", ":"))
+                       *([job["max_moves"]] if "max_moves" in job else []), *(["first"] if job.get("first_only") else []),
+                       *([["search_h", float(job["search_h"])]] if "search_h" in job else [])], separators=(",", ":"))
 
 
 # --------------------------------------------------------------------------------- frozen input
@@ -133,6 +134,14 @@ def method_units(scenes, methods, budget_s, seed, ceiling_relaxed=False, max_mov
 
 
 # ------------------------------------------------------------------------------------ job lists
+
+
+def in_units(jobs):
+    """Jobs of a list that name the same ``unit`` run one after another on one core, in the order of the list. Others are alone."""
+    units = {}
+    for k, j in enumerate(jobs):
+        units.setdefault(j.get("unit", ("alone", k)), []).append(j)
+    return list(units.values())
 
 
 def by_pair(rows):
@@ -535,7 +544,7 @@ def main(argv=None, *, function=work, methods=ALL_METHODS):
         raise SystemExit("--allow-untested is for development scenes")
     if len(set(args.cores)) != len(args.cores) or not 1 <= len(args.cores) <= 6:
         raise SystemExit("One to six different cores")
-    units = [[j] for j in read_jsonl(args.jobs)] if args.jobs else method_units(
+    units = in_units(read_jsonl(args.jobs)) if args.jobs else method_units(
         scenes, args.methods, args.budget, args.seed, args.ceiling_relaxed, args.max_moves, args.first_only)
     units = [[{**j, "key": job_key(j)} for j in unit] for unit in units]
     keys = [j["key"] for unit in units for j in unit]
