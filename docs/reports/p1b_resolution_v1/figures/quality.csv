@@ -1,0 +1,11 @@
+contrast,measure,scenes,points,low,high,margin
+"five levels against exact, all scenes (PRIMARY)",loss,256,10.55,6.28,15.44,5
+"nine against exact, scenes with all conditions",loss,128,1.56,-3.34,6.84,5
+"five against exact, scenes with all conditions",loss,128,8.59,3.08,15.31,5
+"three against exact, scenes with all conditions",loss,128,10.94,4.56,18.31,5
+"fixed against exact, scenes with all conditions",loss,128,25.78,17.95,34.39,5
+"five levels against exact, all scenes (PRIMARY)",solved_loss,256,2.73,-0.03,6.03,2.5
+"nine against exact, scenes with all conditions",solved_loss,128,0.0,-2.91,2.91,2.5
+"five against exact, scenes with all conditions",solved_loss,128,2.34,-0.64,6.66,2.5
+"three against exact, scenes with all conditions",solved_loss,128,5.47,1.12,11.2,2.5
+"fixed against exact, scenes with all conditions",solved_loss,128,14.06,9.08,21.14,2.5

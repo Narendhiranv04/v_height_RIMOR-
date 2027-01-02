@@ -1,0 +1,11 @@
+panel,group,scenes,points,low,high
+size of the error,0.0 to 3.31 cm,201,5.8,1.9,10.2
+size of the error,3.31 to 6.63 cm,134,10.8,4.7,17.7
+size of the error,6.63 to 13.25 cm,102,9.0,2.9,15.5
+size of the error,13.25 to 20.0 cm,17,47.1,23.5,70.6
+size of the error,20.0 to 40.0 cm,41,46.3,31.7,61.0
+five levels by height,"same shelves, assumed below (added later)",64,12.5,6.13,22.77
+five levels by height,"0.63 to 0.68 m, assumed above",64,23.44,14.75,35.13
+five levels by height,0.47 to 0.63 m,64,7.81,1.71,17.02
+five levels by height,0.30 to 0.47 m,64,9.38,-0.37,20.32
+five levels by height,0.15 to 0.30 m,64,1.56,-7.79,11.2

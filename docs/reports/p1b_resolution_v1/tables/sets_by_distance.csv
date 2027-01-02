@@ -1,0 +1,6 @@
+distance_cm,scenes,comparisons,no_common_set_pct,low,high,upper_height_is_too careful,upper_height_is_too bold,"same size, common set","same size, other objects"
+real height to the nearest of five,255,255,11.0,7.5,14.9,19,9,227,0
+13.25,256,1014,25.7,22.8,28.7,187,66,753,8
+26.5,256,758,40.6,36.6,44.8,207,87,450,14
+39.75,256,502,51.4,46.4,56.5,177,60,244,21
+53.0,246,246,60.6,54.9,66.7,116,23,97,10

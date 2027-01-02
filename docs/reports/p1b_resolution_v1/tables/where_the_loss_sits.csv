@@ -1,0 +1,12 @@
+what,group,scenes,exact_better,equal,assumed_better,loss_points,loss_low,loss_high,loss_lower_one_sided,loss_upper_one_sided,solved_exact,solved_assumed,only_exact,only_assumed,assumed_longer,assumed_shorter,sign_test_p,refused_mean_exact,refused_mean_assumed
+five levels,without the low band,192,28,162,2,13.54,8.7,19.39,9.45,18.37,180,174,7,1,21,1,0.0,1.3,2.4
+five levels,without the reference band,192,24,165,3,10.94,6.16,16.61,6.92,15.61,179,172,9,2,15,1,5e-05,1.2,2.2
+five levels,without the nominal band,192,27,160,5,11.46,6.1,17.49,6.97,16.45,181,176,8,3,19,2,0.00011,1.5,1.6
+five levels,without the high band,192,17,170,5,6.25,1.6,11.51,2.38,10.58,183,180,6,3,11,2,0.0169,1.1,2.6
+five levels,"other bands, assumed too low",93,8,82,3,5.38,-1.87,13.43,-0.55,11.94,88,88,2,2,6,1,0.22656,0.9,3.2
+five levels,"high band, assumed too high",64,15,49,0,23.44,14.75,35.13,15.92,33.11,58,54,4,0,11,0,6e-05,1.8,1.0
+five levels,"other bands, assumed too high",99,9,88,2,7.07,0.6,14.73,1.78,13.31,95,92,4,1,5,1,0.06543,1.2,2.1
+five levels,"high band, sets with one in common",50,6,44,0,12.0,4.01,23.8,6.25,21.57,44,42,2,0,4,0,0.03125,2.1,1.2
+five levels,"high band, other sets",14,9,5,0,64.29,28.91,83.66,37.68,81.39,14,12,2,0,7,0,0.00391,1.0,0.4
+five levels,"other bands, sets with one in common",177,14,159,4,5.65,1.06,10.93,1.85,9.97,169,166,5,2,9,2,0.03088,0.9,1.6
+five levels,"other bands, other sets",15,3,11,1,13.33,-15.79,41.05,-10.29,36.45,14,14,1,1,2,0,0.625,3.5,14.0

@@ -85,6 +85,7 @@ def main(argv=None):
         return
     # where the loss of the primary comparison sits (from the same rows, looked at after the result)
     looks, rows = {x["scene"]: x for f in a.scan for x in R.read(f)}, []
+    kind = lambda s: Q.kind(looks[s["root_id"]]["at"], next(v for v in looks[s["root_id"]]["levels"] if v["h"] == five(s)))
     get = lambda some: [pair(runs, s, five(s)) for s in some]
     for b in R.BANDS:
         rows.append(line("five levels", get([s for s in scenes if R.band(s["heights"][0]) != b]), group=f"without the {b} band"))
@@ -93,7 +94,6 @@ def main(argv=None):
             some = [s for s in scenes if (five(s) - s["heights"][0]) * sign_ > 0 and test(s)]
             rows += [line("five levels", get(some), group=f"{g}, {text}")] if some else []
     for g, test in (("high band", lambda s: R.band(s["heights"][0]) == "high"), ("other bands", lambda s: R.band(s["heights"][0]) != "high")):
-        kind = lambda s: Q.kind(looks[s["root_id"]]["at"], next(v for v in looks[s["root_id"]]["levels"] if v["h"] == five(s)))
         for text, ok in (("sets with one in common", lambda k: k == Q.KINDS[2]), ("other sets", lambda k: k != Q.KINDS[2])):
             some = [s for s in scenes if looks and test(s) and ok(kind(s))]
             rows += [line("five levels", get(some), group=f"{g}, {text}")] if some else []
@@ -107,6 +107,9 @@ def main(argv=None):
             part = [s for s in some if Q.loss(*pair(runs, s, five(s))) == v]
             out.append(line("other seed", [pair(new, s, five(s), 1) for s in part], group=text))
         out.append(line("other seed", [pair(new, s, five(s), 1) for s in some], group="all that differed"))
+        for text, ok in (("a common smallest set", lambda k: k == Q.KINDS[2]), ("other sets", lambda k: k != Q.KINDS[2])):
+            part = [s for s in some if looks and Q.loss(*pair(runs, s, five(s))) == 1 and ok(kind(s))]
+            out += [line("other seed", [pair(new, s, five(s), 1) for s in part], group=f"exact was better, {text}")] if part else []
         for name, k in (("exact", 0), ("five", 1)):
             d = [Q.loss(pair(runs, s, five(s))[k], pair(new, s, five(s), 1)[k]) for s in some]
             print("first seed against the other,", name, {"first better": d.count(1), "equal": d.count(0), "other better": d.count(-1)})

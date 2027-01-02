@@ -1,0 +1,8 @@
+what,group,scenes,exact_better,equal,assumed_better,loss_points,loss_low,loss_high,loss_lower_one_sided,loss_upper_one_sided,solved_exact,solved_assumed,only_exact,only_assumed,assumed_longer,assumed_shorter,sign_test_p,refused_mean_exact,refused_mean_assumed
+other seed,exact was better,32,24,7,1,71.88,47.74,85.26,52.62,83.64,32,24,8,0,16,1,0.0,2.1,6.1
+other seed,five was better,5,1,2,2,-20.0,-69.71,44.46,-64.29,35.78,4,5,0,1,1,1,1.0,13.8,3.2
+other seed,all that differed,37,25,9,3,59.46,34.58,75.88,39.16,73.75,36,29,8,1,17,2,3e-05,3.7,5.7
+other seed,"exact was better, a common smallest set",20,12,7,1,55.0,22.67,75.66,28.85,73.04,20,15,5,0,7,1,0.00342,3.3,3.0
+other seed,"exact was better, other sets",12,12,0,0,100.0,51.5,100.0,63.2,100.0,12,9,3,0,9,0,0.00049,0.1,11.2
+"exact, first seed against the other",all that differed,37,4,27,6,,,,,,,,,,,,,,
+"five, first seed against the other",all that differed,37,1,32,4,,,,,,,,,,,,,,

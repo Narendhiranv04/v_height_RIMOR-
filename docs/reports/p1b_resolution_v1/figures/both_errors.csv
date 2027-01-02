@@ -1,0 +1,17 @@
+group,error,runs,outcome,count
+triple,careful,36,better than exact,0
+triple,careful,36,"same number, or both none",6
+triple,careful,36,longer plan,20
+triple,careful,36,"no plan, exact has one",10
+triple,bold,36,better than exact,0
+triple,bold,36,"same number, or both none",23
+triple,bold,36,longer plan,2
+triple,bold,36,"no plan, exact has one",11
+crossed,careful,20,better than exact,0
+crossed,careful,20,"same number, or both none",3
+crossed,careful,20,longer plan,16
+crossed,careful,20,"no plan, exact has one",1
+crossed,bold,20,better than exact,0
+crossed,bold,20,"same number, or both none",16
+crossed,bold,20,longer plan,0
+crossed,bold,20,"no plan, exact has one",4

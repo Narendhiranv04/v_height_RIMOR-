@@ -1,0 +1,9 @@
+group,error,runs,plan_shorter_than_the_set_assumed,loss_forced,lost,lost_and_forced,not_forced_runs,not_forced_lost,not_forced_won
+triple,careful,36,0,28,30,28,8,2,0
+triple,bold,36,0,0,13,0,36,13,0
+"triple, no empty set",careful,34,0,26,28,26,8,2,0
+"triple, no empty set",bold,34,0,0,11,0,34,11,0
+crossed,careful,20,0,15,17,15,5,2,0
+crossed,bold,20,0,0,4,0,20,4,0
+"crossed, no empty set",careful,19,0,14,16,14,5,2,0
+"crossed, no empty set",bold,19,0,0,4,0,19,4,0

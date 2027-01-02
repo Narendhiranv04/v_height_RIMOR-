@@ -1,0 +1,4 @@
+what,group,scenes,exact_better,equal,assumed_better,loss_points,loss_low,loss_high,loss_lower_one_sided,loss_upper_one_sided,solved_exact,solved_assumed,only_exact,only_assumed,assumed_longer,assumed_shorter,sign_test_p,refused_mean_exact,refused_mean_assumed
+high band,assumed above the shelf (nearest level),64,15,49,0,23.44,14.75,35.13,15.92,33.11,58,54,4,0,11,0,6e-05,1.8,1.0
+high band,assumed as far below the shelf,64,8,56,0,12.5,6.13,22.77,7.19,20.85,58,50,8,0,0,0,0.00781,1.8,9.6
+high band,"above minus below, same scene",64,,,,10.9,-1.6,23.4,,,,,,,,,0.1393,,

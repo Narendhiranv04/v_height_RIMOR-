@@ -53,3 +53,5 @@
 | [Lazy rearrangement in confined spaces](https://ojs.aaai.org/index.php/ICAPS/article/download/19824/19583/23837), and Wang, Miao, Bekris above | check late, repair | assume the exact shelf, given goals for all objects |
 
 **Consequence.** That planning with optimistic models needs checks and with pessimistic ones loses quality is textbook knowledge. **The asymmetry may not be sold as a discovery.** What I did not find: a measurement of how exact a *workspace dimension* must be for the choice of *which objects to move*, with every plan checked in the true geometry and limits on what is lost.
+
+*After the runs, 2027-01-02:* five levels are too coarse, the loss repeats with another seed, and the kind of loss follows the direction of the error ([report](../reports/p1b_resolution_v1_report.md)). What this is worth for a paper: [assessment](p1b_iros_assessment.md).

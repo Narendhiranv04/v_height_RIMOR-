@@ -1,0 +1,12 @@
+contrast,sets,scenes,exact_better,equal,assumed_better,loss_points,loss_low,loss_high,loss_upper_one_sided,loss_upper_conservative,loss_lower_one_sided,solved_exact,solved_assumed,only_exact,only_assumed,solved_loss_points,solved_loss_low,solved_loss_high,solved_loss_upper_one_sided,solved_loss_upper_conservative,solved_loss_lower_one_sided,both_solved,assumed_longer,assumed_shorter,mean_extra_relocations,severe_two_more_or_none,severe_other_way,first_plan_time_ratio,ratio_low,ratio_high
+assumed 8 cm too low,all,36,3,33,0,8.33,-2.11,21.83,19.11,22.47,0.76,34,33,1,0,2.78,-7.13,14.17,11.54,14.53,-4.41,33,2,0,0.061,1,0,1.028,0.835,1.253
+assumed 8 cm too low,too careful,2,2,0,0,100.0,-31.52,100.0,100.0,100.0,-14.99,2,2,0,0,0.0,-65.76,65.76,57.5,84.19,-57.5,2,2,0,1.0,0,0,0.734,0.631,0.983
+assumed 8 cm too low,too bold,3,1,2,0,33.33,-41.53,79.23,74.65,90.57,-29.89,2,1,1,0,33.33,-41.53,79.23,74.65,90.57,-29.89,1,0,0,0.0,1,0,1.145,1.0,1.375
+assumed 8 cm too low,"same size, common set",31,0,31,0,0.0,-11.03,11.03,8.03,11.22,-8.03,30,30,0,0,0.0,-11.03,11.03,8.03,11.22,-8.03,30,0,0,0.0,0,0,1.02,0.787,1.346
+assumed 8 cm too high,all,36,2,32,2,0.0,-13.78,13.78,11.0,17.98,-11.0,34,33,1,0,2.78,-7.13,14.17,11.54,14.53,-4.41,33,1,2,-0.03,1,0,1.03,0.9,1.19
+assumed 8 cm too high,too careful,3,1,2,0,33.33,-41.53,79.23,74.65,90.57,-29.89,3,3,0,0,0.0,-56.15,56.15,47.42,70.76,-47.42,3,1,0,0.333,0,0,0.75,0.614,1.342
+assumed 8 cm too high,too bold,3,0,3,0,0.0,-56.15,56.15,47.42,70.76,-47.42,2,2,0,0,0.0,-56.15,56.15,47.42,70.76,-47.42,2,0,0,0.0,0,0,1.218,1.0,3.724
+assumed 8 cm too high,"same size, common set",30,1,27,2,-3.33,-18.77,11.34,8.2,16.4,-15.64,29,28,1,0,3.33,-8.4,16.67,13.64,17.22,-5.21,28,0,2,-0.071,1,0,1.025,0.884,1.197
+either sign (up to two per scene),too careful,5,3,2,0,60.0,-9.52,88.24,85.73,94.73,3.82,5,5,0,0,0.0,-43.45,43.45,35.11,52.18,-35.11,5,3,0,0.6,0,0,0.742,0.641,1.099
+either sign (up to two per scene),too bold,6,1,5,0,16.67,-28.87,56.35,50.24,64.12,-19.59,4,3,1,0,16.67,-28.87,56.35,50.24,64.12,-19.59,3,0,0,0.0,1,0,1.174,1.017,1.626
+either sign (up to two per scene),"same size, common set",61,1,58,2,-1.64,-9.82,5.9,4.2,8.4,-8.06,59,58,1,0,1.64,-4.38,8.72,7.02,8.8,-2.68,58,0,2,-0.034,1,0,1.022,0.882,1.187

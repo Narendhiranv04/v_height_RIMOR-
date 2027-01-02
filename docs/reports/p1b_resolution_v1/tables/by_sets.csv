@@ -1,0 +1,9 @@
+condition,sets,scenes,exact_better,equal,assumed_better,loss_points,loss_low,loss_high,loss_upper_one_sided,loss_upper_conservative,loss_lower_one_sided,solved_exact,solved_assumed,only_exact,only_assumed,solved_loss_points,solved_loss_low,solved_loss_high,solved_loss_upper_one_sided,solved_loss_upper_conservative,solved_loss_lower_one_sided,both_solved,assumed_longer,assumed_shorter,mean_extra_relocations,severe_two_more_or_none,severe_other_way,first_plan_time_ratio,ratio_low,ratio_high,refused_median_exact,refused_median_assumed
+five,no set at one height,1,1,0,0,100.0,-58.69,100.0,100.0,100.0,-46.03,1,0,1,0,100.0,-58.69,100.0,100.0,100.0,-46.03,0,0,0,,1,0,2.687,2.687,2.687,0.0,0.0
+five,"same size, common set",227,20,203,4,7.05,3.08,11.71,10.88,12.8,3.73,213,208,7,2,2.2,-0.48,5.47,4.83,6.14,0.03,206,13,2,0.068,10,3,1.093,1.023,1.176,0.0,0.0
+five,too bold,9,1,8,0,11.11,-22.13,43.5,37.68,48.25,-14.57,9,8,1,0,11.11,-22.13,43.5,37.68,48.25,-14.57,8,0,0,0.0,1,0,2.573,1.254,4.232,0.0,2.0
+five,too careful,19,10,8,1,47.37,15.22,69.94,66.93,75.42,21.27,18,18,1,1,0.0,-20.74,20.74,16.44,25.89,-16.44,17,9,0,0.882,5,1,0.943,0.54,1.687,0.0,0.0
+three,"same size, common set",112,11,98,3,7.14,0.68,14.53,13.19,16.34,1.82,108,102,7,1,5.36,0.53,11.6,10.39,12.43,1.47,101,4,2,0.01,7,2,1.173,1.056,1.321,0.0,0.0
+three,"same size, other objects",1,0,1,0,0.0,-79.35,79.35,73.01,97.5,-73.01,1,1,0,0,0.0,-79.35,79.35,73.01,97.5,-73.01,1,0,0,0.0,0,0,0.493,0.493,0.493,6.0,2.0
+three,too bold,4,1,3,0,25.0,-36.24,69.94,64.38,80.59,-25.43,3,2,1,0,25.0,-36.24,69.94,64.38,80.59,-25.43,2,0,0,0.0,1,0,1.616,1.036,3.811,0.0,8.0
+three,too careful,11,5,6,0,45.45,7.81,71.99,68.49,76.62,16.74,11,11,0,0,0.0,-25.88,25.88,19.74,28.49,-19.74,11,5,0,0.727,2,0,1.023,0.802,1.322,0.0,0.0

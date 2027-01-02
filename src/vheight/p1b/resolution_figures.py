@@ -82,19 +82,39 @@ def over_time(tables, out, plt):
 
 
 def errors(tables, out, plt):
-    """Net loss against the size of the height error, all runs of the panel and of h -+ 8 cm."""
+    """Left: net loss against the size of the height error, all runs. Right: five levels band by band, and the mirrored error."""
     rows = [r for r in read(tables / "by_error.csv") if r["sign"] == "both"]
-    fig, axis = plt.subplots(figsize=(7.2, 3.9))
-    fig.subplots_adjust(left=.1, right=.97, top=.84, bottom=.27)
-    for i, r in enumerate(rows):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.2, 4.0))
+    fig.subplots_adjust(left=.07, right=.985, top=.80, bottom=.25, wspace=.66)
+    lines = []
+    for r in rows:
         x = num(r, "mean_error_cm")
-        axis.plot([x, x], [num(r, "low"), num(r, "high")], color=EXACT, lw=2)
-        axis.plot(x, num(r, "loss_points"), "o", ms=8.5, color=EXACT, mec="white", mew=1.4)
-        axis.annotate(f"{num(r, 'loss_points'):+.0f}\n{r['scenes']} scenes", (x, num(r, "high")), (0, 5 + 22 * (i == 1)), textcoords="offset points", ha="center", va="bottom", fontsize=8.4, color=INK)
-    axis.axhline(0, color=SOFT, lw=1)
-    axis.set(xlim=(0, max(num(r, "mean_error_cm") for r in rows) + 5), xlabel="Error of the height that the search reads, cm (mean of the group)", ylabel="Lost minus won, points")
-    axis.grid(axis="y", color=GRID, lw=.8)
-    finish(fig, plt, out, "errors", "Net loss by size of the height error", ["Errors up to 3.3, 6.6, 13.3, 20 and 40 cm. Limits: 95%, whole scenes drawn again. Groups hold different scenes and heights:", "a description, not a curve of one scene."], rows, False)
+        a.plot([x, x], [num(r, "low"), num(r, "high")], color=EXACT, lw=2)
+        a.plot(x, num(r, "loss_points"), "o", ms=8.5, color=EXACT, mec="white", mew=1.4)
+        a.annotate(f"{num(r, 'loss_points'):+.0f}", (x, num(r, "high")), (0, 4), textcoords="offset points", ha="center", va="bottom", fontsize=8.6, color=INK)
+        lines.append({"panel": "size of the error", "group": f"{r['error_cm_above']} to {r['error_cm_up_to']} cm", "scenes": r["scenes"], "points": r["loss_points"], "low": r["low"], "high": r["high"]})
+    a.axhline(0, color=SOFT, lw=1)
+    a.set(xlim=(0, max(num(r, "mean_error_cm") for r in rows) + 4), xlabel="Error of the height, cm (mean of the group)", ylabel="Lost minus won, points")
+    a.margins(y=.12)
+    a.set_title("By size of the error, all wrong heights", fontsize=10)
+    a.grid(axis="y", color=GRID, lw=.8)
+    bands = {"low shelf": "0.15 to 0.30 m", "reference shelf": "0.30 to 0.47 m", "nominal shelf": "0.47 to 0.63 m", "high shelf": "0.63 to 0.68 m, assumed above"}
+    some = [(bands[r["group"]], r, EXACT) for k in bands for r in read(tables / "by_group.csv") if r["condition"] == "five" and r["group"] == k]
+    if (tables / "mirror.csv").exists():
+        some += [("same shelves, assumed below\n(added later)", r, "#8a8a8a") for r in read(tables / "mirror.csv") if "below the shelf" in r["group"]]
+    for y, (text, r, colour) in enumerate(some[::-1]):
+        b.plot([num(r, "loss_low"), num(r, "loss_high")], [y, y], color=colour, lw=2)
+        b.plot(num(r, "loss_points"), y, "o", ms=8.5, color=colour, mec="white", mew=1.4)
+        b.text(-.02, y, text, transform=b.get_yaxis_transform(), ha="right", va="center", fontsize=8.8, color=INK)
+        b.annotate(f"{r['exact_better']} : {r['assumed_better']}", (num(r, "loss_high"), y), (6, 0), textcoords="offset points", va="center", fontsize=8.6, color=INK)
+        lines.append({"panel": "five levels by height", "group": text.replace("\n", " "), "scenes": r["scenes"], "points": r["loss_points"], "low": r["loss_low"], "high": r["loss_high"]})
+    b.axvline(0, color=SOFT, lw=1)
+    b.set(yticks=[], ylim=(-.6, len(some) - .4), xlabel="Lost minus won, points")
+    b.set_xlim(b.get_xlim()[0], b.get_xlim()[1] + 6)
+    b.set_title("Five levels, by real height of the shelf", fontsize=10)
+    b.grid(axis="x", color=GRID, lw=.8)
+    b.spines["left"].set_visible(False)
+    finish(fig, plt, out, "errors", "The loss depends on the size of the error and on where the shelf is", ["Left: runs of all coarse conditions and of ± 8 cm, whole scenes drawn again for the 95% limits. Groups hold different scenes and heights: a description, not a curve of one scene.", "Right: 64 scenes per line, scenes lost : won beside the limits."], lines, False)
 
 
 def both(tables, out, plt):

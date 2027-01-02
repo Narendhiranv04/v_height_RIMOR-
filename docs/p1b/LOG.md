@@ -2,6 +2,16 @@
 
 Newest first. Earlier history: [research log](../RESEARCH_LOG.md) and the log section of the [project document](../projects/1B_analytical_height_planning.md).
 
+## 2026-12-31 to 2027-01-02, how exact does the height have to be
+
+- **[`p1b-resolution-v1`](../protocols/p1b_resolution_v1.md) done.** 256 new layouts, one height each, the search of JD8 with the height as a parameter. **Five levels are too coarse** by the frozen rule: 32 worse, 5 better, +10.5 points [6.3, 15.4]. Nine levels undecided. [Report](../reports/p1b_resolution_v1_report.md).
+- **Amendment 1, after the result:** 24 of the 32 losses repeat with another seed. High shelves rounded down lose 8 : 0 and up 15 : 0, down only as missing plans, up mostly as longer ones.
+- **Too careful costs more than too bold**, also with the sign of the error swapped. Most of it is built in. The prediction "too bold means no plan more often" failed in the triples.
+- **Rounding saves nothing**, nothing can be reused between layouts. No cache.
+- **Theory:** propositions 15 and 16, nothing new in them, two sentences corrected by the critic before the freeze.
+- **Old wording corrected:** JD8 and JXC8 can differ before the first plan. Nothing within 8 cm of 0.55 m was no tolerance.
+- **For the robot:** [protocol only](../protocols/p1b_hardware_v1.md). Nothing measured, nothing run.
+
 ## 2026-12-30 and 31, after the final study
 
 - **Study of the height, [`p1b-guidance-v1`](../protocols/p1b_guidance_v1.md), done.** 168 new pairs. True height against 0.55 m in the search of JD8: +19.6 points better minus worse [12.5, 27.4], 162 against 149 solved. Largest where other objects have to leave, nothing within 8 cm of 0.55 m. JD8 and JXC8 are equal here. [Report](../reports/p1b_guidance_v1_report.md).

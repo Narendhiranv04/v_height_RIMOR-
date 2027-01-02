@@ -1,0 +1,4 @@
+group,condition,scenes,seed_0_better,equal,seed_1_better
+triple,exact,18,0,18,0
+triple,too careful,18,0,18,0
+triple,too bold,18,0,17,1

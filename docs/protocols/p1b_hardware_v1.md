@@ -28,7 +28,7 @@ Six lengths that are easy to mix up. The planner knows only the third one of the
 - **Direct check of the geometry:** touch 12 marked points on board, front edge and back wall with a probe in the hand, arm slow. Compare with the model. Go on only if every point is within 3 mm. Otherwise correct the model, not the margin.
 - Hand and objects: measure finger length, opening, pads and each object (3 widths, height, weight). The planner takes the real sizes.
 
-**Which heights.** *z* must be adjustable for question 2: the shelf moves, the robot does not. If only one height exists, only question 1 can be answered, and if it lies within 8 cm of the assumed one there may be nothing to see (1 better, 1 worse of 42 in simulation). Three heights, one in each band 0.15–0.30, 0.30–0.47 and 0.63–0.68 m, each measured again after every change.
+**Which heights.** *z* must be adjustable for question 2: the shelf moves, the robot does not. If only one height exists, only question 1 can be answered well. Near the assumed height there is little to see: 1 better and 1 worse of 42 in one study, 2 and 0 of 32 in the next, within 8 cm. Three heights, one in each band 0.15–0.30, 0.30–0.47 and 0.63–0.68 m, each measured again after every change.
 
 | Height setting | *H*_b | *H*_p | *z* | *h* = *z* + 0.12 |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ Six lengths that are easy to mix up. The planner knows only the third one of the
 **Methods.** The planner is JD8, frozen, 93.72 CPU s, plans made before the session and stored with their hashes.
 
 - **A:** the search reads the measured height.
-- **B:** the search reads 0.55 m. This is the strongest *relevant* baseline: same planner, same time, same checks, only the number is different. Both plans are **checked at the measured height** before they may move the arm.
+- **B:** the search reads 0.55 m. This is the *relevant* baseline: same planner, same time, same checks, only the number is different. A finer wrong height, the nearest of five, is the harder opponent, but it differs in about one scene of seven. 20 pairs would show about three. Both plans are **checked at the measured height** before they may move the arm.
 
 The older rival planner JXC8 is not in the set. It answers another question and would double the time at the robot.
 
