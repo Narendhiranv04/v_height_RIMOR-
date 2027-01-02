@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from vheight.hp import runner
-from vheight.p1b import grammar, paired, resolution as R, resolution_result as result
+from vheight.p1b import grammar, paired, resolution as R, resolution_after as after, resolution_result as result
 
 
 def scene(k, h, cell="frg9"):
@@ -142,6 +142,17 @@ class Outcomes(unittest.TestCase):
             result.demand("panel", {("s", .4): {(.4, 0): run(shared=["motions"])}})
         with self.assertRaises(SystemExit):
             result.demand("panel", {}, [{"root_id": "s", "h": .4, "search_h": .4, "seed": 0}])
+
+
+class After(unittest.TestCase):
+    def test_mirror_and_again(self):
+        self.assertEqual((after.below(.65), after.below(.63)), (.62, .58))
+        s = [{"root_id": "a", "heights": [.65], "stratum": "x"}, {"root_id": "b", "heights": [.2], "stratum": "x"}]
+        rows = {("a", .65): {(.65, 0): run(.65, .65, [(3, 9.)]), (.68, 0): run(.65, .68, [(4, 9.)])}, ("b", .2): {(.2, 0): run(.2, .2, [(3, 9.)]), (.15, 0): run(.2, .15, [(3, 9.)])}}
+        again, mirror = after.jobs(s, {"a": {"rank": 0}, "b": {"rank": 1}}, rows)
+        self.assertEqual({(j["root_id"], j["search_h"], j["seed"]) for j in again}, {("a", .65, 1), ("a", .68, 1)})      # only the scene that differed
+        self.assertEqual([(j["root_id"], j["search_h"], j["seed"]) for j in mirror], [("a", .62, 0)])                   # only the high band
+        self.assertEqual((after.sign(5, 0), after.sign(0, 0), after.sign(3, 3)), (.0625, 1., 1.))
 
 
 class Separation(unittest.TestCase):

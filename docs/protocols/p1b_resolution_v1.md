@@ -141,3 +141,17 @@ SHA-256. Scene lists and job lists stay private.
 | Program package, all sources | `313778b60bc1403208481399407009017b586e0fc6f4b5368004ccffdcda7770` |
 
 The cases of 3b are chosen by the frozen rule in the package, after the looks. The number of 3a scenes is 36.
+
+## Amendment 1, 2027-01-02, after the result of all planned runs
+
+Written after the tables of stages 2 and 3 were read, and before the runs below. **The decision of the frozen rule stays as it is. Nothing here can change it.**
+
+**What was seen.** Five levels: 32 worse, 5 better of 256. The losses are not spread evenly: 15 and 0 of 64 in the high band, where the nearest level always lies *above* the shelf and at most 5 cm away. Errors of 2 to 5 cm cost more than errors above 5 cm. Two doubts are left that the planned runs cannot settle.
+
+**Check 1, other seed.** Every scene where exact and five levels ended differently, both again with seed 1: 37 scenes, 74 runs. If the differences were only draws of the sampling, the second seed would favour both sides alike.
+*Reading:* the loss belongs to the scenes, and not to one draw, if among the 32 scenes that the exact height had won it wins again more often than five levels does, sign test p < 0.05. The share that repeats is reported. It is **not** a new estimate of the loss, because these scenes are chosen by their result.
+
+**Check 2, mirrored error.** Every scene of the high band once more with an error of the same size *below* the shelf, *a* = 2*h* − 0.68 m: 64 runs, seed 0. Stage 3a had to leave this band out.
+*Reading:* with rounding up against rounding down in the same scene, net loss above minus below: up hurts more if the 95% interval is above 0 and the sign-flip test gives p < 0.05, down hurts more in the opposite case, else undecided. The band was picked because its loss was large, so a part of a difference can be luck of the first draw.
+
+Runs with the frozen program, 74 runs `5109b11167b54779e1b0319bd7d0d3f205867cdd2df2e4d1972a5b7f728c8fdc` and 64 runs `c0d6829af01f740ac9e35cddd67d4261e836b529c414bb2461142f86ab80d397`. About 3.4 CPU h. Spent before: 30.1 of 40. Reserve of 5 untouched.
