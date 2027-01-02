@@ -1,9 +1,10 @@
-"""Two checks of ``p1b-resolution-v1`` that were added after its result (amendment 1 of the protocol). They do not change its decision.
+"""Checks of ``p1b-resolution-v1`` that were added after its result (amendments 1 and 2 of the protocol). They do not change its decision.
 
-    python -m vheight.p1b.resolution_after jobs   --frozen DIR --panel ROWS --out DIR                         again.jobs, mirror.jobs
-    python -m vheight.p1b.resolution_after tables --frozen DIR --panel ROWS [--again ROWS] [--mirror ROWS] [--scan FILE ...] --out DIR
+    python -m vheight.p1b.resolution_after jobs   --frozen DIR --panel ROWS --out DIR                         again, mirror, swap .jobs
+    python -m vheight.p1b.resolution_after tables --frozen DIR --panel ROWS [--again ROWS] [--mirror ROWS] [--swap ROWS] [--scan FILE ...] --out DIR
 
 again:  every scene where five levels and the exact height ended differently, both once more with the other seed.
+swap:   the same scenes as again, same seed as the panel, but the one of the two that had run later on the core now runs first.
 mirror: every scene of the high band, where the nearest of five levels is above the shelf, with an error of the same size *below* it.
 """
 
@@ -40,6 +41,18 @@ def jobs(scenes, design, runs):
     return again, mirror
 
 
+def order(scenes, design):
+    """{scene: True if five levels ran before the exact height in the panel}"""
+    at = {(j["root_id"], j["search_h"]): i for i, j in enumerate(R.panel(scenes, design))}
+    return {s["root_id"]: at[s["root_id"], five(s)] < at[s["root_id"], s["heights"][0]] for s in scenes}
+
+
+def swapped(scenes, design, runs):
+    first, keep = order(scenes, design), {s["root_id"] for s in differing(scenes, runs)}
+    return [R.job(s["root_id"], s["stratum"], s["heights"][0], a, 0, f"{s['root_id']}|swap") for s in R.ordered(scenes, design) if s["root_id"] in keep
+            for a in ((s["heights"][0], five(s)) if first[s["root_id"]] else (five(s), s["heights"][0]))]
+
+
 def sign(b, c):
     """Two-sided sign test."""
     from math import comb
@@ -73,13 +86,13 @@ def main(argv=None):
     for name in ("frozen", "out"):
         ap.add_argument("--" + name, type=Path, required=True)
     ap.add_argument("--panel", nargs="+", required=True)
-    for name in ("again", "mirror", "scan"):
+    for name in ("again", "mirror", "swap", "scan"):
         ap.add_argument("--" + name, nargs="*", default=[])
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     scenes, design, runs = R.read(a.frozen / "panel/scenes.jsonl"), json.loads((a.frozen / "design.json").read_text()), Q.load(a.panel)
     if a.cmd == "jobs":
-        for name, some in zip(("again", "mirror"), jobs(scenes, design, runs)):
+        for name, some in zip(("again", "mirror", "swap"), (*jobs(scenes, design, runs), swapped(scenes, design, runs))):
             (a.out / f"{name}.jobs").write_text("".join(json.dumps(j, sort_keys=True) + "\n" for j in some))
             print(name, len(some), R.sha256((a.out / f"{name}.jobs").read_bytes()).hexdigest())
         return
@@ -97,6 +110,9 @@ def main(argv=None):
         for text, ok in (("sets with one in common", lambda k: k == Q.KINDS[2]), ("other sets", lambda k: k != Q.KINDS[2])):
             some = [s for s in scenes if looks and test(s) and ok(kind(s))]
             rows += [line("five levels", get(some), group=f"{g}, {text}")] if some else []
+    early = order(scenes, design)
+    for g, v in (("exact ran first", False), ("five levels ran first", True)):
+        rows.append(line("five levels", get([s for s in scenes if early[s["root_id"]] == v]), group=g))
     write(a.out / "where_the_loss_sits.csv", rows)
     write(a.out / "per_centimetre.csv", [{"what": "net loss of five levels, every centimetre counts the same", **per_centimetre(scenes, runs)}])
     if a.again:
@@ -115,6 +131,16 @@ def main(argv=None):
             print("first seed against the other,", name, {"first better": d.count(1), "equal": d.count(0), "other better": d.count(-1)})
             out.append({**{k: "" for k in out[0]}, "what": f"{name}, first seed against the other", "group": "all that differed", "scenes": len(d), "exact_better": d.count(1), "equal": d.count(0), "assumed_better": d.count(-1)})
         write(a.out / "again.csv", out)
+    if a.swap:
+        new, out = Q.load(a.swap), []
+        Q.demand("swap", new, swapped(scenes, design, runs))
+        for g, v in (("five had run first, now exact", True), ("exact had run first, now five", False)):
+            part = [s for s in differing(scenes, runs) if early[s["root_id"]] == v]
+            for text, w in (("exact was better", 1), ("five was better", -1)):
+                some = [s for s in part if Q.loss(*pair(runs, s, five(s))) == w]
+                if some:
+                    out.append({**line("order swapped, same seed", [pair(new, s, five(s)) for s in some], group=f"{g}; {text}"), "same_relocations_exact": sum(Q.number(pair(new, s, five(s))[0]) == Q.number(pair(runs, s, five(s))[0]) for s in some), "same_relocations_five": sum(Q.number(pair(new, s, five(s))[1]) == Q.number(pair(runs, s, five(s))[1]) for s in some)})
+        write(a.out / "swap.csv", out)
     if a.mirror:
         new, some = Q.load(a.mirror), high(scenes)
         Q.demand("mirror", new, jobs(scenes, design, runs)[1])

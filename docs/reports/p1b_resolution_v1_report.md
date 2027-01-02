@@ -1,6 +1,6 @@
 # `p1b-resolution-v1`: how accurately does the search have to know the height?
 
-Project 1B, 2027-01-02. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_resolution_v1.md), frozen and published before the first run, one amendment after the result. 256 new layouts, one height each, simulation only.
+Project 1B, 2027-01-02. Lead: Claude Opus 5.6. [Protocol](../protocols/p1b_resolution_v1.md), committed before the first run and pushed 33 s after its start, two amendments after the result. **Draft: corrections after the independent review are under way, check 3 of the protocol is still running.** 256 new layouts, one height each, simulation only.
 
 **Answer: better than five levels give it.** With the nearest of five heights the search is wrong by 3.3 cm on average and 6.6 cm at most. It then ends with a worse plan or none in 32 of 256 scenes and with a better one in 5. By the frozen rule this is **too coarse**. Nine levels (1.9 cm on average) are **undecided**. Every plan is executed and checked at the exact height in all conditions, so this is about *choosing* what to move. It is not a tolerance for a badly measured robot.
 
@@ -98,8 +98,8 @@ Without any planner: two heights have no smallest set in common in 11% of the sc
 | Looks at the sets | 2.9 |
 | Triples 108, crossed 80, ± 8 cm 72 runs | 6.6 |
 | Amendment 1: 74 + 64 runs | 3.5 |
-| Review, replays, suites | FINALCOST |
-| **Sum, of 40** | **SUMCOST** |
+| Review, replays, suites | open |
+| **Sum, of 40** | **open** |
 
 1,170 runs, no crash, no invalid one. In every run the heights were as asked and nothing was shared between search and executor ([audit](p1b_resolution_v1/tables/audit.csv)).
 

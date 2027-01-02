@@ -152,6 +152,9 @@ class After(unittest.TestCase):
         again, mirror = after.jobs(s, {"a": {"rank": 0}, "b": {"rank": 1}}, rows)
         self.assertEqual({(j["root_id"], j["search_h"], j["seed"]) for j in again}, {("a", .65, 1), ("a", .68, 1)})      # only the scene that differed
         self.assertEqual([(j["root_id"], j["search_h"], j["seed"]) for j in mirror], [("a", .62, 0)])                   # only the high band
+        design = {"a": {"rank": 0, "offset": False}, "b": {"rank": 1, "offset": False}}
+        was = [j["search_h"] for j in R.panel(s, design) if j["root_id"] == "a" and j["search_h"] in (.65, .68)]
+        self.assertEqual([(j["root_id"], j["search_h"], j["seed"]) for j in after.swapped(s, design, rows)], [("a", x, 0) for x in was[::-1]])
         self.assertEqual((after.sign(5, 0), after.sign(0, 0), after.sign(3, 3)), (.0625, 1., 1.))
 
 

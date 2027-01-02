@@ -155,3 +155,12 @@ Written after the tables of stages 2 and 3 were read, and before the runs below.
 *Reading:* with rounding up against rounding down in the same scene, net loss above minus below: up hurts more if the 95% interval is above 0 and the sign-flip test gives p < 0.05, down hurts more in the opposite case, else undecided. The band was picked because its loss was large, so a part of a difference can be luck of the first draw.
 
 Runs with the frozen program, 74 runs `5109b11167b54779e1b0319bd7d0d3f205867cdd2df2e4d1972a5b7f728c8fdc` and 64 runs `c0d6829af01f740ac9e35cddd67d4261e836b529c414bb2461142f86ab80d397`. About 3.4 CPU h. Spent before: 30.1 of 40. Reserve of 5 untouched.
+
+*Times, corrected after the review:* the protocol was committed before the first run and pushed 33 seconds after it had started. Amendment 1 was committed just before its runs and not pushed then.
+
+## Amendment 2, 2027-01-02, after the independent review
+
+**What the reviewer saw.** The order of the conditions on a core was drawn by a hash. Where five levels had run before the exact height the loss is 25 and 2 of 140, where the exact height had run first 7 and 3 of 116 (p = 0.005, looked at without a plan). Every run is a new process with the same budget, and nothing is handed over. So the order should not matter except through the clock.
+
+**Check 3, order swapped.** All 37 scenes that had differed, both conditions, **same seed**, the one that had run later now first: 74 runs, `ab6195b367897b02fa6d43ce2c3624b0e28697f1888915e18f67c65c4d7c2dc9`, frozen program, about 1.9 CPU h.
+*Reading:* the program is deterministic except for the time limit. The order did not make the loss if at least 29 of the 32 losses (90%) are there again. With fewer, the primary result is called unsafe in the report, and the number is given in its first paragraph. Spent before: 33.7 of 40.
